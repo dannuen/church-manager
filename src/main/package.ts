@@ -1,5 +1,5 @@
-import { readFile, mkdir, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { readFile, mkdir, stat, realpath } from 'node:fs/promises'
+import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { writeJson } from './settings'
 
@@ -20,13 +20,30 @@ export async function openPackage(dir: string): Promise<ChurchPackage> {
   return { dir, vaultDir, mediaDir: resolve(vaultDir, media), info: { id: info.id, name: info.name, media } }
 }
 
+// Checks the text of the path and the real path of its nearest existing folder, so a junction into OneDrive is refused too
+// (same check as scripts/fake-church.ts refuseOneDrive).
+async function refuseOneDrive(path: string): Promise<void> {
+  let p = resolve(path), rest = ''
+  for (;;) {
+    try { p = join(await realpath(p), rest); break } catch {
+      const up = dirname(p)
+      if (up === p) break
+      rest = join(basename(p), rest); p = up
+    }
+  }
+  if (/onedrive/i.test(resolve(path)) || /onedrive/i.test(p)) throw new Error('onedrive')
+}
+
 export async function createPackage(parentDir: string, name: string): Promise<string> {
-  const dir = join(resolve(parentDir), `Hội Thánh ${name.normalize('NFC')}`)
-  if (/onedrive/i.test(dir)) throw new Error('onedrive')
+  name = name.normalize('NFC').trim()
+  // Windows refuses these in a folder name, a slash would put the package elsewhere, a trailing dot is dropped by many tools.
+  if (!name || /[\\/:*?"<>|\x00-\x1f\x7f]/.test(name) || name.endsWith('.')) throw new Error('bad_name')
+  const dir = join(resolve(parentDir), `Hội Thánh ${name}`)
+  await refuseOneDrive(dir)
   if (await stat(dir).then(() => true, () => false)) throw new Error('exists')
   const vault = join(dir, 'Vault')
   for (const f of FOLDERS) await mkdir(join(vault, f), { recursive: true })
   await mkdir(join(dir, 'Ảnh & Video'), { recursive: true })
-  await writeJson(join(vault, '_app', 'church.json'), { id: randomUUID(), name: name.normalize('NFC'), media: MEDIA })
+  await writeJson(join(vault, '_app', 'church.json'), { id: randomUUID(), name, media: MEDIA })
   return dir
 }

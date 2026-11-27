@@ -32,14 +32,23 @@ const listFile = (hub: string) => join(hub, '_app', 'churches.json')
 
 export async function hubChurches(hubDir: string): Promise<HubChurch[]> {
   const list = await readJson(listFile(hubDir))
-  return Array.isArray(list) ? list : []
+  if (list === undefined) return []
+  if (!Array.isArray(list)) throw new Error('bad_list') // never treat a file we do not understand as empty: the next save would wipe it
+  return list
 }
 
+let hubQueue: Promise<unknown> = Promise.resolve()
+
 // Adds the church, or replaces the entry with the same id. Also makes the empty private/ folder.
-export async function hubAddChurch(hubDir: string, entry: HubChurch): Promise<void> {
-  await mkdir(join(hubDir, 'private'), { recursive: true })
-  const list = (await hubChurches(hubDir)).filter(c => c.id !== entry.id)
-  await writeJson(listFile(hubDir), [...list, entry])
+// Calls run one after another, so two adds at once never read the same old list.
+export function hubAddChurch(hubDir: string, entry: HubChurch): Promise<void> {
+  const run = hubQueue.then(async () => {
+    await mkdir(join(hubDir, 'private'), { recursive: true })
+    const list = (await hubChurches(hubDir)).filter(c => c.id !== entry.id)
+    await writeJson(listFile(hubDir), [...list, entry])
+  })
+  hubQueue = run.catch(() => {})
+  return run
 }
 
 // The id comes from church.json, which can be edited outside the app: keep it from naming another path.
