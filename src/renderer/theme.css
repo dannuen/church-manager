@@ -46,3 +46,6 @@ input { font: inherit; padding: 4px 8px; margin-left: 8px; }
 .start section { margin-bottom: 20px; }
 .list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .hint { color: var(--muted); font-size: 13px; }
+.warn { background: #fff4e5; border: 1px solid #e8a33d; border-radius: 6px; padding: 4px 8px; font-size: 13px; }
+.warn summary { cursor: pointer; }
+.warn ul { margin: 4px 0 0; padding-left: 18px; max-height: 6em; overflow: auto; }

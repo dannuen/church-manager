@@ -7,6 +7,7 @@ import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSa
 import { openPackage, createPackage, type ChurchPackage } from './package'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
+import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
 
@@ -87,7 +88,10 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     await hubSaveLayout(needHub(), needChurch().pkg.info.id, layout)
   },
   resetLayout: async () => churchDefault(needChurch().pkg),
-  count: async (folder: string) => needChurch().store.list(String(folder)).filter(f => f.note).length
+  count: async (folder: string) => {
+    const notes = needChurch().store.list(String(folder)).filter(f => f.note)
+    return { n: notes.length, broken: notes.filter(f => f.note!.error).map(f => noteName(f.rel)).sort((a, b) => a.localeCompare(b, 'vi')) }
+  }
 }
 
 for (const [name, fn] of Object.entries(handlers))

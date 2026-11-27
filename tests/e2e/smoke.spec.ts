@@ -108,3 +108,27 @@ test('the window stays on the app page and opens no other window (T-46)', async 
   await win.waitForTimeout(500)
   expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
 })
+
+test('a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47)', async () => {
+  const app = await launch()
+  const win = await app.firstWindow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  const tile = win.locator('.tile[data-module="people"]')
+  await expect(tile.locator('.big')).toHaveText('100')
+  await expect(tile.locator('.warn')).toHaveCount(0)
+
+  const file = join(pkg, 'Vault', 'Người', 'Lê Văn Hỏng.md')
+  const bad = '---\r\nho_ten: [Lê Văn Hỏng\r\nngay_sinh: : :\r\n---\r\nChữ của mục sư.\r\n'
+  await writeFile(file, bad)
+  await expect(tile.locator('.warn')).toContainText('1 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng', { timeout: 2000 })
+  await expect(tile.locator('.big')).toHaveText('101')
+  await tile.locator('.warn summary').click()
+  await expect(tile.locator('.warn li')).toHaveText(['Lê Văn Hỏng'])
+  await expect(tile.locator('.warn')).not.toContainText('error')
+  await win.waitForTimeout(500)
+  expect(await readFile(file, 'utf8')).toBe(bad)
+
+  await writeFile(file, '---\nho_ten: Lê Văn Hỏng\n---\n')
+  await expect(tile.locator('.warn')).toHaveCount(0, { timeout: 2000 })
+  await expect(tile.locator('.big')).toHaveText('101')
+})

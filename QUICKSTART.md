@@ -53,6 +53,8 @@ To make a new church instead:
 - You should see: the `Người` tile goes from `1000` to `1001` within 2 seconds, and `Vault\_log\YYYY-MM.md` has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
 2. Run `git init`, `git add -A`, `git commit -m start` inside `Vault\`, then open and close the app and run `git status`.
 - You should see: nothing changed.
+3. In `Vault\Người\`, make a copy of a person file and break the top of the copy in Notepad (for example change `ho_ten: ...` to `ho_ten: [...`), then save.
+- You should see: under the number on the `Người` tile, a yellow line `1 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng`. Click it (or Tab to it and press Enter) to see the note's name. The app does not change that file. Fix the file and the line goes away.
 
 ## Run the tests
 

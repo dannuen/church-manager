@@ -19,8 +19,8 @@ export interface ChurchApi {
   saveLayout(l: Layout): Promise<void>
   /** The church's default (Vault/_app/layout.json, else DEFAULT_LAYOUT). Saves nothing. */
   resetLayout(): Promise<Layout>
-  /** Number of notes (.md) in a vault folder. */
-  count(folder: string): Promise<number>
+  /** Number of notes (.md) in a vault folder, and the names of the broken or unreadable ones (never written). */
+  count(folder: string): Promise<{ n: number; broken: string[] }>
   onVaultChange(cb: (diff: VaultDiff) => void): () => void
 }
 
