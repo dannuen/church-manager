@@ -5,9 +5,13 @@ import { parseNote, serializeNote, type Note } from '../core/note'
 import { nfc, noteName, renameLinks } from '../core/links'
 import { readText, SKIP, type VaultStore } from './vault'
 
-// When the app last wrote each file (ms), so markOutsideEdits can tell our writes from outside ones.
-const ourWrites = new WeakMap<VaultStore, Map<string, number>>()
-const OWN_WINDOW_MS = 5000
+// The file's mtime and size right after the app wrote it (null while the write runs), so markOutsideEdits
+// can tell our writes from outside ones: an outside edit changes them, however soon it comes.
+type Stamp = { mtimeMs: number; size: number } | null
+const ourWrites = new WeakMap<VaultStore, Map<string, Stamp>>()
+// Renames that moved the file but could not fix every link: old rel -> new rel, so the same rename again finishes them.
+const unfinished = new WeakMap<VaultStore, Map<string, string>>()
+const mapOf = <V>(m: WeakMap<VaultStore, Map<string, V>>, store: VaultStore) => { if (!m.has(store)) m.set(store, new Map()); return m.get(store)! }
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -54,22 +58,25 @@ export async function writeNote(store: VaultStore, rel: string, data: Record<str
   await mkdir(dirname(abs), { recursive: true })
   // A unique hidden temp name, so a user's own file is never overwritten or removed.
   const tmp = join(dirname(abs), `.${basename(abs)}.${randomUUID()}.tmp`)
+  const before = mapOf(ourWrites, store).get(rel)
+  mapOf(ourWrites, store).set(rel, null) // a refresh that sees the file before put() must not log it
   try {
     await writeFile(tmp, out, { encoding: 'utf8', flag: 'wx' })
     await rename(tmp, abs)
   } catch (e) {
     await unlink(tmp).catch(() => {})
+    if (before === undefined) mapOf(ourWrites, store).delete(rel); else mapOf(ourWrites, store).set(rel, before)
     throw e
   }
   await store.put(rel, out)
-  mark(store, rel, now)
+  mark(store, rel)
   await log(store, [logText], now)
   return 'written'
 }
 
-function mark(store: VaultStore, rel: string, now: Date) {
-  if (!ourWrites.has(store)) ourWrites.set(store, new Map())
-  ourWrites.get(store)!.set(nfc(rel), now.getTime())
+function mark(store: VaultStore, rel: string) {
+  const f = store.get(rel)
+  mapOf(ourWrites, store).set(nfc(rel), f ? { mtimeMs: f.mtimeMs, size: f.size } : null)
 }
 
 /** A name must work inside `[[...]]` and as a Windows file name. */
@@ -87,10 +94,12 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   const newName = checkName(newRel)
   const oldName = noteName(oldRel)
   const from = await store.realAbs(oldRel), to = await store.realAbs(newRel)
-  if (!store.get(oldRel)) throw new Error('not_found')
+  // The same rename again after links_not_fixed: the file has moved, so only fix the links still left.
+  const resume = !store.get(oldRel) && mapOf(unfinished, store).get(oldRel) === newRel && !!store.get(newRel)
+  if (!store.get(oldRel) && !resume) throw new Error('not_found')
   const caseOnly = oldRel.toLowerCase() === newRel.toLowerCase()
   if (oldRel === newRel) return []
-  if (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false))) throw new Error('exists')
+  if (!resume && (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false)))) throw new Error('exists')
   // Only links that point to this note change: a path link to another note with the same name stays.
   const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
   // A note we could not read may link here: read it again, and refuse while another program still holds it.
@@ -114,16 +123,19 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
     throw new Error('note_changed')
   }
   await open(store.abs(logRel(now)), 'r+').then(h => h.close(), (e: any) => { if (e.code !== 'ENOENT') locked.push(logRel(now)) })
-  if (locked.length) throw new Error('note_locked')
-  await mkdir(dirname(to), { recursive: true })
-  await rename(from, to)
-  store.drop(oldRel)
-  await store.reread(newRel) // read again, so a not-UTF-8 note stays marked read-only
-  mark(store, newRel, now)
+  if (locked.length) throw Object.assign(new Error('note_locked'), { notes: locked })
   const text = `Đổi tên ${oldName} → ${newName}`
-  await log(store, [text], now)
+  if (!resume) {
+    await mkdir(dirname(to), { recursive: true })
+    mapOf(ourWrites, store).set(newRel, null) // a refresh during the move must not log it as an outside edit
+    await rename(from, to)
+    store.drop(oldRel)
+    await store.reread(newRel) // read again, so a not-UTF-8 note stays marked read-only
+    mark(store, newRel)
+    await log(store, [text], now)
+  }
 
-  const changed: string[] = []
+  const changed: string[] = [], unfixed: string[] = []
   for (const before of todo) {
     const rel = before === oldRel ? newRel : before // the note may link to itself
     const note = store.get(rel)!.note!
@@ -133,8 +145,17 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
           : v && typeof v === 'object' && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
             : v
     const data = fix(note.data) as Record<string, unknown>
-    if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
+    // The file has moved: one note that cannot be written must not stop the others (T-32 finding 1).
+    try {
+      if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
+    } catch { unfixed.push(rel) }
   }
+  if (unfixed.length) {
+    mapOf(unfinished, store).set(oldRel, newRel)
+    await log(store, [`${text}: chưa sửa được liên kết trong ${unfixed.map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
+    throw Object.assign(new Error('links_not_fixed'), { notes: unfixed })
+  }
+  mapOf(unfinished, store).delete(oldRel)
   return changed
 }
 
@@ -143,7 +164,11 @@ export async function markOutsideEdits(store: VaultStore, changed: string[], now
   const lines = changed
     .map(nfc)
     .filter(rel => /\.md$/i.test(rel) && !rel.startsWith('_log/'))
-    .filter(rel => !(now.getTime() - (ours?.get(rel) ?? -Infinity) < OWN_WINDOW_MS))
+    .filter(rel => {
+      if (!ours?.has(rel)) return true
+      const mine = ours.get(rel), f = store.get(rel)
+      return mine !== null && !(f && f.mtimeMs === mine!.mtimeMs && f.size === mine!.size)
+    })
     .map(rel => `Sửa ngoài ứng dụng: [[${noteName(rel)}]]`)
   await log(store, lines, now)
 }

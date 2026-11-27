@@ -105,7 +105,12 @@ test('markOutsideEdits logs only files the app did not just write', async () => 
   expect(log).toMatch(/^- 2026-11-27 14:05 · Sửa ngoài ứng dụng: \[\[Nhà B\]\]$/m)
   expect(log).not.toMatch(/ngoài ứng dụng: \[\[Lê Thị B/)
   expect(log.trim().split('\n')).toHaveLength(2)
+  // T-33: own writes are told apart by mtime and size, not the clock: an unchanged file stays ours, an outside edit is logged.
   await markOutsideEdits(store, ['Người/Lê Thị B.md'], new Date(2026, 10, 27, 14, 5, 10))
+  expect(await read('_log/2026-11.md')).not.toMatch(/ngoài ứng dụng: \[\[Lê Thị B/)
+  await writeFile(join(dir, 'Người', 'Lê Thị B.md'), '---\nho_ten: Mới\nghi_chu: Obsidian\n---\n')
+  await store.refresh()
+  await markOutsideEdits(store, ['Người/Lê Thị B.md'], new Date(2026, 10, 27, 14, 5, 11))
   expect(await read('_log/2026-11.md')).toMatch(/Sửa ngoài ứng dụng: \[\[Lê Thị B\]\]/)
 })
 
