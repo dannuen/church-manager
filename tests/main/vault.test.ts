@@ -1,0 +1,67 @@
+import { mkdtemp, mkdir, writeFile, rm, utimes } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { VaultStore } from '../../src/main/vault'
+
+let dir: string
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'cm-vault-'))
+  await mkdir(join(dir, 'Người'), { recursive: true })
+  await mkdir(join(dir, '.obsidian'), { recursive: true })
+  await writeFile(join(dir, 'Người', 'Lê Văn An.md'), '---\nho_ten: Lê Văn An\n---\n')
+  await writeFile(join(dir, 'Người', 'Lê Thị B.md'), '---\nho_ten: Lê Thị B\n---\n')
+  await writeFile(join(dir, '.obsidian', 'x.md'), 'x')
+})
+afterEach(() => rm(dir, { recursive: true, force: true }))
+
+test('load finds notes and skips .obsidian', async () => {
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.get('Người/Lê Văn An.md')?.note?.data.ho_ten).toBe('Lê Văn An')
+  expect(s.get('.obsidian/x.md')).toBeUndefined()
+  expect(s.list('Người').map(f => f.rel).sort()).toEqual(['Người/Lê Thị B.md', 'Người/Lê Văn An.md'])
+})
+
+test('refresh re-reads only the changed file', async () => {
+  const s = new VaultStore(dir)
+  await s.load()
+  const f = join(dir, 'Người', 'Lê Văn An.md')
+  await writeFile(f, '---\nho_ten: Lê Văn An\ngioi_tinh: nam\n---\n')
+  await utimes(f, new Date(), new Date(Date.now() + 5000))
+  const read = vi.spyOn(s, 'read')
+  expect(await s.refresh()).toEqual({ added: [], changed: ['Người/Lê Văn An.md'], removed: [] })
+  expect(read).toHaveBeenCalledTimes(1)
+  expect(s.get('Người/Lê Văn An.md')?.note?.data.gioi_tinh).toBe('nam')
+})
+
+test('refresh reports added and removed files', async () => {
+  const s = new VaultStore(dir)
+  await s.load()
+  await rm(join(dir, 'Người', 'Lê Thị B.md'))
+  await writeFile(join(dir, 'Người', 'Mới.md'), 'x')
+  expect(await s.refresh()).toEqual({ added: ['Người/Mới.md'], changed: [], removed: ['Người/Lê Thị B.md'] })
+})
+
+test('a file saved with an NFD name is found by its NFC name', async () => {
+  await writeFile(join(dir, 'Người', 'Nguyễn Văn Đức.md'.normalize('NFD')), 'x')
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.get('Người/Nguyễn Văn Đức.md')?.rel).toBe('Người/Nguyễn Văn Đức.md')
+  expect(s.byName('Nguyễn Văn Đức'.normalize('NFD'))).toHaveLength(1)
+})
+
+test('byName finds every note with the name; backlinks finds linking notes', async () => {
+  await mkdir(join(dir, 'Gia đình'))
+  await writeFile(join(dir, 'Gia đình', 'Nhà B.md'), '---\nvo: "[[Lê Thị B]]"\n---\n')
+  await writeFile(join(dir, 'Gia đình', 'Lê Thị B.md'), 'x [[Lê Thị B|chị]]')
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.byName('Lê Thị B').map(f => f.rel).sort()).toEqual(['Gia đình/Lê Thị B.md', 'Người/Lê Thị B.md'])
+  expect(s.backlinks('Lê Thị B').sort()).toEqual(['Gia đình/Lê Thị B.md', 'Gia đình/Nhà B.md'])
+})
+
+test('a path outside the vault is refused', () => {
+  const s = new VaultStore(dir)
+  expect(() => s.abs('../x.md')).toThrow('bad_path')
+  expect(() => s.abs('Người/../../x.md')).toThrow('bad_path')
+})
