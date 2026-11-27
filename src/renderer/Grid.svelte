@@ -1,0 +1,91 @@
+<script lang="ts">
+  import { moveTile, resizeTile, removeTile, addTile, type Layout, type Tile } from '../core/layout'
+  import { plainError, type Plain } from '../shared/errors'
+  import { modules, moduleById } from './modules/registry'
+
+  // Raw (not deep-reactive): every change makes a new layout, and plain objects can cross the bridge.
+  let layout = $state.raw<Layout | null>(null)
+  let undo = $state.raw<Layout[]>([])
+  let editing = $state(false)
+  let adding = $state(false)
+  let error = $state<Plain | null>(null)
+  let retry: (() => void) | null = null
+
+  const SIZES: [Tile['w'], Tile['h']][] = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]]
+  const MOVES: [string, -1 | 0 | 1, -1 | 0 | 1, string][] = [['◀', -1, 0, 'sang trái'], ['▶', 1, 0, 'sang phải'], ['▲', 0, -1, 'lên trên'], ['▼', 0, 1, 'xuống dưới']]
+
+  async function guard(fn: () => Promise<void>) {
+    error = null
+    try { await fn() } catch (e) { error = plainError(e); retry = () => guard(fn) }
+  }
+
+  guard(async () => { layout = await window.church.layout() })
+
+  function change(next: Layout | null) {
+    if (!next || !layout) return
+    undo = [...undo, layout].slice(-20)
+    layout = next
+  }
+
+  const missing = $derived(layout ? modules.filter(m => !layout!.tiles.some(t => t.module === m.id)) : [])
+  const canAdd = $derived(!!layout && missing.length > 0 && addTile(layout, missing[0].id) !== null)
+
+  const back = () => { layout = undo.at(-1) ?? layout; undo = undo.slice(0, -1) }
+  const reset = () => guard(async () => change(await window.church.resetLayout()))
+  const done = () => guard(async () => {
+    if (layout) await window.church.saveLayout(layout)
+    editing = false; adding = false; undo = []
+  })
+</script>
+
+<div class="dash" class:editing>
+  <div class="toolbar">
+    {#if editing}
+      <button onclick={() => (adding = !adding)} disabled={!canAdd} aria-expanded={adding}>Thêm ô</button>
+      {#if adding && canAdd}
+        <span class="menu" role="group" aria-label="Chọn ô để thêm">
+          {#each missing as m (m.id)}<button onclick={() => { change(addTile(layout!, m.id)); adding = false }}>{m.title}</button>{/each}
+        </span>
+      {/if}
+      <button onclick={back} disabled={!undo.length}>Hoàn tác</button>
+      <button onclick={reset}>Mặc định</button>
+      <button onclick={done}>Xong</button>
+    {:else}
+      <button onclick={() => (editing = true)} disabled={!layout}>Sửa bố cục</button>
+    {/if}
+  </div>
+
+  {#if error}
+    <div role="alert" class="alert">
+      {error.text}
+      {#if error.retry}<button onclick={() => retry?.()}>Thử lại</button>{/if}
+    </div>
+  {/if}
+
+  <div class="grid">
+    {#each Array.from({ length: 6 }) as _, i}
+      <div class="cell" style="grid-column: {(i % 3) + 1}; grid-row: {Math.floor(i / 3) + 1}"></div>
+    {/each}
+    {#if layout}
+      {#each layout.tiles as t, i (i)}
+        {@const m = moduleById(t.module)}
+        <section class="tile" data-module={t.module} aria-label={m.title}
+          style="grid-column: {t.col + 1} / span {t.w}; grid-row: {t.row + 1} / span {t.h}">
+          <m.tile title={m.title} />
+          {#if editing}
+            <div class="controls">
+              {#each MOVES as [sign, dc, dr, word]}
+                <button aria-label="Chuyển ô {m.title} {word}" disabled={!moveTile(layout, i, dc, dr)} onclick={() => change(moveTile(layout!, i, dc, dr))}>{sign}</button>
+              {/each}
+              {#each SIZES as [w, h]}
+                <button aria-label="Cỡ {w}×{h} cho ô {m.title}" aria-pressed={t.w === w && t.h === h}
+                  disabled={!resizeTile(layout, i, w, h)} onclick={() => change(resizeTile(layout!, i, w, h))}>{w}×{h}</button>
+              {/each}
+              <button aria-label="Bỏ ô {m.title}" onclick={() => change(removeTile(layout!, i))}>✕</button>
+            </div>
+          {/if}
+        </section>
+      {/each}
+    {/if}
+  </div>
+</div>

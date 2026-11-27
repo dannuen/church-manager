@@ -1,0 +1,92 @@
+// Click-through of the real app window. Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13).
+import { test, expect, _electron, type ElectronApplication } from '@playwright/test'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+
+const MAIN = resolve('out/main/index.js')
+let root: string, hub: string, userData: string, pkg: string, churchId: string
+const apps: ElectronApplication[] = []
+
+async function launch(): Promise<ElectronApplication> {
+  const app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  apps.push(app)
+  return app
+}
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  pkg = await makeFakeChurch(hub, { people: 100, name: 'Tam Dân' })
+  churchId = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id: churchId, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: null }))
+})
+test.afterEach(async () => {
+  for (const a of apps.splice(0)) await a.close().catch(() => {})
+  await rm(root, { recursive: true, force: true })
+})
+
+test('open a church, live people tile, edit with undo, layout kept after restart', async () => {
+  let app = await launch()
+  let win = await app.firstWindow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+
+  await expect(win.locator('.band')).toContainText('Hội Thánh')
+  await expect(win.locator('.cell')).toHaveCount(6)
+  const people = win.locator('.tile[data-module="people"] .big')
+  await expect(people).toHaveText('100')
+
+  await writeFile(join(pkg, 'Vault', 'Người', 'Đỗ Thị Mới.md'), '---\nho_ten: Đỗ Thị Mới\n---\n')
+  await expect(people).toHaveText('101', { timeout: 2000 })
+
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Bỏ ô Tài chính' }).click()
+  await expect(win.locator('.tile')).toHaveCount(3)
+  await win.getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(win.locator('.tile')).toHaveCount(4)
+  // money is 2x1 at the bottom left: 3x1 would cover roster-week, so that size is not offered
+  await expect(win.getByRole('button', { name: 'Cỡ 3×1 cho ô Tài chính' })).toBeDisabled()
+
+  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await expect(win.locator('.tile')).toHaveCount(3)
+  await app.close()
+
+  app = await launch() // reopens the last church straight away
+  win = await app.firstWindow()
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('101')
+  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile[data-module="care-week"]')).toHaveCount(0)
+})
+
+test('create church: a double click makes one church; a raw error shows a plain sentence', async () => {
+  const parent = join(root, 'Mới')
+  await mkdir(parent)
+  const app = await launch()
+  await app.evaluate(({ dialog }, dir) => { dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [dir] })) as any }, parent)
+  const win = await app.firstWindow()
+  await win.getByLabel('Tên Hội Thánh mới').fill('Thử Nghiệm')
+  await win.getByRole('button', { name: 'Tạo Hội Thánh mới' }).dblclick()
+  await expect(win.locator('.band')).toContainText('Hội Thánh Thử Nghiệm')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('0')
+  expect(await readdir(parent)).toEqual(['Hội Thánh Thử Nghiệm'])
+  const list = JSON.parse(await readFile(join(hub, '_app', 'churches.json'), 'utf8'))
+  expect(list.filter((c: any) => c.name === 'Thử Nghiệm')).toHaveLength(1)
+
+  // The main process too: two creates sent at once share one run and make one church.
+  const [a, b] = await win.evaluate(() => Promise.all([window.church.createChurch('Hai'), window.church.createChurch('Hai')]))
+  expect(a).toEqual(b)
+  expect((await readdir(parent)).sort()).toEqual(['Hội Thánh Hai', 'Hội Thánh Thử Nghiệm'])
+
+  // Back to the start screen is not built in this Goal: break the Hub list and restart to see the plain sentence.
+  await app.close()
+  await writeFile(join(hub, '_app', 'churches.json'), '{x')
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: null }))
+  const app2 = await launch()
+  const win2 = await app2.firstWindow()
+  await expect(win2.getByRole('alert')).toContainText('Không đọc được danh sách Hội Thánh trong thư mục Hub')
+  await expect(win2.getByRole('alert')).not.toContainText('JSON')
+})

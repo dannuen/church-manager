@@ -1,0 +1,49 @@
+// Error codes and their plain sentences (PLAN.md, "Error codes and their plain sentences"; Rules check 14).
+// Main turns every error into `cm:<code>|<note>|<note>`; the screens turn that back into a sentence. Raw text never shows.
+import { noteName } from '../core/links'
+
+export type Plain = { text: string; retry: boolean }
+
+const OTHER: Plain = { text: 'Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.', retry: true }
+
+const CHURCH: Record<string, Plain> = {
+  not_a_package: { text: 'Thư mục này không phải là một Hội Thánh. Hãy chọn thư mục "Hội Thánh <tên>" có thư mục "Vault" bên trong.', retry: false },
+  exists: { text: 'Đã có thư mục Hội Thánh với tên này. Hãy đặt tên khác hoặc chọn thư mục khác. Không có gì bị ghi đè.', retry: false },
+  onedrive: { text: 'Không thể tạo Hội Thánh trong OneDrive. Hãy chọn một thư mục ngoài OneDrive, ví dụ trong ổ C: hoặc D:.', retry: false },
+  bad_name: { text: 'Tên Hội Thánh không được trống, không kết thúc bằng dấu chấm và không có các ký tự \\ / : * ? " < > |. Hãy sửa tên rồi thử lại.', retry: false },
+  bad_path: { text: 'Không thể lưu ở chỗ này trong Hội Thánh. Hãy chọn thư mục khác. Không có gì thay đổi.', retry: false },
+  bad_list: { text: 'Không đọc được danh sách Hội Thánh trong thư mục Hub, nên ứng dụng không ghi đè lên nó. Hãy mở tệp _app\\churches.json trong thư mục Hub để sửa, hoặc chọn thư mục Hub khác.', retry: true },
+  note_has_error: { text: 'Ghi chú này đang bị lỗi nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy mở và sửa nó trong Obsidian, rồi thử lại.', retry: true },
+  note_changed: { text: 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.', retry: true },
+  not_found: { text: 'Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false }
+}
+
+const NOTE: Record<string, Plain> = {
+  exists: { text: 'Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.', retry: false },
+  bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^. Hãy sửa tên rồi thử lại.', retry: false }
+}
+
+const WITH_NOTES: Record<string, (n: string | null) => Plain> = {
+  note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
+  // The rename DID happen; only some links are left (never say it failed).
+  links_not_fixed: n => ({ text: `Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: ${n ?? ''}. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.`, retry: true })
+}
+
+const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(WITH_NOTES)])
+
+/** Main process: an Error whose message carries only a known code (and note paths), never raw text. */
+export function encodeError(e: unknown): Error {
+  const code = e instanceof Error && CODES.has(e.message) ? e.message : 'other'
+  const notes: unknown = (e as any)?.notes
+  const list = Array.isArray(notes) ? notes.filter(n => typeof n === 'string' && !n.includes('|')) : []
+  return new Error(['cm:' + code, ...list].join('|'))
+}
+
+/** Screens: the plain sentence for any error. `kind` picks the note wording for codes shared with church actions. */
+export function plainError(e: unknown, kind: 'church' | 'note' = 'church'): Plain {
+  const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  if (!m) return OTHER
+  const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
+  if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
+  return (kind === 'note' && NOTE[code]) || CHURCH[code] || OTHER
+}

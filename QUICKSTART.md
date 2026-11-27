@@ -33,9 +33,13 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 3. Click the fake church in the list.
 - You should see: the church name in the band at the top, a grid of 3 × 2 cells, and the `Người` tile showing `1000`.
 
+The next time you start the app, the last church opens straight away.
+
 To make a new church instead:
-1. On the start screen click `Tạo Hội Thánh mới`, type a name (for example `Thử Nghiệm`) and pick a folder outside OneDrive.
-- You should see: a new folder `Hội Thánh Thử Nghiệm\` with `Vault\` and `Ảnh & Video\`, and the new church opens with `Người` showing `0`.
+1. On the start screen pick a Hub folder first (`Chọn thư mục Hub`).
+2. Type a name in `Tên Hội Thánh mới` (for example `Thử Nghiệm`), click `Tạo Hội Thánh mới`, and pick a folder outside OneDrive.
+- You should see: a new folder `Hội Thánh Thử Nghiệm\` with `Vault\` and `Ảnh & Video\`, and the new church opens with `Người` showing `0`. A double click still makes only one church.
+- If something goes wrong (a folder in OneDrive, a name that is already there, a broken Hub list), a plain sentence in a yellow box says what to do; some offer `Thử lại`.
 
 ### US2: Arrange the dashboard
 1. Open a church and click `Sửa bố cục`.
