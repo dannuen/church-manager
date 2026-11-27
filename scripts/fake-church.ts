@@ -1,6 +1,6 @@
 // Makes a fake church package for tests and demos. Never point it at real church folders.
-import { mkdir, writeFile, readFile, stat } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { mkdir, writeFile, readFile, stat, realpath } from 'node:fs/promises'
+import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { serializeNote } from '../src/core/note'
 import { DEFAULT_LAYOUT } from '../src/core/layout'
@@ -19,15 +19,28 @@ function mulberry32(seed: number) {
   }
 }
 
-export function refuseOneDrive(path: string): void {
-  if (/onedrive/i.test(resolve(path))) throw new Error('onedrive')
+export const MAX_PEOPLE = 5000
+
+// Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
+export async function refuseOneDrive(path: string): Promise<void> {
+  let p = resolve(path), rest = ''
+  for (;;) {
+    try { p = join(await realpath(p), rest); break } catch {
+      const up = dirname(p)
+      if (up === p) break
+      rest = join(basename(p), rest); p = up
+    }
+  }
+  if (/onedrive/i.test(resolve(path)) || /onedrive/i.test(p)) throw new Error('onedrive')
 }
 
 export async function makeFakeChurch(dir: string, opts: { people?: number; name?: string } = {}): Promise<string> {
-  refuseOneDrive(dir)
   const name = opts.name ?? 'Ân Điển'
   const people = opts.people ?? 1000
+  if (!name || /[\\/:]|\.\./.test(name)) throw new Error('bad_name') // the package must stay directly inside dir
+  if (people > MAX_PEOPLE) throw new Error('too_many')
   const pkg = join(resolve(dir), `Hội Thánh ${name}`)
+  await refuseOneDrive(pkg)
   if (await stat(pkg).then(() => true, () => false)) throw new Error('exists') // never write over a folder that is already there
   const vault = join(pkg, 'Vault')
   for (const f of FOLDERS) await mkdir(join(vault, f), { recursive: true })
@@ -76,6 +89,7 @@ if (/fake-church\.ts$/.test(process.argv[1] ?? '')) void (async () => {
     const msg: Record<string, string> = {
       usage: 'Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]',
       onedrive: 'Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\\cm-fake".',
+      too_many: `Số người tối đa là ${MAX_PEOPLE}. Hãy chọn một số nhỏ hơn.`,
       exists: 'Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.'
     }
     console.error(msg[e.message] ?? `Không tạo được: ${e.message}`)
