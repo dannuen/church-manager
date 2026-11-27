@@ -3,6 +3,7 @@ import { test, expect, _electron, type ElectronApplication } from '@playwright/t
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { makeFakeChurch } from '../../scripts/fake-church'
 
 const MAIN = resolve('out/main/index.js')
@@ -89,4 +90,21 @@ test('create church: a double click makes one church; a raw error shows a plain 
   const win2 = await app2.firstWindow()
   await expect(win2.getByRole('alert')).toContainText('Không đọc được danh sách Hội Thánh trong thư mục Hub')
   await expect(win2.getByRole('alert')).not.toContainText('JSON')
+})
+
+test('the window stays on the app page and opens no other window (T-46)', async () => {
+  const other = join(root, 'other.html')
+  await writeFile(other, '<!doctype html><title>other</title><body>other page</body>')
+  const app = await launch()
+  const win = await app.firstWindow()
+  await expect(win.getByRole('button', { name: 'Tam Dân' })).toBeVisible()
+  await win.evaluate(u => { location.href = u }, pathToFileURL(other).href)
+  await win.waitForTimeout(1000)
+  expect(win.url()).toMatch(/\/renderer\/index\.html$/)
+  // Read the page directly: Playwright's title() and locators lose track after a stopped navigation.
+  expect(await win.evaluate(() => [document.title, document.body.innerText.includes('Tam Dân')])).toEqual(['Church Manager', true])
+  // A closed local port stands in for an outside address, so the test sends nothing out.
+  expect(await win.evaluate(() => window.open('http://127.0.0.1:9/') === null)).toBe(true)
+  await win.waitForTimeout(500)
+  expect(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(1)
 })

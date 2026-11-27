@@ -1,7 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain } from 'electron'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { isLocalUrl } from './local-url'
+import { isLocalUrl, isAppPage } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, type ChurchPackage } from './package'
 import { VaultStore } from './vault'
@@ -111,8 +112,13 @@ function createWindow(): void {
   })
   win.on('closed', () => { win = null })
   const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devUrl && isLocalUrl(devUrl)) win.loadURL(devUrl)
-  else win.loadFile(join(__dirname, '../renderer/index.html'))
+  const file = join(__dirname, '../renderer/index.html')
+  const start = !app.isPackaged && devUrl && isLocalUrl(devUrl) ? devUrl : pathToFileURL(file).href
+  // Any other page would get window.church (T-44 finding 1): stay on the app page, open no extra windows.
+  win.webContents.on('will-navigate', e => { if (!isAppPage(e.url, start)) e.preventDefault() })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  if (start === devUrl) win.loadURL(devUrl)
+  else win.loadFile(file)
 }
 
 app.whenReady().then(async () => {
