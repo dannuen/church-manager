@@ -1,0 +1,3 @@
+electron PIDs: 22416 25776 10184 23056 
+netstat -ano lines owned by those PIDs (TCP+UDP, all states):
+(end)

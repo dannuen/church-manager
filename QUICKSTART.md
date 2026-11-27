@@ -6,7 +6,7 @@ You need Node 26 on the PC. Open PowerShell in `F:\Church Manager App\`.
 
 ## Start the app
 
-1. The first time only: `npm install`
+1. The first time only: `npm install` (it also downloads the Electron window program, about 100 MB)
 2. `npm start`
 3. A window titled Church Manager opens. There is no web address: it is a desktop window.
 
