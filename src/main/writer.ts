@@ -105,7 +105,10 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   // A note we could not read may link here: read it again, and refuse while another program still holds it.
   for (const f of store.list('')) if (f.note?.error === 'unreadable') await store.reread(f.rel)
   if (store.list('').some(f => f.note?.error === 'unreadable')) throw new Error('note_locked')
-  const todo = store.backlinks(oldName).filter(rel => { const n = store.get(rel)!.note!; return !n.error && swap(n.raw) !== n.raw }) // broken notes are read-only
+  const links = store.backlinks(oldName).filter(rel => { const n = store.get(rel)!.note!; return swap(n.raw) !== n.raw })
+  const todo = links.filter(rel => !store.get(rel)!.note!.error)
+  // Broken notes (bad YAML, not UTF-8) are read-only: left unwritten, but named below so no dead link goes unsaid.
+  const broken = links.filter(rel => store.get(rel)!.note!.error).map(rel => rel === oldRel ? newRel : rel)
   // Check every note to fix, and the log, BEFORE moving: a refusal then leaves no dead links, and a retry works.
   const stale: string[] = [], locked: string[] = []
   for (const rel of todo) {
@@ -128,7 +131,7 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   if (!resume) {
     await mkdir(dirname(to), { recursive: true })
     mapOf(ourWrites, store).set(newRel, null) // a refresh during the move must not log it as an outside edit
-    await rename(from, to)
+    await rename(from, to).catch(e => { mapOf(ourWrites, store).delete(newRel); throw e }) // a failed move must not hide later outside edits
     store.drop(oldRel)
     await store.reread(newRel) // read again, so a not-UTF-8 note stays marked read-only
     mark(store, newRel)
@@ -150,12 +153,13 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
       if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
     } catch { unfixed.push(rel) }
   }
-  if (unfixed.length) {
-    mapOf(unfinished, store).set(oldRel, newRel)
-    await log(store, [`${text}: chưa sửa được liên kết trong ${unfixed.map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
-    throw Object.assign(new Error('links_not_fixed'), { notes: unfixed })
+  // Only unwritable notes can be finished by the same rename again; broken ones need the pastor to repair them.
+  if (unfixed.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
+  const left = [...unfixed, ...broken]
+  if (left.length) {
+    await log(store, [`${text}: chưa sửa được liên kết trong ${left.map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
+    throw Object.assign(new Error('links_not_fixed'), { notes: left })
   }
-  mapOf(unfinished, store).delete(oldRel)
   return changed
 }
 
