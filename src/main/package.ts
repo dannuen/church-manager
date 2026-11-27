@@ -1,0 +1,32 @@
+import { readFile, mkdir, stat } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { writeJson } from './settings'
+
+export type ChurchInfo = { id: string; name: string; media: string /* relative to Vault/, default "../Ảnh & Video" */ }
+export type ChurchPackage = { dir: string; vaultDir: string; mediaDir: string; info: ChurchInfo }
+
+// The vault folders (same list as scripts/fake-church.ts).
+const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
+const MEDIA = '../Ảnh & Video'
+
+export async function openPackage(dir: string): Promise<ChurchPackage> {
+  dir = resolve(dir)
+  const vaultDir = join(dir, 'Vault')
+  let info: any
+  try { info = JSON.parse(await readFile(join(vaultDir, '_app', 'church.json'), 'utf8')) } catch { throw new Error('not_a_package') }
+  if (typeof info?.id !== 'string' || !info.id || typeof info.name !== 'string' || !info.name) throw new Error('not_a_package')
+  const media = typeof info.media === 'string' && info.media ? info.media : MEDIA
+  return { dir, vaultDir, mediaDir: resolve(vaultDir, media), info: { id: info.id, name: info.name, media } }
+}
+
+export async function createPackage(parentDir: string, name: string): Promise<string> {
+  const dir = join(resolve(parentDir), `Hội Thánh ${name.normalize('NFC')}`)
+  if (/onedrive/i.test(dir)) throw new Error('onedrive')
+  if (await stat(dir).then(() => true, () => false)) throw new Error('exists')
+  const vault = join(dir, 'Vault')
+  for (const f of FOLDERS) await mkdir(join(vault, f), { recursive: true })
+  await mkdir(join(dir, 'Ảnh & Video'), { recursive: true })
+  await writeJson(join(vault, '_app', 'church.json'), { id: randomUUID(), name: name.normalize('NFC'), media: MEDIA })
+  return dir
+}

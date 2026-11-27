@@ -1,0 +1,58 @@
+import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import type { Layout } from '../core/layout'
+
+export type Settings = { hubDir: string | null; lastChurch: string | null }
+export type HubChurch = { id: string; name: string; dir: string; archived: boolean }
+
+// Write to a temp file, then rename over the old one, so a crash never leaves half a file.
+export async function writeJson(file: string, value: unknown): Promise<void> {
+  await mkdir(dirname(file), { recursive: true })
+  const tmp = `${file}.${randomUUID()}.tmp`
+  await writeFile(tmp, JSON.stringify(value, null, 2) + '\n', 'utf8')
+  try { await rename(tmp, file) } catch (e) { await unlink(tmp).catch(() => {}); throw e }
+}
+
+async function readJson(file: string): Promise<unknown> {
+  try { return JSON.parse(await readFile(file, 'utf8')) } catch (e: any) { if (e.code === 'ENOENT') return undefined; throw e }
+}
+
+const strOrNull = (v: unknown) => (typeof v === 'string' ? v : null)
+
+// The settings file is the app's own; a missing or broken one starts again from the defaults.
+export async function loadSettings(file: string): Promise<Settings> {
+  const s: any = await readJson(file).catch(() => undefined)
+  return { hubDir: strOrNull(s?.hubDir), lastChurch: strOrNull(s?.lastChurch) }
+}
+
+export const saveSettings = (file: string, s: Settings): Promise<void> => writeJson(file, s)
+
+const listFile = (hub: string) => join(hub, '_app', 'churches.json')
+
+export async function hubChurches(hubDir: string): Promise<HubChurch[]> {
+  const list = await readJson(listFile(hubDir))
+  return Array.isArray(list) ? list : []
+}
+
+// Adds the church, or replaces the entry with the same id. Also makes the empty private/ folder.
+export async function hubAddChurch(hubDir: string, entry: HubChurch): Promise<void> {
+  await mkdir(join(hubDir, 'private'), { recursive: true })
+  const list = (await hubChurches(hubDir)).filter(c => c.id !== entry.id)
+  await writeJson(listFile(hubDir), [...list, entry])
+}
+
+// The id comes from church.json, which can be edited outside the app: keep it from naming another path.
+function layoutFile(hubDir: string, id: string): string {
+  if (!/^[\w-]+$/.test(id)) throw new Error('bad_path')
+  return join(hubDir, '_app', 'layouts', `${id}.json`)
+}
+
+export async function hubLayout(hubDir: string, id: string): Promise<Layout | null> {
+  const l: any = await readJson(layoutFile(hubDir, id))
+  return Array.isArray(l?.tiles) ? l : null
+}
+
+export async function hubSaveLayout(hubDir: string, id: string, layout: Layout): Promise<void> {
+  await writeJson(layoutFile(hubDir, id), layout)
+}
