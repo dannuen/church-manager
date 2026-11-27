@@ -108,3 +108,18 @@ test('markOutsideEdits logs only files the app did not just write', async () => 
   await markOutsideEdits(store, ['Người/Lê Thị B.md'], new Date(2026, 10, 27, 14, 5, 10))
   expect(await read('_log/2026-11.md')).toMatch(/Sửa ngoài ứng dụng: \[\[Lê Thị B\]\]/)
 })
+
+// T-08 (from T-25): a refused write or rename re-reads the outside edit into the store, so a later
+// refresh does not list it. The outside edit must still get its log line.
+test('a refused writeNote still logs the outside edit once, and refresh does not repeat it', async () => {
+  await writeFile(join(dir, 'Người', 'Lê Thị B.md'), '---\nho_ten: Lê Thị B\nghi_chu: mới\n---\n')
+  await expect(writeNote(store, 'Người/Lê Thị B.md', { ho_ten: 'Y' }, '', 'Sửa', now)).rejects.toThrow('note_changed')
+  expect(await read('_log/2026-11.md')).toBe('- 2026-11-27 14:05 · Sửa ngoài ứng dụng: [[Lê Thị B]]\n')
+  expect((await store.refresh()).changed).toEqual([])
+})
+
+test('a refused renameNote still logs the outside edit', async () => {
+  await writeFile(join(dir, 'Gia đình', 'Nhà B.md'), '---\nvo: "[[Lê Thị B]]"\n---\nSửa trong Obsidian.\n')
+  await expect(renameNote(store, 'Người/Lê Thị B.md', 'Người/Lê Thị Bình.md', now)).rejects.toThrow('note_changed')
+  expect(await read('_log/2026-11.md')).toBe('- 2026-11-27 14:05 · Sửa ngoài ứng dụng: [[Nhà B]]\n')
+})

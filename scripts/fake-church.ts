@@ -1,0 +1,84 @@
+// Makes a fake church package for tests and demos. Never point it at real church folders.
+import { mkdir, writeFile, readFile, stat } from 'node:fs/promises'
+import { join, resolve } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { serializeNote } from '../src/core/note'
+import { DEFAULT_LAYOUT } from '../src/core/layout'
+
+const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
+const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
+const LOT = { nam: ['Văn', 'Hữu', 'Đức', 'Minh', 'Quốc'], nữ: ['Thị', 'Ngọc', 'Thanh', 'Kim', 'Mỹ'] }
+const TEN = { nam: ['An', 'Bình', 'Cường', 'Dũng', 'Hải', 'Hùng', 'Khoa', 'Long', 'Nam', 'Phúc', 'Quang', 'Sơn', 'Tâm', 'Thắng', 'Vinh'], nữ: ['Anh', 'Bích', 'Chi', 'Dung', 'Hà', 'Hạnh', 'Hương', 'Lan', 'Linh', 'Mai', 'Nga', 'Oanh', 'Phượng', 'Thảo', 'Yến'] }
+
+function mulberry32(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function refuseOneDrive(path: string): void {
+  if (/onedrive/i.test(resolve(path))) throw new Error('onedrive')
+}
+
+export async function makeFakeChurch(dir: string, opts: { people?: number; name?: string } = {}): Promise<string> {
+  refuseOneDrive(dir)
+  const name = opts.name ?? 'Ân Điển'
+  const people = opts.people ?? 1000
+  const pkg = join(resolve(dir), `Hội Thánh ${name}`)
+  if (await stat(pkg).then(() => true, () => false)) throw new Error('exists') // never write over a folder that is already there
+  const vault = join(pkg, 'Vault')
+  for (const f of FOLDERS) await mkdir(join(vault, f), { recursive: true })
+  await mkdir(join(pkg, 'Ảnh & Video'), { recursive: true })
+  await writeFile(join(vault, '_app', 'church.json'), JSON.stringify({ id: randomUUID(), name, media: '../Ảnh & Video' }, null, 2) + '\n')
+  await writeFile(join(vault, '_app', 'layout.json'), JSON.stringify(DEFAULT_LAYOUT, null, 2) + '\n')
+
+  const rnd = mulberry32(20261127)
+  const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]
+  const used = new Set<string>()
+  const files: [string, string][] = []
+  while (files.length < people) {
+    const gioi_tinh = rnd() < 0.5 ? 'nam' : 'nữ'
+    const ho_ten = `${pick(HO)} ${pick(LOT[gioi_tinh])} ${pick(TEN[gioi_tinh])}`
+    const y = 1935 + Math.floor(rnd() * 88), m = 1 + Math.floor(rnd() * 12), d = 1 + Math.floor(rnd() * 28)
+    const k = rnd()
+    const ngay_sinh = k < 0.6 ? `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : k < 0.85 ? String(y) : '?'
+    // A duplicate name gets " (YYYY)"; with no known year (or that taken too), draw another person.
+    const file = !used.has(ho_ten) ? ho_ten : ngay_sinh !== '?' && !used.has(`${ho_ten} (${y})`) ? `${ho_ten} (${y})` : null
+    if (!file) continue
+    used.add(file)
+    files.push([`${file}.md`, serializeNote(null, { ho_ten, gioi_tinh, ngay_sinh }, '')])
+  }
+  for (const [f, text] of files) await writeFile(join(vault, 'Người', f), text, 'utf8')
+  return pkg
+}
+
+// CLI: npx tsx scripts/fake-church.ts <folder> [--people N]
+// <folder> also becomes a Hub: the church is listed in <folder>/_app/churches.json and <folder>/private/ is made.
+if (/fake-church\.ts$/.test(process.argv[1] ?? '')) void (async () => {
+  const args = process.argv.slice(2)
+  const i = args.indexOf('--people')
+  const people = i >= 0 ? Number(args[i + 1]) : undefined
+  const folder = args.find((a, j) => !a.startsWith('--') && (i < 0 || j !== i + 1))
+  try {
+    if (!folder || (people !== undefined && !(Number.isInteger(people) && people >= 0))) throw new Error('usage')
+    const pkg = await makeFakeChurch(folder, { people })
+    const church = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8'))
+    const list = join(resolve(folder), '_app', 'churches.json')
+    await mkdir(join(resolve(folder), '_app'), { recursive: true })
+    await mkdir(join(resolve(folder), 'private'), { recursive: true })
+    const old = JSON.parse(await readFile(list, 'utf8').catch(() => '[]'))
+    await writeFile(list, JSON.stringify([...old, { id: church.id, name: church.name, dir: pkg, archived: false }], null, 2) + '\n')
+    console.log(`Đã tạo Hội Thánh giả: ${pkg}`)
+  } catch (e: any) {
+    const msg: Record<string, string> = {
+      usage: 'Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]',
+      onedrive: 'Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\\cm-fake".',
+      exists: 'Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.'
+    }
+    console.error(msg[e.message] ?? `Không tạo được: ${e.message}`)
+    process.exitCode = 1
+  }
+})()

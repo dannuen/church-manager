@@ -44,6 +44,7 @@ export async function writeNote(store: VaultStore, rel: string, data: Record<str
   if (raw !== (store.get(rel)?.note?.raw ?? null)) {
     // Changed outside the app since we read it: never write over that edit.
     await store.reread(rel)
+    await markOutsideEdits(store, [rel], now) // refresh will not see this edit any more, so log it now
     throw new Error('note_changed')
   }
   const out = serializeNote(old, data, body)
@@ -91,13 +92,16 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
   const todo = store.backlinks(oldName).filter(rel => { const n = store.get(rel)!.note!; return !n.error && swap(n.raw) !== n.raw }) // broken notes are read-only
   // Check every note to fix BEFORE moving: a refusal then leaves no dead links, and a retry works.
-  let stale = false
+  const stale: string[] = []
   for (const rel of todo) {
     if (rel === oldRel) continue
     const raw = await readDisk(store.abs(rel)).catch(() => undefined)
-    if (raw !== store.get(rel)!.note!.raw) { stale = true; await store.reread(rel) }
+    if (raw !== store.get(rel)!.note!.raw) { stale.push(rel); await store.reread(rel) }
   }
-  if (stale) throw new Error('note_changed')
+  if (stale.length) {
+    await markOutsideEdits(store, stale, now) // refresh will not see these edits any more, so log them now
+    throw new Error('note_changed')
+  }
   await mkdir(dirname(to), { recursive: true })
   await rename(from, to)
   const raw = await readFile(to, 'utf8')
