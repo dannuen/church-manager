@@ -1,0 +1,32 @@
+import { nfc, noteName, extractLinks, renameLinks } from '../../src/core/links'
+
+const nfd = 'Nguyễn Văn An'.normalize('NFD')
+
+test('nfc normalizes NFD text', () => {
+  expect(nfc(nfd)).toBe('Nguyễn Văn An')
+  expect(nfc(nfd)).not.toBe(nfd)
+})
+
+test('noteName drops folders and .md, in NFC', () => {
+  expect(noteName(`Người/${nfd}.md`)).toBe('Nguyễn Văn An')
+  expect(noteName('Gia đình\\Nhà An.md')).toBe('Nhà An')
+  expect(noteName('Nhà An.md')).toBe('Nhà An')
+})
+
+test('extractLinks gives the name part of every link form', () => {
+  expect(extractLinks(`cha: "[[${nfd}]]" và [[Lê Thị B|chị B]] [[Gia đình/Nhà An#Ghi chú]]`))
+    .toEqual(['Nguyễn Văn An', 'Lê Thị B', 'Nhà An'])
+  expect(extractLinks('no links here')).toEqual([])
+})
+
+test('renameLinks replaces the target and keeps aliases, headings and folders', () => {
+  expect(renameLinks('[[Lê Thị B|chị B]] [[Lê Thị B]]', 'Lê Thị B', 'Lê Thị Bình'))
+    .toBe('[[Lê Thị Bình|chị B]] [[Lê Thị Bình]]')
+  expect(renameLinks('[[Người/Lê Thị B#Ghi chú|chị B]]', 'Lê Thị B', 'Lê Thị Bình'))
+    .toBe('[[Người/Lê Thị Bình#Ghi chú|chị B]]')
+})
+
+test('renameLinks matches in NFC and leaves other links alone', () => {
+  expect(renameLinks(`[[${nfd}]] [[Lê Thị B]] [[Nguyễn Văn Anh]]`, 'Nguyễn Văn An', 'Nguyễn Văn Ân'))
+    .toBe('[[Nguyễn Văn Ân]] [[Lê Thị B]] [[Nguyễn Văn Anh]]')
+})
