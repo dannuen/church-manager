@@ -1,12 +1,20 @@
-import { readdir, readFile, stat } from 'node:fs/promises'
-import { join, resolve, relative, isAbsolute } from 'node:path'
+import { readdir, readFile, stat, realpath } from 'node:fs/promises'
+import { join, resolve, relative, isAbsolute, dirname, sep } from 'node:path'
 import { parseNote, type Note } from '../core/note'
 import { nfc, noteName, extractLinks } from '../core/links'
 
 export type VaultFile = { rel: string /* posix, NFC */; mtimeMs: number; size: number; note: Note | null /* null for non-.md */ }
 
-const SKIP = new Set(['.obsidian', '.git', '.trash'])
+export const SKIP = new Set(['.obsidian', '.git', '.trash'])
 const isMd = (rel: string) => /\.md$/i.test(rel)
+
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+
+/** Read a file as UTF-8. Bytes that are not UTF-8 throw code `not_utf8` (with the lossy `text` for showing), so nothing writes the damage back. */
+export async function readText(absPath: string): Promise<string> {
+  const buf = await readFile(absPath)
+  try { return utf8.decode(buf) } catch { throw Object.assign(new Error('not_utf8'), { code: 'not_utf8', text: buf.toString('utf8') }) }
+}
 
 // Run fn over items with at most `limit` running at once.
 async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
@@ -24,7 +32,7 @@ export class VaultStore {
 
   /** Kept as a method so tests can count reads. */
   read(absPath: string): Promise<string> {
-    return readFile(absPath, 'utf8')
+    return readText(absPath)
   }
 
   /** Absolute path for a vault rel path; refuses anything outside the vault. */
@@ -32,8 +40,24 @@ export class VaultStore {
     const key = nfc(rel)
     const p = resolve(this.vaultDir, this.disk.get(key) ?? key)
     const r = relative(this.vaultDir, p)
-    if (rel.includes('\\') || !r || r.startsWith('..') || isAbsolute(r)) throw new Error('bad_path')
+    if (rel.includes('\\') || rel.split('/').some(s => s === '.' || s === '..') || !r || r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new Error('bad_path')
     return p
+  }
+
+  /** Like abs, and also refuses a path that a junction or symlink inside the vault sends outside it. */
+  async realAbs(rel: string): Promise<string> {
+    const p = this.abs(rel)
+    const root = await realpath(this.vaultDir)
+    for (let dir = dirname(p); ; dir = dirname(dir)) {
+      let real: string
+      try { real = await realpath(dir) } catch (e: any) {
+        if (e.code === 'ENOENT' && dirname(dir) !== dir) continue // not made yet: check the folder above
+        throw e
+      }
+      const r = relative(root, real)
+      if (r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new Error('bad_path')
+      return p
+    }
   }
 
   async load(): Promise<void> {
@@ -48,24 +72,44 @@ export class VaultStore {
     const seen = new Set<string>()
     await pool(found, 32, async diskRel => {
       const rel = nfc(diskRel)
-      let s, note: Note | null = null
-      try {
-        s = await stat(join(this.vaultDir, diskRel))
-        const old = this.files.get(rel)
-        seen.add(rel)
-        this.disk.set(rel, diskRel)
-        if (old && old.mtimeMs === s.mtimeMs && old.size === s.size) return
-        if (isMd(rel)) note = parseNote(await this.read(join(this.vaultDir, diskRel)))
-        ;(old ? changed : added).push(rel)
-      } catch (e: any) {
-        if (e.code === 'ENOENT') { seen.delete(rel); return } // deleted while we walked (e.g. a git pull)
-        throw e
-      }
-      this.files.set(rel, { rel, mtimeMs: s.mtimeMs, size: s.size, note })
+      const old = this.files.get(rel)
+      const f = await this.readOne(diskRel, old)
+      if (!f) return // deleted while we walked (e.g. a git pull)
+      seen.add(rel)
+      this.disk.set(rel, diskRel)
+      if (f === old) return
+      ;(old ? changed : added).push(rel)
+      this.files.set(rel, f)
     })
     const removed = [...this.files.keys()].filter(rel => !seen.has(rel))
     for (const rel of removed) this.drop(rel)
     return { added: added.sort(), changed: changed.sort(), removed: removed.sort() }
+  }
+
+  /** Read one file again now (after an outside edit was seen), without a full refresh. */
+  async reread(rel: string): Promise<void> {
+    const key = nfc(rel)
+    const f = await this.readOne(this.disk.get(key) ?? key)
+    if (f) this.files.set(key, f); else this.drop(key)
+  }
+
+  /** null: the file is gone. `old` comes back as is when the file did not change. */
+  private async readOne(diskRel: string, old?: VaultFile): Promise<VaultFile | null> {
+    const rel = nfc(diskRel), abs = join(this.vaultDir, diskRel)
+    // A file we cannot read now (held by another program) is kept read-only and read again on the next refresh (mtime -1).
+    const unreadable: VaultFile = old?.mtimeMs === -1 ? old : { rel, mtimeMs: -1, size: -1, note: isMd(rel) ? { data: {}, body: '', raw: '', eol: '\n', error: 'unreadable' } : null }
+    let s
+    try { s = await stat(abs) } catch (e: any) { return e.code === 'ENOENT' ? null : unreadable }
+    if (old && old.mtimeMs === s.mtimeMs && old.size === s.size) return old
+    let note: Note | null = null
+    if (isMd(rel)) {
+      try { note = parseNote(await this.read(abs)) } catch (e: any) {
+        if (e.code === 'ENOENT') return null
+        if (e.code !== 'not_utf8') return unreadable
+        note = { ...parseNote(e.text), error: 'not_utf8' } // shown, never written
+      }
+    }
+    return { rel, mtimeMs: s.mtimeMs, size: s.size, note }
   }
 
   private async walk(dirRel: string): Promise<string[]> {

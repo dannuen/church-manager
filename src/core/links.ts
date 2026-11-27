@@ -15,10 +15,12 @@ export function extractLinks(text: string): string[] {
   return [...nfc(text).matchAll(LINK)].map((m) => baseName(m[1]))
 }
 
-export function renameLinks(text: string, oldName: string, newName: string): string {
+/** `paths` (vault paths without `.md`): a link with a folder changes only when it is exactly `paths.from`. */
+export function renameLinks(text: string, oldName: string, newName: string, paths?: { from: string; to: string }): string {
   const from = nfc(oldName)
   return nfc(text).replace(LINK, (whole, target: string, heading = '', alias = '') => {
     if (baseName(target) !== from) return whole
+    if (paths && target.includes('/')) return target === nfc(paths.from) ? `[[${nfc(paths.to)}${heading}${alias}]]` : whole
     return `[[${target.slice(0, target.length - from.length)}${nfc(newName)}${heading}${alias}]]`
   })
 }

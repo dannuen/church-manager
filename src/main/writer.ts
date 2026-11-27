@@ -1,8 +1,9 @@
 import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, basename, join } from 'node:path'
+import { randomUUID } from 'node:crypto'
 import { parseNote, serializeNote, type Note } from '../core/note'
 import { nfc, noteName, renameLinks } from '../core/links'
-import type { VaultStore } from './vault'
+import { readText, SKIP, type VaultStore } from './vault'
 
 // When the app last wrote each file (ms), so markOutsideEdits can tell our writes from outside ones.
 const ourWrites = new WeakMap<VaultStore, Map<string, number>>()
@@ -16,32 +17,42 @@ async function log(store: VaultStore, lines: string[], now: Date): Promise<void>
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
   const abs = store.abs(rel)
   await mkdir(dirname(abs), { recursive: true })
-  await appendFile(abs, lines.map(t => `- ${stamp} · ${t.replace(/\s*[\r\n]+\s*/g, ' ')}\n`).join(''), 'utf8')
-  await store.put(rel, await readFile(abs, 'utf8'))
+  const old = await readFile(abs, 'utf8').catch((e: any) => { if (e.code === 'ENOENT') return ''; throw e })
+  const eol = old.includes('\r\n') ? '\r\n' : '\n' // keep the log file's own line ending
+  const add = lines.map(t => `- ${stamp} · ${t.replace(/\s*[\r\n]+\s*/g, ' ')}${eol}`).join('')
+  await appendFile(abs, add, 'utf8')
+  await store.put(rel, old + add)
 }
 
 async function readDisk(abs: string): Promise<string | null> {
-  try { return await readFile(abs, 'utf8') } catch (e: any) { if (e.code === 'ENOENT') return null; throw e }
+  try { return await readText(abs) } catch (e: any) { if (e.code === 'ENOENT') return null; throw e }
 }
 
 export async function writeNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<'written' | 'unchanged'> {
   rel = nfc(rel)
-  const abs = store.abs(rel)
+  checkName(rel)
+  const abs = await store.realAbs(rel)
   // Read the file again: the cache may be stale, and its note may have been edited in place (T-14 finding 4).
-  const raw = await readDisk(abs)
+  let raw: string | null
+  try { raw = await readDisk(abs) } catch (e: any) {
+    if (e.code !== 'not_utf8') throw e
+    await store.reread(rel) // not UTF-8: writing it back would destroy letters, so it stays read-only
+    throw new Error('note_has_error')
+  }
   const old: Note | null = raw === null ? null : parseNote(raw)
   if (old?.error || store.get(rel)?.note?.error) throw new Error('note_has_error')
   if (raw !== (store.get(rel)?.note?.raw ?? null)) {
     // Changed outside the app since we read it: never write over that edit.
-    if (raw === null) store.drop(rel); else await store.put(rel, raw)
+    await store.reread(rel)
     throw new Error('note_changed')
   }
   const out = serializeNote(old, data, body)
   if (out === raw) return 'unchanged'
   await mkdir(dirname(abs), { recursive: true })
-  const tmp = abs + '.tmp'
+  // A unique hidden temp name, so a user's own file is never overwritten or removed.
+  const tmp = join(dirname(abs), `.${basename(abs)}.${randomUUID()}.tmp`)
   try {
-    await writeFile(tmp, out, 'utf8')
+    await writeFile(tmp, out, { encoding: 'utf8', flag: 'wx' })
     await rename(tmp, abs)
   } catch (e) {
     await unlink(tmp).catch(() => {})
@@ -61,6 +72,8 @@ function mark(store: VaultStore, rel: string, now: Date) {
 /** A name must work inside `[[...]]` and as a Windows file name. */
 function checkName(rel: string): string {
   const name = noteName(rel)
+  const parts = rel.split('/')
+  if (parts[0] === '_app' || parts.slice(0, -1).some(s => SKIP.has(s))) throw new Error('bad_path')
   if (!/\.md$/i.test(rel) || rel.includes('\\') || !name.trim() || /[\[\]#|^]/.test(name)) throw new Error('bad_name')
   return name
 }
@@ -69,11 +82,22 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   oldRel = nfc(oldRel); newRel = nfc(newRel)
   const newName = checkName(newRel)
   const oldName = noteName(oldRel)
-  const from = store.abs(oldRel), to = store.abs(newRel)
+  const from = await store.realAbs(oldRel), to = await store.realAbs(newRel)
   if (!store.get(oldRel)) throw new Error('not_found')
   const caseOnly = oldRel.toLowerCase() === newRel.toLowerCase()
   if (oldRel === newRel) return []
   if (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false))) throw new Error('exists')
+  // Only links that point to this note change: a path link to another note with the same name stays.
+  const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
+  const todo = store.backlinks(oldName).filter(rel => { const n = store.get(rel)!.note!; return !n.error && swap(n.raw) !== n.raw }) // broken notes are read-only
+  // Check every note to fix BEFORE moving: a refusal then leaves no dead links, and a retry works.
+  let stale = false
+  for (const rel of todo) {
+    if (rel === oldRel) continue
+    const raw = await readDisk(store.abs(rel)).catch(() => undefined)
+    if (raw !== store.get(rel)!.note!.raw) { stale = true; await store.reread(rel) }
+  }
+  if (stale) throw new Error('note_changed')
   await mkdir(dirname(to), { recursive: true })
   await rename(from, to)
   const raw = await readFile(to, 'utf8')
@@ -84,16 +108,16 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   await log(store, [text], now)
 
   const changed: string[] = []
-  for (const rel of store.backlinks(oldName)) {
+  for (const before of todo) {
+    const rel = before === oldRel ? newRel : before // the note may link to itself
     const note = store.get(rel)!.note!
-    if (note.error) continue // broken notes are read-only
     const fix = (v: unknown): unknown =>
-      typeof v === 'string' ? renameLinks(v, oldName, newName)
+      typeof v === 'string' ? swap(v)
         : Array.isArray(v) ? v.map(fix)
           : v && typeof v === 'object' && !(v instanceof Date) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]))
             : v
     const data = fix(note.data) as Record<string, unknown>
-    if (await writeNote(store, rel, data, renameLinks(note.body, oldName, newName), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
+    if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
   }
   return changed
 }

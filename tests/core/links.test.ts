@@ -30,3 +30,8 @@ test('renameLinks matches in NFC and leaves other links alone', () => {
   expect(renameLinks(`[[${nfd}]] [[Lê Thị B]] [[Nguyễn Văn Anh]]`, 'Nguyễn Văn An', 'Nguyễn Văn Ân'))
     .toBe('[[Nguyễn Văn Ân]] [[Lê Thị B]] [[Nguyễn Văn Anh]]')
 })
+
+test('renameLinks with paths changes only path links to that exact note', () => {
+  expect(renameLinks('[[Người/Lê Thị B]] [[Gia đình/Lê Thị B]] [[Lê Thị B#x]]', 'Lê Thị B', 'Lê Thị Bình', { from: 'Người/Lê Thị B', to: 'Người/Lê Thị Bình' }))
+    .toBe('[[Người/Lê Thị Bình]] [[Gia đình/Lê Thị B]] [[Lê Thị Bình#x]]')
+})
