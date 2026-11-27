@@ -141,7 +141,7 @@ export class VaultStore {
 
   list(folder: string): VaultFile[] {
     const prefix = nfc(folder).replace(/\/+$/, '') + '/'
-    return [...this.files.values()].filter(f => f.rel.startsWith(prefix))
+    return [...this.files.values()].filter(f => prefix === '/' || f.rel.startsWith(prefix)) // '' = the whole vault
   }
 
   byName(name: string): VaultFile[] {

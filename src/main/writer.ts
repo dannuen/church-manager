@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat } from 'node:fs/promises'
+import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat, open } from 'node:fs/promises'
 import { dirname, basename, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parseNote, serializeNote, type Note } from '../core/note'
@@ -11,9 +11,11 @@ const OWN_WINDOW_MS = 5000
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+const logRel = (now: Date) => `_log/${now.getFullYear()}-${pad(now.getMonth() + 1)}.md`
+
 async function log(store: VaultStore, lines: string[], now: Date): Promise<void> {
   if (!lines.length) return
-  const rel = `_log/${now.getFullYear()}-${pad(now.getMonth() + 1)}.md`
+  const rel = logRel(now)
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
   const abs = store.abs(rel)
   await mkdir(dirname(abs), { recursive: true })
@@ -74,7 +76,8 @@ function mark(store: VaultStore, rel: string, now: Date) {
 function checkName(rel: string): string {
   const name = noteName(rel)
   const parts = rel.split('/')
-  if (parts[0] === '_app' || parts.slice(0, -1).some(s => SKIP.has(s))) throw new Error('bad_path')
+  // Windows ignores letter case and drops a trailing dot or space, so `.GIT/` and `.git./` are `.git/`.
+  if (parts[0].toLowerCase() === '_app' || parts.slice(0, -1).some(s => SKIP.has(s.toLowerCase()) || /[. ]$/.test(s))) throw new Error('bad_path')
   if (!/\.md$/i.test(rel) || rel.includes('\\') || !name.trim() || /[\[\]#|^]/.test(name)) throw new Error('bad_name')
   return name
 }
@@ -90,23 +93,32 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   if (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false))) throw new Error('exists')
   // Only links that point to this note change: a path link to another note with the same name stays.
   const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
+  // A note we could not read may link here: read it again, and refuse while another program still holds it.
+  for (const f of store.list('')) if (f.note?.error === 'unreadable') await store.reread(f.rel)
+  if (store.list('').some(f => f.note?.error === 'unreadable')) throw new Error('note_locked')
   const todo = store.backlinks(oldName).filter(rel => { const n = store.get(rel)!.note!; return !n.error && swap(n.raw) !== n.raw }) // broken notes are read-only
-  // Check every note to fix BEFORE moving: a refusal then leaves no dead links, and a retry works.
-  const stale: string[] = []
+  // Check every note to fix, and the log, BEFORE moving: a refusal then leaves no dead links, and a retry works.
+  const stale: string[] = [], locked: string[] = []
   for (const rel of todo) {
-    if (rel === oldRel) continue
-    const raw = await readDisk(store.abs(rel)).catch(() => undefined)
-    if (raw !== store.get(rel)!.note!.raw) { stale.push(rel); await store.reread(rel) }
+    const abs = store.abs(rel)
+    try {
+      if (rel !== oldRel) {
+        const raw = await readDisk(abs).catch((e: any) => { if (e.code === 'not_utf8') return undefined; throw e })
+        if (raw !== store.get(rel)!.note!.raw) { stale.push(rel); await store.reread(rel); continue }
+      }
+      await (await open(abs, 'r+')).close() // fails when the note is read-only or another program holds it
+    } catch { locked.push(rel) }
   }
   if (stale.length) {
     await markOutsideEdits(store, stale, now) // refresh will not see these edits any more, so log them now
     throw new Error('note_changed')
   }
+  await open(store.abs(logRel(now)), 'r+').then(h => h.close(), (e: any) => { if (e.code !== 'ENOENT') locked.push(logRel(now)) })
+  if (locked.length) throw new Error('note_locked')
   await mkdir(dirname(to), { recursive: true })
   await rename(from, to)
-  const raw = await readFile(to, 'utf8')
   store.drop(oldRel)
-  await store.put(newRel, raw)
+  await store.reread(newRel) // read again, so a not-UTF-8 note stays marked read-only
   mark(store, newRel, now)
   const text = `Đổi tên ${oldName} → ${newName}`
   await log(store, [text], now)

@@ -35,3 +35,10 @@ test('renameLinks with paths changes only path links to that exact note', () => 
   expect(renameLinks('[[Người/Lê Thị B]] [[Gia đình/Lê Thị B]] [[Lê Thị B#x]]', 'Lê Thị B', 'Lê Thị Bình', { from: 'Người/Lê Thị B', to: 'Người/Lê Thị Bình' }))
     .toBe('[[Người/Lê Thị Bình]] [[Gia đình/Lê Thị B]] [[Lê Thị Bình#x]]')
 })
+
+test('renameLinks keeps NFD text outside the link, and returns the same text when no link changes (T-31)', () => {
+  const t = `${'Nguyễn Hòa'.normalize('NFD')} [[Lê Thị B]] [[Gia đình/Lê Thị B]]`
+  const paths = { from: 'Người/Lê Thị B', to: 'Người/Lê Thị Bình' }
+  expect(renameLinks(t, 'Lê Thị B', 'Lê Thị Bình', paths)).toBe(t.replace('[[Lê Thị B]]', '[[Lê Thị Bình]]'))
+  expect(renameLinks(t, 'Ai Khác', 'Mới', paths)).toBe(t)
+})
