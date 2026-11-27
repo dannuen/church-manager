@@ -41,12 +41,17 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 // Print an untouched number as it was written (`0912345678`, 20 digits, `0x1F`), not from its value.
+// Old text counts only if YAML itself reads it as a number: `Number('')` is 0 and `Number('0b11')` is 3, but YAML reads both as text.
 const NUM = /^tag:yaml\.org,2002:(int|float)$/
-const keepNumbers = (tags: Tags) => tags.map(t => typeof t !== 'object' || !NUM.test(t.tag) || !t.stringify ? t : {
-  ...t,
-  stringify: (node: any, ...rest: any[]) =>
-    typeof node.source === 'string' && Number(node.source) === node.value ? node.source : (t.stringify as any)(node, ...rest),
-}) as Tags
+const keepNumbers = (tags: Tags) => {
+  const nums = tags.filter(t => typeof t === 'object' && NUM.test(t.tag)) as any[]
+  const isNum = (s: string) => nums.some(t => t.test?.test(s))
+  return tags.map(t => typeof t !== 'object' || !NUM.test(t.tag) || !t.stringify ? t : {
+    ...t,
+    stringify: (node: any, ...rest: any[]) =>
+      typeof node.source === 'string' && isNum(node.source) && Number(node.source) === node.value ? node.source : (t.stringify as any)(node, ...rest),
+  }) as Tags
+}
 
 export function serializeNote(old: Note | null, data: Record<string, unknown>, body: string): string {
   if (old?.error) throw new Error(old.error)
