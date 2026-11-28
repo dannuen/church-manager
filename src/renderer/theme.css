@@ -525,3 +525,23 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .pv-days li.free { padding: 8px 0; }
 .pv-days li:first-child { padding-top: 0; }
 .pv-days li, .pv-days li.free, .pv-days li:first-child { flex: 1 1 auto; align-items: center; padding: 6px 0; }
+
+/* r38: a warm cream-to-sand ground so the glass shows warmth; ink-brown greys; one palette (copper, no green). */
+.frame { background:
+    radial-gradient(45% 50% at 72% 14%, rgba(247, 207, 164, 0.55), transparent 70%),
+    radial-gradient(40% 55% at 14% 92%, rgba(243, 214, 188, 0.7), transparent 70%),
+    linear-gradient(160deg, #f4ece3, #ece0d2 55%, #e6d6c4); }
+.bg { background: linear-gradient(160deg, #e9dccd, #d9c7b3); }
+:root { --muted: #7d6d60; --faint: #a08f81; }
+.pv small, .pv-kpi span, .pv-axis, .today { color: #7d6d60; }
+.pv-kpi:last-child strong { color: #8a5a34; }
+.pv-chi { fill: rgba(176, 106, 52, 0.2); stroke: rgba(176, 106, 52, 0.45); }
+.pv-legend { margin: 0; display: flex; gap: 16px; font-size: 12px; color: #7d6d60; }
+.pv-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pv-legend span::before { content: ''; width: 10px; height: 10px; border-radius: 3px; }
+.pv-legend .thu::before { background: linear-gradient(#c98d5f, #9a6440); }
+.pv-legend .chi::before { background: rgba(176, 106, 52, 0.2); box-shadow: inset 0 0 0 1px rgba(176, 106, 52, 0.45); }
+.pv-legend .avg::before { height: 0; border-radius: 0; border-top: 1.5px dashed #b07a52; }
+/* Free days fold small; days with something on share the height. */
+.pv-days li.free { flex: 0 0 auto; opacity: 0.6; padding: 4px 0; }
+.pv-days li.free b { color: #7d6d60; }
