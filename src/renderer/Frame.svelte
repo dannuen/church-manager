@@ -33,6 +33,7 @@
     <!-- Only goes back to the start screen: nothing on disk changes. Unsaved layout edits ask first. -->
     <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}><Icon name="swap" size={18} />Đổi Hội Thánh</button>
     {#if asking}
+      <div class="ask-scrim" aria-hidden="true"></div>
       <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1">
         <h2 id="ask-title">Bỏ thay đổi bố cục?</h2>
         <p id="ask-text">Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước.</p>

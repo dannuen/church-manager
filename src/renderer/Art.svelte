@@ -13,7 +13,7 @@
   const band = $derived(scene === 'bay')
 </script>
 
-<svg class="art {cls}" viewBox={wide ? '0 0 400 240' : band ? '0 0 400 150' : '0 0 200 260'} preserveAspectRatio={wide ? 'xMaxYMid meet' : 'xMidYMid slice'} aria-hidden="true">
+<svg class="art {cls}" viewBox={wide ? '0 0 400 240' : band ? '0 0 400 150' : '0 0 200 260'} preserveAspectRatio={wide ? 'xMinYMid meet' : 'xMidYMid slice'} aria-hidden="true">
   <defs>
     <filter id="{id}-rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" />
