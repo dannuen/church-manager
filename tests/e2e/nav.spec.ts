@@ -31,6 +31,7 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
 
   await rail.getByRole('button', { name: 'Người' }).click()
   await expect(win.getByRole('heading', { name: 'Người', exact: true })).toBeVisible()
+  await expect(win.locator('.people-table')).toBeVisible() // the People page itself (Task 5)
   await expect(rail.getByRole('button', { name: 'Người' })).toHaveAttribute('aria-current', 'page')
   await expect(win.locator('.grid')).toBeHidden()
 
@@ -46,8 +47,12 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.getByRole('button', { name: 'Về trang chủ' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 
-  // No module has a page yet (PeoplePage is Task 5), so no tile offers Xem tất cả.
-  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(0)
+  // Only the people tile has a page (Task 5): its Xem tất cả opens the People page.
+  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(1)
+  await win.locator('.tile[data-module="people"]').getByRole('button', { name: 'Xem tất cả' }).click()
+  await expect(win.locator('.people-table')).toBeVisible()
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(win.locator('.grid')).toBeVisible()
 
   // Tab reaches every rail item, each with a visible focus ring.
   const items = rail.getByRole('button')

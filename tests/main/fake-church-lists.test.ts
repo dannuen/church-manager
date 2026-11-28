@@ -36,4 +36,4 @@ test('the fake church has the 4 list files, and every person a status in roughly
   expect(count['Khách']).toBeGreaterThan(25)
   expect(count['Tân tín hữu']).toBeGreaterThan(50)
   expect(baptized / believers).toBeGreaterThan(0.25); expect(baptized / believers).toBeLessThan(0.35)
-})
+}, 30_000) // 1,000 real files: ~2 s alone, over 5 s when other test files share the disk (as bridge.test.ts, T-70 finding 4)
