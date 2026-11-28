@@ -11,8 +11,14 @@
   <h2 class="tile-title"><span class="chip"><Icon name={id} size={18} /></span>{title}</h2>
   <span class="soon">Sắp có</span>
 </div>
+<svg class="hills hills-{id}" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 70 C60 40 110 52 170 66 S290 30 400 48 V120 H0Z" />
+  <path d="M0 92 C80 70 140 76 210 88 S330 70 400 80 V120 H0Z" />
+  <path d="M0 108 C90 98 160 102 240 108 S350 100 400 104 V120 H0Z" />
+</svg>
 <div class="ghost" aria-hidden="true">
   {#if id === 'money'}
+    <div class="ghost-kpis">{#each [0, 1, 2] as _}<div class="ghost-kpi"><span class="bar thin" style="width: 55%"></span><span class="bar big-bar" style="width: 75%"></span></div>{/each}</div>
     <svg class="ghost-chart" viewBox="0 0 600 160" preserveAspectRatio="none">
       <defs>
         <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#f3a07c" /><stop offset="0.55" stop-color="#d77fa6" /><stop offset="1" stop-color="#7d9ff0" /></linearGradient>
