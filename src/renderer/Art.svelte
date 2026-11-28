@@ -5,13 +5,15 @@
 <script lang="ts">
   // Painted-looking scenes drawn in code (no image files): sea, leaf, night, dunes.
   // Rough edges come from a displacement filter, the paper feel from a grain overlay. Both are static, so cheap.
-  let { scene = 'sea', class: cls = '' }: { scene?: 'sea' | 'leaf' | 'night' | 'dunes' | 'shore'; class?: string } = $props()
+  let { scene = 'sea', class: cls = '' }: { scene?: 'sea' | 'leaf' | 'night' | 'dunes' | 'shore' | 'bay'; class?: string } = $props()
   const id = `art${next++}`
   // shore is a wide scene on the page itself, no frame; the others fill a card.
   const wide = $derived(scene === 'shore')
+  // bay is a wide painted band for a card header.
+  const band = $derived(scene === 'bay')
 </script>
 
-<svg class="art {cls}" viewBox={wide ? '0 0 400 240' : '0 0 200 260'} preserveAspectRatio={wide ? 'xMaxYMid meet' : 'xMidYMid slice'} aria-hidden="true">
+<svg class="art {cls}" viewBox={wide ? '0 0 400 240' : band ? '0 0 400 150' : '0 0 200 260'} preserveAspectRatio={wide ? 'xMaxYMid meet' : 'xMidYMid slice'} aria-hidden="true">
   <defs>
     <filter id="{id}-rough" x="-5%" y="-5%" width="110%" height="110%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="4" />
@@ -24,6 +26,9 @@
     <linearGradient id="{id}-sky" x1="0" y1="0" x2="0.3" y2="1">
       <stop offset="0" stop-color="#7f97a3" /><stop offset="0.55" stop-color="#cdd2cc" /><stop offset="1" stop-color="#e9e2d4" />
     </linearGradient>
+    <linearGradient id="{id}-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.35" stop-color="#14263a" stop-opacity="0" /><stop offset="1" stop-color="#14263a" stop-opacity="0.82" />
+    </linearGradient>
     <linearGradient id="{id}-night" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#14263a" /><stop offset="1" stop-color="#2c4257" />
     </linearGradient>
@@ -32,7 +37,7 @@
     </linearGradient>
   </defs>
 
-  <g filter="url(#{id}-rough)"><g transform={wide ? '' : 'translate(-7 -9) scale(1.07)'}>
+  <g filter="url(#{id}-rough)"><g transform={wide || band ? '' : 'translate(-7 -9) scale(1.07)'}>
     {#if scene === 'shore'}
       <circle cx="250" cy="58" r="40" fill="#c0643f" />
       <path d="M120 186 L150 178 L162 170 L178 168 L190 156 L204 152 L214 140 L230 136 L238 124 L252 120 L262 106 L276 102 L284 90 L298 86 L306 74 L320 70 L330 60 L344 58 L356 66 L364 62 L374 74 L380 92 L388 98 L392 120 L394 134 L397 156 L393 196 C340 198 280 196 220 192 C180 190 150 190 120 186Z" fill="#1c3245" />
@@ -43,6 +48,15 @@
       {#each [[96, 200, 200], [40, 210, 150], [140, 216, 130], [20, 224, 90], [190, 226, 110], [100, 232, 70], [250, 206, 60]] as [x, y, w]}
         <path d="M{x} {y} q{w / 4} -3 {w / 2} 0 t{w / 2} 0" stroke="#1c3245" stroke-width="1.4" fill="none" opacity="0.7" />
       {/each}
+    {:else if scene === 'bay'}
+      <rect x="-10" y="-10" width="420" height="180" fill="url(#{id}-sky)" />
+      <circle cx="286" cy="44" r="21" fill="#efe4cc" opacity="0.92" />
+      <path d="M-10 78 C30 64 60 50 96 56 C126 61 136 80 166 82 C200 84 226 70 262 76 C300 82 340 70 410 74 V170 H-10Z" fill="#2a4256" />
+      <path d="M300 104 C326 78 352 60 378 52 C394 48 410 54 410 58 V150 H292Z" fill="#c0643f" />
+      <path d="M-10 98 C60 94 130 104 200 100 C270 96 340 104 410 102 V170 H-10Z" fill="#1d3447" />
+      <path d="M-10 120 C30 106 60 112 96 124 C126 134 150 150 170 160 H-10Z" fill="#b95b37" />
+      <path d="M60 110 C110 106 170 112 240 108" stroke="#d9dcd6" stroke-width="1.3" fill="none" opacity="0.55" />
+      <path d="M180 122 C230 118 280 124 340 120" stroke="#d9dcd6" stroke-width="1" fill="none" opacity="0.4" />
     {:else if scene === 'sea'}
       <rect width="200" height="260" fill="url(#{id}-sky)" />
       <circle cx="132" cy="64" r="23" fill="#efe4cc" opacity="0.92" />
@@ -74,5 +88,5 @@
       <path d="M0 232 C50 220 110 236 200 226 V260 H0Z" fill="#22394d" />
     {/if}
   </g></g>
-  {#if !wide}<rect width="200" height="260" filter="url(#{id}-grain)" opacity="0.32" />{/if}
+  {#if band}<rect width="400" height="150" fill="url(#{id}-shade)" /><rect width="400" height="150" filter="url(#{id}-grain)" opacity="0.3" />{:else if !wide}<rect width="200" height="260" filter="url(#{id}-grain)" opacity="0.32" />{/if}
 </svg>
