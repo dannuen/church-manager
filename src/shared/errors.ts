@@ -20,7 +20,7 @@ const CHURCH: Record<string, Plain> = {
 
 const NOTE: Record<string, Plain> = {
   exists: { text: 'Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.', retry: false },
-  bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^. Hãy sửa tên rồi thử lại.', retry: false }
+  bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^ < > " ? * \\, dấu Tab hay ký tự ẩn khác. Hãy sửa tên rồi thử lại.', retry: false }
 }
 
 // A new note from createNote (PLAN decision 2).
@@ -51,4 +51,12 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'chu
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
   return (kind === 'create' && CREATE[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+}
+
+/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */
+export function plainManyError(e: unknown, total: number): Plain {
+  const m = /cm:note_locked((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  const left = m?.[1] ? m[1].slice(1).split('|') : []
+  if (!left.length || left.length >= total) return plainError(e, 'note')
+  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
 }

@@ -1,7 +1,9 @@
-import { readFile, mkdir, stat, realpath } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, stat, realpath } from 'node:fs/promises'
 import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { writeJson } from './settings'
+import { serializeNote } from '../core/note'
+import { defaultListFiles } from '../core/lists'
 
 export type ChurchInfo = { id: string; name: string; media: string /* relative to Vault/, default "../Ảnh & Video" */ }
 export type ChurchPackage = { dir: string; vaultDir: string; mediaDir: string; info: ChurchInfo }
@@ -45,5 +47,6 @@ export async function createPackage(parentDir: string, name: string): Promise<st
   for (const f of FOLDERS) await mkdir(join(vault, f), { recursive: true })
   await mkdir(join(dir, 'Ảnh & Video'), { recursive: true })
   await writeJson(join(vault, '_app', 'church.json'), { id: randomUUID(), name, media: MEDIA })
+  for (const f of defaultListFiles()) await writeFile(join(vault, f.rel), serializeNote(null, f.data, ''), 'utf8')
   return dir
 }

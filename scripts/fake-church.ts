@@ -4,6 +4,7 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { serializeNote } from '../src/core/note'
 import { DEFAULT_LAYOUT } from '../src/core/layout'
+import { defaultListFiles } from '../src/core/lists'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -47,11 +48,12 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   await mkdir(join(pkg, 'Ảnh & Video'), { recursive: true })
   await writeFile(join(vault, '_app', 'church.json'), JSON.stringify({ id: randomUUID(), name, media: '../Ảnh & Video' }, null, 2) + '\n')
   await writeFile(join(vault, '_app', 'layout.json'), JSON.stringify(DEFAULT_LAYOUT, null, 2) + '\n')
+  for (const f of defaultListFiles()) await writeFile(join(vault, f.rel), serializeNote(null, f.data, ''), 'utf8')
 
   const rnd = mulberry32(20261127)
   const pick = <T>(a: T[]) => a[Math.floor(rnd() * a.length)]
   const used = new Set<string>()
-  const files: [string, string][] = []
+  const files: [string, Record<string, unknown>][] = []
   while (files.length < people) {
     const gioi_tinh = rnd() < 0.5 ? 'nam' : 'nữ'
     const ho_ten = `${pick(HO)} ${pick(LOT[gioi_tinh])} ${pick(TEN[gioi_tinh])}`
@@ -62,9 +64,26 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     const file = !used.has(ho_ten) ? ho_ten : ngay_sinh !== '?' && !used.has(`${ho_ten} (${y})`) ? `${ho_ten} (${y})` : null
     if (!file) continue
     used.add(file)
-    files.push([`${file}.md`, serializeNote(null, { ho_ten, gioi_tinh, ngay_sinh }, '')])
+    files.push([file, { ho_ten, gioi_tinh, ngay_sinh }])
   }
-  for (const [f, text] of files) await writeFile(join(vault, 'Người', f), text, 'utf8')
+  // Statuses come from their own random stream, so the names stay the same as before plan 3.
+  const r2 = mulberry32(20261128)
+  const year = (from: number, to: number) => String(from + Math.floor(r2() * (to - from + 1)))
+  const month = (y: number) => `${y}-${String(1 + Math.floor(r2() * 11)).padStart(2, '0')}`
+  const ENDED = ['Nghỉ nhóm', 'Chuyển Hội Thánh', 'Dứt phép thông công', 'Về với Chúa']
+  const believers = files.map(f => f[0]).filter((_, i) => i % 2 === 0) // carers for Thân hữu
+  for (const [, data] of files) {
+    const born = Number(String(data.ngay_sinh).slice(0, 4)) || 1970
+    const from = Math.min(2025, Math.max(1960, born + 12))
+    const k = r2()
+    if (k < 0.7) data.trang_thai = [{ ten: 'Tín hữu', tu: year(from, 2025) }]
+    else if (k < 0.78) { const m = month(2025); data.trang_thai = [{ ten: 'Thân hữu', tu: year(from, 2023), den: m }, { ten: 'Tân tín hữu', tu: m }] }
+    else if (k < 0.88) { data.trang_thai = [{ ten: 'Thân hữu', tu: year(from, 2026) }]; data.nguoi_phu_trach = `[[${believers[Math.floor(r2() * believers.length)]}]]` }
+    else if (k < 0.93) data.trang_thai = [{ ten: 'Khách', tu: month(2026) }]
+    else { const end = year(from + 1, 2026); data.trang_thai = [{ ten: 'Tín hữu', tu: year(from, Number(end) - 1), den: end }, { ten: ENDED[Math.floor(r2() * 4)], tu: end }] }
+    if (k < 0.78 && r2() < 0.3) data.moc = [{ loai: 'Báp-têm', ngay: (data.trang_thai as { tu: string }[]).at(-1)!.tu.slice(0, 4) }]
+  }
+  for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   return pkg
 }
 
