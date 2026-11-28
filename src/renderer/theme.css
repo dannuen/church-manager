@@ -286,3 +286,54 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.02)); backdrop-filter: blur(6px) saturate(1.2); }
 /* Orange pill: its light spills out as a soft halo ring. */
 .toolbar button.primary:not(:focus-visible) { outline: 6px solid rgba(255, 140, 40, 0.12); outline-offset: 0; }
+
+/* r27: white cards let the frame's washes through and get a lit top rim. */
+.tile:not([data-module='people']) {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.9), rgba(250, 250, 252, 0.74) 60%, rgba(246, 247, 250, 0.7));
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(30, 40, 70, 0.05),
+    0 0 0 1px rgba(30, 40, 70, 0.05), 0 1px 2px rgba(20, 20, 40, 0.05), 0 14px 36px -10px rgba(30, 40, 80, 0.16), 0 40px 70px -40px rgba(30, 40, 80, 0.22);
+}
+.tile:not([data-module='people'])::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.35) 45%, rgba(255, 255, 255, 0) 58%); }
+/* Hero shard: a curved lens edge instead of a straight cut, with a soft bloom where it meets the orange. */
+.tile[data-module='people'] .tile-head::after { border-radius: 60% 0 0 40% / 50% 0 0 50%; border-left-width: 2px; border-left-color: rgba(255, 255, 255, 0.7);
+  box-shadow: -10px 0 30px -8px rgba(255, 230, 210, 0.45), inset 8px 0 18px -10px rgba(255, 255, 255, 0.6); }
+/* More air above the title row. */
+.titles { padding-top: 22px; }
+.toolbar, .leave { margin-top: 22px; }
+/* Money: the stat strip is an inner glass tier, the chart reads clearer. */
+.ghost-kpi { background: linear-gradient(180deg, rgba(244, 245, 250, 0.95), rgba(236, 238, 245, 0.85)); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(30, 40, 70, 0.06), 0 8px 18px -12px rgba(30, 40, 70, 0.25); }
+.tile:has(.hills-money) .bar { background: rgba(60, 70, 100, 0.18); }
+.ghost-chart { opacity: 1; filter: none; }
+.ghost-grid { stroke: rgba(80, 110, 190, 0.35); }
+/* Roster: a thin spine through the day chips. */
+.tile:has(.hills-roster-week) .ghost { position: relative; }
+.tile:has(.hills-roster-week) .ghost::before { content: ''; position: absolute; left: 18px; top: 40px; bottom: 30px; width: 2px; border-radius: 2px; background: linear-gradient(rgba(60, 70, 100, 0.12), rgba(60, 70, 100, 0.04)); z-index: -1; }
+.tile:has(.hills-roster-week) .ghost-day { background: #eef0f5; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(30, 40, 70, 0.06); }
+.tile:has(.hills-roster-week) .ghost-row { border-bottom-color: rgba(60, 70, 100, 0.05); }
+/* Rail fillets match the capsule's 38px corner. */
+.rail::before, .rail::after { width: 38px; height: 38px; }
+.rail::before { top: -38px; background: radial-gradient(circle at 100% 0, transparent 37.5px, #0b0b0d 38px); }
+.rail::after { bottom: -38px; background: radial-gradient(circle at 100% 100%, transparent 37.5px, #0b0b0d 38px); }
+/* Pills: rim bright on top, darker at the foot, so they hold light on the pale ground. */
+.toolbar button:not(.primary), .leave {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.4) 55%, rgba(255, 255, 255, 0.55)) padding-box,
+    linear-gradient(180deg, #fff, rgba(255, 255, 255, 0.5) 40%, rgba(150, 160, 185, 0.45) 100%) border-box; }
+.toolbar button.primary {
+  background: radial-gradient(70% 120% at 50% 40%, #ffb070, #ff8a3c 45%, #f06a2a 100%) padding-box, linear-gradient(180deg, #fff, rgba(255, 220, 190, 0.35) 45%, rgba(255, 235, 215, 0.85)) border-box;
+  box-shadow: inset 0 -8px 14px rgba(230, 90, 20, 0.45), inset 0 2px 3px rgba(255, 245, 235, 0.9),
+    0 0 0 1px rgba(200, 80, 20, 0.15), 0 10px 24px -6px rgba(255, 110, 40, 0.55), 0 0 22px -4px rgba(255, 130, 60, 0.45); }
+
+/* r28: neutral pearl-grey frame so the hero is the only warm colour; cards separate from it. */
+.frame { background:
+    radial-gradient(120% 80% at 10% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+    linear-gradient(160deg, rgba(234, 235, 238, 0.92), rgba(226, 227, 231, 0.9) 50%, rgba(220, 221, 226, 0.92)); }
+.bg { background: radial-gradient(90% 70% at 0% 0%, rgba(245, 240, 236, 0.6), transparent 75%), linear-gradient(160deg, #e4e5e8, #d6d8dd); }
+.tile:not([data-module='people']) { background: linear-gradient(170deg, #fcfcfd, rgba(250, 250, 251, 0.94) 60%, rgba(247, 247, 249, 0.92)); }
+.tile:has(.hills-care-week) .bar, .tile:has(.hills-care-week) .dot,
+.tile:has(.hills-roster-week) .bar, .tile:has(.hills-money) .bar { background: #dcdde3; }
+.tile .bar.thin { background: #e9eaee; opacity: 1; }
+.tile:has(.hills-care-week) .ghost-row { border-bottom: 0; }
+.ghost-grid { stroke: #e3e4e9; stroke-dasharray: none; }
+.band h1 { font-weight: 500; color: #111; }
+.today { color: #7d808a; }
