@@ -3,7 +3,7 @@
   import Icon from '../Icon.svelte'
   import Preview from './Preview.svelte'
   import Art from '../Art.svelte'
-  let { title }: { title: string } = $props()
+  let { title, w = 1, h = 1 }: { title: string; w?: number; h?: number } = $props()
   // A grey sketch of what the tile will hold, so the empty tile reads as "coming", never as data.
   const id = $derived(modules.find(m => m.title === title)?.id ?? '')
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
@@ -17,7 +17,7 @@
   {#if !preview}<span class="soon">Sắp có</span>{/if}
 </div>
 {#if preview}
-  <div class="pv pv-{id}"><Preview {id} data={preview} /></div>
+  <div class="pv pv-{id}"><Preview {id} data={preview} {w} {h} /></div>
 {:else}
 <svg class="hills hills-{id}" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 70 C60 40 110 52 170 66 S290 30 400 48 V120 H0Z" />
@@ -36,6 +36,8 @@
       <path d="M0 120 C60 112 90 116 140 104 S230 86 270 92 330 100 360 84 440 62 480 64 560 58 600 54 V160 H0Z" fill="url(#ga)" />
       <path d="M0 120 C60 112 90 116 140 104 S230 86 270 92 330 100 360 84 440 62 480 64 560 58 600 54" fill="none" stroke="url(#gl)" stroke-width="3" vector-effect="non-scaling-stroke" />
     </svg>
+  {:else if id === 'roster-week' && w === 3 && h === 2}
+    <div class="ghost-cal">{#each Array.from({ length: 35 }) as _}<span></span>{/each}</div>
   {:else if id === 'roster-week'}
     {#each DAYS as d}<div class="ghost-row"><span class="ghost-day">{d}</span><span class="lines"><span class="bar" style="width: {40 + ((d.charCodeAt(1) * 7) % 45)}%"></span><span class="bar thin" style="width: {22 + ((d.charCodeAt(1) * 5) % 30)}%"></span></span></div>{/each}
   {:else}

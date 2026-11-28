@@ -280,3 +280,62 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
   .tile[data-module='care-week'] .tile-title { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+/* Bigger tiles show more: shared pieces. */
+.pv-sub { margin: 0 0 8px; font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.pv section { min-width: 0; }
+.pv-split { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pv-split li { display: grid; grid-template-columns: minmax(90px, 34%) 1fr auto; align-items: center; gap: 12px; font-size: 13px; }
+.pv-split b { font-family: var(--serif); font-size: 16px; font-weight: 450; font-variant-numeric: lining-nums tabular-nums; }
+.pv-ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pv-ledger li { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.pv-ledger li:first-child { border-top: 0; }
+.pv-ledger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-ledger b { font-family: var(--serif); font-size: 16px; font-weight: 450; font-variant-numeric: lining-nums tabular-nums; color: var(--sea); }
+.pv-ledger b.out { color: var(--accent-deep); }
+
+/* Money: tall tiles add recent entries; wide tall tiles also the spending split. */
+.pv-money-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+.pv-chart-wrap { flex: 1; min-height: 120px; display: flex; flex-direction: column; gap: 12px; }
+.pv-more { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 32px; }
+.tile[data-module='money'][data-w='3'][data-h='2'] .pv-money-body { flex-direction: row; gap: 36px; }
+.tile[data-module='money'][data-w='3'][data-h='2'] .pv-more { width: 38%; grid-template-columns: 1fr; align-content: start; gap: 26px; }
+
+/* Visits: tall and wide tiles split who is still to visit from who was visited. */
+.pv-columns { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 32px; align-content: start; padding-top: 6px; }
+
+/* People: wide or tall tiles add the status split and newcomers beside or under the count. */
+.tile[data-module='people'] .people-main { display: flex; flex-direction: column; justify-content: flex-end; flex: 1; min-height: 0; }
+.people-more { flex: 0 0 auto; display: flex; flex-direction: column; gap: 22px; padding-top: 18px; }
+.people-more .bar { height: 8px; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) { display: grid; grid-template-columns: minmax(200px, 0.8fr) 1.2fr; grid-template-rows: auto 1fr auto; column-gap: 40px; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .tile-head { grid-column: 1 / 3; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-main { grid-column: 1; grid-row: 2; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-more { grid-column: 2; grid-row: 2; justify-content: center; padding-top: 0; overflow: hidden; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .warn { grid-column: 1 / 3; }
+.tile[data-module='people'][data-h='2']:is([data-w='2'], [data-w='3']) .people-more { justify-content: flex-start; padding-top: 12px; }
+.tile[data-module='people'][data-h='2']:is([data-w='2'], [data-w='3']) .people-main { justify-content: flex-start; padding-top: 18px; }
+.tile[data-module='people'][data-h='2']:is([data-w='2'], [data-w='3']) .big { margin-top: 0; }
+.tile[data-module='people'][data-w='1'][data-h='2'] .people-main { flex: 0 0 auto; padding-top: 24px; }
+
+/* Week at 3x2: a whole month, arrows to move. */
+.pv-cal { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.pv-cal-head { display: flex; align-items: center; justify-content: space-between; }
+.pv-cal-head h3 { margin: 0; font-size: 26px; }
+.pv-cal-head h3::first-letter { text-transform: uppercase; }
+.pv-cal-nav { display: flex; gap: 6px; }
+.pv-cal-nav button { height: 36px; padding: 0 14px; }
+.pv-cal-nav button[aria-label] { width: 36px; padding: 0; justify-content: center; }
+.pv-cal-nav button[aria-label='Tháng trước'] .icon { transform: rotate(180deg); }
+.pv-cal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.pv-cal-dow { padding: 8px 10px 6px; font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
+.pv-cal-day { min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 6px 8px; overflow: hidden; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.pv-cal-day:nth-of-type(7n + 1) { border-left: 0; }
+.pv-cal-n { align-self: flex-start; min-width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-family: var(--serif); font-size: 15px; font-variant-numeric: lining-nums; }
+.pv-cal-day.is-today .pv-cal-n { background: var(--accent); color: #fff8f1; }
+.pv-cal-day.out { background: rgba(236, 228, 217, 0.35); }
+.pv-cal-day.out > * { opacity: 0.45; }
+.pv-cal-ev { padding: 1px 6px; border-left: 2px solid var(--accent); border-radius: 2px; background: var(--ground); font-size: 11.5px; line-height: 1.45; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-cal-more { font-size: 11px; color: var(--muted); }
+.ghost-cal { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ghost-cal span { border-radius: 8px; background: #f3ece2; }
