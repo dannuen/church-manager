@@ -61,7 +61,7 @@
           <span class="pv-avg thu" style="bottom: {(avg('thu') / top) * 100}%"></span>
           <span class="pv-avg chi" style="bottom: {(avg('chi') / top) * 100}%"></span>
         </div>
-        <div class="pv-axis">{#each m.months as _, i}<span>{i + 1}</span>{/each}</div>
+        <div class="pv-axis">{#each m.months as _, i}<span>T{i + 1}</span>{/each}</div>
       </div>
     </div>
     {#if h === 2 && (m.recent || m.spend)}
@@ -126,7 +126,7 @@
   {:else}
     <ol class="pv-days">
       {#each r.days as d}
-        <li class:free={!d.what}><span class="pv-day"><b>{d.day}</b><small>{d.date}</small></span><span class="pv-what"><b>{d.what || 'Không có lịch'}</b>{#each d.jobs as [job, who]}<small><i>{job}</i> {who}</small>{/each}</span></li>
+        <li class:free={!d.what}><span class="pv-day"><b>{d.day}</b><small>{d.date}</small></span><span class="pv-what"><b>{d.what || 'Không có lịch'}</b>{#each w === 1 ? d.jobs.slice(0, 2) : d.jobs as [job, who]}<small><i>{job}</i> {who}</small>{/each}{#if w === 1 && d.jobs.length > 2}<small class="pv-more-jobs">+{d.jobs.length - 2}</small>{/if}</span></li>
       {/each}
     </ol>
   {/if}

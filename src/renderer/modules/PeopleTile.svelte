@@ -19,6 +19,10 @@
 </div>
 <div class="people-main">
 <p class="big" aria-live="polite">{r?.n ?? '…'}</p>
+{#if more && w === 1 && h === 1}
+  <!-- Small tile: the three largest groups under the count. -->
+  <ul class="people-strip">{#each (more as { byStatus: [string, number][] }).byStatus.slice(0, 3) as [s, n]}<li><b>{n}</b><span>{s}</span></li>{/each}</ul>
+{/if}
 <p class="big-note">người trong Hội Thánh</p>
 </div>
 {#if w > 1 || h > 1}
