@@ -53,11 +53,17 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 
 .rail { grid-row: 1 / 4; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 0;
   background: var(--paper); border-right: 1px solid var(--line); }
-.rail-item { width: 76px; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+.rail-item { width: 76px; height: auto; background: transparent; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
   border-radius: 16px; color: #6f6a64; }
 .rail-item.active { color: var(--accent); }
 .rail-item.active .icon { fill: var(--accent); fill-opacity: 0.16; }
 .rail-label { font-size: 12.5px; line-height: 1.2; text-align: center; }
+
+/* Pages (plan 3): plain until design step D2 styles them. The dashboard stays mounted, hidden, so unsaved layout edits survive a visit to a page. */
+.dash[hidden] { display: none; }
+.page { grid-column: 2 / 5; grid-row: 2 / 4; min-height: 0; overflow: auto; padding: 0 var(--inset) var(--inset); }
+.page-head { display: flex; align-items: center; gap: 16px; }
+.person-name { height: auto; padding: 0; background: transparent; color: var(--accent); }
 
 .titles { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; padding: 0 0 14px var(--inset); }
 .band h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 420; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

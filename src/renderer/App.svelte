@@ -7,6 +7,9 @@
   import Start from './Start.svelte'
   import Frame from './Frame.svelte'
   import Grid from './Grid.svelte'
+  import Page from './Page.svelte'
+  import { nav, reset } from './nav.svelte'
+  import { clearNotes } from './data.svelte'
   import type { ChurchInfo } from '../shared/api'
 
   let church = $state<ChurchInfo | null>(null)
@@ -21,7 +24,10 @@
 
 {#if ready}
   {#if church}
-    <Frame name={church.name} {dirty} onLeave={() => { church = null; dirty = false }}><Grid onDirty={d => (dirty = d)} /></Frame>
+    <Frame name={church.name} {dirty} onLeave={() => { church = null; dirty = false; reset(); clearNotes() }}>
+      <Grid hidden={nav.page !== 'home'} onDirty={d => (dirty = d)} />
+      {#if nav.page !== 'home'}<Page />{/if}
+    </Frame>
   {:else}
     <Start onOpen={c => (church = c)} />
   {/if}

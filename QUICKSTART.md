@@ -27,7 +27,17 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the People page, a page for each person, private notes and the Lists page; each build Task adds its steps here when it is built. Until then, clicking a rail item does nothing yet.
+The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the People page, a page for each person, private notes and the Lists page; each build Task adds its steps here when it is built.
+
+### Plan 3: Move between pages with the rail
+1. Open a church. Click `Người` in the rail on the left.
+- You should see: the dashboard goes away and a page titled `Người` shows, with `Người` marked in the rail. The People list itself comes in a later step.
+2. Press `Alt+←` (or click `Quay lại`).
+- You should see: the dashboard again, as you left it (an unsaved `Sửa bố cục` edit is still there).
+3. Click a rail item that has no page yet, for example `Tài chính`.
+- You should see: `Chưa có trang này.` and a `Về trang chủ` button that takes you back to the dashboard.
+4. Press Tab from the top of the window.
+- You should see: each rail item gets a visible outline in turn; Enter opens it.
 
 ### Plan 1, US1: Open a church on the dashboard
 1. Start the app.
