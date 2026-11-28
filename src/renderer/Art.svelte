@@ -26,7 +26,7 @@
     <!-- Paper grain kept inside the painted shapes, for the wide scene that has no background of its own. -->
     <filter id="{id}-tex" x="0" y="0" width="100%" height="100%">
       <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="n" />
-      <feColorMatrix in="n" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 -0.5 0.3" result="g" />
+      <feColorMatrix in="n" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 -0.35 0.2" result="g" />
       <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
       <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gi" /></feMerge>
     </filter>
