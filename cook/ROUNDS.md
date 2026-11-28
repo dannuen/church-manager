@@ -127,3 +127,11 @@ Scores, eyeballed: per-critic (R01 / R04 / R02), median.
 Measured: vitest 151 passed (r13 code); build ok and e2e 8 passed (24.3s) on r14 code. r15 changes are CSS only.
 Note: critics conflict. R01 asks for neutral near-opaque white cards; R04 asks for 55-65% translucent cards. Rail size, hero saturation and title size get opposite asks too. The R01 critic (opus) rose to 7/7/7/7/6 on r15. The remaining gap is mostly empty placeholder tiles, which stay empty until real modules exist.
 Bar 9 not met. Best so far: r15.
+
+## Rounds 16 to 17 (user direction)
+
+- User: "Make the sidebar into icons only, shows description on hover. And can we have these glassy pills for the top pills" (R06, frosted toggle). Then: "use these gradients for the cards." (R07, blurred orb covers).
+- r16: rail 56px icon tiles (rail width 116 to 84px); the name shows in a dark pill to the right on hover (label stays in the DOM for screen readers; title attributes removed so no double tooltip). Top pills are frosted glass with a bright rim and inner glow; the main action (Xong) is lit orange glass.
+- r17: hills removed. Each card holds one blurred orb with a coloured halo: people orange to red to violet with a violet pocket and magenta rim (fills the card), care pale blue with a pink halo, roster yellow to orange with a green halo, money blue to lilac with a violet halo. Fix: hover style no longer whitens the orange pill.
+
+Measured: vitest 151 passed, build ok, e2e 8 passed (16.6s) on r17 code. Critics not run on r16 or r17 (user-directed changes).
