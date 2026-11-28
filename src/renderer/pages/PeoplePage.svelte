@@ -41,7 +41,7 @@
   // Keyboard (T-81 finding 5): the name box gets focus on open; Escape or Huỷ closes and gives focus back to Thêm người.
   async function close() { adding = false; asking = false; formDirty = false; await tick(); addBtn?.focus() }
   const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }
-  // Escape with typed text asks first, as Quay lại does on the person page (T-86 finding 6).
+  // Escape or Huỷ with typed text asks first, as Quay lại does on the person page (T-86 finding 6, T-92).
   let formDirty = $state(false)
   let asking = $state(false)
   let addBox = $state<HTMLElement>()
@@ -99,7 +99,7 @@
     <h3>Thêm người</h3>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    <PersonForm data={{}} body="" onSave={add} onCancel={close} onDirty={d => (formDirty = d)}>
+    <PersonForm data={{}} body="" {busy} onSave={add} onCancel={escape} onDirty={d => (formDirty = d)}>
       {#if askTag}
         <label class="wide">
           <span>Chữ ngắn để phân biệt</span>

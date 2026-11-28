@@ -1,5 +1,5 @@
-import { parseDocument, Document, isMap, isSeq, isScalar, visit } from 'yaml'
-import type { Tags } from 'yaml'
+import { parseDocument, Document, isMap, isSeq, isScalar, isAlias, visit } from 'yaml'
+import type { Tags, YAMLMap, Pair } from 'yaml'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
 
@@ -65,12 +65,12 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   // Edit the old document in place so untouched keys keep their text, comments and order. Null if it does not read back.
   const edit = (doc: Document) => {
     if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as any
-    for (const k of Object.keys(old?.data ?? {})) if (!(k in data)) doc.delete(k)
-    for (const [k, v] of Object.entries(data)) {
-      if (old && same(old.data[k], v)) continue
-      const node = doc.get(k, true)
-      doc.set(k, old && k in old.data && node !== undefined ? patch(doc, node, old.data[k], v) : v)
-    }
+    const freed = new Set<string>()
+    setKeys(doc, doc.contents as YAMLMap, old?.data ?? {}, data, freed, !!old)
+    // An anchor whose only alias was replaced by a copy (`dien_thoai: *p` edited) is no longer used.
+    const left = new Set<string>()
+    visit(doc, { Alias(_, a) { left.add(a.source) } })
+    visit(doc, { Node(_, n) { if ('anchor' in n && n.anchor && freed.has(n.anchor) && !left.has(n.anchor)) n.anchor = undefined } })
     const text = print(doc), back = parseNote(text)
     return !back.error && same(back.data, plain(data)) ? text : null
   }
@@ -95,21 +95,44 @@ const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'obje
 const plain = (x: unknown): unknown => Array.isArray(x) ? x.map(v => (v === undefined ? null : plain(v)))
   : isPlain(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => [k, plain(v)])) : x
 
+// The pair of a key, found by the key's own text: `2023:`, `true:` and `1.5:` read as a number or yes/no, so a lookup by
+// the text '2023' misses them and a set adds a second key (T-91 must-fix 1). Only when no key has that text, the one key
+// whose read value prints as it (`True:` for 'true'). Two keys that both fit cannot be told apart: refuse.
+function pairOf(map: YAMLMap, k: string): Pair | undefined {
+  const text = (x: unknown) => (isScalar(x) ? (typeof x.value === 'string' ? x.value : x.source ?? String(x.value)) : undefined)
+  let hits = map.items.filter(p => text(p.key) === k)
+  if (!hits.length) hits = map.items.filter(p => isScalar(p.key) && String(p.key.value) === k)
+  if (hits.length > 1) throw new Error('two keys read as one: ' + k)
+  return hits[0]
+}
+
+// Delete, change or add each key of a map in place; a changed value keeps its own text where it can (patch).
+function setKeys(doc: Document, map: YAMLMap, was: Record<string, unknown>, data: Record<string, unknown>, freed: Set<string>, edit = true) {
+  for (const k of Object.keys(was)) if (!(k in data)) { const p = pairOf(map, k); if (p) map.items.splice(map.items.indexOf(p), 1) }
+  for (const [k, v] of Object.entries(data)) {
+    if (edit && k in was && same(was[k], v)) continue
+    const p = pairOf(map, k)
+    const value = edit && k in was && p?.value != null ? patch(doc, p.value, was[k], v, freed) : doc.createNode(v)
+    if (p) p.value = value as any
+    else map.items.push(doc.createPair(k, value) as any)
+  }
+}
+
 // Change the old node in place, so every part that did not change keeps its own text: a number's leading 0, quotes,
 // comments, keys the app does not know (T-86 findings 1, 2). Old items that were not kept as they were are paired, in order,
 // with the new items that are not old ones, so a phone whose label alone changed keeps its number's text.
-function patch(doc: Document, node: unknown, was: unknown, v: unknown): unknown {
+function patch(doc: Document, node: unknown, was: unknown, v: unknown, freed: Set<string>): unknown {
   if (same(was, v)) return node
+  // An alias (`- *p`, `dien_thoai: *p`) is edited as a copy of what it points at, so the copy keeps that text (a phone's 0).
+  if (isAlias(node)) {
+    const c = (node.resolve(doc) as any).clone()
+    freed.add(node.source)
+    c.anchor = undefined; c.comment = node.comment; c.commentBefore = node.commentBefore
+    node = c
+  }
   // Text that stays text keeps its node, so its quotes stay (`so: "0901 111 111"`).
   if (isScalar(node) && typeof was === 'string' && typeof v === 'string') { node.value = v; return node }
-  if (isMap(node) && isPlain(was) && isPlain(v)) {
-    for (const k of Object.keys(was)) if (!(k in v)) node.delete(k)
-    for (const [k, x] of Object.entries(v)) {
-      const n = k in was ? node.get(k, true) : undefined
-      node.set(k, n !== undefined ? patch(doc, n, was[k], x) : x)
-    }
-    return node
-  }
+  if (isMap(node) && isPlain(was) && isPlain(v)) { setKeys(doc, node as YAMLMap, was, v, freed); return node }
   // A list, or one value that becomes the first item of a list (`dien_thoai: 0901234567`).
   const nodes: unknown[] | null = isSeq(node) ? node.items : isScalar(node) || isMap(node) ? [node] : null
   const olds = isSeq(node) ? was : [was]
@@ -117,13 +140,16 @@ function patch(doc: Document, node: unknown, was: unknown, v: unknown): unknown 
   const used = new Set<number>()
   const pick = v.map(x => { const j = olds.findIndex((o, i) => !used.has(i) && same(o, x)); if (j >= 0) used.add(j); return j })
   const rest = olds.map((_, i) => i).filter(i => !used.has(i))
+  let kept = false
   const items = v.map((x, n) => {
-    if (pick[n] >= 0) return nodes[pick[n]]
+    if (pick[n] >= 0) { kept = true; return nodes[pick[n]] }
     const i = rest.shift()
-    return i === undefined ? doc.createNode(x) : patch(doc, nodes[i], olds[i], x)
+    if (i === undefined) return doc.createNode(x)
+    kept = true
+    return patch(doc, nodes[i], olds[i], x, freed)
   })
   // With no old node kept the list is printed afresh, as before (an empty `[]` becomes a block list).
-  if (!items.some(x => nodes.includes(x))) return doc.createNode(v)
+  if (!kept) return doc.createNode(v)
   const seq = isSeq(node) ? node : doc.createNode([]) as any
   seq.items = items
   return seq

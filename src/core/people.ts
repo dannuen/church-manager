@@ -180,7 +180,11 @@ export function boxValue(v: unknown, kind: BoxKind, text: string): unknown {
   // Phones split at the first colon, dates at the last (a date's name may hold one).
   const cut = (l: string): [string, string] => {
     const m = (kind === 'dates' ? /^(.*):\s*(.+)$/ : /^(.*?):\s*(.+)$/).exec(l)
-    return m ? [m[1].trim(), m[2].trim()] : kind === 'dates' ? [l, ''] : ['', l]
+    // A date line with no colon is a date when it reads as one (`2010-05-21`), else a name (T-91 finding 5).
+    if (m) return [m[1].trim(), m[2].trim()]
+    if (kind !== 'dates') return ['', l]
+    const d = parsePartialDate(l)
+    return typeof d === 'object' && 'error' in d ? [l, ''] : ['', l]
   }
   // Every way a line splits at a colon, the usual cut first: an old label or name may hold a colon (`Nhà: cũ: 0902`).
   const cuts = (l: string): [string, string][] => [cut(l), ...[...l.matchAll(/:/g)].map(m => [l.slice(0, m.index).trim(), l.slice(m.index! + 1).trim()] as [string, string])]
@@ -200,15 +204,23 @@ export function boxValue(v: unknown, kind: BoxKind, text: string): unknown {
       }
     })
   }
-  // Same number of lines as before: a line that matched nothing is the old item in its place, changed (T-89 finding 2:
-  // a phone with no label whose number changed, a date with no name whose date changed). A line with no colon on an
-  // old date with no name is its date.
-  if (ab && ls.length === known.length) ls.forEach((l, n) => {
-    const i = known[n]
-    if (out[n] !== undefined || used.has(i)) return
+  // An old item that matched no line is paired with a line that matched nothing, whether or not lines were added or
+  // deleted in the same save, so it keeps its other keys (T-89 finding 2, T-91 must-fix 3: a phone with no label whose
+  // number changed, a date with no name whose date changed). Best match: the same shape (no label, or a label), then the
+  // same place; else the first line left. A line that cannot be told from a new one still keeps the old item's keys.
+  // A line with no colon on an old date with no name is its date.
+  const bare = (i: number) => !cell((all[i] as Entry)[ab![0]])
+  const score = (at: number, n: number) => (bare(known[at]) === !cut(ls[n])[0] ? 2 : 0) + (n === at ? 1 : 0)
+  while (ab) {
+    let best: [number, number] | null = null
+    known.forEach((i, at) => {
+      if (!used.has(i)) ls.forEach((_, n) => { if (out[n] === undefined && (!best || score(at, n) > score(...best))) best = [at, n] })
+    })
+    if (!best) break
+    const [at, n] = best as [number, number], i = known[at]
     used.add(i)
-    out[n] = change(i, !l.includes(':') && !cell((all[i] as Entry)[ab[0]]) ? ['', l] : cut(l))
-  })
+    out[n] = change(i, bare(i) && !ls[n].includes(':') ? ['', ls[n]] : cut(ls[n]))
+  }
   const box: unknown[] = out.map((x, n) => {
     if (x !== undefined || !ab) return x ?? ls[n]
     const [a, b] = cut(ls[n]), e: Entry = {}

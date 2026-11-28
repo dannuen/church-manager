@@ -7,12 +7,14 @@
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
 
-  let { data, body, onSave, onCancel, onDirty, readOnly = false, children }: {
+  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, children }: {
     data: Record<string, unknown>; body: string
     onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
     /** Told whether the form holds typed text not yet saved (the person page asks before dropping it). */
     onDirty?(dirty: boolean): void
     readOnly?: boolean; children?: Snippet
+    /** A save is running: Lưu is off, so a double click saves once (T-84 finding 2). */
+    busy?: boolean
   } = $props()
 
   const lists = useNotes('Danh sách')
@@ -65,10 +67,17 @@
   const st0 = was || 'Khách'
   let st = $state(st0)
   // Cleaned text on both sides: an untouched NFD value is not typed text (T-83 finding 6).
-  $effect(() => { onDirty?.(FIELDS.some(([k]) => clean(v[k] ?? '') !== clean(start[k])) || note !== startNote || st !== st0) })
+  // Text that is in the file now (saved, e.g. before a rename stopped part-way) is not unsaved text either, so Huỷ does not ask.
+  const differs = (from: Record<string, string>, b: string, s: string) => FIELDS.some(([k]) => clean(v[k] ?? '') !== clean(from[k])) || note !== b || st !== s
+  $effect(() => {
+    const now = Object.fromEntries(FIELDS.map(([k, , kind]) => [k, show(k, kind)]))
+    const stNow = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status || 'Khách'
+    onDirty?.(differs(start, startNote, st0) && differs(now, body, stNow))
+  })
 
   function save(e: SubmitEvent) {
     e.preventDefault()
+    if (busy) return
     let out: Record<string, unknown> = { ...data }
     for (const [k, , kind] of FIELDS) {
       const val = clean(v[k] ?? '')
@@ -118,7 +127,7 @@
   </label>
   {@render children?.()}
   <div class="form-actions">
-    {#if !readOnly}<button class="primary" type="submit">Lưu</button>{/if}
+    {#if !readOnly}<button class="primary" type="submit" disabled={busy}>Lưu</button>{/if}
     <button type="button" onclick={onCancel}>Huỷ</button>
   </div>
 </form>
