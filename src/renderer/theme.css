@@ -15,7 +15,7 @@
   --accent: #f07a3a;
   --line: rgba(24, 24, 27, 0.07);
   --rim: rgba(255, 255, 255, 0.95);
-  --lift: 0 1px 0 var(--rim) inset, 0 -1px 0 rgba(30, 40, 70, 0.04) inset, 0 0 0 1px rgba(30, 40, 70, 0.06), 0 2px 5px rgba(30, 40, 70, 0.05), 0 16px 36px -14px rgba(30, 40, 70, 0.22);
+  --lift: 0 1px 0 var(--rim) inset, 0 -1px 0 rgba(30, 40, 70, 0.04) inset, 0 0 0 1px rgba(30, 40, 70, 0.06), 0 2px 5px rgba(30, 40, 70, 0.06), 0 18px 40px -12px rgba(30, 40, 70, 0.22), 0 40px 70px -40px rgba(30, 40, 70, 0.25);
   --float: 0 1px 0 var(--rim) inset, 0 2px 4px rgba(20, 20, 30, 0.06), 0 22px 48px -18px rgba(20, 20, 30, 0.24);
   --r-tile: 26px;
   --r-shell: 30px;
@@ -61,7 +61,7 @@ input::placeholder { color: var(--faint); }
   background:
     radial-gradient(45% 55% at 62% 30%, rgba(255, 196, 160, 0.22), transparent 70%),
     radial-gradient(45% 55% at 40% 95%, rgba(170, 196, 245, 0.3), transparent 70%),
-    linear-gradient(160deg, rgba(236, 238, 243, 0.86), rgba(226, 229, 236, 0.8) 45%, rgba(221, 224, 232, 0.86));
+    linear-gradient(160deg, rgba(232, 234, 240, 0.88), rgba(222, 225, 233, 0.84) 45%, rgba(216, 219, 228, 0.88));
   backdrop-filter: blur(40px) saturate(1.4);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8) inset, 0 1px 0 #fff inset, 0 -1px 0 rgba(30, 40, 70, 0.06) inset, 0 0 0 1px rgba(30, 40, 70, 0.06), 0 40px 90px -36px rgba(30, 40, 70, 0.45), 0 4px 10px rgba(30, 40, 70, 0.06);
   overflow: hidden;
@@ -117,8 +117,9 @@ input::placeholder { color: var(--faint); }
 .toolbar button.primary::before { background: linear-gradient(rgba(255, 236, 220, 0.75), rgba(255, 236, 220, 0)); }
 .toolbar button.primary {
   color: #fff; text-shadow: 0 1px 6px rgba(160, 60, 10, 0.35);
-  background: radial-gradient(70% 120% at 50% 50%, #ffb070, #ff8a3c 45%, #f06a2a 100%);
-  box-shadow: inset 0 0 0 2.5px rgba(255, 236, 220, 0.6), inset 0 0 14px rgba(255, 200, 130, 0.75), inset 0 -3px 6px rgba(160, 50, 10, 0.18),
+  border: 3px solid transparent;
+  background: radial-gradient(70% 120% at 50% 50%, #ffb070, #ff8a3c 45%, #f06a2a 100%) padding-box, linear-gradient(170deg, #fff4ea, rgba(255, 220, 190, 0.45) 55%, rgba(255, 240, 225, 0.9)) border-box;
+  box-shadow: inset 0 0 14px rgba(255, 200, 130, 0.75), inset 0 -3px 6px rgba(160, 50, 10, 0.18),
     0 0 0 1px rgba(200, 80, 20, 0.15), 0 10px 24px -6px rgba(255, 110, 40, 0.6), 0 0 22px -4px rgba(255, 130, 60, 0.45);
 }
 .toolbar button.primary:hover { filter: brightness(1.05); }
@@ -141,16 +142,16 @@ input::placeholder { color: var(--faint); }
 .tile {
   position: relative; border-radius: var(--r-tile); padding: 20px 22px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; min-height: 0;
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.97), rgba(255, 255, 255, 0.86) 55%, rgba(255, 255, 255, 0.8));
-  backdrop-filter: blur(28px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 1px 0 #fff, 0 0 0 1px rgba(30, 40, 70, 0.04), var(--lift);
+  backdrop-filter: blur(28px) saturate(1.6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), inset 0 1px 0 #fff, 0 0 0 1px rgba(30, 40, 70, 0.06), var(--lift);
 }
 .editing .tile { box-shadow: var(--float); }
 .tile-title { display: flex; align-items: center; gap: 10px; margin: 0; min-width: 0; white-space: nowrap; font-size: clamp(16px, 1.35vw, 19px); font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
 .big { margin: auto 0 0; font-size: 92px; font-weight: 400; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.big-note { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+.big-note { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
 .tile-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .soon { font-size: 12.5px; font-weight: 500; color: #4d5160; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1px rgba(30, 40, 70, 0.08), 0 2px 6px -2px rgba(30, 40, 70, 0.12); white-space: nowrap; }
 .ghost { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 26px 0 2px; opacity: 0.9; overflow: hidden; }
-.ghost-chart { width: 100%; height: 0; flex: 1; max-height: 180px; margin-top: auto; opacity: 0.9; filter: saturate(0.85); }
+.ghost-chart { width: 100%; height: 0; flex: 1; max-height: 260px; margin-top: 8px; opacity: 0.9; filter: saturate(0.85); }
 .ghost-row { display: flex; align-items: center; gap: 12px; }
 .ghost-day { width: 34px; height: 24px; display: grid; place-items: center; border-radius: 999px; font-size: 12px; color: var(--muted); background: rgba(60, 70, 100, 0.06); }
 .dot { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; background: rgba(60, 70, 100, 0.08); }
@@ -203,7 +204,7 @@ input::placeholder { color: var(--faint); }
 .ask-actions { display: flex; gap: 8px; justify-content: flex-end; }
 
 /* Header chip in front of each tile title. */
-.chip { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #3a3a40; background: linear-gradient(#ffffff, #efeff1); box-shadow: var(--lift); }
+.chip { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; color: #3a3a40; background: linear-gradient(#ffffff, #efeff1); box-shadow: var(--lift); }
 
 /* The people tile is the coloured hero: one big warm orb fills the card, white type on top. */
 .tile[data-module='people'] {
@@ -221,13 +222,15 @@ input::placeholder { color: var(--faint); }
 }
 /* A light shade top and bottom so the white type holds. */
 .tile[data-module='people']::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0) 56%),
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(50% 40% at 12% 8%, rgba(255, 240, 225, 0.18), rgba(255, 240, 225, 0) 70%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0) 56%),
     linear-gradient(180deg, rgba(90, 20, 80, 0.16), rgba(90, 20, 80, 0) 30%, rgba(90, 20, 80, 0) 55%, rgba(80, 20, 90, 0.28));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.22); border-radius: inherit; }
 .tile[data-module='people'] .tile-title { color: #fff; text-shadow: 0 1px 8px rgba(90, 20, 60, 0.3); }
 .tile[data-module='people'] .chip { color: #fff; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset; backdrop-filter: blur(8px); }
 .tile[data-module='people'] .big { text-shadow: 0 2px 18px rgba(90, 20, 60, 0.25); }
-.tile[data-module='people'] .big-note { color: rgba(255, 255, 255, 0.9); }
+.tile[data-module='people'] .big-note { color: #fff; font-size: 15px; font-weight: 500; opacity: 0.95; }
 .tile[data-module='people'] .controls { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); }
 
 /* Start screen colour. */
@@ -240,30 +243,9 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 /* Quiet layered hills at the foot of the tiles that have no data yet: one hue per tile. */
 .tile:has(.soon) { isolation: isolate; }
 .hills { display: none; }
-/* Orbs (Orb.svelte) on the cards that have no data yet, as on the album covers: a wide halo, a body with a light band
-   and a dark core, a highlight and light leaking at the edge, a chromatic rim. Each card sets its palette. */
+/* Only the people card carries colour; its orb is drawn by ::before. */
 .tile { isolation: isolate; }
-.tile::before { content: ''; position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; filter: blur(2.5px); }
-.orb { position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; }
-.orb > span { position: absolute; border-radius: 50%; }
-.orb-halo { inset: -60%; background: radial-gradient(circle, var(--halo-a) 0 28%, var(--halo-b) 46%, transparent 70%); filter: blur(20px); }
-.orb-body { inset: 0; overflow: hidden; background: var(--body); filter: blur(2.5px); }
-.orb-body > span { position: absolute; }
-.orb-band { left: -30%; right: -30%; top: 40%; height: 24%; transform: rotate(var(--band-rot, -35deg)); background: linear-gradient(transparent, var(--band) 50%, transparent); filter: blur(10px); }
-.orb-core { width: 78%; height: 78%; right: var(--core-r, -16%); bottom: -16%; border-radius: 50%; background: radial-gradient(circle, var(--core) 0 38%, transparent 72%); filter: blur(8px); }
-.orb-light { inset: 0; border-radius: 50%; box-shadow: inset 0 0 18px 4px var(--leak), inset 8px 10px 22px -6px rgba(255, 255, 255, 0.3); }
-.orb-rim { inset: -2px; background: conic-gradient(from 210deg, var(--rim-a), var(--rim-b) 22%, transparent 40%, transparent 58%, var(--rim-c) 76%, var(--rim-a));
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 2px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 2px)); filter: blur(4px); opacity: 0.85; }
-
-.orb-care-week { width: min(38%, 160px); right: 30px; bottom: 26px;
-  --body: linear-gradient(140deg, #c8eaf0 5%, #9ac8e6 30%, #e8e6f3 44%, #7ea8e2 58%, #3f5fc4 92%); --band: rgba(236, 160, 226, 0.65); --core: #141d66;
-  --leak: rgba(255, 140, 200, 0.55); --halo-a: rgba(255, 140, 200, 0.5); --halo-b: rgba(160, 230, 190, 0.4); --rim-a: #ff7ab8; --rim-b: #ffd36e; --rim-c: #7fe0b0; }
-.orb-roster-week { width: min(46%, 172px); left: 50%; bottom: 60px; transform: translateX(-50%); --band-rot: -30deg;
-  --body: linear-gradient(150deg, #fff0a0 5%, #f6c652 30%, #ef7a36 50%, #f7d07c 64%, #d6ea90 92%); --band: rgba(232, 70, 96, 0.45); --core: #b02a44;
-  --leak: rgba(110, 230, 160, 0.6); --halo-a: rgba(255, 196, 80, 0.5); --halo-b: rgba(120, 225, 160, 0.42); --rim-a: #7be8a8; --rim-b: #fff07a; --rim-c: #ff8fb0; }
-.orb-money { width: min(8%, 62px); right: 128px; top: 14px; --band-rot: -40deg; --core-r: 40%;
-  --body: linear-gradient(115deg, #3a3ed6 5%, #6a9cf3 40%, #c9c6ff 70%, #f6f0ff 95%); --band: rgba(110, 228, 255, 0.55); --core: #0d0d5a;
-  --leak: rgba(215, 110, 255, 0.55); --halo-a: rgba(170, 120, 255, 0.5); --halo-b: rgba(120, 210, 255, 0.4); --rim-a: #d36cff; --rim-b: #6ce4ff; --rim-c: #ffb0e0; }
+.tile::before { content: ''; position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; }
 
 /* Start: a clearer airy backdrop behind the card. */
 .start ~ .bg, .bg:has(+ .start) { background:
@@ -277,9 +259,9 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .ask .safe { background: linear-gradient(#3a3a3e, var(--dark)); color: #fff; }
 .controls { backdrop-filter: blur(16px) saturate(1.4); }
 /* Sketches take their tile's hue. */
-.tile:has(.hills-care-week) .bar, .tile:has(.hills-care-week) .dot { background: rgba(60, 70, 100, 0.1); }
-.tile:has(.hills-roster-week) .bar, .tile:has(.hills-roster-week) .ghost-day { background: rgba(60, 70, 100, 0.1); }
-.tile:has(.hills-money) .bar { background: rgba(60, 70, 100, 0.1); }
+.tile:has(.hills-care-week) .bar, .tile:has(.hills-care-week) .dot { background: rgba(60, 70, 100, 0.14); }
+.tile:has(.hills-roster-week) .bar, .tile:has(.hills-roster-week) .ghost-day { background: rgba(60, 70, 100, 0.13); }
+.tile:has(.hills-money) .bar { background: rgba(60, 70, 100, 0.13); }
 
 .ghost-grid { stroke: rgba(80, 110, 190, 0.5); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
 
@@ -289,13 +271,18 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .start { box-shadow: var(--float), 0 50px 100px -40px rgba(60, 70, 110, 0.35); }
 .start-head .today { color: #5f6474; }
 .tile:has(.hills-roster-week) .ghost { gap: 0; padding-top: 18px; }
-.tile:has(.hills-roster-week) .ghost-row { height: 58px; flex-shrink: 0; border-bottom: 1px solid rgba(60, 90, 80, 0.08); }
+.tile:has(.hills-roster-week) .ghost-row { flex: 1; min-height: 46px; max-height: 96px; border-bottom: 1px solid rgba(60, 90, 80, 0.08); }
 .tile:has(.hills-roster-week) .ghost-row:last-child { border-bottom: 0; }
 .tile:has(.hills-roster-week) .ghost-day { width: 38px; height: 34px; border-radius: 12px; }
 
-/* Short windows: smaller orbs, so they stay clear of the sketches and the number. */
-@media (max-height: 800px) {
-  .orb-care-week { width: min(24%, 90px); right: 24px; bottom: 22px; }
-  .orb-roster-week { width: min(40%, 110px); bottom: 30px; }
-  .orb-money { width: min(8%, 56px); right: 130px; top: 14px; }
-}
+
+/* Care sketch rows spread over the card instead of bunching at the top. */
+.tile:has(.hills-care-week) .ghost { justify-content: space-evenly; padding: 12px 0 18px; }
+.tile:has(.hills-care-week) .ghost-row { padding-bottom: 14px; border-bottom: 1px solid rgba(60, 70, 100, 0.07); }
+.tile:has(.hills-care-week) .ghost-row:last-child { border-bottom: 0; padding-bottom: 0; }
+/* Hero: one sharp glass shard leaning in from the top right, with a lit edge. */
+.tile[data-module='people'] .tile-head::after { content: ''; position: absolute; z-index: -1; pointer-events: none; top: -20%; right: -18%; width: 58%; height: 150%;
+  transform: rotate(22deg); border-left: 1.5px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06) 40%, rgba(255, 255, 255, 0.02)); backdrop-filter: blur(6px) saturate(1.2); }
+/* Orange pill: its light spills out as a soft halo ring. */
+.toolbar button.primary:not(:focus-visible) { outline: 6px solid rgba(255, 140, 40, 0.12); outline-offset: 0; }
