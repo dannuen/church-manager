@@ -180,3 +180,13 @@ Scores (critic medians, eyeballed):
 | Rail and pills (light/mat/detail) | 5/4/5 |
 
 Measured: vitest 151 passed, build ok and e2e 8 passed on r26 (commit 22b9400).
+- r28: neutral pearl-grey frame and backdrop (peach and lavender washes removed), near-opaque white cards, darker sketch bars, solid light chart grid, title weight 500.
+
+| Shot | r26 | r27 | r28 |
+|---|---|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 7/6/7/6/6 | 6/5/6/5/4 | 6/6/6/5/4 |
+| S01 vs R04 | 7/5/6/5/6 | 7/5/6/5/6 | 6/5/7/4/5 |
+| Rail and pills (light/mat/detail) | 5/4/5 | 6/5/6 | not run |
+
+Measured: vitest 151 passed, build ok and e2e 8 passed on r28 (commit 82ef4db).
+Note: plateau. Scores have stayed at 5-6 since r19, and the critics now contradict each other between rounds: r27 asked for translucent cards, r28 asks for more lift and opacity. Detail is held down mostly by empty "coming soon" tiles, which critics read as bare.
