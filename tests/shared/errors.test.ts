@@ -5,7 +5,7 @@ const fromMain = (e: unknown) => new Error(`Error invoking remote method 'church
 
 test('a known code shows its plain sentence from PLAN.md', () => {
   const r = plainError(fromMain(new Error('not_a_package')))
-  expect(r.text).toBe('Thư mục này không phải là một Hội Thánh. Hãy chọn thư mục "Hội Thánh <tên>" có thư mục "Vault" bên trong.')
+  expect(r.text).toBe('Thư mục này không phải là một Hội Thánh. Hãy chọn đúng thư mục "Hội Thánh <tên>" mà ứng dụng đã tạo, không chọn thư mục bên trong nó.')
   expect(r.retry).toBe(false)
   expect(plainError(fromMain(new Error('onedrive'))).text).toMatch(/^Không thể tạo Hội Thánh trong OneDrive\./)
   expect(plainError(fromMain(new Error('bad_list'))).retry).toBe(true)
@@ -36,4 +36,10 @@ test('the same code reads differently for a new church and for a note', () => {
   expect(plainError(fromMain(new Error('exists'))).text).toMatch(/^Đã có thư mục Hội Thánh/)
   expect(plainError(fromMain(new Error('exists')), 'note').text).toBe('Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.')
   expect(plainError(fromMain(new Error('bad_name')), 'note').text).toMatch(/^Tên ghi chú/)
+})
+
+test('no sentence on the screen says "Vault" (Done check 9)', () => {
+  const codes = ['not_a_package', 'exists', 'onedrive', 'bad_name', 'bad_path', 'bad_list', 'note_has_error', 'note_changed', 'not_found', 'note_locked', 'links_not_fixed', 'other']
+  for (const code of codes) for (const kind of ['church', 'note'] as const)
+    expect(plainError(fromMain(new Error(code)), kind).text).not.toMatch(/vault/i)
 })

@@ -7,6 +7,7 @@
 
   let church = $state<ChurchInfo | null>(null)
   let ready = $state(false)
+  let dirty = $state(false) // layout edits not yet saved with Xong
 
   // Reopen the last church straight away; if that fails, the start screen shows the church list.
   window.church.settings().then(async s => {
@@ -16,7 +17,7 @@
 
 {#if ready}
   {#if church}
-    <Frame name={church.name} onLeave={() => (church = null)}><Grid /></Frame>
+    <Frame name={church.name} {dirty} onLeave={() => { church = null; dirty = false }}><Grid onDirty={d => (dirty = d)} /></Frame>
   {:else}
     <Start onOpen={c => (church = c)} />
   {/if}

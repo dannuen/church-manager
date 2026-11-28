@@ -22,7 +22,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 1. `npx tsx scripts/fake-church.ts "$env:TEMP\cm-fake"`
    (add `--people 100` for a smaller church; the default is 1,000 people)
-2. This makes `$env:TEMP\cm-fake\Hội Thánh <tên>\` with `Vault\` and `Ảnh & Video\`, and lists it in `$env:TEMP\cm-fake\_app\churches.json`, so `$env:TEMP\cm-fake` works as the Hub folder.
+2. This makes `$env:TEMP\cm-fake\Hội Thánh <tên>\` with a notes folder and `Ảnh & Video\` inside, and lists it in `$env:TEMP\cm-fake\_app\churches.json`, so `$env:TEMP\cm-fake` works as the Hub folder.
 3. A folder path with `OneDrive` in it is refused with a message.
 
 ## Try each feature
@@ -36,12 +36,12 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 The next time you start the app, the last church opens straight away.
 
 To go back to the start screen (to open another church or make a new one), click `Đổi Hội Thánh` at the top right of the dashboard (or Tab to it and press Enter).
-- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. A layout change not yet saved with `Xong` is dropped.
+- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once.
 
 To make a new church instead:
 1. On the start screen (click `Đổi Hội Thánh` first if a church is open) pick a Hub folder first (`Chọn thư mục Hub`).
 2. Type a name in `Tên Hội Thánh mới` (for example `Thử Nghiệm`), click `Tạo Hội Thánh mới`, and pick a folder outside OneDrive.
-- You should see: a new folder `Hội Thánh Thử Nghiệm\` with `Vault\` and `Ảnh & Video\`, and the new church opens with `Người` showing `0`. A double click still makes only one church.
+- You should see: a new folder `Hội Thánh Thử Nghiệm\` with a notes folder and `Ảnh & Video\` inside, and the new church opens with `Người` showing `0`. A double click still makes only one church.
 - If something goes wrong (a folder in OneDrive, a name that is already there, a broken Hub list), a plain sentence in a yellow box says what to do; some offer `Thử lại`.
 
 ### US2: Arrange the dashboard
@@ -52,11 +52,11 @@ To make a new church instead:
 - You should see: a size that would cover another tile cannot be clicked; after the restart the layout is the same as when you clicked `Xong`.
 
 ### US3: Files stay safe and git-friendly
-1. With the fake church open, copy any file in `Vault\Người\` and give the copy a new name.
-- You should see: the `Người` tile goes from `1000` to `1001` within 2 seconds, and `Vault\_log\YYYY-MM.md` has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
-2. Run `git init`, `git add -A`, `git commit -m start` inside `Vault\`, then open and close the app and run `git status`.
+1. With the fake church open, open `Hội Thánh <tên>\`, then its notes folder, then `Người\`; copy any file there and give the copy a new name.
+- You should see: the `Người` tile goes from `1000` to `1001` within 2 seconds, and the change log `_log\YYYY-MM.md` in the same notes folder has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
+2. Run `git init`, `git add -A`, `git commit -m start` inside the notes folder, then open and close the app and run `git status`.
 - You should see: nothing changed.
-3. In `Vault\Người\`, make a copy of a person file and break the top of the copy in Notepad (for example change `ho_ten: ...` to `ho_ten: [...`), then save.
+3. In the `Người\` folder, make a copy of a person file and break the top of the copy in Notepad (for example change `ho_ten: ...` to `ho_ten: [...`), then save.
 - You should see: under the number on the `Người` tile, a yellow line `1 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng`. Click it (or Tab to it and press Enter) to see the note's name. The app does not change that file. Fix the file and the line goes away.
 
 ## Run the tests
@@ -65,6 +65,6 @@ To make a new church instead:
 
 ## Where your data is kept
 
-- The church folder `Hội Thánh <tên>\` (its `Vault\` and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in `Vault\`.
+- The church folder `Hội Thánh <tên>\` (its notes folder and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in the notes folder.
 - The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it.
 - App settings (which Hub, last church): `%APPDATA%\<app name>\settings.json`. Nothing to back up; the app makes it again.

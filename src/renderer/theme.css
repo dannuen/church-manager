@@ -50,3 +50,11 @@ input { font: inherit; padding: 4px 8px; margin-left: 8px; }
 .warn { background: #fff4e5; border: 1px solid #e8a33d; border-radius: 6px; padding: 4px 8px; font-size: 13px; }
 .warn summary { cursor: pointer; }
 .warn ul { margin: 4px 0 0; padding-left: 18px; max-height: 6em; overflow: auto; }
+
+/* The question on leaving with unsaved layout edits: in the page, under its button. */
+.band { position: relative; }
+.ask { position: absolute; top: calc(100% - 4px); right: var(--inset); z-index: 1; width: min(360px, calc(100vw - var(--rail) - 2 * var(--inset))); box-sizing: border-box;
+  background: var(--paper); border: 1px solid #e8a33d; border-radius: 10px; padding: 14px 16px; box-shadow: 0 6px 20px rgba(29, 31, 35, 0.18); }
+.ask h2 { margin: 0 0 6px; font-size: 16px; }
+.ask p { margin: 0 0 12px; color: var(--muted); line-height: 1.4; }
+.ask-actions { display: flex; gap: 8px; justify-content: flex-end; }

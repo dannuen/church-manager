@@ -7,7 +7,7 @@ export type Plain = { text: string; retry: boolean }
 const OTHER: Plain = { text: 'Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.', retry: true }
 
 const CHURCH: Record<string, Plain> = {
-  not_a_package: { text: 'Thư mục này không phải là một Hội Thánh. Hãy chọn thư mục "Hội Thánh <tên>" có thư mục "Vault" bên trong.', retry: false },
+  not_a_package: { text: 'Thư mục này không phải là một Hội Thánh. Hãy chọn đúng thư mục "Hội Thánh <tên>" mà ứng dụng đã tạo, không chọn thư mục bên trong nó.', retry: false },
   exists: { text: 'Đã có thư mục Hội Thánh với tên này. Hãy đặt tên khác hoặc chọn thư mục khác. Không có gì bị ghi đè.', retry: false },
   onedrive: { text: 'Không thể tạo Hội Thánh trong OneDrive. Hãy chọn một thư mục ngoài OneDrive, ví dụ trong ổ C: hoặc D:.', retry: false },
   bad_name: { text: 'Tên Hội Thánh không được trống, không kết thúc bằng dấu chấm và không có các ký tự \\ / : * ? " < > |. Hãy sửa tên rồi thử lại.', retry: false },

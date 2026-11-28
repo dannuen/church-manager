@@ -153,3 +153,69 @@ test('Đổi Hội Thánh goes back to the start screen and changes nothing on d
   await expect(win.locator('.band')).toContainText('Hội Thánh Tam Dân')
   await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('100')
 })
+
+test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53)', async () => {
+  const saved = join(hub, '_app', 'layouts', `${churchId}.json`)
+  const app = await launch()
+  const win = await app.firstWindow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await expect(win.locator('.tile')).toHaveCount(4)
+  expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
+
+  // Edit mode with nothing changed: leaves at once.
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+
+  // A change, then undo back to the start: nothing unsaved, so no question.
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
+  await win.getByRole('button', { name: 'Hoàn tác' }).click()
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+
+  // An unsaved change: the question shows, focus on the safe choice.
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' })
+  await expect(ask).toBeVisible()
+  await expect(ask.getByRole('button', { name: 'Ở lại' })).toBeFocused()
+
+  // Escape = stay: the edit is still there, still in edit mode.
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.getByRole('button', { name: 'Xong' })).toBeVisible()
+
+  // The stay button by keyboard.
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  await expect(ask.getByRole('button', { name: 'Ở lại' })).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.tile')).toHaveCount(3)
+
+  // Leave: start screen, nothing saved.
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()
+  expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
+  await expect(readFile(saved, 'utf8')).rejects.toThrow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await expect(win.locator('.tile')).toHaveCount(4)
+  await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
+})
+
+test('a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53)', async () => {
+  const empty = join(root, 'Không phải')
+  await mkdir(empty)
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id: 'x1', name: 'Hỏng', dir: empty, archived: false }]))
+  const app = await launch()
+  const win = await app.firstWindow()
+  expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
+  await win.getByRole('button', { name: 'Hỏng' }).click()
+  await expect(win.getByRole('alert')).toContainText('Thư mục này không phải là một Hội Thánh.')
+  expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
+})

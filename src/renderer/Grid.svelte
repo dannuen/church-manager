@@ -3,8 +3,11 @@
   import { plainError, type Plain } from '../shared/errors'
   import { modules, moduleById } from './modules/registry'
 
+  let { onDirty }: { onDirty?: (dirty: boolean) => void } = $props()
+
   // Raw (not deep-reactive): every change makes a new layout, and plain objects can cross the bridge.
   let layout = $state.raw<Layout | null>(null)
+  let saved = $state.raw<Layout | null>(null) // as loaded or last saved with Xong
   let undo = $state.raw<Layout[]>([])
   let editing = $state(false)
   let adding = $state(false)
@@ -19,7 +22,10 @@
     try { await fn() } catch (e) { error = plainError(e); retry = () => guard(fn) }
   }
 
-  guard(async () => { layout = await window.church.layout() })
+  guard(async () => { layout = saved = await window.church.layout() })
+
+  // Compared by value: undo back to the start, or Mặc định on a default layout, is not a change.
+  $effect(() => onDirty?.(editing && JSON.stringify(layout) !== JSON.stringify(saved)))
 
   function change(next: Layout | null) {
     if (!next || !layout) return
@@ -33,7 +39,7 @@
   const back = () => { layout = undo.at(-1) ?? layout; undo = undo.slice(0, -1) }
   const reset = () => guard(async () => change(await window.church.resetLayout()))
   const done = () => guard(async () => {
-    if (layout) await window.church.saveLayout(layout)
+    if (layout) { await window.church.saveLayout(layout); saved = layout }
     editing = false; adding = false; undo = []
   })
 </script>

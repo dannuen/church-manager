@@ -2,7 +2,13 @@
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
 
-  let { name, onLeave, children }: { name: string; onLeave: () => void; children: Snippet } = $props()
+  let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
+
+  let asking = $state(false)
+  let leaveBtn: HTMLButtonElement
+  const stay = () => { asking = false; leaveBtn.focus() }
+  // The safe choice gets the focus.
+  const focus = (el: HTMLElement) => { el.focus() }
 </script>
 
 <div class="bg" aria-hidden="true"></div>
@@ -14,8 +20,19 @@
   </nav>
   <header class="band">
     <h1 title="Hội Thánh {name}">Hội Thánh {name}</h1>
-    <!-- Only goes back to the start screen: nothing on disk changes. -->
-    <button class="leave" onclick={onLeave}>Đổi Hội Thánh</button>
+    <!-- Only goes back to the start screen: nothing on disk changes. Unsaved layout edits ask first. -->
+    <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}>Đổi Hội Thánh</button>
+    {#if asking}
+      <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1"
+        onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); stay() } }}>
+        <h2 id="ask-title">Bỏ thay đổi bố cục?</h2>
+        <p id="ask-text">Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước.</p>
+        <div class="ask-actions">
+          <button use:focus onclick={stay}>Ở lại</button>
+          <button onclick={() => { asking = false; onLeave() }}>Bỏ và rời đi</button>
+        </div>
+      </div>
+    {/if}
   </header>
   <main class="body">{@render children()}</main>
 </div>

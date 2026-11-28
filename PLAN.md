@@ -4,7 +4,7 @@
 
 Goal: see GOAL.md
 Plan Task: T-01
-Last changed: 2026-11-28 (T-43 error codes in plain words)
+Last changed: 2026-11-28 (T-53 no "Vault" word on screens)
 
 The detailed build plan, with file names, interfaces and tests for every Task, is
 `F:\Church Manager Hermes\docs\superpowers\plans\2026-11-27-vault-app-1-foundation.md`. This page is the short version. If the two disagree, the build plan wins.
@@ -82,7 +82,7 @@ Read from `src/main/*.ts` and `scripts/fake-church.ts` on 2026-11-28 (T-43). `{n
 
 | Code | Thrown by | When it happens | Plain sentence on the screen | Retry |
 |---|---|---|---|---|
-| `not_a_package` | `package.ts` openPackage | The picked folder has no `Vault/_app/church.json`, or it has no `id` or `name` | Thư mục này không phải là một Hội Thánh. Hãy chọn thư mục `Hội Thánh <tên>` có thư mục `Vault` bên trong. | no (pick another folder) |
+| `not_a_package` | `package.ts` openPackage | The picked folder has no `Vault/_app/church.json`, or it has no `id` or `name` | Thư mục này không phải là một Hội Thánh. Hãy chọn đúng thư mục `Hội Thánh <tên>` mà ứng dụng đã tạo, không chọn thư mục bên trong nó. | no (pick another folder) |
 | `exists` (new church) | `package.ts` createPackage, `fake-church.ts` | A folder `Hội Thánh <tên>` is already there | Đã có thư mục Hội Thánh với tên này. Hãy đặt tên khác hoặc chọn thư mục khác. Không có gì bị ghi đè. | no |
 | `exists` (rename) | `writer.ts` renameNote | A note with the new name is already there | Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi. | no |
 | `onedrive` | `package.ts` createPackage, `fake-church.ts` | The folder path contains `OneDrive` | Không thể tạo Hội Thánh trong OneDrive. Hãy chọn một thư mục ngoài OneDrive, ví dụ trong ổ `C:` hoặc `D:`. | no |
@@ -110,3 +110,4 @@ Note marks (not thrown, shown on a note in the list): `not_utf8` (the note is no
 - 2026-11-27: pre-filled from the approved design session.
 - 2026-11-27 (T-01): checked against the build plan. Added rules check lines 9–13, the vault folder list, the extra required packages (vite, @sveltejs/vite-plugin-svelte, @types/node; pending approval), `npm start` as the one start command (no port; `npm run dev` pinned to `127.0.0.1`), and one decision for build-plan Task 7: the fake-church CLI also registers the church in `<folder>/_app/churches.json` and makes `<folder>/private/`, so `<folder>` works as the Hub and the fake church shows on the start screen.
 - 2026-11-28 (T-43): added the table "Error codes and their plain sentences" (every code in `src/main/*.ts` and `scripts/fake-church.ts`, with retry or not) and Rules check line 14: the screens never show raw error text.
+- 2026-11-28 (T-53): wording only, no data-shape change. The `not_a_package` sentence no longer says "Vault" (the user chose: screens say "Hub" and "Hội Thánh"; the folder on disk stays `Vault`).
