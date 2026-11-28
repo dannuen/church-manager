@@ -46,7 +46,7 @@
         <path d="M{x1} {y1} L{(x1 * 2 + x2) / 3} {(y1 * 2 + y2) / 3 + 3} L{(x1 + x2 * 2) / 3} {(y1 + y2 * 2) / 3 - 2} L{x2} {y2}" stroke="#f3ece1" stroke-width="1.5" fill="none" opacity="0.85" />
       {/each}
       {#each [[96, 200, 200], [40, 210, 150], [140, 216, 130], [20, 224, 90], [190, 226, 110], [100, 232, 70], [250, 206, 60]] as [x, y, w]}
-        <path d="M{x} {y} q{w / 4} -3 {w / 2} 0 t{w / 2} 0" stroke="#6f8294" stroke-width="1.4" fill="none" opacity="0.8" />
+        <path d="M{x} {y} q{w / 4} -3 {w / 2} 0 t{w / 2} 0" stroke="#5f7386" stroke-width="1.5" fill="none" opacity="0.95" />
       {/each}
     {:else if scene === 'bay'}
       <rect x="-10" y="-10" width="420" height="180" fill="url(#{id}-sky)" />
