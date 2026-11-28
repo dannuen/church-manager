@@ -145,3 +145,5 @@ Measured: vitest 151 passed, build ok, e2e 8 passed (16.6s) on r17 code. Critics
 - Pills: specular streak on top, layered directional shadow.
 
 Measured: see commit; critics not run on r18 yet.
+
+- r19: user "Bring back the colour": people card back to the full orange-red-violet orb fill with white type; it keeps that size on short windows. vitest 151 passed, build ok, e2e 8 passed.
