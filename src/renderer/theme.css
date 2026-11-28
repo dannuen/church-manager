@@ -382,3 +382,22 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .pv-kpi strong { font-size: clamp(22px, 3.3cqw, 40px); }
 .controls button:has(.turn) { min-width: 28px; padding: 0 5px; }
 .controls button[aria-label^='Cỡ'] { padding: 0 6px; }
+
+/* Round 17. Small people tile: the three largest groups under the count. */
+.people-strip { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 22px; }
+.people-strip li { display: flex; flex-direction: column; gap: 2px; }
+.people-strip b { font-family: var(--serif); font-size: 22px; font-weight: 420; line-height: 1.1; color: var(--ink); }
+.people-strip span { font-size: 12.5px; color: var(--ink-soft); }
+.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(30cqh, 30cqw), 200px); }
+/* Secondary lines a step larger and darker. */
+.pv-what small, .pv-who small { font-size: 13px; color: #5f6670; }
+.pv-more-jobs { color: var(--accent) !important; font-weight: 500; }
+/* Edit mode reads at a glance: terracotta dashes on tiles and empty cells. */
+.editing .tile { border-color: rgba(181, 84, 51, 0.45); }
+.editing .cell { border-color: rgba(181, 84, 51, 0.35); background: rgba(181, 84, 51, 0.025); }
+/* Tall week list: event rows share the spare height, empty days stay compact. */
+.tile[data-module='roster-week'][data-h='2'] .pv-days li:not(.free) { flex: 1 0 auto; }
+.pv-more-jobs { display: inline-block; margin-top: 2px; }
+.tile[data-module='roster-week'][data-h='2'] .pv-days li:not(.free) { align-items: center; }
+/* One wrapped flex line: the row's content sits centred, the date stays level with the title. */
+.tile[data-module='roster-week'][data-h='2'] .pv-days li:not(.free) { flex-wrap: wrap; align-content: center; align-items: flex-start; }

@@ -106,3 +106,24 @@ Critics on r10 (2 fresh sonnet, side by side): S01 7/7, S02 6/5.5, S03 7.5/7.5, 
 Changes: 22px gap under the Thăm band; week days share the height evenly; empty-day text #8a8378; dialog 500px, navy scrim, ghost-pill secondary; edit fade 0.5 with a soft mask under the bar; start section heads as tracked caps with dividers, 14px support text, disabled primary as sand; people count centred; sun lower in the bay band.
 Critics on r11 (2 fresh sonnet): S01 7/7, S02 5.5/5.5, S03 6.5/6.5, S05 6/6.5, S06 5.5/6. Flat: edit fade still reads disabled, scrim muddy, empty days too tall, start art floats.
 Measured: build ok, e2e 8/8, unit 151/151.
+
+## Round 12 (982d90a)
+Changes: no fade in edit mode; blurred scrim behind the leave question; Sửa bố cục is a terracotta primary; empty days compact; start art anchored left.
+Critic median after: S01 7, S02 about 6, S03 7, S05 6.5, S06 6.5.
+
+## Round 13 (f943d0f)
+Changes: edit mode keeps full colour, dashed tile edge instead of outline plus cell border; lists show whole rows only (flex wrap into a hidden column); disabled pills outlined; dialog note card.
+Critic median: S01 7, S02 6.25, S03 7, S05 6.75, S06 6.75.
+
+## Round 14 (d97f27c)
+Changes: week rows sized by content; people caption at the foot; warm light scrim; outlined disabled pills.
+Critic median: S01 7, S02 6, S03 7.5, S05 6.5, S06 6.75.
+
+## Round 15 (ae69865)
+Changes: compact floating edit bar at the tile foot; header pills aligned to the title; waves under the start cliff.
+Critics (Sonnet K, Opus L): S01 7/7, S02 6/6, S03 7/7.5, S05 6.5/7, S06 6/6.5.
+Agreed fixes taken into r16: Mặc định looked selected; ✕ touching the bar end; Unicode triangles; scrim grey; start art flat with no grain; week dates not level with titles.
+
+## Round 16 (af9319d)
+Changes: header secondaries all ghost pills, gap before Xong; disabled buttons fainter (#a79e93 on #e6ddd1); edit bar uses line chevrons, live sizes in ink 500, dead sizes 35%, ✕ given room; warm scrim rgba(60,42,28,.12) blur 2.5px, leave button terracotta text; grain kept inside the start art shapes; week dates top-aligned; start mark as a navy tile; KPI min 22px.
+Measured: build ok, e2e 8/8, unit 151/151.
