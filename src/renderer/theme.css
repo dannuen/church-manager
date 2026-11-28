@@ -6,8 +6,8 @@
   --rail: 104px;
   --band: 92px;
   --ink: #18181b;
-  --muted: #6e6e76;
-  --faint: #a3a3aa;
+  --muted: #5b6070;
+  --faint: #9a9caa;
   --paper: #f8f8f9;
   --shell: #f1f1f2;
   --ground: #d5d5d8;
@@ -60,7 +60,7 @@ input::placeholder { color: var(--faint); }
   column-gap: 10px; height: calc(100vh - 24px); margin: 12px; border-radius: var(--r-shell);
   background: linear-gradient(160deg, rgba(244, 244, 246, 0.8), rgba(235, 235, 238, 0.72) 45%, rgba(230, 231, 235, 0.8));
   backdrop-filter: blur(40px) saturate(1.4);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8) inset, 0 1px 0 #fff inset, 0 30px 70px -30px rgba(20, 20, 30, 0.35), 0 2px 6px rgba(20, 20, 30, 0.06);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8) inset, 0 1px 0 #fff inset, 0 -1px 0 rgba(30, 40, 70, 0.06) inset, 0 0 0 1px rgba(30, 40, 70, 0.06), 0 40px 90px -36px rgba(30, 40, 70, 0.45), 0 4px 10px rgba(30, 40, 70, 0.06);
   overflow: hidden;
 }
 
@@ -70,7 +70,7 @@ input::placeholder { color: var(--faint); }
   width: 78px; min-height: 70px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   border-radius: 18px; color: #2f2f34; background: linear-gradient(#f9f9fa, #efeff1); box-shadow: var(--lift);
 }
-.rail-item.active { background: linear-gradient(#45454a, var(--dark)); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 10px 22px -10px rgba(20, 20, 30, 0.55); }
+.rail-item.active { background: linear-gradient(#45454a, var(--dark)); color: #fff; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 14px 26px -10px rgba(20, 20, 30, 0.6), 0 3px 8px rgba(20, 20, 30, 0.12); }
 .rail-label { font-size: 12px; font-weight: 500; line-height: 1.2; text-align: center; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* Band: big quiet title and today's date, the church switch on the right. */
@@ -127,7 +127,7 @@ input::placeholder { color: var(--faint); }
 .start h1 { margin: 0; font-size: 34px; font-weight: 500; letter-spacing: -0.02em; }
 .start-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
 .start-head .today { margin: 2px 0 0; }
-.mark { width: 58px; height: 58px; flex-shrink: 0; display: grid; place-items: center; border-radius: 18px; color: #fff;
+.mark { width: 64px; height: 64px; flex-shrink: 0; display: grid; place-items: center; border-radius: 18px; color: #fff;
   background: radial-gradient(80% 90% at 100% 0%, #ff8a45, rgba(255, 138, 69, 0) 70%), linear-gradient(150deg, #8faad6, #2b5dc2);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.45) inset, 0 12px 24px -10px rgba(30, 60, 140, 0.55); }
 .start section { margin-bottom: 16px; padding: 20px 22px; border-radius: 24px; background: linear-gradient(175deg, #fff, #fafafb); box-shadow: var(--lift); }
@@ -160,7 +160,7 @@ input::placeholder { color: var(--faint); }
     radial-gradient(50% 55% at 72% 42%, rgba(255, 214, 172, 0.75) 0%, rgba(255, 214, 172, 0) 70%),
     radial-gradient(90% 90% at 0% 100%, #1a49ad 0%, rgba(26, 73, 173, 0) 75%),
     linear-gradient(160deg, #8faad6, #5f88d2 50%, #2b5dc2);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 20px 44px -16px rgba(30, 60, 140, 0.5), 0 2px 6px rgba(20, 20, 30, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5) inset, 0 0 0 1px rgba(255, 255, 255, 0.25) inset, 0 24px 50px -18px rgba(40, 80, 190, 0.55), 0 10px 30px -20px rgba(255, 130, 60, 0.45), 0 2px 6px rgba(20, 20, 30, 0.08);
 }
 .tile[data-module='people']::before, .tile[data-module='people']::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
@@ -215,3 +215,8 @@ button.primary:disabled { opacity: 0.55; }
 .ask .safe { background: linear-gradient(#3a3a3e, var(--dark)); color: #fff; }
 .tile[data-module='people'] .controls { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); }
 .controls { position: relative; backdrop-filter: blur(10px); }
+/* Sketches take their tile's hue. */
+.tile:has(.hills-care-week) .bar, .tile:has(.hills-care-week) .dot { background: rgba(214, 120, 80, 0.12); }
+.tile:has(.hills-roster-week) .bar, .tile:has(.hills-roster-week) .ghost-day { background: rgba(80, 140, 110, 0.12); }
+.tile:has(.hills-money) .bar { background: rgba(80, 110, 190, 0.11); }
+.tile:has(.hills-money) .ghost-kpi { background: rgba(80, 110, 190, 0.045); }
