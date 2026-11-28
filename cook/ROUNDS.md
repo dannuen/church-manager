@@ -135,3 +135,13 @@ Bar 9 not met. Best so far: r15.
 - r17: hills removed. Each card holds one blurred orb with a coloured halo: people orange to red to violet with a violet pocket and magenta rim (fills the card), care pale blue with a pink halo, roster yellow to orange with a green halo, money blue to lilac with a violet halo. Fix: hover style no longer whitens the orange pill.
 
 Measured: vitest 151 passed, build ok, e2e 8 passed (16.6s) on r17 code. Critics not run on r16 or r17 (user-directed changes).
+
+## Round 18 ("keep refining", then a new rail reference)
+
+- r17 critics (full size): S01 vs R01 6/6/6/7/6; orbs vs R07 light 4, color 6, materials 3, detail 3 ("cropped blobs, no circle silhouette, no halo"); pills vs R06 light 5, materials 4, detail 4.
+- User mid-round: "Try this for the side bar buttons, aim to match it as close as possible" (a black capsule sidebar that grows out of the screen edge, round dark buttons with coloured rings). The image came only in chat, not as a file, so it is not in cook/refs.
+- r18: orbs rebuilt as whole spheres inside each card: a defined edge (3px blur), light leaking at the rim (inset glow), a thin coloured ring and a two-layer halo. The people card is now light with dark 248 and one warm orb at the right. Smaller orbs on short windows.
+- Rail: a black capsule flush with the shell's left edge, with concave fillets top and bottom. 50px round dark buttons, each with a coloured ring (people orange, care green, roster yellow, money blue; the current page white). The name shows on hover. Rings are full circles: partial arcs would show progress the app does not have. There is no settings button, since there is no settings feature.
+- Pills: specular streak on top, layered directional shadow.
+
+Measured: see commit; critics not run on r18 yet.

@@ -22,8 +22,8 @@
 <div class="frame">
   <!-- Inert for now: the module pages come in later plans. -->
   <nav class="rail" aria-label="Các mục">
-    <span class="rail-item active"><Icon name="home" size={24} /><span class="rail-label">Trang chủ</span></span>
-    {#each modules as m (m.id)}<span class="rail-item"><Icon name={m.id} size={24} /><span class="rail-label">{m.title}</span></span>{/each}
+    <span class="rail-item active" data-module="home"><Icon name="home" size={24} /><span class="rail-label">Trang chủ</span></span>
+    {#each modules as m (m.id)}<span class="rail-item" data-module={m.id}><Icon name={m.id} size={24} /><span class="rail-label">{m.title}</span></span>{/each}
   </nav>
   <header class="band">
     <div class="titles">
