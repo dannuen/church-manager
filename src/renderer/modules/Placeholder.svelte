@@ -1,6 +1,7 @@
 <script lang="ts">
   import { modules } from './registry'
   import Icon from '../Icon.svelte'
+  import Orb from '../Orb.svelte'
   let { title }: { title: string } = $props()
   // A grey sketch of what the tile will hold, so the empty tile reads as "coming", never as data.
   const id = $derived(modules.find(m => m.title === title)?.id ?? '')
@@ -16,6 +17,7 @@
   <path d="M0 92 C80 70 140 76 210 88 S330 70 400 80 V120 H0Z" />
   <path d="M0 108 C90 98 160 102 240 108 S350 100 400 104 V120 H0Z" />
 </svg>
+<Orb name={id} />
 <div class="ghost" aria-hidden="true">
   {#if id === 'money'}
     <div class="ghost-kpis">{#each [0, 1, 2] as _}<div class="ghost-kpi"><span class="bar thin" style="width: 55%"></span><span class="bar big-bar" style="width: 75%"></span></div>{/each}</div>
