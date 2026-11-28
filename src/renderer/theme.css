@@ -488,3 +488,27 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
   box-shadow: inset 0.5px 1px 0.5px rgba(255, 226, 200, 0.55), 0 0 0 0.5px rgba(110, 70, 40, 0.3), 0 2px 5px rgba(92, 58, 32, 0.2);
 }
 .toolbar button.primary:hover { background: linear-gradient(100deg, #c08a61, #93603c); }
+
+/* r36: the rail in the glass card material. A floating glass capsule (no black, no edge fillets), round
+   glass discs like the card's logo disc, dark ink icons, the current page in the card's copper disc.
+   Module hues survive only as a small dot under each disc, so the rail keeps its colour key quietly. */
+.rail {
+  width: 64px; margin-left: 12px; padding: 14px 0; gap: 12px; border-radius: 32px;
+  background: linear-gradient(160deg, rgba(255, 252, 248, 0.55), rgba(255, 250, 245, 0.26) 50%, rgba(255, 250, 245, 0.16));
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1.25px rgba(255, 255, 255, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.3),
+    0 0 0 1px rgba(110, 80, 55, 0.14), 0 6px 18px rgba(90, 55, 30, 0.07), 0 30px 60px -24px rgba(90, 55, 30, 0.26);
+}
+.rail::before, .rail::after { display: none; }
+.rail-item, .rail-item:hover {
+  width: 44px; height: 44px; color: #3a2a1f;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 -2px 4px rgba(140, 100, 70, 0.1), 0 1px 3px rgba(92, 58, 32, 0.12);
+}
+.rail-item:hover { background: rgba(255, 255, 255, 0.8); transform: scale(1.04); }
+.rail-item::after { content: ''; position: absolute; bottom: -5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--ring); opacity: 0.85; }
+.rail-item.active, .rail-item.active:hover { color: #fde6d6; background: linear-gradient(135deg, #e0a476, #b46d3a);
+  box-shadow: inset 0 0.75px 0.5px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(120, 70, 30, 0.25), 0 6px 14px -6px rgba(150, 90, 40, 0.45); }
+.rail-item.active::after { display: none; }
+.rail-label { color: #2e2a27; background: rgba(255, 252, 248, 0.85); border: 0; backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(110, 80, 55, 0.18), 0 10px 22px -10px rgba(90, 55, 30, 0.3); }

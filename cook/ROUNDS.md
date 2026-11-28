@@ -235,3 +235,6 @@ Measured: vitest 151, build ok and e2e 8 passed on r33; build and e2e rerun on r
 
 Decision (user, after r34): "Keep warm light, match the top button with the card style too."
 - r35: top pills take the glass card's chip material (light glass, white rim, warm hairline, soft warm shadow). Xong is the card's quiet copper button: a matte gradient with no glow, which keeps the earlier "more subtle" ask.
+
+Decision (user, after r35): "The sidebar look out of place with this design, change it to fit." The black capsule is replaced by a glass capsule in the card material.
+- r36: the rail is now a floating glass capsule in the card material, with no black and no edge fillets. Buttons are glass discs with dark ink icons. The current page sits in the copper disc. Module hues stay only as a small dot under each disc. The hover label is a light glass pill.
