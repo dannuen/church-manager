@@ -545,3 +545,23 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 /* Free days fold small; days with something on share the height. */
 .pv-days li.free { flex: 0 0 auto; opacity: 0.6; padding: 4px 0; }
 .pv-days li.free b { color: #7d6d60; }
+
+/* r39: stronger warm light behind clearer glass; week rows at their own height; see-through stat wells. */
+.frame::before { background:
+    radial-gradient(40% 50% at 78% 18%, rgba(255, 196, 138, 0.75), transparent 70%),
+    radial-gradient(35% 45% at 30% 92%, rgba(255, 176, 112, 0.6), transparent 70%),
+    radial-gradient(30% 40% at 55% 50%, rgba(255, 244, 232, 0.9), transparent 70%),
+    radial-gradient(26% 34% at 8% 30%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.4) 48%, transparent 58%); }
+.tile:not([data-module='people']) {
+  background: linear-gradient(145deg, rgba(255, 252, 246, 0.42), rgba(255, 248, 240, 0.14) 55%, rgba(255, 248, 240, 0.08));
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1.25px rgba(255, 255, 255, 0.6), inset 0 -20px 40px rgba(255, 255, 255, 0.1),
+    0 0 0 1px rgba(110, 80, 55, 0.13), 0 6px 18px rgba(90, 55, 30, 0.06), 0 30px 60px -20px rgba(120, 60, 20, 0.3);
+}
+.pv-kpi { background: rgba(255, 255, 255, 0.28); }
+.pv-days { justify-content: flex-start; gap: 6px; }
+.pv-days li, .pv-days li.free, .pv-days li:first-child { flex: 0 0 auto; padding: 10px 0; }
+.pv-days li.free { padding: 3px 0; }
+.pv-list li.done b { text-decoration: none; color: var(--muted); }
+.pv-check { display: inline-grid; place-items: center; width: 14px; height: 14px; margin-right: 2px; border-radius: 50%; font-size: 9px; color: #fff; background: linear-gradient(135deg, #e0a476, #b46d3a); }
