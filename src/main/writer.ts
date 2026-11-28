@@ -5,6 +5,7 @@ import { parseNote, serializeNote, type Note } from '../core/note'
 import { nfc, noteName, renameLinks } from '../core/links'
 import { readText, SKIP, type VaultStore } from './vault'
 import type { NoteRec } from '../core/records'
+import { personNameError } from '../core/people'
 
 // The file's mtime and size right after the app wrote it (null while the write runs), so markOutsideEdits
 // can tell our writes from outside ones: an outside edit changes them, however soon it comes.
@@ -215,6 +216,9 @@ export async function createNote(store: VaultStore, rel: string, data: Record<st
   rel = checkNotePath(rel)
   // A `.`/`..` step never builds a create path, and a person file sits directly in Người/ (T-80 finding 2).
   if (rel !== raw || (/^người\//i.test(rel) && rel.split('/').length !== 2)) throw new Error('bad_path')
+  // A person's file name follows the Thêm người rules: no dot-only, Windows device or over-long name (T-81 findings 2-3).
+  const bad = /^người\//i.test(rel) ? personNameError(noteName(rel)) : null
+  if (bad) throw new Error(bad)
   if (store.get(rel) || await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
   await writeNote(store, rel, data, body, logText, now)
 }
