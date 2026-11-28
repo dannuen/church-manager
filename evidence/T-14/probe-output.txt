@@ -1,0 +1,225 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+## mutate data in place then save
+"---\na: 1\n---\nx\n"
+
+## BOM file, edit
+[{},null,"---\nb: 2\n---\n﻿---\na: 1\n---\nx\n"]
+
+## closing --- with trailing space, edit
+[{},null,"---\nb: 2\n---\n---\na: 1\n--- \nx\n"]
+
+## unclosed frontmatter, edit
+[{},null,"---\nb: 2\n---\n---\na: 1\nx\n"]
+
+## list frontmatter
+[{},"Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó."]
+
+## scalar frontmatter
+[{},"Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó."]
+
+## duplicate keys
+[{},true]
+
+## numeric key drop
+[{"1":"a","b":2},"---\n1: a\nb: 3\n---\nx\n"]
+
+## untouched value 0912345678 after editing another key
+[912345678,"k: 912345678","CHANGED"]
+
+## numeric key edit
+"---\n1: a\nb: 2\n\"1\": z\n---\nx\n"
+
+## bool/null key keep
+[{"true":"a","b":2},"---\ntrue: a\nb: 3\n---\nx\n"]
+
+## untouched value 007 after editing another key
+[7,"k: 7","CHANGED"]
+
+## NaN untouched
+[true,"---\na: .nan\nb: 1\n---\nx\n"]
+
+## untouched value 1.50 after editing another key
+[1.5,"k: 1.50","KEPT"]
+
+## untouched value 2.0 after editing another key
+[2,"k: 2.0","KEPT"]
+
+## untouched copy of data
+true
+
+## empty frontmatter, body edit
+"---\n{}\n---\ny\n"
+
+## remove all keys
+"---\n{}\n---\nx\n"
+
+## untouched value 0x1F after editing another key
+[31,"k: 0x1f","CHANGED"]
+
+## comment only frontmatter, add key
+[null,"---\n# note\n\na: 1\n---\nx\n"]
+
+## untouched value 0o17 after editing another key
+[15,"k: 0o17","KEPT"]
+
+## untouched value 1e3 after editing another key
+[1000,"k: 1e+3","CHANGED"]
+
+## untouched value +5 after editing another key
+[5,"k: 5","CHANGED"]
+
+## comments + blank lines kept on edit
+"---\n# top\na: 9\n\n# mid\nb: \"2\"\nc:\n  - x\n  - y\n---\nx\n"
+
+## untouched value .5 after editing another key
+[0.5,"k: 0.5","CHANGED"]
+
+## untouched value 12345678901234567890 after editing another key
+[12345678901234567000,"k: 12345678901234567000","CHANGED"]
+
+## untouched value True after editing another key
+[true,"k: True","KEPT"]
+
+## untouched value TRUE after editing another key
+[true,"k: TRUE","KEPT"]
+
+## block scalar kept
+"---\na: |\n  dòng 1\n  dòng 2\nb: 2\n---\nx\n"
+
+## untouched value Null after editing another key
+[null,"k: Null","KEPT"]
+
+## CRLF block scalar
+[{"a":"dòng 1\ndòng 2\n","b":1},"---\r\na: |\r\n  dòng 1\r\n  dòng 2\r\nb: 2\r\n---\r\nx\r\n"]
+
+## untouched value ~ after editing another key
+[null,"k: ~","KEPT"]
+
+## untouched value yes after editing another key
+["yes","k: yes","KEPT"]
+
+## leading zero + date + long int kept
+[{"sdt":912345678,"ngay":"1990-05-01","id":12345678901234567000,"b":1},"---\nsdt: 912345678\nngay: 1990-05-01\nid: 12345678901234567000\nb: 2\n---\nx\n"]
+
+## untouched value "0912345678" after editing another key
+["0912345678","k: \"0912345678\"","KEPT"]
+
+## untouched value 'a''b' after editing another key
+["a'b","k: 'a''b'","KEPT"]
+
+## anchor/alias
+[{"a":[1],"b":[1],"c":1},null,"---\na: &x [ 1 ]\nb: *x\nc: 2\n---\nx\n"]
+
+## untouched value "a	b" after editing another key
+["a\tb","k: \"a\\tb\"","CHANGED"]
+
+## untouched value 1990-05-01 after editing another key
+["1990-05-01","k: 1990-05-01","KEPT"]
+
+## merge key <<
+[{"base":{"x":1},"d":{"<<":{"x":1}},"c":1},null]
+
+## untouched value .inf after editing another key
+[null,"k: .inf","KEPT"]
+
+## --- inside body kept
+["x\n---\ny\n","---\na: 2\n---\nx\n---\ny\n"]
+
+## same, body-only edit
+"---\nsdt: 912345678\n---\ny\n"
+
+## no trailing newline after closing
+["","---\na: 2\n---\n"]
+
+## undefined value
+"---\na: null\nb: 2\n---\nx\n"
+
+## markdown bold as value: *quan trọng*
+"THROW ReferenceError: Unresolved alias (the anchor must be set before the alias): quan"
+
+## __proto__ key
+[{"__proto__":{"polluted":1},"b":2},null,"---\n__proto__: { polluted: 1 }\nb: 3\n---\nx\n"]
+
+## unresolved alias *abc
+"THROW ReferenceError: Unresolved alias (the anchor must be set before the alias): abc"
+
+## constructor key drop
+"---\na: 1\n---\nx\n"
+
+## value starting with @ or `
+[{},true]
+
+## value needing quotes
+"---\nho_ten: \"Lê: An #1\"\nb: yes\nc: \"0123\"\nd: |-\n  a\n  b\ne: \"\"\nf: null\n---\n"
+
+## long line not folded
+true
+
+## new file empty data
+"x\n"
+
+## tab indent
+[{},true]
+
+## yaml doc end marker ...
+[{},true]
+
+## value [[link]] unquoted
+[{"vo":[["Lê Thị B"]],"b":1},false,"---\nvo: [ [ Lê Thị B ] ]\nb: 2\n---\nx\n"]
+
+## quoted [[link]] kept
+"---\nvo: \"[[Lê Thị B]]\"\nds:\n  - \"[[A]]\"\nb: 2\n---\nx\n"
+
+## huge alias bomb
+"THROW Excessive alias count indicates a resource exhaustion attack"
+
+## tags inline list
+"---\ntags: [ a, b ]\nb: 2\n---\nx\n"
+
+## purity sees: import(/* x */ 'fs')
+[]
+
+## redos-ish: many lines no closing
+1
+
+## purity sees: const m = "fs"; await import(m)
+[]
+
+## purity sees: const r = require; r("fs")
+[]
+
+## purity sees: process.platform
+[]
+
+## purity sees: Buffer.from("a")
+[]
+
+## purity sees: import x from 'yaml/util'
+["yaml/util"]
+
+## purity sees: import x from '@main/vault'
+["@main/vault"]
+
+## purity sees: import x from './../core/../../main/vault'
+["./../core/../../main/vault"]
+
+## purity sees: import('node:' + 'fs')
+["node:"]
+
+## file filter skips
+["a.tsx","a.mts","a.cts","a.jsx"]
+
+## key order when same() order differs
+true
+
+## real-ish NFD name
+[true,true]
+
+
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+   Start at  02:22:24
+   Duration  406ms (import 64%, tests 24%, worker 7%, transform 5%)
+

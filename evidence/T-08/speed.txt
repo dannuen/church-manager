@@ -1,0 +1,9 @@
+warm load of 1000 people: 203 ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+warm load of 1000 people: 168 ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)
+warm load of 1000 people: 158 ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 4 skipped (5)

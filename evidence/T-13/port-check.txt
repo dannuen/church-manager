@@ -1,0 +1,9 @@
+PID 9712: evidence/T-13/netstat-tcp.txt:0 evidence/T-13/netstat-udp.txt:0 
+PID 26612: evidence/T-13/netstat-tcp.txt:0 evidence/T-13/netstat-udp.txt:0 
+PID 9928: evidence/T-13/netstat-tcp.txt:0 evidence/T-13/netstat-udp.txt:0 
+PID 24184: evidence/T-13/netstat-tcp.txt:0 evidence/T-13/netstat-udp.txt:0 
+"Image Name","PID","Session Name","Session#","Mem Usage"
+"electron.exe","9712","Console","1","99,096 K"
+"electron.exe","26612","Console","1","116,116 K"
+"electron.exe","24184","Console","1","49,892 K"
+"electron.exe","9928","Console","1","68,892 K"

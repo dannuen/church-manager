@@ -1,0 +1,80 @@
+parse "1985"                       {"y":1985}
+parse "1985-05"                    {"y":1985,"m":5}
+parse "1985-05-12"                 {"y":1985,"m":5,"d":12}
+parse "12/05/1985"                 {"y":1985,"m":5,"d":12}
+parse "05/1985"                    {"y":1985,"m":5}
+parse "?"                          "unknown"
+parse ""                           "unknown"
+parse "  "                         "unknown"
+parse "  1985-5-3 "                {"y":1985,"m":5,"d":3}
+parse null                         "unknown"
+parse undefined                    "unknown"
+parse "2026-02-31"                 "ERR"
+parse "2024-02-29"                 {"y":2024,"m":2,"d":29}
+parse "2025-02-29"                 "ERR"
+parse "1900-02-29"                 "ERR"
+parse "2000-02-29"                 {"y":2000,"m":2,"d":29}
+parse "2026-13-01"                 "ERR"
+parse "2026-00"                    "ERR"
+parse "2026-04-31"                 "ERR"
+parse "0000"                       {"y":0}
+parse "0000-01-01"                 {"y":0,"m":1,"d":1}
+parse "85"                         "ERR"
+parse "1985/05/12"                 "ERR"
+parse "12-05-1985"                 "ERR"
+parse "31/04/2026"                 "ERR"
+parse "00/05/2026"                 "ERR"
+parse "1985-05-00"                 "ERR"
+parse "12/13/2026"                 "ERR"
+parse "1985-"                      "ERR"
+parse " ? "                        "unknown"
+parse "??"                         "ERR"
+parse "١٩٨٥"                       "ERR"
+parse "1985-05-12T00:00"           "ERR"
+parse "99999"                      "ERR"
+parse "+1985"                      "ERR"
+parse "1e3"                        "ERR"
+parse "1985 05"                    "ERR"
+parse "1985.05.12"                 "ERR"
+roundtrip 1985                     "1985"
+roundtrip 1985-05-12               "1985-05-12"
+roundtrip ?                        "?"
+format {y:5,m:3}                   "5-03"
+format {y:1985,d:5} (no m)         "1985"
+age 1985-05-12 on 2026-05-11       40
+age 1985-05-12 on 2026-05-12       41
+age 2000-02-29 on 2025-02-28       24
+age 2000-02-29 on 2025-03-01       25
+age 1985-05 on 2026-05-01          41
+age 1985-05 on 2026-04-30          40
+age 1985 on 2026-01-01             41
+age ?                              null
+age future 2030 on 2026            -4
+age born today                     0
+grade 2020 on 2026-08-30           [{"kind":"mamnon"},"Mầm non"]
+grade 2020 on 2026-08-31           [{"kind":"grade","n":1},"Lớp 1"]
+grade 2019 on 2026-08-30           [{"kind":"grade","n":1},"Lớp 1"]
+grade 2019 on 2026-08-31           [{"kind":"grade","n":2},"Lớp 2"]
+grade 2020 on 2026-11-27           [{"kind":"grade","n":1},"Lớp 1"]
+grade 2021 on 2026-08-31           [{"kind":"mamnon"},"Mầm non"]
+grade 2009 on 2026-08-30           [{"kind":"grade","n":11},"Lớp 11"]
+grade 2009 on 2026-08-31           [{"kind":"grade","n":12},"Lớp 12"]
+grade 2008 on 2026-08-31           null
+grade 2008 on 2026-08-30           null
+grade 2010 on 2026-08-31           [{"kind":"grade","n":11},"Lớp 11"]
+grade 2010 on 2025-12-31           [{"kind":"grade","n":10},"Lớp 10"]
+grade 2010 on 2026-12-30           [{"kind":"grade","n":11},"Lớp 11"]
+grade 2015 on 2026-08-31           [{"kind":"grade","n":6},"Lớp 6"]
+grade 2030 on 2026-08-31           [{"kind":"mamnon"},"Mầm non"]
+grade 2012 {"shift":1}             [{"kind":"grade","n":10},"Lớp 10"]
+grade 2012 {"shift":-1}            [{"kind":"grade","n":8},"Lớp 8"]
+grade 2012 {"shift":3}             [{"kind":"grade","n":12},"Lớp 12"]
+grade 2012 {"shift":-10}           [{"kind":"mamnon"},"Mầm non"]
+grade 2012 {"stopped":7}           [{"kind":"stopped","n":7},"Nghỉ học (lớp 7)"]
+grade 2012 {"text":"Đại học"}      [{"kind":"text","text":"Đại học"},"Đại học"]
+grade 2012 {"text":""}             [{"kind":"text","text":""},""]
+adult w/ override text             null
+age17 boundary 2008 Dec31 override stopped null
+shift 1 b2009 Nov (age17)          [{"kind":"done"}]
+shift NaN                          {"kind":"grade","n":null}
+shift 0.5                          {"kind":"grade","n":9.5}

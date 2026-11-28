@@ -1,0 +1,270 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-36/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-36/probe.test.ts > Y1a move fails (note held), then the other program renames the note itself and edits it twice: every outside edit is logged; a later app write is not
+Y1a {
+  first: 'EBUSY',
+  afterMove: 1,
+  afterEdit: 2,
+  w: 'written',
+  afterAppWrite: 2,
+  inStore: true,
+  oldInStore: false
+} 
+- 2026-11-28 03:34 · Sửa ngoài ứng dụng: [[Lê Thị Bình]]
+- 2026-11-28 03:34 · Sửa ngoài ứng dụng: [[Lê Thị Bình]]
+- 2026-11-28 03:34 · Sửa [[Lê Thị Bình]]
+
+
+stdout | evidence/T-36/probe.test.ts > Y1b move fails (note held), release, the same rename again: works, every link fixed, no "outside edit" line
+Y1b {
+  first: 'EBUSY',
+  deadWhileHeld: 3,
+  again: 'ok:3',
+  dead: 0,
+  outside: 0,
+  unfixedLines: 0
+}
+
+stdout | evidence/T-36/probe.test.ts > Y1c move fails, then an outside edit to the OLD name (still there): logged
+Y1c { first: 'EBUSY', outside: 1 }
+
+stdout | evidence/T-36/probe.test.ts > Y2a broken-YAML notes that link with an alias, a path, an embed, a heading, and from the YAML itself: each is named, none is written
+Y2a {
+  first: 'links_not_fixed ["Gia đình/Bí danh.md","Gia đình/CRLF.md","Gia đình/Nhúng.md","Gia đình/Trong YAML.md","Gia đình/Đường dẫn.md","Gia đình/Đề mục.md"]',
+  named: 6,
+  sameBytes: true,
+  dead: 0,
+  moved: true,
+  line: [
+    '- 2026-11-28 03:34 · Đổi tên Lê Thị B → Lê Thị Bình: chưa sửa được liên kết trong [[Bí danh]], [[CRLF]], [[Nhúng]], [[Trong YAML]], [[Đường dẫn]], [[Đề mục]]'
+  ],
+  inLine: 6,
+  outside: 0,
+  logged: 6
+}
+
+stdout | evidence/T-36/probe.test.ts > Y2b the RENAMED note itself has broken YAML and links to itself: moved, same bytes, named by its new path
+Y2b {
+  first: 'links_not_fixed ["Người/Lê Thị Bình.md"]',
+  moved: true,
+  sameBytes: true,
+  dead: 0,
+  line: [
+    '- 2026-11-28 03:34 · Đổi tên Lê Thị B → Lê Thị Bình: chưa sửa được liên kết trong [[Lê Thị Bình]]'
+  ]
+}
+
+stdout | evidence/T-36/probe.test.ts > Y2c a broken note that links to ANOTHER note with the same name by path is not named (no false alarm)
+Y2c {
+  first: 'ok:3',
+  text: '---\nho_ten: [chưa đóng\n---\nCó [[Khác/Lê Thị B]].\n'
+}
+
+stdout | evidence/T-36/probe.test.ts > Y2d broken linking note: after links_not_fixed, renaming BACK makes its link good again with plain success
+Y2d {
+  first: 'links_not_fixed ["Gia đình/Hỏng.md"]',
+  back: 'ok:3',
+  oldBack: true,
+  live: true
+}
+
+stdout | evidence/T-36/probe.test.ts > Y3a a Latin-1 byte OUTSIDE the link, CRLF, watcher on: named, same bytes, no false "outside edit" line
+Y3a {
+  first: 'links_not_fixed ["Gia đình/Cũ.md"]',
+  sameBytes: true,
+  dead: 0,
+  outside: 0,
+  line: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named?
+Y3b { flag: 'not_utf8', first: 'ok:3', sameBytes: true, dead: 0 }
+
+stdout | evidence/T-36/probe.test.ts > Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named?
+Y3c { flag: 'not_utf8', first: 'ok:0', sameBytes: true }
+
+stdout | evidence/T-36/probe.test.ts > Y3d a UTF-8 note WITH a BOM (valid UTF-8) that links: link fixed, BOM and CRLF kept
+Y3d { first: 'ok:4', flag: undefined, exact: true, sameAsBefore: false } "﻿Có [[Lê Thị Bình]].\r\nhết\r\n"
+
+stdout | evidence/T-36/probe.test.ts > Y4a broken note only: the same rename again gives an error (never plain success), nothing rewritten, no second move line
+Y4a {
+  first: 'links_not_fixed ["Gia đình/Hỏng.md"]',
+  again: 'not_found',
+  third: 'not_found',
+  sameBytes: true,
+  moveLines: 1,
+  unfixedLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y4b broken note + a note that cannot be written (made read-only after the checks, injected): first names both; again fixes the writable one and still names the broken one
+Y4b {
+  hit: true,
+  first: 'links_not_fixed ["Gia đình/Nhà 2.md","Gia đình/Hỏng.md"]',
+  afterFirst: 1,
+  again: 'links_not_fixed ["Gia đình/Hỏng.md"]',
+  afterAgain: 0,
+  third: 'not_found',
+  brokenStillOld: true,
+  moveLines: 1,
+  unfixed: [
+    '- 2026-11-28 03:34 · Đổi tên Lê Thị B → Lê Thị Bình: chưa sửa được liên kết trong [[Nhà 2]], [[Hỏng]]',
+    '- 2026-11-28 03:34 · Đổi tên Lê Thị B → Lê Thị Bình: chưa sửa được liên kết trong [[Hỏng]]'
+  ]
+}
+
+stdout | evidence/T-36/probe.test.ts > Y4c (information) broken note: pastor repairs the YAML outside (link still old), same rename again
+Y4c {
+  first: 'links_not_fixed ["Gia đình/Hỏng.md"]',
+  again: 'not_found',
+  stillOld: true
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "None", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'None',
+  first: 'EBUSY',
+  moved: false,
+  deadFirst: 3,
+  again: 'ok:3',
+  dead: 0,
+  outside: [],
+  flag: undefined,
+  moveLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "Read", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'Read',
+  first: 'EBUSY',
+  moved: false,
+  deadFirst: 3,
+  again: 'ok:3',
+  dead: 0,
+  outside: [],
+  flag: undefined,
+  moveLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "ReadWrite", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'ReadWrite',
+  first: 'EBUSY',
+  moved: false,
+  deadFirst: 3,
+  again: 'ok:3',
+  dead: 0,
+  outside: [],
+  flag: undefined,
+  moveLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "ReadWrite, Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'ReadWrite, Delete',
+  first: 'ok:3',
+  moved: true,
+  deadFirst: 0,
+  again: 'not needed',
+  dead: 0,
+  outside: [],
+  flag: undefined,
+  moveLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'Delete',
+  first: 'ok:3',
+  moved: true,
+  deadFirst: 0,
+  again: 'not needed',
+  dead: 0,
+  outside: [ '- 2026-11-28 03:35 · Sửa ngoài ứng dụng: [[Lê Thị Bình]]' ],
+  flag: undefined,
+  moveLines: 1
+}
+
+stdout | evidence/T-36/probe.test.ts > Y5s renamed note links to ITSELF and is held (share ReadWrite): refused or failed with an error, nothing half done; again after release finishes
+Y5s {
+  first: 'EBUSY',
+  moved: false,
+  deadFirst: 3,
+  again: 'ok:4',
+  dead: 0,
+  self: true
+}
+
+ ❯ evidence/T-36/probe.test.ts (20 tests | 3 failed) 37843ms
+   × Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named? 149ms
+   × Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named? 126ms
+   × Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line 3122ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named?
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-36/probe.test.ts:184:36
+    182|   console.log('Y3b', r)
+    183|   expect(r.sameBytes).toBe(true)
+    184|   expect(r.first.startsWith('ok')).toBe(false) // safe = told
+       |                                    ^
+    185| })
+    186|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named?
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-36/probe.test.ts:196:36
+    194|   console.log('Y3c', r)
+    195|   expect(r.sameBytes).toBe(true)
+    196|   expect(r.first.startsWith('ok')).toBe(false) // safe = told
+       |                                    ^
+    197| })
+    198|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ evidence/T-36/probe.test.ts:276:30
+    274|     expect(r.dead).toBe(0)
+    275|     expect(r.moveLines).toBe(1)
+    276|     expect(r.outside.length).toBe(0)
+       |                              ^
+    277|   })
+    278| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 17 passed (20)
+   Start at  03:34:38
+   Duration  38.04s (tests 100%)
+

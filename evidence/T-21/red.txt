@@ -1,0 +1,96 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core/note-empty-number.test.ts (4 tests | 4 failed) 13ms
+   × G1 an empty key set to 0 is saved as 0 9ms
+   × G1 an empty text "" set to 0 is saved as 0 1ms
+   × G1 a blank text " " set to 0 is saved as 0 1ms
+   × G1 a text that only looks like a number to JavaScript, set to that number, reads back as the number 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/note-empty-number.test.ts > G1 an empty key set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ tests/core/note-empty-number.test.ts:11:38
+      9| test('G1 an empty key set to 0 is saved as 0', () => {
+     10|   const out = save('---\nso_con:\nz: 1\n---\n', { so_con: 0 })
+     11|   expect(parseNote(out).data.so_con).toBe(0)
+       |                                      ^
+     12| })
+     13| test('G1 an empty text "" set to 0 is saved as 0', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/core/note-empty-number.test.ts > G1 an empty text "" set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ tests/core/note-empty-number.test.ts:14:80
+     12| })
+     13| test('G1 an empty text "" set to 0 is saved as 0', () => {
+     14|   expect(parseNote(save('---\nso_con: ""\n---\n', { so_con: 0 })).data…
+       |                                                                                ^
+     15| })
+     16| test('G1 a blank text " " set to 0 is saved as 0', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/core/note-empty-number.test.ts > G1 a blank text " " set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ tests/core/note-empty-number.test.ts:17:81
+     15| })
+     16| test('G1 a blank text " " set to 0 is saved as 0', () => {
+     17|   expect(parseNote(save('---\nso_con: " "\n---\n', { so_con: 0 })).dat…
+       |                                                                                 ^
+     18| })
+     19| test('G1 a text that only looks like a number to JavaScript, set to th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/core/note-empty-number.test.ts > G1 a text that only looks like a number to JavaScript, set to that number, reads back as the number
+AssertionError: expected '0b11' to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+"0b11"
+
+ ❯ tests/core/note-empty-number.test.ts:20:67
+     18| })
+     19| test('G1 a text that only looks like a number to JavaScript, set to th…
+     20|   expect(parseNote(save('---\na: 0b11\n---\n', { a: 3 })).data.a).toBe…
+       |                                                                   ^
+     21|   expect(parseNote(save('---\na: 0X1F\n---\n', { a: 31 })).data.a).toB…
+     22| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  02:31:03
+   Duration  223ms (import 55%, transform 24%, tests 13%, worker 8%)
+

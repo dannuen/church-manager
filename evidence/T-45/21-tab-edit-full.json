@@ -1,0 +1,32 @@
+{
+ "enabled": [
+  "Mặc định",
+  "Xong",
+  "Cỡ 1×1 cho ô Người",
+  "Bỏ ô Người",
+  "Cỡ 1×1 cho ô Thăm tuần này",
+  "Bỏ ô Thăm tuần này",
+  "Cỡ 1×1 cho ô Tuần này",
+  "Cỡ 1×2 cho ô Tuần này",
+  "Bỏ ô Tuần này",
+  "Cỡ 1×1 cho ô Tài chính",
+  "Cỡ 2×1 cho ô Tài chính",
+  "Bỏ ô Tài chính"
+ ],
+ "seen": [
+  "Mặc định || solid 2.85714px",
+  "Xong || solid 2.85714px",
+  "Cỡ 1×1 cho ô Người || solid 2.85714px",
+  "Bỏ ô Người || solid 2.85714px",
+  "Cỡ 1×1 cho ô Thăm tuần này || solid 2.85714px",
+  "Bỏ ô Thăm tuần này || solid 2.85714px",
+  "Cỡ 1×1 cho ô Tuần này || solid 2.85714px",
+  "Cỡ 1×2 cho ô Tuần này || solid 2.85714px",
+  "Bỏ ô Tuần này || solid 2.85714px",
+  "Cỡ 1×1 cho ô Tài chính || solid 2.85714px",
+  "Cỡ 2×1 cho ô Tài chính || solid 2.85714px",
+  "Bỏ ô Tài chính || solid 2.85714px",
+  "Mặc định || solid 2.85714px",
+  "Xong || solid 2.85714px"
+ ]
+}

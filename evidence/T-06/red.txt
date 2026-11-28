@@ -1,0 +1,26 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core/layout.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/layout.test.ts [ tests/core/layout.test.ts ]
+Error: Cannot find module '../../src/core/layout' imported from F:/Church Manager App/tests/core/layout.test.ts
+ ❯ tests/core/layout.test.ts:1:1
+      1| import { fits, moveTile, resizeTile, addTile, removeTile, DEFAULT_LAYO…
+       | ^
+      2|
+      3| test('default layout: people, care-week, roster-week (1x2), money (2x1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  02:23:31
+   Duration  404ms (worker 98%, environment 2%)
+

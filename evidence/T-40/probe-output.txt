@@ -1,0 +1,106 @@
+root => C:\Users\danng\AppData\Local\Temp\cm t40 QqchSp
+create Thử Nghiệm => C:\Users\danng\AppData\Local\Temp\cm t40 QqchSp\parent với dấu\Hội Thánh Thử Nghiệm
+ls dir => ["Vault","Ảnh & Video"]
+ls vault => ["Ban Chấp sự","Ban ngành","Chi phái","Danh sách","Gia đình","Lịch sử","Người","Roster","Thăm viếng","Tài chính","Tài liệu","_app","_log"]
+church.json => {
+  "id": "ccc26de8-a0da-4ddd-ba8d-ac5eac02292d",
+  "name": "Thử Nghiệm",
+  "media": "../Ảnh & Video"
+}
+
+open => {"dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm","vaultDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm\\Vault","mediaDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm\\Ảnh & Video","info":{"id":"ccc26de8-a0da-4ddd-ba8d-ac5eac02292d","name":"Thử Nghiệm","media":"../Ảnh & Video"}}
+create again (exists) THROWS => exists
+create NFD same name (exists?) THROWS => exists
+onedrive path THROWS => onedrive
+onedrive lower THROWS => onedrive
+name "" THROWS => bad_name
+name "   " THROWS => bad_name
+name "a/b" THROWS => bad_name
+name "a\b" THROWS => bad_name
+name "a:b" THROWS => bad_name
+name "a*b" THROWS => bad_name
+name "a?b" THROWS => bad_name
+name "a\"b" THROWS => bad_name
+name "a<b" THROWS => bad_name
+name "a>b" THROWS => bad_name
+name "a|b" THROWS => bad_name
+name "a\tb" THROWS => bad_name
+name "a\u0000b" THROWS => bad_name
+name "abc." THROWS => bad_name
+name ".." THROWS => bad_name
+name "." THROWS => bad_name
+name "CON" => CREATED 76
+name "a‮b" => CREATED 76
+name "xxxxxxxxxxxxxxxxxxxx" THROWS => ENOENT: no such file or directory, mkdir 'C:\Users\danng\AppData\Local\Temp\cm t40 QqchSp\parent với dấu\Hội Thánh xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+ls parent => ["Hội Thánh a‮b","Hội Thánh CON","Hội Thánh Thử Nghiệm"]
+name trimmed => {
+  "id": "61fd24dc-b2cd-4dc5-942a-7cdbd914c2c5",
+  "name": "Sài Gòn",
+  "media": "../Ảnh & Video"
+}
+
+open damaged: broken json THROWS => not_a_package
+open damaged: empty file THROWS => not_a_package
+open damaged: array THROWS => not_a_package
+open damaged: null THROWS => not_a_package
+open damaged: no id THROWS => not_a_package
+open damaged: id number THROWS => not_a_package
+open damaged: empty name THROWS => not_a_package
+open damaged: media number => {"dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm","vaultDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm\\Vault","mediaDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm\\Ảnh & Video","info":{"id":"a","name":"x","media":"../Ảnh & Video"}}
+open damaged: media ../../.. => {"dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm","vaultDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\parent với dấu\\Hội Thánh Thử Nghiệm\\Vault","mediaDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp","info":{"id":"a","name":"x","media":"../../.."}}
+open damaged: BOM THROWS => not_a_package
+open nonexistent THROWS => not_a_package
+open empty dir THROWS => not_a_package
+hubChurches missing => []
+add 1
+add 2
+add dup a1 renamed
+list => [{"id":"b2","name":"b2","dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\b2","archived":false},{"id":"a1","name":"Đổi Tên","dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\a1","archived":false}]
+private dir => ["private","_app"]
+10 parallel => 12
+leftover tmp => ["churches.json"]
+hub list damaged object read THROWS => bad_list
+hub list damaged object add THROWS => bad_list
+  file after => {"a":1}
+hub list damaged string read THROWS => bad_list
+hub list damaged string add THROWS => bad_list
+  file after => "x"
+hub list damaged broken read THROWS => Expected property name or '}' in JSON at position 2 (line 1 column 3)
+hub list damaged broken add THROWS => Expected property name or '}' in JSON at position 2 (line 1 column 3)
+  file after => { nope
+hub list damaged empty read THROWS => Unexpected end of JSON input
+hub list damaged empty add THROWS => Unexpected end of JSON input
+  file after => 
+hub list damaged null read THROWS => bad_list
+hub list damaged null add THROWS => bad_list
+  file after => null
+add after failure ok
+layout none => null
+save layout
+reload layout => {"tiles":[{"id":"people","x":0,"y":0,"w":2,"h":1}]}
+layout id "../x" THROWS => bad_path
+layout id "a/b" THROWS => bad_path
+layout id "" THROWS => bad_path
+layout id "a b" THROWS => bad_path
+layout id "....evil" THROWS => bad_path
+layout id "ế" THROWS => bad_path
+layout id "a.b" THROWS => bad_path
+layout id "ok-id_1" => saved
+hub tree => ["a1.json","ok-id_1.json"]
+layout damaged broken THROWS => Expected property name or '}' in JSON at position 2 (line 1 column 3)
+layout damaged empty THROWS => Unexpected end of JSON input
+layout damaged no tiles => null
+layout damaged tiles string => null
+layout damaged tiles junk => {"tiles":[1,null,"a"]}
+layout damaged null => null
+settings missing => {"hubDir":null,"lastChurch":null}
+settings reload => {"hubDir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm t40 QqchSp\\hub","lastChurch":"a1"}
+settings damaged broken => {"hubDir":null,"lastChurch":null}
+settings damaged empty => {"hubDir":null,"lastChurch":null}
+settings damaged array => {"hubDir":null,"lastChurch":null}
+settings damaged null => {"hubDir":null,"lastChurch":null}
+settings damaged wrong types => {"hubDir":null,"lastChurch":null}
+settings damaged extra => {"hubDir":"x","lastChurch":null}
+settings damaged BOM => {"hubDir":null,"lastChurch":null}
+settings dir missing parent => saved
+no tmp leftovers => ["e","hub","new","parent với dấu","settings.json"]

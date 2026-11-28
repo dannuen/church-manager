@@ -1,0 +1,13 @@
+
+> church-manager@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  8 passed (8)
+      Tests  56 passed (56)
+   Start at  02:29:38
+   Duration  479ms (import 45%, tests 26%, transform 18%, worker 11%)
+

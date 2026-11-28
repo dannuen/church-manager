@@ -1,0 +1,41 @@
+--- layout.ts
+resizeTile w=0                                             null
+resizeTile w=NaN                                           null
+validLayout junk tiles [1,null,"a"]                        null
+validLayout unknown module "xyz"                           {"tiles":[{"module":"xyz","col":0,"row":0,"w":1,"h":1}]}
+addTile same module twice                                  2
+--- links.ts
+extractLinks "[[" x 5000 (ms)                              54
+extractLinks "[[" x 20000 (ms)                             839
+extractLinks "[[" x 50000 (ms)                             5268
+extractLinks "[[ Name ]]"                                  [" Name "]
+extractLinks "[[x and [[Real]]"                            ["x and [[Real"]
+renameLinks new name "a]]b"                                "[[a]]b]]"
+--- dates.ts
+schoolGrade(2008, 1 Jan 2026)                              null
+schoolGrade shift NaN                                      {"kind":"grade","n":null}
+parsePartialDate "0000"                                    {"y":0}
+formatPartialDate {y:5}                                    "5"
+ageOn born 2030, today 2026                                -4
+gradeLabel text ""                                         ""
+--- note.ts
+BOM note error                                             null
+sdt: 0912345678 data                                       {"sdt":912345678}
+  ... saved after changing ten only                        "---\nsdt: 0912345678\nten: B\n---\n"
+CRLF kept after a change                                   "---\r\nho_ten: B\r\n---\r\nx\r\n"
+--- package.ts / settings.ts
+createPackage name with U+202E                             "<tmp>\\Hội Thánh A‮cod.exe"
+createPackage 300-letter name -> screen sentence           "Không làm được việc này. Không có gì bị "
+churches.json with BOM: hubChurches                        "THROWS Unexpected token '﻿', \"﻿[]\" is not valid JSON"
+  ... hubAddChurch                                         "THROWS Unexpected token '﻿', \"﻿[]\" is not valid JSON"
+  ... file after                                           "﻿[]"
+churches.json not a list: hubAddChurch                     "THROWS bad_list"
+  ... file after                                           "{\"a\":1}"
+cut-off settings.json: loadSettings                        {"hubDir":null,"lastChurch":null}
+hub layout junk -> validLayout                             null
+church.json media = network path: mediaDir                 "C:\\servershare"
+--- vault.ts / writer.ts (what the watcher can write)
+note errors                                                [["Người/Bom.md",null],["Người/Hỏng.md","Phần thông t"],["Người/Latin1.md","not_utf8"]]
+broken, not-UTF-8 and BOM files byte-for-byte the same     true
+files in vault after                                       ["Người\\Bom.md","Người\\Hỏng.md","Người\\Latin1.md","_app\\church.json","_log\\2026-11.md"]
+log text                                                   "- 2026-11-28 09:05 · Sửa ngoài ứng dụng: [[Bom]]\n- 2026-11-28 09:05 · Sửa ngoài ứng dụng: [[Hỏng]]\n- 2026-11-28 09:05 · Sửa ngoài ứng dụng: [[Latin1]]\n"

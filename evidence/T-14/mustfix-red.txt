@@ -1,0 +1,193 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-14/mustfix.test.ts (8 tests | 8 failed) 40ms
+   × F1 parseNote never throws: markdown bold as a value 12ms
+   × F1 parseNote never throws: too many aliases 7ms
+   × F2 phone number keeps its leading zero when another key changes 8ms
+   × F2 phone number keeps its leading zero when only the body changes 2ms
+   × F2 a long number is not rounded 3ms
+   × F3 file with a BOM: frontmatter is read, or the write is refused 4ms
+   × F3 closing --- with a trailing space: frontmatter is read, or the write is refused 2ms
+   × F3 frontmatter that never closes is a broken file: write refused 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F1 parseNote never throws: markdown bold as a value
+ReferenceError: Unresolved alias (the anchor must be set before the alias): quan
+ ❯ Alias.toJSON node_modules/yaml/dist/nodes/Alias.js:79:19
+ ❯ Object.toJS node_modules/yaml/dist/nodes/toJS.js:22:26
+ ❯ Object.addPairToJSMap node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34
+ ❯ YAMLMap.toJSON node_modules/yaml/dist/nodes/YAMLMap.js:124:28
+ ❯ Object.toJS node_modules/yaml/dist/nodes/toJS.js:22:26
+ ❯ Document.toJS node_modules/yaml/dist/doc/Document.js:302:26
+ ❯ parseNote src/core/note.ts:18:18
+     16|   const { yaml, body } = split(raw)
+     17|   const doc = parseDocument(yaml)
+     18|   const js = doc.toJS()
+       |                  ^
+     19|   if (doc.errors.length || (js != null && (typeof js !== 'object' || A…
+     20|     return { data: {}, body, raw, eol, error: BROKEN }
+ ❯ evidence/T-14/mustfix.test.ts:7:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F1 parseNote never throws: too many aliases
+ReferenceError: Excessive alias count indicates a resource exhaustion attack
+ ❯ Alias.resolve node_modules/yaml/dist/nodes/Alias.js:67:27
+ ❯ Alias.toJSON node_modules/yaml/dist/nodes/Alias.js:76:29
+ ❯ Object.toJS node_modules/yaml/dist/nodes/toJS.js:22:26
+ ❯ YAMLSeq.toJSON node_modules/yaml/dist/nodes/YAMLSeq.js:76:27
+ ❯ Object.toJS node_modules/yaml/dist/nodes/toJS.js:29:27
+ ❯ Object.addPairToJSMap node_modules/yaml/dist/nodes/addPairToJSMap.js:25:34
+ ❯ YAMLMap.toJSON node_modules/yaml/dist/nodes/YAMLMap.js:124:28
+ ❯ Object.toJS node_modules/yaml/dist/nodes/toJS.js:22:26
+ ❯ Document.toJS node_modules/yaml/dist/doc/Document.js:302:26
+ ❯ parseNote src/core/note.ts:18:18
+     16|   const { yaml, body } = split(raw)
+     17|   const doc = parseDocument(yaml)
+     18|   const js = doc.toJS()
+       |                  ^
+     19|   if (doc.errors.length || (js != null && (typeof js !== 'object' || A…
+     20|     return { data: {}, body, raw, eol, error: BROKEN }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F2 phone number keeps its leading zero when another key changes
+AssertionError: expected '---\nsdt: 912345678\nb: 2\n---\nx\n' to be '---\nsdt: 0912345678\nb: 2\n---\nx\n' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- sdt: 0912345678
++ sdt: 912345678
+  b: 2
+  ---
+  x
+
+
+ ❯ evidence/T-14/mustfix.test.ts:20:57
+     18| test('F2 phone number keeps its leading zero when another key changes'…
+     19|   const n = parseNote('---\nsdt: 0912345678\nb: 1\n---\nx\n')
+     20|   expect(serializeNote(n, { ...n.data, b: 2 }, n.body)).toBe('---\nsdt…
+       |                                                         ^
+     21| })
+     22| test('F2 phone number keeps its leading zero when only the body change…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F2 phone number keeps its leading zero when only the body changes
+AssertionError: expected '---\nsdt: 912345678\n---\ny\n' to be '---\nsdt: 0912345678\n---\ny\n' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- sdt: 0912345678
++ sdt: 912345678
+  ---
+  y
+
+
+ ❯ evidence/T-14/mustfix.test.ts:24:43
+     22| test('F2 phone number keeps its leading zero when only the body change…
+     23|   const n = parseNote('---\nsdt: 0912345678\n---\nx\n')
+     24|   expect(serializeNote(n, n.data, 'y\n')).toBe('---\nsdt: 0912345678\n…
+       |                                           ^
+     25| })
+     26| test('F2 a long number is not rounded', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F2 a long number is not rounded
+AssertionError: expected '---\nid: 12345678901234567000\nb: 2\n…' to contain 'id: 12345678901234567890\n'
+
+- Expected
++ Received
+
+- id: 12345678901234567890
++ ---
++ id: 12345678901234567000
++ b: 2
++ ---
++ x
+
+
+ ❯ evidence/T-14/mustfix.test.ts:28:57
+     26| test('F2 a long number is not rounded', () => {
+     27|   const n = parseNote('---\nid: 12345678901234567890\nb: 1\n---\nx\n')
+     28|   expect(serializeNote(n, { ...n.data, b: 2 }, n.body)).toContain('id:…
+       |                                                         ^
+     29| })
+     30|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F3 file with a BOM: frontmatter is read, or the write is refused
+AssertionError: expected {} to deeply equal { ho_ten: 'Lê Văn An' }
+
+- Expected
++ Received
+
+- {
+-   "ho_ten": "Lê Văn An",
+- }
++ {}
+
+ ❯ evidence/T-14/mustfix.test.ts:35:18
+     33|   const n = parseNote('\uFEFF---\nho_ten: Lê Văn An\n---\nx\n')
+     34|   if (n.error) return expect(() => serializeNote(n, { b: 2 }, n.body))…
+     35|   expect(n.data).toEqual({ ho_ten: 'Lê Văn An' })
+       |                  ^
+     36| })
+     37| test('F3 closing --- with a trailing space: frontmatter is read, or th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F3 closing --- with a trailing space: frontmatter is read, or the write is refused
+AssertionError: expected {} to deeply equal { ho_ten: 'Lê Văn An' }
+
+- Expected
++ Received
+
+- {
+-   "ho_ten": "Lê Văn An",
+- }
++ {}
+
+ ❯ evidence/T-14/mustfix.test.ts:40:18
+     38|   const n = parseNote('---\nho_ten: Lê Văn An\n--- \nx\n')
+     39|   if (n.error) return expect(() => serializeNote(n, { b: 2 }, n.body))…
+     40|   expect(n.data).toEqual({ ho_ten: 'Lê Văn An' })
+       |                  ^
+     41| })
+     42| test('F3 frontmatter that never closes is a broken file: write refused…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  evidence/T-14/mustfix.test.ts > F3 frontmatter that never closes is a broken file: write refused
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ evidence/T-14/mustfix.test.ts:44:19
+     42| test('F3 frontmatter that never closes is a broken file: write refused…
+     43|   const n = parseNote('---\nho_ten: Lê Văn An\nx\n')
+     44|   expect(n.error).toBeTruthy()
+       |                   ^
+     45|   expect(() => serializeNote(n, { b: 2 }, n.body)).toThrow()
+     46| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  02:22:21
+   Duration  409ms (import 50%, transform 23%, tests 20%, worker 7%)
+

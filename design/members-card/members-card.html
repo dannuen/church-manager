@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members card</title>
+<link rel="stylesheet" href="members-card.css">
+<style>
+  /* demo page only: same 590x610 frame as members-card.png */
+  body { margin: 0; background: #ebebeb; }
+  .frame { width: 590px; height: 610px; padding: 68px 67px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div class="frame">
+
+<section class="members-card" aria-label="Members">
+  <p class="mc-date">December 10, 2025</p>
+  <h2 class="mc-greeting">Good morning</h2>
+  <div class="mc-avatar" role="img" aria-label="Profile"></div>
+
+  <div class="mc-panel">
+    <svg class="mc-chart" viewBox="0 0 413 248" aria-hidden="true">
+      <defs>
+        <linearGradient id="mc-area" gradientUnits="userSpaceOnUse" x1="0" x2="413">
+          <stop offset="0" stop-color="#ff9f8d"/>
+          <stop offset=".3" stop-color="#f78fa2"/>
+          <stop offset=".45" stop-color="#e9779f"/>
+          <stop offset=".62" stop-color="#bd8fd8"/>
+          <stop offset=".8" stop-color="#93a8f1"/>
+          <stop offset="1" stop-color="#7aa2f4"/>
+        </linearGradient>
+        <linearGradient id="mc-line" gradientUnits="userSpaceOnUse" x1="0" x2="413">
+          <stop offset="0" stop-color="#ff8f7a"/>
+          <stop offset=".42" stop-color="#e2487e"/>
+          <stop offset=".62" stop-color="#aa58c9"/>
+          <stop offset=".8" stop-color="#5f80e8"/>
+          <stop offset="1" stop-color="#4a80f0"/>
+        </linearGradient>
+        <linearGradient id="mc-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".45" stop-color="#fff" stop-opacity=".5"/>
+          <stop offset=".88" stop-color="#fff" stop-opacity=".97"/>
+          <stop offset="1" stop-color="#fff"/>
+        </linearGradient>
+        <path id="mc-curve" d="M0 168C3 167.5 10.83 165.67 18 165C25.17 164.33 34.67 164.67 43 164C51.33 163.33 59.67 162.17 68 161C76.33 159.83 84.67 157.83 93 157C101.33 156.17 108.83 157 118 156C127.17 155 139.67 151.83 148 151C156.33 150.17 162.17 151.33 168 151C173.83 150.67 178 149.17 183 149C188 148.83 192.5 149 198 150C203.5 151 210.17 155 216 155C221.83 155 226.83 152.17 233 150C239.17 147.83 246.33 144.17 253 142C259.67 139.83 265.5 138.17 273 137C280.5 135.83 290.33 135.83 298 135C305.67 134.17 310.67 133 319 132C327.33 131 338.17 129.67 348 129C357.83 128.33 369.67 128 378 128C386.33 128 392.17 129.17 398 129C403.83 128.83 410.5 127.33 413 127"/>
+      </defs>
+      <path fill="url(#mc-area)" d="M0 168C3 167.5 10.83 165.67 18 165C25.17 164.33 34.67 164.67 43 164C51.33 163.33 59.67 162.17 68 161C76.33 159.83 84.67 157.83 93 157C101.33 156.17 108.83 157 118 156C127.17 155 139.67 151.83 148 151C156.33 150.17 162.17 151.33 168 151C173.83 150.67 178 149.17 183 149C188 148.83 192.5 149 198 150C203.5 151 210.17 155 216 155C221.83 155 226.83 152.17 233 150C239.17 147.83 246.33 144.17 253 142C259.67 139.83 265.5 138.17 273 137C280.5 135.83 290.33 135.83 298 135C305.67 134.17 310.67 133 319 132C327.33 131 338.17 129.67 348 129C357.83 128.33 369.67 128 378 128C386.33 128 392.17 129.17 398 129C403.83 128.83 410.5 127.33 413 127V248H0Z"/>
+      <rect y="124" width="413" height="124" fill="url(#mc-fade)"/>
+      <use href="#mc-curve" fill="none" stroke="url(#mc-line)" stroke-width="1.8"/>
+      <circle cx="183" cy="149" r="4.95" fill="#e2487e" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" paint-order="stroke"/>
+      <circle cx="183" cy="149" r="4.2" fill="#e2487e"/>
+      <rect x="318.3" y="140" width="1.4" height="69" fill="#0d0d0d"/>
+    </svg>
+
+    <div class="mc-tabs">
+      <button type="button" aria-pressed="false">All</button>
+      <button type="button" aria-pressed="false">Active</button>
+      <button type="button" aria-pressed="true">Enrolled</button>
+    </div>
+
+    <p class="mc-total">1,930</p>
+    <p class="mc-total-label">Total Members</p>
+    <h3 class="mc-title">Members</h3>
+    <p class="mc-desc">Manage, total course members<br>and their progress</p>
+
+    <div class="mc-marker">632</div>
+
+    <ol class="mc-months">
+      <li>Jan</li><li>Feb</li><li>Mar</li><li>Apr</li><li>May</li><li aria-current="true">Jun</li><li>Jul</li>
+    </ol>
+  </div>
+
+  <nav class="mc-nav" aria-label="Sections">
+    <button type="button">
+      <svg viewBox="-15 -15 30 30" aria-hidden="true">
+        <path d="M-3.26 -10.69C-1.46 -11.96 1.46 -11.96 3.26 -10.69L9.14 -6.52C10.72 -5.41 12 -2.93 12 -1L12 6.5C12 9.54 9.54 12 6.5 12L-6.5 12C-9.54 12 -12 9.54 -12 6.5L-12 -1C-12 -2.93 -10.72 -5.41 -9.14 -6.52Z"/>
+        <path d="M0 2.3V6.2"/>
+      </svg>
+      Home
+    </button>
+    <button type="button">
+      <svg viewBox="-15 -15 30 30" aria-hidden="true">
+        <path d="M-12.5 -0.1C-12.5 -6.95 -6.95 -12.5 -0.1 -12.5L0.1 -12.5C6.95 -12.5 12.5 -6.95 12.5 -0.1L12.5 0.1C12.5 6.95 6.95 12.5 0.1 12.5L-10 12.5C-11.38 12.5 -12.5 11.38 -12.5 10Z"/>
+      </svg>
+      Chat
+    </button>
+    <button type="button" aria-current="page">
+      <svg viewBox="-15 -15 30 30" aria-hidden="true">
+        <g class="solid">
+          <circle cx="7.5" cy="-6.5" r="4.6"/>
+          <path d="M8.5 3C8.5 2.17 9.17 1.5 10 1.5L11 1.5C14.59 1.5 17.5 4.41 17.5 8L17.5 8.5C17.5 10.43 15.93 12 14 12L10 12C9.17 12 8.5 11.33 8.5 10.5Z"/>
+          <circle cx="-4" cy="-7" r="5.8"/>
+          <path d="M-14 8.5C-14 4.63 -10.87 1.5 -7 1.5L-1 1.5C2.87 1.5 6 4.63 6 8.5L6 8.5C6 10.43 4.43 12 2.5 12L-10.5 12C-12.43 12 -14 10.43 -14 8.5Z"/>
+        </g>
+      </svg>
+      Team
+    </button>
+    <button type="button">
+      <svg viewBox="-15 -15 30 30" aria-hidden="true">
+        <rect x="-12.5" y="-12.5" width="25" height="25" rx="7.5"/>
+        <path d="M-4.7 -3.5H4.7M-4.7 3.5H0.7"/>
+      </svg>
+      Tasks
+    </button>
+  </nav>
+
+  <button type="button" class="mc-add" aria-label="Add"></button>
+</section>
+
+</div>
+</body>
+</html>

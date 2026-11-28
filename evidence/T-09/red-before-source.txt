@@ -1,0 +1,4 @@
+ FAIL  tests/main/watch.test.ts [ tests/main/watch.test.ts ]
+Error: Cannot find module '../../src/main/watch' imported from F:/Church Manager App/tests/main/watch.test.ts
+ Test Files  1 failed (1)
+      Tests  no tests

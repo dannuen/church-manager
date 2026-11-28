@@ -1,0 +1,29 @@
+git status before: []
+N=0: no warning element, count 20 -> PASS
+warning text: "3 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng"
+N=3 (broken yaml, not utf8, markup-name broken); CRLF valid not counted -> PASS
+list (click): "3 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng\n&lt;b&gt;đậm&amp;\nHỏng YAML\nKhông UTF8"
+Tab reached summary: true
+Tab+Enter opens and closes -> PASS
+phone scrollWidth/innerWidth: 407,407
+open-app Hỏng YAML.md: identical=true
+open-app Không UTF8.md: identical=true
+open-app Trần CRLF.md: identical=true
+open-app &lt;b&gt;đậm&amp;.md: identical=true
+tcp lines for electron pids 19236,19956: ["  TCP    127.0.0.1:64703        0.0.0.0:0              LISTENING       19956\r","  TCP    127.0.0.1:64703        127.0.0.1:64704        ESTABLISHED     19956\r","  TCP    127.0.0.1:64705        0.0.0.0:0              LISTENING       19956\r","  TCP    127.0.0.1:64705        127.0.0.1:64706        ESTABLISHED     19956\r"]
+after-close Hỏng YAML.md: identical=true
+after-close Không UTF8.md: identical=true
+after-close Trần CRLF.md: identical=true
+after-close &lt;b&gt;đậm&amp;.md: identical=true
+CRLF kept: true
+git status after close:
+?? "Ng\306\260\341\273\235i/&lt;b&gt;\304\221\341\272\255m&amp;.md"
+?? "Ng\306\260\341\273\235i/H\341\273\217ng YAML.md"
+?? "Ng\306\260\341\273\235i/Kh\303\264ng UTF8.md"
+?? "Ng\306\260\341\273\235i/Tr\341\272\247n CRLF.md"
+?? _log/
+
+git diff tracked: []
+console/page errors: []
+after restart warning still 3 -> PASS
+all fixed: warning gone, count 24 -> PASS

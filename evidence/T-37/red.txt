@@ -1,0 +1,126 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/main/fake-church-safety.test.ts (5 tests | 5 failed) 2065ms
+   × P1 a junction that leads into a OneDrive folder is refused 23ms
+   × P2 a name with ".." cannot write outside the given folder 8ms
+   × P2b a name with ".." cannot reach a OneDrive folder next to the given folder 8ms
+   × a name with a slash, a backslash or ".." is refused; a Vietnamese name still works 7ms
+   × more than 5,000 people is refused before anything is written 2019ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/fake-church-safety.test.ts > P1 a junction that leads into a OneDrive folder is refused
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t37-DgrhJb\\link\\Hội Thánh Ân Điển"
+
+ ❯ tests/main/fake-church-safety.test.ts:18:52
+     16|   const link = join(dir, 'link')
+     17|   await symlink(target, link, 'junction')
+     18|   await expect(makeFakeChurch(link, { people: 1 })).rejects.toThrow('o…
+       |                                                    ^
+     19|   await expect(makeFakeChurch(join(link, 'deeper', 'x'), { people: 1 }…
+     20|   expect(await exists(join(target, 'Hội Thánh Ân Điển'))).toBe(false)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/main/fake-church-safety.test.ts > P2 a name with ".." cannot write outside the given folder
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t37-XpTHPx\\escaped"
+
+ ❯ tests/main/fake-church-safety.test.ts:27:78
+     25|   const given = join(dir, 'given')
+     26|   await mkdir(given)
+     27|   await expect(makeFakeChurch(given, { people: 1, name: 'a/../../escap…
+       |                                                                              ^
+     28|   expect(await exists(join(dir, 'escaped'))).toBe(false)
+     29| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/main/fake-church-safety.test.ts > P2b a name with ".." cannot reach a OneDrive folder next to the given folder
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t37-J2uT1s\\OneDrive\\x"
+
+ ❯ tests/main/fake-church-safety.test.ts:34:81
+     32|   const given = join(dir, 'given')
+     33|   await mkdir(given)
+     34|   await expect(makeFakeChurch(given, { people: 1, name: 'a/../../OneDr…
+       |                                                                                 ^
+     35|   expect(await exists(join(dir, 'OneDrive'))).toBe(false)
+     36| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/main/fake-church-safety.test.ts > a name with a slash, a backslash or ".." is refused; a Vietnamese name still works
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t37-aJZSMj\\Hội Thánh a\\b"
+
+ ❯ tests/main/fake-church-safety.test.ts:40:59
+     38| test('a name with a slash, a backslash or ".." is refused; a Vietnames…
+     39|   for (const name of ['a/b', 'a\\b', '..', 'x..y', '']) {
+     40|     await expect(makeFakeChurch(dir, { people: 1, name })).rejects.toT…
+       |                                                           ^
+     41|   }
+     42|   const pkg = await makeFakeChurch(dir, { people: 1, name: 'Bình An' })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/main/fake-church-safety.test.ts > more than 5,000 people is refused before anything is written
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t37-NpeiFi\\Hội Thánh Ân Điển"
+
+ ❯ tests/main/fake-church-safety.test.ts:47:54
+     45|
+     46| test('more than 5,000 people is refused before anything is written', a…
+     47|   await expect(makeFakeChurch(dir, { people: 5001 })).rejects.toThrow(…
+       |                                                      ^
+     48|   expect(await exists(join(dir, 'Hội Thánh Ân Điển'))).toBe(false)
+     49| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  03:43:55
+   Duration  2.29s (tests 96%, import 3%, transform 2%)
+

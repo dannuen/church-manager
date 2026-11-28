@@ -1,0 +1,7 @@
+rendering chunks...
+out/renderer/index.html                   0.43 kB
+out/renderer/assets/index-C17FpOig.css    2.85 kB
+out/renderer/assets/index-BoBEHWy7.js   220.40 kB
+
+[32m✓ built in 126ms[39m
+build exit 0

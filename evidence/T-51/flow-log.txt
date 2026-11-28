@@ -1,0 +1,36 @@
+US1: church 1 opened, band shows name, people tile 100, cells=6
+restart: church 1 opened straight away, people 100
+Đổi Hội Thánh (mouse): start screen; list: Ân Điển
+raw-error-text start screen: none
+church 2 made+opened, people 0; parent2: Hội Thánh Thử Nghiệm Hai
+church 2 package: Vault|Ảnh & Video
+hub list: Ân Điển|Thử Nghiệm Hai count=2
+raw-error-text church 2: none
+Tab presses to reach button: 2
+focus style: solid 2.4px rgb(26, 95, 180) | shadow none
+keyboard Enter: start screen; list: Ân Điển|Thử Nghiệm Hai
+switched back to church 1: people 100
+Space key works; church 2 reopened from list: people 0
+420px church view: {"scrollW":420,"clientW":420,"btnWxH":[117,30],"btnRight":404}
+420px start screen: {"scrollW":420,"clientW":420}
+start-screen controls:
+BUTTON "Chọn thư mục Hub" 148x30 color rgb(29, 31, 35) bg rgb(255, 255, 255)
+BUTTON "Ân Điển" 74x30 color rgb(29, 31, 35) bg rgb(255, 255, 255)
+BUTTON "Thử Nghiệm Hai" 130x30 color rgb(29, 31, 35) bg rgb(255, 255, 255)
+INPUT "Ví dụ: Thử Nghiệm" 194x31 color rgb(0, 0, 0) bg rgb(255, 255, 255)
+BUTTON "Tạo Hội Thánh mới" 148x30 color rgb(29, 31, 35) bg rgb(255, 255, 255)
+leave btn 117x30 color rgb(29, 31, 35) bg rgb(255, 255, 255) font 15px; band bg rgba(0, 0, 0, 0) color rgb(29, 31, 35)
+after restart: last church (1) opened straight away
+church1 changed files: []
+church2 changed files: []
+git status church1:
+
+git status church2:
+
+settings.json: {
+  "hubDir": "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t51-AHvdme\\Hub",
+  "lastChurch": "035472ee-604f-49cb-8b28-95e6c3b77d25"
+}
+
+console/page errors:
+(none)

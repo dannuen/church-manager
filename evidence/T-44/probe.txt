@@ -1,0 +1,20 @@
+
+Running 4 tests using 1 worker
+
+focus on first Tab stop: {"tag":"BUTTON","label":"Sửa bố cục","outline":"solid 2.85714px","disabled":false}
+focus after Enter on Sửa bố cục: {"tag":"BODY","label":"⌂ NTL₫ Hội Thánh Tam Dân Thêm ô  Hoàn tác Mặc định Xong   Người 20 ◀▶▲▼ 1×12×13×11×22×23×2 ✕Thăm tuần này ◀▶▲▼ 1×12×13×11×22×23×2 ✕Tuần này ◀▶▲▼ 1×12×13×11×22×23×2 ✕Tài chính ◀▶▲▼ 1×12×13×11×22×23×2 ✕","outline":"none 2.85714px"}
+focus after removing a tile: {"tag":"BODY","label":"⌂ NTL₫ Hội Thánh Tam Dân Thêm ô  Hoàn tác Mặc định Xong   Người 20 ◀▶▲▼ 1×12×13×11×22×23×2 ✕Thăm tuần này ◀▶▲▼ 1×12×13×11×22×23×2 ✕Tuần này ◀▶▲▼ 1×12×13×11×22×23×2 ✕","outline":"none 2.85714px"}
+saved layout: {"tiles":[{"module":"people","col":1,"row":0,"w":1,"h":1},{"module":"roster-week","col":2,"row":0,"w":1,"h":2},{"module":"money","col":0,"row":1,"w":2,"h":1}]}
+Vault/_app after save: [ 'church.json', 'layout.json' ]
+  ok 1 evidence\T-44\probe.spec.ts:57:1 › keyboard only: edit, remove, undo, add, reset, save; focus is visible; own save is not logged (3.4s)
+default window 1267x740 cut-off buttons: []
+window 1025x701 cut-off buttons: []
+window 801x601 cut-off buttons: []
+  ok 2 evidence\T-44\probe.spec.ts:104:1 › edit controls stay inside their tile (not cut off) at the default and at a small window (1.2s)
+unknown module tile shows: "<img src=x onerror=\"document.title='PWNED'\">"
+  ok 3 evidence\T-44\probe.spec.ts:122:1 › names and layout from disk show as text, never as markup; junk layout falls back (989ms)
+after navigation: title = "other" result = {"bridge":"object","list":[{"id":"b7e09861-9841-47fa-8f73-f9154e77d7e5","name":"Tam Dân","dir":"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t44-ZG9ttp\\Hub\\Hội Thánh Tam Dân","archived":false}]}
+window.open of a web address: opened ; app windows now: 2
+  ok 4 evidence\T-44\probe.spec.ts:145:1 › PROBE: the window can be sent to another local page, and that page gets window.church (3.2s)
+
+  4 passed (9.4s)

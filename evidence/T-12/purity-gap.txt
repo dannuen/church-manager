@@ -1,0 +1,15 @@
+CAUGHT  import { readFileSync } from 'node:fs'
+CAUGHT  import { join } from 'path'
+MISSED  import os from 'os'
+MISSED  import { execSync } from 'child_process'
+MISSED  import { randomUUID } from 'crypto'
+MISSED  import 'node:fs'
+MISSED  const fs = require('fs')
+MISSED  const fs = await import('node:fs')
+MISSED  import { mount } from 'svelte'
+MISSED  import x from '../../src/main/vault'
+CAUGHT  export { watch } from '../main/watch'
+sub-folder file seen by the test's listing: NO (MISSED)
+
+9 rule-11 breaks pass the purity test unnoticed
+exit=1

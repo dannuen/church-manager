@@ -1,0 +1,128 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-27/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-27/probes.test.ts > P1 generator: a junction that leads into a OneDrive folder is refused
+P1 result: made | folder made inside OneDrive: true
+
+stdout | evidence/T-27/probes.test.ts > P2 generator: a name with ".." cannot write outside the given folder
+P2 result: C:\Users\danng\AppData\Local\Temp\cm-t27-mstyWS\escaped | folder made outside the given folder: true
+
+stdout | evidence/T-27/probes.test.ts > P2b generator: a name with ".." cannot reach a OneDrive folder next to the given folder
+P2b result: C:\Users\danng\AppData\Local\Temp\cm-t27-pqVyGt\OneDrive\x
+
+stdout | evidence/T-27/probes.test.ts > P4 writer: a refused write while the watcher refresh is running gives ONE log line, not two
+P4 log:
+- 2026-11-27 14:05 · Sửa ngoài ứng dụng: [[Lê Thị B]]
+- 2026-11-27 14:05 · Sửa ngoài ứng dụng: [[Lê Thị B]]
+
+
+stdout | evidence/T-27/probes.test.ts > P5 writer: when the log cannot be written, the refusal is still note_changed and the line is not lost
+P5 error given to the caller: EPERM | later refresh changed: [] | log: ""
+
+ ❯ evidence/T-27/probes.test.ts (6 tests | 5 failed) 196ms
+   × P1 generator: a junction that leads into a OneDrive folder is refused 37ms
+   × P2 generator: a name with ".." cannot write outside the given folder 9ms
+   × P2b generator: a name with ".." cannot reach a OneDrive folder next to the given folder 9ms
+   × P4 writer: a refused write while the watcher refresh is running gives ONE log line, not two 118ms
+   × P5 writer: when the log cannot be written, the refusal is still note_changed and the line is not lost 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-27/probes.test.ts > P1 generator: a junction that leads into a OneDrive folder is refused
+AssertionError: expected 'made' to be 'onedrive' // Object.is equality
+
+Expected: "onedrive"
+Received: "made"
+
+ ❯ evidence/T-27/probes.test.ts:24:13
+     22|   const r = await makeFakeChurch(link, { people: 1 }).then(() => 'made…
+     23|   console.log('P1 result:', r, '| folder made inside OneDrive:', await…
+     24|   expect(r).toBe('onedrive')
+       |             ^
+     25| })
+     26|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  evidence/T-27/probes.test.ts > P2 generator: a name with ".." cannot write outside the given folder
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-27/probes.test.ts:32:46
+     30|   const r = await makeFakeChurch(given, { people: 1, name: 'a/../../es…
+     31|   console.log('P2 result:', r, '| folder made outside the given folder…
+     32|   expect(await exists(join(dir, 'escaped'))).toBe(false)
+       |                                              ^
+     33| })
+     34|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  evidence/T-27/probes.test.ts > P2b generator: a name with ".." cannot reach a OneDrive folder next to the given folder
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-27/probes.test.ts:40:47
+     38|   const r = await makeFakeChurch(given, { people: 1, name: 'a/../../On…
+     39|   console.log('P2b result:', r)
+     40|   expect(await exists(join(dir, 'OneDrive'))).toBe(false)
+       |                                               ^
+     41| })
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  evidence/T-27/probes.test.ts > P4 writer: a refused write while the watcher refresh is running gives ONE log line, not two
+AssertionError: expected 2 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ evidence/T-27/probes.test.ts:78:60
+     76|   await markOutsideEdits(store, [...diff.added, ...diff.changed], now)…
+     77|   console.log('P4 log:\n' + await log())
+     78|   expect((await log()).split('\n').filter(Boolean).length).toBe(1)
+       |                                                            ^
+     79| })
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  evidence/T-27/probes.test.ts > P5 writer: when the log cannot be written, the refusal is still note_changed and the line is not lost
+AssertionError: expected 'EPERM' to be 'note_changed' // Object.is equality
+
+Expected: "note_changed"
+Received: "EPERM"
+
+ ❯ evidence/T-27/probes.test.ts:93:13
+     91|   await markOutsideEdits(store, [...diff.added, ...diff.changed], now)
+     92|   console.log('P5 error given to the caller:', r, '| later refresh cha…
+     93|   expect(r).toBe('note_changed')
+       |             ^
+     94|   expect(await log()).toMatch(/Sửa ngoài ứng dụng: \[\[Lê Thị B\]\]/)
+     95| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  03:38:29
+   Duration  459ms (tests 58%, transform 20%, import 20%, worker 2%)
+

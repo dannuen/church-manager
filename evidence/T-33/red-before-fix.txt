@@ -1,0 +1,218 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+R2b {
+  first: 'EPERM',
+  moved: true,
+  afterFirst: 3,
+  retry: 'not_found',
+  afterRetry: 3
+}
+
+stdout | tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+R6a { first: 'EPERM', afterFirst: 1, retry: 'not_found', afterRetry: 1 }
+
+ ❯ tests/main/rename-keeps-going.test.ts (3 tests | 3 failed) 546ms
+   × R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job 268ms
+   × R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job 25ms
+   × the unfixed notes are named in the error and in the log 252ms
+stdout | tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+P6 calls after stop: [{"added":["Người/Sau.md"],"changed":[],"removed":[]}]
+
+stdout | tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+P7 first onChange after 4215 ms
+
+stdout | tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+P8 calls: [{"added":[],"changed":["Người/Lê Văn An.md"],"removed":[]}]
+P8 log:
+- 2026-11-28 03:10 · Sửa [[Lê Văn An]]
+
+
+stdout | tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event
+P9 refresh tries: 1 calls: []
+
+ ❯ tests/main/watch-fixes.test.ts (5 tests | 5 failed) 11520ms
+   × P6 no onChange after stop() (stop called while the log line is being written) 893ms
+   × P7 an outside change is seen within 2 s even when other files keep changing 4935ms
+   × P8 an outside edit 1 s after the app wrote the same note is logged 2010ms
+   × P9 a refresh that fails once is tried again without a new file event 2086ms
+   × a log write that fails is kept and written by a later refresh 1593ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+AssertionError: expected { first: 'EPERM', moved: true, …(3) } to deeply equal { first: 'EPERM', moved: true, …(3) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 3,
+-   "afterRetry": 0,
++   "afterRetry": 3,
+    "first": "EPERM",
+    "moved": true,
+    "retry": "not_found",
+  }
+
+ ❯ tests/main/rename-keeps-going.test.ts:73:13
+     71|   const r = { first, moved, afterFirst, retry, afterRetry: await dead(…
+     72|   console.log('R2b', r)
+     73|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+     74| })
+     75| // The lock is injected right after the file moved (the store re-reads…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+AssertionError: expected { first: 'EPERM', afterFirst: 1, …(2) } to deeply equal { first: 'EPERM', afterFirst: 1, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 1,
+-   "afterRetry": 0,
++   "afterRetry": 1,
+    "first": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ tests/main/rename-keeps-going.test.ts:91:13
+     89|   const r = { first, afterFirst, retry, afterRetry: await dead() }
+     90|   console.log('R6a', r)
+     91|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+     92| })
+     93| test('the unfixed notes are named in the error and in the log', async …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/main/rename-keeps-going.test.ts > the unfixed notes are named in the error and in the log
+AssertionError: expected { …(2) } to deeply equal { msg: 'links_not_fixed', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "msg": "links_not_fixed",
+-   "notes": [
+-     "Gia đình/Nhà 2.md",
+-   ],
++   "msg": "EPERM: operation not permitted, rename 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t32-Er3CNj\\Vault\\Gia đình\\.Nhà 2.md.239e2c01-b9ca-4663-b8d0-3700fc829b3a.tmp' -> 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t32-Er3CNj\\Vault\\Gia đình\\Nhà 2.md'",
++   "notes": undefined,
+  }
+
+ ❯ tests/main/rename-keeps-going.test.ts:98:50
+     96|   const err: any = await renameNote(store, OLD, NEW, now).catch(e => e)
+     97|   await release()
+     98|   expect({ msg: err.message, notes: err.notes }).toEqual({ msg: 'links…
+       |                                                  ^
+     99|   expect(await read(LOG)).toMatch(/Đổi tên Lê Thị B → Lê Thị Bình: chư…
+    100| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+AssertionError: expected [ { added: [ 'Người/Sau.md' ], …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/main/watch-fixes.test.ts:37:17
+     35|   await sleep(800)
+     36|   console.log('P6 calls after stop: ' + JSON.stringify(calls))
+     37|   expect(calls).toHaveLength(0)
+       |                 ^
+     38| })
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+AssertionError: expected 4215 to be less than 2000
+ ❯ tests/main/watch-fixes.test.ts:51:23
+     49|   console.log(`P7 first onChange after ${seenAt ? seenAt - t0 : 'never…
+     50|   expect(seenAt).toBeGreaterThan(0)
+     51|   expect(seenAt - t0).toBeLessThan(2000)
+       |                       ^
+     52| })
+     53|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/main/watch-fixes.test.ts:63:36
+     61|   console.log('P8 calls: ' + JSON.stringify(calls) + '\nP8 log:\n' + a…
+     62|   expect(calls).toEqual([{ added: [], changed: ['Người/Lê Văn An.md'],…
+     63|   expect(outside(await readLog())).toHaveLength(1)
+       |                                    ^
+     64| })
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event
+AssertionError: expected [] to deeply equal [ 'Người/A.md' ]
+
+- Expected
++ Received
+
+- [
+-   "Người/A.md",
+- ]
++ []
+
+ ❯ tests/main/watch-fixes.test.ts:77:39
+     75|   spy.mockRestore()
+     76|   console.log('P9 refresh tries: ' + n + ' calls: ' + JSON.stringify(c…
+     77|   expect(calls.flatMap(c => c.added)).toEqual(['Người/A.md'])
+       |                                       ^
+     78| })
+     79|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/main/watch-fixes.test.ts > a log write that fails is kept and written by a later refresh
+AssertionError: expected [ 'Sửa ngoài ứng dụng: [[B]]' ] to deeply equal [ 'Sửa ngoài ứng dụng: [[A]]', …(1) ]
+
+- Expected
++ Received
+
+  [
+-   "Sửa ngoài ứng dụng: [[A]]",
+    "Sửa ngoài ứng dụng: [[B]]",
+  ]
+
+ ❯ tests/main/watch-fixes.test.ts:90:76
+     88|   await sleep(900)
+     89|   spy.mockRestore()
+     90|   expect(outside(await readLog()).map(l => l.replace(/^.*· /, '')).sor…
+       |                                                                            ^
+     91| })
+     92|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  8 failed (8)
+   Start at  03:10:52
+   Duration  11.75s (tests 99%, import 1%)
+

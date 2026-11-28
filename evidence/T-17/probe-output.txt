@@ -1,0 +1,53 @@
+(node:22892) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///F:/Church%20Manager%20App/src/core/links.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\F:\Church Manager App\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+extract plain                      ["Nguyễn Thị Hồng"]
+extract folder                     ["Lê Thị B"]
+extract heading                    ["Lê Thị B"]
+extract alias                      ["Lê Thị B"]
+extract all3                       ["Lê Thị B"]
+extract NFD->NFC eq                true
+extract two on line                ["A","B"]
+extract backslash folder           ["NgườiLê Thị B"]
+extract empty                      []
+extract [[]]                       []
+extract [[ Name ]]                 [" Name "]
+extract unclosed                   []
+extract unclosed then ok           ["Name and [[Real"]
+extract multiline target           ["A\nB"]
+extract [[#h]]                     []
+extract [[|a]]                     []
+extract [[a]]]                     ["a"]
+extract embed ![[a]]               ["a.png"]
+extract in code                    ["a"]
+extract dup                        ["a","a"]
+extract .md suffix                 ["a.md"]
+rename NFD src                     "Gặp [[Trần Thị Hồng]], [[Người/Trần Thị Hồng#Ghi chú|chị Hồng]], [[Trần Thị Hồng|H]] và [[Nguyễn Thị Hồng Nhung]]. [[ Nguyễn Thị Hồng ]]"
+rename oldName NFD                 "[[X]]"
+rename newName NFD                 true
+rename folder keep                 "[[Người/Lê Thị C#G|b]]"
+rename backslash folder            "[[NgườiLê Thị B]]"
+rename no links NFD text           true
+rename no match unchanged          "[[A]]"
+rename empty                       ""
+rename [[]]                        "[[]]"
+rename unclosed                    "[[Name"
+rename [[ Name ]]                  "[[ Name ]]"
+rename special $& in new           "[[B$&$1$']]"
+rename old with regex chars        "[[Z]] [[axb]]"
+rename same name                   "[[A|x]]"
+rename dup                         "[[B]] [[B#h]] [[B|a]]"
+rename new has ]]                  "[[B]]C]]"
+rename new has |                   "[[B|C]]"
+rename new has #                   "[[B#C]]"
+rename new empty                   "[[]]"
+rename case differs                "[[a]]"
+rename trailing space tgt          "[[A ]]"
+rename .md                         "[[A.md]]"
+rename CRLF                        "x\r\n[[B]]\r\n"
+rename idempotent                  "[[B]]"
+noteName                           ["Lê Thị B","NgườiLê Thị B",true,"","a.b","","","x.md"]
+big 200k links ms                  66
+pathological [[ x50k ms            13855
+unclosed long ms                   4

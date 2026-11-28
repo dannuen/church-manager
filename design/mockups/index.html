@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Church Manager: base theme directions</title>
+<link rel="stylesheet" href="shared/fonts.css">
+<style>
+  :root { --ink: #1c1d1f; --soft: #55585e; --paper: #f3f1ed; --card: #ffffff; --rule: #dcd8d0; --link: #1d4f8f; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #f0eee9; --soft: #b3b0a9; --paper: #151618; --card: #1e2023; --rule: #34363b; --link: #9cc4f5; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2.5rem clamp(1rem, 3vw, 3rem) 4rem; background: var(--paper); color: var(--ink); font: 400 1rem/1.55 "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif; }
+  h1 { margin: 0 0 .4rem; font-size: 1.9rem; font-weight: 600; letter-spacing: -.01em; }
+  h2 { margin: 1.1rem 0 .1rem; font-size: 1.5rem; font-weight: 600; }
+  h3 { margin: 1.2rem 0 .3rem; font-size: .9rem; font-weight: 600; color: var(--soft); }
+  p { margin: 0 0 .6rem; max-width: 68ch; }
+  .lead { color: var(--soft); margin-bottom: 2rem; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; align-items: start; }
+  @media (max-width: 1000px) { .cols { grid-template-columns: 1fr; } }
+  article { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 1rem 1.2rem 1.3rem; }
+  .shot { position: relative; display: block; aspect-ratio: 1366 / 768; overflow: hidden; border-radius: 8px; border: 1px solid var(--rule); background: var(--rule); }
+  .shot + .shot { margin-top: .6rem; }
+  .shot iframe { position: absolute; left: 0; top: 0; width: 1366px; height: 768px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .shot span { position: absolute; left: .5rem; bottom: .5rem; padding: .1rem .6rem; border-radius: 99px; background: rgba(0, 0, 0, .7); color: #fff; font-size: .78rem; }
+  a { color: var(--link); }
+  a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  .sw { display: flex; flex-wrap: wrap; gap: .5rem .9rem; padding: 0; margin: 0; list-style: none; font-size: .82rem; }
+  .sw li { display: flex; align-items: center; gap: .4rem; }
+  .sw i { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--rule); }
+  .type { margin: 0; padding: .7rem .9rem; border-radius: 8px; border: 1px solid var(--rule); }
+  .type b { display: block; font-size: 1.9rem; line-height: 1.35; font-weight: inherit; }
+  .type small { display: block; color: var(--soft); font: 400 .8rem/1.4 "Be Vietnam Pro", sans-serif; margin-top: .3rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; padding: .35rem .6rem .35rem 0; border-top: 1px solid var(--rule); font-weight: 400; }
+  tr:first-child th, tr:first-child td { border-top: 0; }
+</style>
+</head>
+<body>
+<h1>Church Manager: base theme directions</h1>
+<p class="lead">Static mockups with fake data. Each direction has the same screens, in light and dark. The pages are the same HTML: only the theme file changes, and a theme file holds variables only. Pick one direction, or name the parts to mix.</p>
+
+<h2 style="font-size:1.6rem;margin-top:0">Round 2: same layout, new colors and parts</h2>
+<p class="lead">Kept Fable's layout. Photos only where they show a person (faces, the portrait); every tile, chart and background is gradient art now. Each background is clearly different. The parts sheet adds two parts from the Pick UI library list: a toast after saving (Sonner pattern) and quick search, Ctrl+K (cmdk pattern). In the Svelte app these come from Svelte versions: Bits UI for dialogs, menus and quick search, svelte-sonner for toasts, @number-flow/svelte for counting numbers. Charts and long lists are not on that list (it is React only): LayerChart and a virtual list are the Svelte picks there.</p>
+<div class="cols" style="margin-bottom:3rem">
+<article>
+<a class="shot" href="suong-mai/dashboard.html?mode=light"><iframe src="suong-mai/dashboard.html?mode=light" title="4. Sương Mai, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="suong-mai/dashboard.html?mode=dark"><iframe src="suong-mai/dashboard.html?mode=dark" title="4. Sương Mai, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>4. Sương Mai</h2>
+<p>Morning mist. Pearl glass over an aurora of violet, coral and sky that fills the whole screen. Elegant serif headline and numbers; violet icon chips; the money chart glows on deep indigo.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#E6E0F6"></i>Pearl</li><li><i style="background:#8C7BFF"></i>Violet</li><li><i style="background:#FFAE93"></i>Coral</li><li><i style="background:#3A2DC4"></i>Indigo</li><li><i style="background:#1C1838"></i>Ink</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Noto Serif Display';font-weight:400;margin-top:.5rem"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Noto Serif Display: headline and big numbers</small></p><p class="type" style="font-family:'Lexend';font-weight:350;margin-top:.5rem"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Lexend, light: everything else</small></p>
+<h3>Screens</h3>
+<table><tr><th>Dashboard</th><td><a href="suong-mai/dashboard.html?mode=light">Light</a></td><td><a href="suong-mai/dashboard.html?mode=dark">Dark</a></td></tr><tr><th>People list</th><td><a href="suong-mai/people.html?mode=light">Light</a></td><td><a href="suong-mai/people.html?mode=dark">Dark</a></td></tr><tr><th>Person page</th><td><a href="suong-mai/person.html?mode=light">Light</a></td><td><a href="suong-mai/person.html?mode=dark">Dark</a></td></tr><tr><th>Parts sheet</th><td><a href="suong-mai/parts.html?mode=light">Light</a></td><td><a href="suong-mai/parts.html?mode=dark">Dark</a></td></tr></table>
+</article><article>
+<a class="shot" href="hoang-hon/dashboard.html?mode=light"><iframe src="hoang-hon/dashboard.html?mode=light" title="5. Hoàng Hôn, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="hoang-hon/dashboard.html?mode=dark"><iframe src="hoang-hon/dashboard.html?mode=dark" title="5. Hoàng Hôn, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>5. Hoàng Hôn</h2>
+<p>Dusk. A rose-to-lavender evening sky with a horizon haze. Big soft cards like a phone sheet, an ink pill as the main button by day and a white pill by night, amber icon chips like the chair in reference 2.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#E9BBA8"></i>Rose sky</li><li><i style="background:#B997AA"></i>Mauve</li><li><i style="background:#8E85A2"></i>Lavender</li><li><i style="background:#E8952E"></i>Amber</li><li><i style="background:#2A1820"></i>Ink</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Be Vietnam Pro';font-weight:500;margin-top:.5rem"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Be Vietnam Pro: everything</small></p>
+<h3>Screens</h3>
+<table><tr><th>Dashboard</th><td><a href="hoang-hon/dashboard.html?mode=light">Light</a></td><td><a href="hoang-hon/dashboard.html?mode=dark">Dark</a></td></tr><tr><th>People list</th><td><a href="hoang-hon/people.html?mode=light">Light</a></td><td><a href="hoang-hon/people.html?mode=dark">Dark</a></td></tr><tr><th>Person page</th><td><a href="hoang-hon/person.html?mode=light">Light</a></td><td><a href="hoang-hon/person.html?mode=dark">Dark</a></td></tr><tr><th>Parts sheet</th><td><a href="hoang-hon/parts.html?mode=light">Light</a></td><td><a href="hoang-hon/parts.html?mode=dark">Dark</a></td></tr></table>
+</article><article>
+<a class="shot" href="than-hong/dashboard.html?mode=light"><iframe src="than-hong/dashboard.html?mode=light" title="6. Than Hồng, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="than-hong/dashboard.html?mode=dark"><iframe src="than-hong/dashboard.html?mode=dark" title="6. Than Hồng, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>6. Than Hồng</h2>
+<p>Glowing coal. Slate-teal glass with bright rims and glossy capsule controls, like references 3, 9 and 10. Orange glow marks only what is active: the current page, the main button, the switch, the chart.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#C9D8DB"></i>Mist</li><li><i style="background:#1A333B"></i>Slate</li><li><i style="background:#FF6A1F"></i>Ember</li><li><i style="background:#FFB27A"></i>Glow</li><li><i style="background:#10232A"></i>Ink</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Bricolage Grotesque';font-weight:600;margin-top:.5rem"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Bricolage Grotesque: headline, titles, numbers</small></p><p class="type" style="font-family:'Be Vietnam Pro';font-weight:400;margin-top:.5rem"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Be Vietnam Pro: everything else</small></p>
+<h3>Screens</h3>
+<table><tr><th>Dashboard</th><td><a href="than-hong/dashboard.html?mode=light">Light</a></td><td><a href="than-hong/dashboard.html?mode=dark">Dark</a></td></tr><tr><th>People list</th><td><a href="than-hong/people.html?mode=light">Light</a></td><td><a href="than-hong/people.html?mode=dark">Dark</a></td></tr><tr><th>Person page</th><td><a href="than-hong/person.html?mode=light">Light</a></td><td><a href="than-hong/person.html?mode=dark">Dark</a></td></tr><tr><th>Parts sheet</th><td><a href="than-hong/parts.html?mode=light">Light</a></td><td><a href="than-hong/parts.html?mode=dark">Dark</a></td></tr></table>
+</article>
+</div>
+<h2 style="font-size:1.6rem">Round 1 (Fable)</h2>
+<div class="cols">
+
+<article>
+<a class="shot" href="nang-som/dashboard.html?mode=light"><iframe src="nang-som/dashboard.html?mode=light" title="Nắng Sớm, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="nang-som/dashboard.html?mode=dark"><iframe src="nang-som/dashboard.html?mode=dark" title="Nắng Sớm, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>1. Nắng Sớm</h2>
+<p>Morning sun. Warm frosted glass over a photo scene: a tree in the fog by day, a lake at dusk by night. The empty cell works as a window onto the scene. Tiles carry real photos. Round clay icon chips, pill buttons, soft raised controls.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#FFF6E9"></i>Ivory</li><li><i style="background:#F3BE8C"></i>Peach</li><li><i style="background:#A3421B"></i>Clay</li><li><i style="background:#2A1A0F"></i>Ink</li><li><i style="background:#5E8A3A"></i>Leaf</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Noto Serif Display';font-weight:500"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Noto Serif Display: headline and big numbers</small></p>
+<p class="type" style="font-family:'Be Vietnam Pro';margin-top:.5rem">Người, Thăm viếng tuần này, Tân tín hữu, 86.400.000 ₫<small>Be Vietnam Pro: everything else</small></p>
+<h3>Screens</h3>
+<table>
+<tr><th>Dashboard</th><td><a href="nang-som/dashboard.html?mode=light">Light</a></td><td><a href="nang-som/dashboard.html?mode=dark">Dark</a></td></tr>
+<tr><th>People list</th><td><a href="nang-som/people.html?mode=light">Light</a></td><td><a href="nang-som/people.html?mode=dark">Dark</a></td></tr>
+<tr><th>Person page</th><td><a href="nang-som/person.html?mode=light">Light</a></td><td><a href="nang-som/person.html?mode=dark">Dark</a></td></tr>
+<tr><th>Parts sheet</th><td><a href="nang-som/parts.html?mode=light">Light</a></td><td><a href="nang-som/parts.html?mode=dark">Dark</a></td></tr>
+</table>
+</article>
+
+<article>
+<a class="shot" href="mat-ho/dashboard.html?mode=light"><iframe src="mat-ho/dashboard.html?mode=light" title="Mặt Hồ, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="mat-ho/dashboard.html?mode=dark"><iframe src="mat-ho/dashboard.html?mode=dark" title="Mặt Hồ, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>2. Mặt Hồ</h2>
+<p>Lake surface. Clear, cool glass with bright rims over a mesh gradient. No photos: a grainy blue orb sits in the empty cell and the tiles carry gradient art. The flat rail runs edge to edge, controls are rounded squares, the chart glows on deep blue.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#E4EDF2"></i>Mist</li><li><i style="background:#0A5F6A"></i>Lake</li><li><i style="background:#1E2FA8"></i>Indigo</li><li><i style="background:#7BF1DA"></i>Aqua</li><li><i style="background:#0D2231"></i>Ink</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Bricolage Grotesque';font-weight:650"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Bricolage Grotesque: headline, tile titles, big numbers</small></p>
+<p class="type" style="font-family:'Inter';margin-top:.5rem">Người, Thăm viếng tuần này, Tân tín hữu, 86.400.000 ₫<small>Inter: everything else</small></p>
+<h3>Screens</h3>
+<table>
+<tr><th>Dashboard</th><td><a href="mat-ho/dashboard.html?mode=light">Light</a></td><td><a href="mat-ho/dashboard.html?mode=dark">Dark</a></td></tr>
+<tr><th>People list</th><td><a href="mat-ho/people.html?mode=light">Light</a></td><td><a href="mat-ho/people.html?mode=dark">Dark</a></td></tr>
+<tr><th>Person page</th><td><a href="mat-ho/person.html?mode=light">Light</a></td><td><a href="mat-ho/person.html?mode=dark">Dark</a></td></tr>
+<tr><th>Parts sheet</th><td><a href="mat-ho/parts.html?mode=light">Light</a></td><td><a href="mat-ho/parts.html?mode=dark">Dark</a></td></tr>
+</table>
+</article>
+
+<article>
+<a class="shot" href="anh-nen/dashboard.html?mode=light"><iframe src="anh-nen/dashboard.html?mode=light" title="Ánh Nến, dashboard, light" tabindex="-1" loading="lazy"></iframe><span>Light</span></a>
+<a class="shot" href="anh-nen/dashboard.html?mode=dark"><iframe src="anh-nen/dashboard.html?mode=dark" title="Ánh Nến, dashboard, dark" tabindex="-1" loading="lazy"></iframe><span>Dark</span></a>
+<h2>3. Ánh Nến</h2>
+<p>Candlelight. Charcoal cards with ember glow under them, and icon chips that shine like small lamps. The cards stay dark in both modes: light mode lights the stage around them, dark mode turns the stage off. An ember orb sits in the empty cell.</p>
+<h3>Palette</h3>
+<ul class="sw"><li><i style="background:#17191D"></i>Charcoal</li><li><i style="background:#FF6A2B"></i>Ember</li><li><i style="background:#FFC24A"></i>Amber</li><li><i style="background:#F5F0EA"></i>Bone</li><li><i style="background:#DCE4E2"></i>Stage</li></ul>
+<h3>Fonts</h3>
+<p class="type" style="font-family:'Lexend';font-weight:600"><b>Hội Thánh Bình An</b>Người, Thăm viếng tuần này, Tân tín hữu<small>Lexend, semi-bold: headline, tile titles, big numbers</small></p>
+<p class="type" style="font-family:'Lexend';font-weight:350;margin-top:.5rem">Người, Thăm viếng tuần này, Tân tín hữu, 86.400.000 ₫<small>Lexend, light: everything else</small></p>
+<h3>Screens</h3>
+<table>
+<tr><th>Dashboard</th><td><a href="anh-nen/dashboard.html?mode=light">Light</a></td><td><a href="anh-nen/dashboard.html?mode=dark">Dark</a></td></tr>
+<tr><th>People list</th><td><a href="anh-nen/people.html?mode=light">Light</a></td><td><a href="anh-nen/people.html?mode=dark">Dark</a></td></tr>
+<tr><th>Person page</th><td><a href="anh-nen/person.html?mode=light">Light</a></td><td><a href="anh-nen/person.html?mode=dark">Dark</a></td></tr>
+<tr><th>Parts sheet</th><td><a href="anh-nen/parts.html?mode=light">Light</a></td><td><a href="anh-nen/parts.html?mode=dark">Dark</a></td></tr>
+</table>
+</article>
+
+</div>
+
+<script>
+  // The previews are the real pages, drawn at 1366 x 768 and scaled down to fit.
+  function fit() { document.querySelectorAll('.shot').forEach(function (s) { s.firstElementChild.style.transform = 'scale(' + s.clientWidth / 1366 + ')' }) }
+  addEventListener('resize', fit); fit()
+</script>
+</body>
+</html>

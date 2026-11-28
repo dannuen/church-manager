@@ -1,0 +1,212 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-23/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-23/probe.test.ts (14 tests | 9 failed) 146ms
+   × P1 rename that hits an outside-edited backlink leaves no dangling links 31ms
+   × P2 rename does not corrupt a backlink file that is not valid UTF-8 14ms
+   × P4 a junction inside the vault is not a way to write outside the vault 10ms
+   × P5 writeNote refuses skipped folders and non-.md files 8ms
+   × P9 the change log keeps CRLF when the log file is CRLF 8ms
+   × P10 a user file named <note>.md.tmp is not destroyed by a write 9ms
+   × P11 one unreadable file does not stop the whole vault from loading 4ms
+   × P12 rename leaves a path link to another note with the same name alone 11ms
+   × P13 a refused write with a ".." path leaves no phantom entry in the store 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P1 rename that hits an outside-edited backlink leaves no dangling links
+AssertionError: expected { moved: true, dangling: 1 } to deeply equal { moved: true, dangling: +0 }
+
+- Expected
++ Received
+
+  {
+-   "dangling": 0,
++   "dangling": 1,
+    "moved": true,
+  }
+
+ ❯ evidence/T-23/probe.test.ts:36:31
+     34|   const texts = await Promise.all(['Nhà 1', 'Nhà 2', 'Nhà 3'].map(n =>…
+     35|   const dangling = texts.filter(t => t.includes(moved ? '[[Lê Thị B]]'…
+     36|   expect({ moved, dangling }).toEqual({ moved, dangling: 0 })
+       |                               ^
+     37| })
+     38|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P2 rename does not corrupt a backlink file that is not valid UTF-8
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ evidence/T-23/probe.test.ts:45:47
+     43|   await renameNote(store, 'Người/Lê Thị B.md', 'Người/Lê Thị Bình.md',…
+     44|   const after = await readFile(p('Gia đình/Cũ.md'))
+     45|   expect(after.includes(Buffer.from([0xfa]))).toBe(true) // the origin…
+       |                                               ^
+     46| })
+     47|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P4 a junction inside the vault is not a way to write outside the vault
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-23/probe.test.ts:63:49
+     61|   expect(store.get('Liên kết/Ngoài.md')).toBeUndefined() // read side:…
+     62|   await writeNote(store, 'Liên kết/Mới.md', { ho_ten: 'Mới' }, '', 'Th…
+     63|   expect(await exists(join(outside, 'Mới.md'))).toBe(false)
+       |                                                 ^
+     64| })
+     65|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P5 writeNote refuses skipped folders and non-.md files
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-23/probe.test.ts:70:52
+     68|   await store.load()
+     69|   await writeNote(store, '.git/hooks/pre-commit', {}, '#!/bin/sh\necho…
+     70|   expect(await exists(p('.git/hooks/pre-commit'))).toBe(false)
+       |                                                    ^
+     71| })
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P9 the change log keeps CRLF when the log file is CRLF
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-23/probe.test.ts:102:57
+    100|   await store.load()
+    101|   await writeNote(store, 'Người/Mới.md', { ho_ten: 'Mới' }, '', 'Thêm …
+    102|   expect(/[^\r]\n/.test(await read('_log/2026-11.md'))).toBe(false)
+       |                                                         ^
+    103| })
+    104|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P10 a user file named <note>.md.tmp is not destroyed by a write
+AssertionError: expected 'GONE' to be 'bản nháp của tôi\n' // Object.is equality
+
+- Expected
++ Received
+
+- bản nháp của tôi
+-
++ GONE
+
+ ❯ evidence/T-23/probe.test.ts:109:67
+    107|   await store.load()
+    108|   await writeNote(store, 'Người/Lê Thị B.md', { ho_ten: 'Lê Thị B', gi…
+    109|   expect(await read('Người/Lê Thị B.md.tmp').catch(() => 'GONE')).toBe…
+       |                                                                   ^
+    110| })
+    111|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P11 one unreadable file does not stop the whole vault from loading
+AssertionError: expected undefined to be defined
+ ❯ evidence/T-23/probe.test.ts:117:42
+    115|   store.read = async abs => { if (abs.endsWith('Khoá.md')) throw Objec…
+    116|   await store.load().catch(() => {})
+    117|   expect(store.get('Người/Lê Thị B.md')).toBeDefined()
+       |                                          ^
+    118| })
+    119|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P12 rename leaves a path link to another note with the same name alone
+AssertionError: expected 'Xem [[Gia đình/Lê Thị Bình]].\n' to be 'Xem [[Gia đình/Lê Thị B]].\n' // Object.is equality
+
+- Expected
++ Received
+
+- Xem [[Gia đình/Lê Thị B]].
++ Xem [[Gia đình/Lê Thị Bình]].
+
+
+ ❯ evidence/T-23/probe.test.ts:125:43
+    123|   await store.load()
+    124|   await renameNote(store, 'Người/Lê Thị B.md', 'Người/Lê Thị Bình.md',…
+    125|   expect(await read('Gia đình/Nhà 1.md')).toBe('Xem [[Gia đình/Lê Thị …
+       |                                           ^
+    126| })
+    127|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  evidence/T-23/probe.test.ts > P13 a refused write with a ".." path leaves no phantom entry in the store
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "mtimeMs": 1795808051375.5002,
++     "note": {
++       "body": "",
++       "data": {
++         "ho_ten": "Lê Thị B",
++       },
++       "eol": "
++ ",
++       "raw": "---
++ ho_ten: Lê Thị B
++ ---
++ ",
++     },
++     "rel": "x/../Người/Lê Thị B.md",
++     "size": 28,
++   },
++ ]
+
+ ❯ evidence/T-23/probe.test.ts:131:27
+    129|   await store.load()
+    130|   await writeNote(store, 'x/../Người/Lê Thị B.md', { ho_ten: 'Z' }, ''…
+    131|   expect(store.list('x')).toEqual([])
+       |                           ^
+    132|   expect(await read('Người/Lê Thị B.md')).toBe(B)
+    133| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 5 passed (14)
+   Start at  02:34:11
+   Duration  389ms (tests 57%, import 24%, transform 15%, worker 3%)
+

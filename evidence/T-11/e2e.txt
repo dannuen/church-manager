@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 tests\e2e\smoke.spec.ts:32:1 › open a church, live people tile, edit with undo, layout kept after restart (2.0s)
+  ok 2 tests\e2e\smoke.spec.ts:65:1 › create church: a double click makes one church; a raw error shows a plain sentence (1.2s)
+
+  2 passed (3.6s)
+exit=0

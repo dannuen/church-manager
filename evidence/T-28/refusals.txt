@@ -1,0 +1,29 @@
+### C:\Users\danng/OneDrive/zz-t28-should-not-exist
+Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\cm-fake".
+exit=1
+ls: cannot access 'C:\Users\danng/OneDrive/zz-t28-should-not-exist': No such file or directory
+### C:\Users\danng\AppData\Local\Temp/cm-t28
+Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28b --people abc
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28b --people -5
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28b --people 1.5
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28b --people 99999999
+Số người tối đa là 5000. Hãy chọn một số nhỏ hơn.
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28b --people
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit=1
+### C:\Users\danng\AppData\Local\Temp/cm-t28c/../cm-t28d
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\cm-t28d\Hội Thánh Ân Điển
+exit=0
+### 
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit=1
+C:\Users\danng\AppData\Local\Temp/cm-t28d

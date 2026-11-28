@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trang chủ: Mặt Hồ</title>
+<script src="../shared/mode.js"></script>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/base.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="bg-art"></div><div class="bg-wash"></div><div class="bg-grain"></div></div>
+<div class="frame">
+<nav class="rail" aria-label="Các mục">
+<a class="rail-item" href="dashboard.html" title="Trang chủ" aria-label="Trang chủ" aria-current="page"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg></a>
+<a class="rail-item" href="people.html" title="Người" aria-label="Người"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> </svg></a>
+<span class="rail-item" title="Thăm viếng (chưa có trong bản mẫu)"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /> <path d="m18 15-2-2" /> <path d="m15 18-2-2" /> </svg></span>
+<span class="rail-item" title="Lịch phân công (chưa có trong bản mẫu)"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /> </svg></span>
+<span class="rail-item" title="Tài chính (chưa có trong bản mẫu)"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg></span>
+<span class="rail-gap"></span>
+<a class="rail-item" href="parts.html" title="Bộ phận" aria-label="Bộ phận"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /> <rect x="3" y="14" width="7" height="7" rx="1" /> <circle cx="17.5" cy="17.5" r="3.5" /> </svg></a>
+<button class="rail-item" type="button" onclick="cmToggle()" title="Đổi sáng / tối" aria-label="Đổi sáng / tối"><span class="when-light"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /> </svg></span><span class="when-dark"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></span></button>
+<a class="rail-item" href="../index.html" title="Về trang ba hướng" aria-label="Về trang ba hướng"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /> </svg></a>
+</nav>
+<header class="band">
+<div class="band-title"><h1 title="Hội Thánh Bình An">Hội Thánh Bình An</h1><p class="sub">Thứ Bảy, 28 tháng 11, 2026</p></div>
+<div class="band-actions"><button class="btn" type="button"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <rect width="7" height="7" x="3" y="3" rx="1" /> <rect width="7" height="7" x="14" y="3" rx="1" /> <rect width="7" height="7" x="14" y="14" rx="1" /> <rect width="7" height="7" x="3" y="14" rx="1" /> </svg>Sửa bố cục</button><button class="btn" type="button"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3 4 7l4 4" /> <path d="M4 7h16" /> <path d="m16 21 4-4-4-4" /> <path d="M20 17H4" /> </svg>Đổi Hội Thánh</button></div>
+</header>
+<main class="body">
+<div class="grid">
+<section class="tile glass" style="grid-column:1;grid-row:1" aria-labelledby="t-people">
+<header class="tile-head"><span class="ichip"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <path d="M16 3.13a4 4 0 0 1 0 7.75" /> </svg></span><h2 class="tile-title" id="t-people">Người</h2><a class="more" href="people.html">Xem tất cả<svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></header>
+<div class="art people-art" style="--art:var(--cm-art-people)">
+<div class="avs"><img class="av " src="../assets/faces/f1.jpg" alt=""><img class="av " src="../assets/faces/f2.jpg" alt=""><img class="av " src="../assets/faces/f3.jpg" alt=""><img class="av " src="../assets/faces/f4.jpg" alt=""><img class="av " src="../assets/faces/f5.jpg" alt=""><span class="av" aria-hidden="true">+243</span></div>
+<span class="achip"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /> <polyline points="16 7 22 7 22 13" /> </svg>3 người mới trong tháng 11</span>
+</div>
+<div class="people-row"><p class="bignum num">248</p><p class="bignum-label">người<br>trong danh sách</p></div>
+<div class="split" role="img" aria-label="Trong 186, Đang đến 9, Ngoài 41, Đã kết thúc 12"><span class="st-in" style="flex:186"></span><span class="st-coming" style="flex:9"></span><span class="st-out" style="flex:41"></span><span class="st-ended" style="flex:12"></span></div>
+<ul class="legend"><li class="mark st-in">Trong <b class="num">186</b></li><li class="mark st-coming">Đang đến <b class="num">9</b></li><li class="mark st-out">Ngoài <b class="num">41</b></li><li class="mark st-ended">Đã kết thúc <b class="num">12</b></li></ul>
+</section>
+
+<section class="tile glass" style="grid-column:3;grid-row:1" aria-labelledby="t-care">
+<header class="tile-head"><span class="ichip"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /> <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" /> <path d="m18 15-2-2" /> <path d="m15 18-2-2" /> </svg></span><h2 class="tile-title" id="t-care">Thăm tuần này</h2><a class="more" href="#">Xem tất cả<svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></header>
+<div class="care">
+<ul class="care-list">
+<li><img class="av " src="../assets/faces/f4.jpg" alt=""><div><p class="nm">Phạm Văn Lộc</p><p class="why ok"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 6 9 17l-5-5" /> </svg>Đã thăm thứ Ba, tại nhà</p></div></li>
+<li><img class="av " src="../assets/faces/f3.jpg" alt=""><div><p class="nm">Lê Thị Thu Hà</p><p class="why flag"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /> <line x1="4" x2="4" y1="22" y2="15" /> </svg>Cần thăm: mới sinh con</p></div></li>
+<li><span class="av " aria-hidden="true">NL</span><div><p class="nm">Gia đình Đặng Thị Ngọc Lan</p><p class="why"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /> </svg>Chưa thăm 5 tháng</p></div></li>
+</ul>
+<div class="art care-art" style="--art:var(--cm-art-care)">
+<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="prg" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="33.3 100"/></svg><p><b class="num">1/3</b>đã thăm</p></div>
+</div>
+<button class="btn main" type="button"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4" /> <path d="M2 6h4" /> <path d="M2 10h4" /> <path d="M2 14h4" /> <path d="M2 18h4" /> <path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z" /> </svg>Ghi lần thăm</button>
+</div>
+</section>
+
+<section class="tile glass" style="grid-column:1 / span 2;grid-row:2" aria-labelledby="t-money">
+<header class="tile-head"><span class="ichip"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /> </svg></span><h2 class="tile-title" id="t-money">Tài chính</h2><a class="more" href="#">Xem tất cả<svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></header>
+<div class="money">
+<div class="money-nums">
+<div><p class="cap">Tháng 11, 2026</p>
+<dl><div><dt><i class="key k1"></i>Thu</dt><dd class="num">86.400.000 ₫</dd></div><div><dt><i class="key k2"></i>Chi</dt><dd class="num">61.250.000 ₫</dd></div></dl></div>
+<div><p class="cap">Còn lại tháng này</p><p class="bal num">+25.150.000 ₫</p></div>
+</div>
+<figure class="chart art" style="--art:var(--cm-art-money)" role="img" aria-label="Thu và Chi từng tháng năm 2026. Trung bình Thu 82,2 triệu, trung bình Chi 65,3 triệu.">
+<figcaption class="chart-legend"><span><i class="key k1"></i>Thu</span><span><i class="key k2"></i>Chi</span><span><i class="key a1"></i>Trung bình Thu 82,2</span><span><i class="key a2"></i>Trung bình Chi 65,3</span><span>triệu ₫</span></figcaption>
+<div class="plot"><span class="avg a1" style="bottom:82.21818181818182%"></span><span class="avg a2" style="bottom:65.29545454545455%"></span><div class="mo"><i class="bar b1" style="height:72%"></i><i class="bar b2" style="height:58%"></i></div><div class="mo"><i class="bar b1" style="height:68%"></i><i class="bar b2" style="height:61%"></i></div><div class="mo"><i class="bar b1" style="height:81%"></i><i class="bar b2" style="height:66%"></i></div><div class="mo"><i class="bar b1" style="height:77%"></i><i class="bar b2" style="height:59%"></i></div><div class="mo"><i class="bar b1" style="height:90%"></i><i class="bar b2" style="height:72%"></i></div><div class="mo"><i class="bar b1" style="height:84%"></i><i class="bar b2" style="height:65%"></i></div><div class="mo"><i class="bar b1" style="height:79%"></i><i class="bar b2" style="height:70%"></i></div><div class="mo"><i class="bar b1" style="height:88%"></i><i class="bar b2" style="height:63%"></i></div><div class="mo"><i class="bar b1" style="height:93%"></i><i class="bar b2" style="height:75%"></i></div><div class="mo"><i class="bar b1" style="height:86%"></i><i class="bar b2" style="height:68%"></i></div><div class="mo"><i class="bar b1" style="height:86.4%"></i><i class="bar b2" style="height:61.25%"></i></div><div class="mo"></div></div>
+<ol class="months" aria-hidden="true"><li>1</li><li>2</li><li>3</li><li>4</li><li>5</li><li>6</li><li>7</li><li>8</li><li>9</li><li>10</li><li class="now">11</li><li>12</li></ol>
+</figure>
+</div>
+</section>
+
+<section class="tile glass" style="grid-column:3;grid-row:2" aria-labelledby="t-roster">
+<header class="tile-head"><span class="ichip"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> <path d="M8 14h.01" /> <path d="M12 14h.01" /> <path d="M16 14h.01" /> <path d="M8 18h.01" /> <path d="M12 18h.01" /> <path d="M16 18h.01" /> </svg></span><h2 class="tile-title" id="t-roster">Tuần này</h2><a class="more" href="#">Xem tất cả<svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg></a></header>
+<div class="art roster-art" style="--art:var(--cm-art-roster)"><span class="achip">Chúa Nhật, 29/11</span><span class="achip">Lễ 1, 8:00</span></div>
+<dl class="roster">
+<div><dt>Chủ lễ</dt><dd>Trần Văn Hòa</dd></div>
+<div><dt>Giảng luận</dt><dd>MS Lê Quang Vinh</dd></div>
+<div><dt>Hướng dẫn hát</dt><dd>Lê Thị Thu Hà</dd></div>
+<div><dt>Đàn</dt><dd>Ngô Gia Huy</dd></div>
+<div><dt>Tiếp tân</dt><dd>Huỳnh Quốc Việt</dd></div>
+</dl>
+</section>
+</div>
+</main>
+</div>
+</body>
+</html>

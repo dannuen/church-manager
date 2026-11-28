@@ -3,17 +3,20 @@
 <!-- Idea adapted from github/spec-kit's plan (MIT, copyright GitHub, Inc.). Pre-filled from the approved design session; the Plan Task (T-01) checked it against the build plan and wrote QUICKSTART.md. -->
 
 Goal: see GOAL.md
+
 Plan Task: T-01
+
 Last changed: 2026-11-28 (T-53 no "Vault" word on screens)
 
 The detailed build plan, with file names, interfaces and tests for every Task, is
+
 `F:\Church Manager Hermes\docs\superpowers\plans\2026-11-27-vault-app-1-foundation.md`. This page is the short version. If the two disagree, the build plan wins.
 
-## In plain words (for the user)
+## IN PLAIN WORDS (FOR THE USER)
 
 Church Manager is a program on your PC that opens one church folder and shows it on a dashboard. Everything about the church is kept as plain text files inside that folder, which you can also open in Obsidian. Nothing leaves your computer, and the app opens no internet connection. You start it with one command (later, a double-click).
 
-## Stack
+## STACK
 
 - Language and framework: TypeScript (strict) in Electron, with Svelte 5 for the screens, on Node 26 (why: a real PC app window, the same base as Obsidian, so the later Obsidian plugin can share the code).
 - Packages (the user's approved list):
@@ -36,7 +39,7 @@ Church Manager is a program on your PC that opens one church folder and shows it
   - `npm run build`, `npm test` (vitest run), `npm run e2e` (playwright).
 - No address: it's a desktop window, not a web server (CONSTITUTION rule 9).
 
-## Folders and files
+## FOLDERS AND FILES
 
 - `src/core/`: pure TypeScript (`note.ts` frontmatter, `dates.ts`, `links.ts`, `layout.ts`). No Node or Electron.
 - `src/main/`: the Electron main process (`vault.ts` store, `writer.ts`, `watch.ts`, `package.ts`, `settings.ts`, `index.ts`).
@@ -46,7 +49,7 @@ Church Manager is a program on your PC that opens one church folder and shows it
 - `scripts/fake-church.ts`: makes a fake church for tests and demos.
 - `tests/core/`, `tests/main/`, `tests/core-purity.test.ts` (vitest) and `tests/e2e/` (playwright).
 
-## Data: what is stored where
+## DATA: WHAT IS STORED WHERE
 
 - **Church package** in `Hội Thánh <tên>/`: `Vault/` (the markdown vault) and `Ảnh & Video/` (media, next to the vault).
 - **Vault folders** (spec §4.2): `Người/`, `Gia đình/`, `Chi phái/`, `Ban ngành/`, `Ban Chấp sự/`, `Thăm viếng/`, `Tài chính/`, `Tài liệu/Biên bản/`, `Lịch sử/`, `Roster/`, `Danh sách/`, `_log/`, `_app/`. The app skips `.obsidian/`, `.git/` and `.trash/` when it reads.
@@ -59,7 +62,7 @@ Church Manager is a program on your PC that opens one church folder and shows it
 - **Private notes** in `<Hub>/private/<church id>/` only (an empty `<Hub>/private/` folder in this Goal).
 - **Cache**: in memory only (the vault store). Nothing extra is written into the vault except the note itself and its log line.
 
-## Rules check
+## RULES CHECK
 
 1. Stays on this computer: no network code at all; the app opens no port (rule 9). Only `npm run dev` runs a developer reload server, pinned to `127.0.0.1`.
 2. No surprise data loss: atomic writes (tmp + rename); a broken file is never overwritten; untouched files are never rewritten. This Goal has no delete in the screens; removing a tile or `Mặc định` changes only the layout, can be undone with `Hoàn tác`, and is saved only on `Xong`.
@@ -76,7 +79,7 @@ Church Manager is a program on your PC that opens one church folder and shows it
 13. Fake data only: tests and demos use `scripts/fake-church.ts` in a temp folder (`os.tmpdir()`); the script and `createPackage` refuse any path containing `OneDrive`.
 14. No raw error text: the screens never show an error's own text, an error code or a stack. Each code maps to its sentence in the table below; any error not in the table shows the "any other error" line.
 
-## Error codes and their plain sentences
+## ERROR CODES AND THEIR PLAIN SENTENCES
 
 Read from `src/main/*.ts` and `scripts/fake-church.ts` on 2026-11-28 (T-43). `{notes}` means: list the note names from the error's `notes` field, without `.md`, joined with ", ". Retry = the screen offers a `Thử lại` button that runs the same action again.
 
@@ -101,11 +104,11 @@ Read from `src/main/*.ts` and `scripts/fake-church.ts` on 2026-11-28 (T-43). `{n
 
 Note marks (not thrown, shown on a note in the list): `not_utf8` (the note is not UTF-8; shown read-only) uses the `note_has_error` sentence, and `unreadable` (another program holds the file) shows: Không đọc được ghi chú này vì một chương trình khác đang mở nó. Hãy đóng chương trình đó rồi thử lại.
 
-## Open questions
+## OPEN QUESTIONS
 
 - none
 
-## Plan changes
+## PLAN CHANGES
 
 - 2026-11-27: pre-filled from the approved design session.
 - 2026-11-27 (T-01): checked against the build plan. Added rules check lines 9–13, the vault folder list, the extra required packages (vite, @sveltejs/vite-plugin-svelte, @types/node; pending approval), `npm start` as the one start command (no port; `npm run dev` pinned to `127.0.0.1`), and one decision for build-plan Task 7: the fake-church CLI also registers the church in `<folder>/_app/churches.json` and makes `<folder>/private/`, so `<folder>` works as the Hub and the fake church shows on the start screen.

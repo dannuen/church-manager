@@ -1,0 +1,302 @@
+/* Glass card. Measured from reference.jpg (1122x1402); 1 CSS px = 2 reference px.
+   Needs something behind it to blur: the glass is backdrop-filter, not a picture. */
+
+.glass-card {
+  --ink: #2e1a0f;
+  --ink-soft: #655241;
+  --ink-label: #74655b;
+  --accent: #c67b36;
+  --serif: "Times New Roman", Times, serif;
+
+  position: relative;
+  width: 426px;
+  height: 426px;
+  border-radius: 36px;
+  background: linear-gradient(140deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.14) 45%, rgb(255 255 255 / 0.07));
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow:
+    inset 0 0 0 1.25px rgb(255 255 255 / 0.78),
+    inset 0 2px 5px rgb(255 255 255 / 0.3),
+    0 0 0 0.5px rgb(96 64 40 / 0.28),
+    0 18px 34px rgb(92 58 32 / 0.2);
+  color: var(--ink);
+  font-family: "Inter Display", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-card * {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.glass-card button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.glass-card button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.glass-card svg {
+  display: block;
+  flex: none;
+}
+
+/* ---- brand row ---- */
+
+.gc-logo {
+  position: absolute;
+  left: 27px;
+  top: 27px;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.5);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -2px 4px rgb(140 100 70 / 0.1),
+    0 1px 3px rgb(92 58 32 / 0.12);
+}
+
+.gc-brand {
+  position: absolute;
+  left: 102.2px;
+  top: 39.3px;
+  font-size: 8.75px;
+  font-weight: 500;
+  line-height: 12px;
+  letter-spacing: 0.35em;
+}
+
+.gc-tagline {
+  position: absolute;
+  left: 102.2px;
+  top: 57.75px;
+  color: var(--ink-soft);
+  font-size: 8.25px;
+  line-height: 10.5px;
+}
+
+.glass-card .gc-save {
+  position: absolute;
+  left: 284px;
+  top: 36.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 116px;
+  height: 33.5px;
+  padding: 0.5px 14px 0 15px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.42);
+  box-shadow: inset 0 0 0 0.75px rgb(255 255 255 / 0.45);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.gc-save svg {
+  fill: #6b4428;
+}
+
+/* ---- role ---- */
+
+.gc-eyebrow {
+  position: absolute;
+  left: 32.2px;
+  top: 112.6px;
+  font-size: 10.4px;
+  line-height: 12px;
+}
+
+.gc-eyebrow::after {
+  content: "";
+  position: absolute;
+  left: 53.2px;
+  top: 3.8px;
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #f29649;
+}
+
+.gc-title {
+  position: absolute;
+  left: 29.9px;
+  top: 126.6px;
+  color: #3a2212;
+  font-family: var(--serif);
+  font-size: 52.25px;
+  font-weight: 400;
+  line-height: 56px;
+  letter-spacing: -0.027em;
+  word-spacing: 8.4px;
+  white-space: nowrap;
+}
+
+.gc-lede {
+  position: absolute;
+  left: 31.75px;
+  top: 188.4px;
+  color: var(--ink-soft);
+  font-size: 16.7px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.gc-lede em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* ---- facts ---- */
+
+.gc-chip {
+  position: absolute;
+  top: 227px;
+  height: 48.5px;
+  padding: 12.3px 0 0 49.5px;
+  border-radius: 11px;
+  background: rgb(255 255 255 / 0.2);
+  box-shadow:
+    inset 0 0 0 0.75px rgb(255 255 255 / 0.38),
+    0 1px 2px rgb(92 58 32 / 0.06);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 13px;
+}
+
+.gc-chip { left: 31px; width: 115px; }
+.gc-chip + .gc-chip { left: 157px; width: 146px; }
+
+.gc-chip small {
+  display: block;
+  margin-top: 0.8px;
+  color: var(--ink-soft);
+  font-size: 9.75px;
+  font-weight: 400;
+}
+
+.gc-chip-icon {
+  position: absolute;
+  left: 9.75px;
+  top: 9.25px;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e0a476, #b46d3a);
+  box-shadow:
+    inset 0 0.75px 0.5px rgb(255 255 255 / 0.45),
+    0 1px 2px rgb(120 70 30 / 0.25);
+}
+
+.gc-chip-icon svg {
+  fill: none;
+  stroke: #fde6d6;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gc-rule {
+  position: absolute;
+  left: 32px;
+  top: 295.5px;
+  width: 364px;
+  height: 1px;
+  border: 0;
+  background: rgb(255 255 255 / 0.5);
+}
+
+/* ---- footer ---- */
+
+.gc-label {
+  position: absolute;
+  color: var(--ink-label);
+  font-size: 8.15px;
+  line-height: 10px;
+  letter-spacing: 0.042em;
+}
+
+.gc-comp-label { left: 37.1px; top: 315px; }
+
+.gc-comp {
+  position: absolute;
+  left: 36.6px;
+  top: 330.55px;
+  font-family: "Inter", "Inter Display", system-ui, sans-serif; /* text cut: wider figures */
+  font-size: 17.2px;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.gc-comp-note {
+  position: absolute;
+  left: 36.8px;
+  top: 353.65px;
+  font-size: 10.6px;
+  line-height: 13px;
+}
+
+.gc-pin {
+  position: absolute;
+  left: 34.5px;
+  top: 380px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(176 128 84 / 0.2);
+}
+
+.gc-pin svg {
+  fill: #bb733a;
+}
+
+.gc-loc-label { left: 69.8px; top: 382.5px; font-size: 8.4px; letter-spacing: 0; }
+
+.gc-loc {
+  position: absolute;
+  left: 69.8px;
+  top: 396.1px;
+  color: var(--ink-soft);
+  font-size: 8.15px;
+  line-height: 10px;
+}
+
+.glass-card .gc-cta {
+  position: absolute;
+  left: 230.5px;
+  top: 335px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 165px;
+  height: 44px;
+  padding: 1.4px 20.5px 0 27.7px;
+  border-radius: 22px;
+  background: linear-gradient(100deg, #b67e55, #8a5835);
+  box-shadow:
+    inset 0.5px 1px 0.5px rgb(255 226 200 / 0.55),
+    0 2px 5px rgb(92 58 32 / 0.2);
+  color: #fff8f1;
+  font-size: 15.2px;
+  font-weight: 400;
+}
+
+.gc-cta svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

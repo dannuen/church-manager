@@ -1,0 +1,97 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-26/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-26/probe.test.ts (20 tests | 3 failed) 941ms
+   ❯ N1 NFC/NFD twins (4)
+     × N1b a refresh with no disk change reports nothing changed 21ms
+   × N3e (information) after the N3a failure, renaming BACK to the old name makes every link good again 11ms
+   × N4b a temp file left by a crash in the middle of a save: not shown as a note, blocks nothing, and is cleaned up 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N1 NFC/NFD twins > N1b a refresh with no disk change reports nothing changed
+AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
+-   0,
+-   0,
++   1,
++   1,
++   1,
++   1,
+  ]
+
+ ❯ evidence/T-26/probe.test.ts:73:18
+     71|     const runs: number[] = []
+     72|     for (let i = 0; i < 4; i++) { const r = await store.refresh(); run…
+     73|     expect(runs).toEqual([0, 0, 0, 0])
+       |                  ^
+     74|   })
+     75|   test('N1c a save changes at most one twin, and only the text the sto…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N3e (information) after the N3a failure, renaming BACK to the old name makes every link good again
+AssertionError: expected { back: 'not_found', good: 3, …(1) } to deeply equal { Object (back, good, ...) }
+
+- Expected
++ Received
+
+  {
+-   "back": "ok",
++   "back": "not_found",
+    "good": 3,
+    "oldExists": true,
+  }
+
+ ❯ evidence/T-26/probe.test.ts:129:113
+    127|   const back = await renameNote(store, NEW, OLD, now).then(() => 'ok',…
+    128|   const texts = await Promise.all(HOUSES.map(n => read(`Gia đình/${n}.…
+    129|   expect({ back, good: texts.filter(t => t.includes('[[Lê Thị B]]')).l…
+       |                                                                                                                 ^
+    130| })
+    131| test('N3c a save into a read-only note: the note is whole and no temp …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N4b a temp file left by a crash in the middle of a save: not shown as a note, blocks nothing, and is cleaned up
+AssertionError: expected { Object (shown, res, ...) } to deeply equal { Object (shown, res, ...) }
+
+- Expected
++ Received
+
+  {
+-   "left": [],
++   "left": [
++     "Người/.Lê Thị B.md.11111111-2222-3333-4444-555555555555.tmp",
++   ],
+    "res": "written",
+    "shown": [
+      "Người/Lê Thị B.md",
+    ],
+  }
+
+ ❯ evidence/T-26/probe.test.ts:164:80
+    162|   const n = store.get(OLD)!.note!
+    163|   const res = await writeNote(store, OLD, { ...n.data, gioi_tinh: 'Nữ'…
+    164|   expect({ shown, res, left: (await tree()).filter(f => f.endsWith('.t…
+       |                                                                                ^
+    165| })
+    166|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 17 passed (20)
+   Start at  03:03:20
+   Duration  1.19s (tests 88%, import 6%, transform 5%, worker 1%)
+

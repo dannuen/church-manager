@@ -1,0 +1,35 @@
+layouts dir before: false
+1 no change leaves at once: start=true
+2 asked after 2 drops (tiles 4 -> 2): question=1 tiles=2 editing=true focus=Ở lại
+2 after 1 undo (expect question stays, tiles 3): question=1 tiles=3 editing=true focus=Hoàn tác
+2 question text: Bỏ thay đổi bố cục? | Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước. | Ở lại | Bỏ và rời đi
+2 after 2nd undo (expect question gone, tiles 4): question=0 tiles=4 editing=true focus=
+     ⌂ NTL₫ Hội Thánh Ân Điển
+2 leave after full undo: start=true
+3a asked: question=1 tiles=3 editing=true focus=Ở lại
+3a after Mặc định (saved is default => expect question gone, tiles 4): question=0 tiles=4 editing=true focus=Mặc định
+3b saved custom tiles=3
+3b asked (tiles 2): question=1 tiles=2 editing=true focus=Ở lại
+3b after Mặc định (default != saved => expect question stays, tiles 4): question=1 tiles=4 editing=true focus=Mặc định
+3b after Hoàn tác back to saved (expect question gone, tiles 3): question=1 tiles=2 editing=true focus=Hoàn tác
+4 asked after Mặc định: question=1 tiles=4 editing=true focus=Đổi Hội Thánh
+4 leave: start=true
+4 reopen tiles=3 expect saved 3
+5 Xong with question open (expect gone, not editing): question=0 tiles=2 editing=false focus=
+     ⌂ NTL₫ Hội Thánh Ân Điển
+5 leave after Xong: start=true
+5 reopen tiles=2 expect 2
+6 keyboard Enter opens: question=1 tiles=1 editing=true focus=Ở lại
+6 focus ring on Ở lại (opened by keyboard): {"text":"Ở lại","focusVisible":true,"outline":"solid 2.4px rgb(26, 95, 180)","offset":"1.6px","bg":"rgb(26, 95, 180)","color":"rgb(255, 255, 255)"}
+6 Tab -> Bỏ và rời đi
+6 ring on Bỏ và rời đi: {"text":"Bỏ và rời đi","focusVisible":true,"outline":"solid 2.4px rgb(26, 95, 180)"}
+6 Shift+Tab -> Ở lại
+6 Escape: question=0 tiles=1 editing=true focus=Đổi Hội Thánh
+6b focus on Ở lại when opened by MOUSE click: {"text":"Ở lại","focusVisible":true,"outline":"solid 2.4px rgb(26, 95, 180)"}
+7 Escape with focus on body (expect gone, edit kept): question=0 tiles=1 editing=true focus=Đổi Hội Thánh
+8 dblclick leave: start=true errs=[]
+9 after reload: start=false church=1 question=0
+phone width=406 hscroll=false q={"x":72,"y":52,"width":318.3999938964844,"height":161.8000030517578}
+Hub _app: churches.json,layouts
+vault word on screen: false
+console/page errors: []

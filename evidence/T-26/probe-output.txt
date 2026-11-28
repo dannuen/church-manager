@@ -1,0 +1,359 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-26/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-26/probe.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+N5b report {
+ "../x.md": "refused:bad_path",
+ "Người/../../x.md": "refused:bad_path",
+ "Người/.. /.. /x.md": "written",
+ "Người/.../x.md": "written",
+ "Người/..\\..\\x.md": "refused:bad_name",
+ ".git./x.md": "written",
+ ".git /x.md": "written",
+ ".GIT/x.md": "written",
+ "_APP/x.md": "written",
+ "_app./x.md": "written",
+ "Người/x.md:y.md": "refused:EINVAL",
+ "Người/..%2f..%2fx.md": "written",
+ "Người/..md": "written",
+ "/x.md": "refused:bad_path",
+ "Người//x.md": "written"
+}
+N5b new entries ["Vault/.git /","Vault/.git /x.md","Vault/.git./","Vault/.git./x.md","Vault/.git/x.md","Vault/Người/.. /","Vault/Người/.. /.. /","Vault/Người/.. /.. /x.md","Vault/Người/..%2f..%2fx.md","Vault/Người/.../","Vault/Người/.../x.md","Vault/Người/..md","Vault/Người/.x.md","Vault/Người/x.md","Vault/_app./","Vault/_app./x.md","Vault/_app/x.md"]
+
+stdout | evidence/T-26/probe.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+N8a { err: 'EPERM', afterFirst: 2, retry: 'not_found', afterRetry: 2 }
+
+stdout | evidence/T-26/probe.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+N8b {
+  first: 'note_changed',
+  movedAfterFirst: false,
+  second: 'ok:2',
+  dead: 1
+}
+
+stdout | evidence/T-26/probe.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+N8c { loaded: 'ok', flag: 'unreadable', res: 'ok:2', dead: 1 }
+
+ ❯ evidence/T-26/probe.test.ts (20 tests | 12 failed) 1221ms
+   ❯ N1 NFC/NFD twins (4)
+     × N1b a refresh with no disk change reports nothing changed 26ms
+   × N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job 20ms
+   × N3b rename when the month log cannot be written: no dead links, or a second try finishes the job 16ms
+   × N4a the program dies right after the file moved: after a restart the links are not dead 13ms
+   × N4b a temp file left by a crash in the middle of a save: not shown as a note, blocks nothing, and is cleaned up 13ms
+   × N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder 41ms
+   × N6 a note whose only link is a path link to ANOTHER note is left byte-for-byte alone (rule 12) 13ms
+   × N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only 8ms
+   × N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job 438ms
+   × N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links 272ms
+   × N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note 229ms
+   × N9 a link fix in a note that also holds NFD text changes only the link (rule 12) 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N1 NFC/NFD twins > N1b a refresh with no disk change reports nothing changed
+AssertionError: expected [ 1, 1, 1, 1 ] to deeply equal [ +0, +0, +0, +0 ]
+
+- Expected
++ Received
+
+  [
+-   0,
+-   0,
+-   0,
+-   0,
++   1,
++   1,
++   1,
++   1,
+  ]
+
+ ❯ evidence/T-26/probe.test.ts:73:18
+     71|     const runs: number[] = []
+     72|     for (let i = 0; i < 4; i++) { const r = await store.refresh(); run…
+     73|     expect(runs).toEqual([0, 0, 0, 0])
+       |                  ^
+     74|   })
+     75|   test('N1c a save changes at most one twin, and only the text the sto…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 2, …(2) } to deeply equal { err: 'EPERM', afterFirst: 2, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 2,
+-   "afterRetry": 0,
++   "afterRetry": 2,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ evidence/T-26/probe.test.ts:113:13
+    111|   await chmod(p('Gia đình/Nhà 2.md'), 0o444)
+    112|   const r = await renameTwice(() => chmod(p('Gia đình/Nhà 2.md'), 0o66…
+    113|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    114| })
+    115| test('N3b rename when the month log cannot be written: no dead links, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N3b rename when the month log cannot be written: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 3, …(2) } to deeply equal { err: 'EPERM', afterFirst: 3, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 3,
+-   "afterRetry": 0,
++   "afterRetry": 3,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ evidence/T-26/probe.test.ts:120:13
+    118|   await chmod(p('_log/2026-11.md'), 0o444)
+    119|   const r = await renameTwice(() => chmod(p('_log/2026-11.md'), 0o666))
+    120|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    121| })
+    122| test('N3e (information) after the N3a failure, renaming BACK to the ol…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N4a the program dies right after the file moved: after a restart the links are not dead
+AssertionError: expected { moved: true, dead: 3 } to deeply equal { moved: true, dead: +0 }
+
+- Expected
++ Received
+
+  {
+-   "dead": 0,
++   "dead": 3,
+    "moved": true,
+  }
+
+ ❯ evidence/T-26/probe.test.ts:156:63
+    154|   const restarted = new VaultStore(dir); await restarted.load()
+    155|   store = restarted
+    156|   expect({ moved: await exists(p(NEW)), dead: await dead() }).toEqual(…
+       |                                                               ^
+    157| })
+    158| test('N4b a temp file left by a crash in the middle of a save: not sho…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N4b a temp file left by a crash in the middle of a save: not shown as a note, blocks nothing, and is cleaned up
+AssertionError: expected { Object (shown, res, ...) } to deeply equal { Object (shown, res, ...) }
+
+- Expected
++ Received
+
+  {
+-   "left": [],
++   "left": [
++     "Người/.Lê Thị B.md.11111111-2222-3333-4444-555555555555.tmp",
++   ],
+    "res": "written",
+    "shown": [
+      "Người/Lê Thị B.md",
+    ],
+  }
+
+ ❯ evidence/T-26/probe.test.ts:164:80
+    162|   const n = store.get(OLD)!.note!
+    163|   const res = await writeNote(store, OLD, { ...n.data, gioi_tinh: 'Nữ'…
+    164|   expect({ shown, res, left: (await tree()).filter(f => f.endsWith('.t…
+       |                                                                                ^
+    165| })
+    166|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+AssertionError: expected [ 'Vault/.git /', …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Vault/.git /",
++   "Vault/.git /x.md",
++   "Vault/.git./",
++   "Vault/.git./x.md",
++   "Vault/.git/x.md",
++   "Vault/Người/.. /",
++   "Vault/Người/.. /.. /",
++   "Vault/Người/.. /.. /x.md",
++   "Vault/Người/.../",
++   "Vault/Người/.../x.md",
++   "Vault/_app./",
++   "Vault/_app./x.md",
++   "Vault/_app/x.md",
++ ]
+
+ ❯ evidence/T-26/probe.test.ts:184:15
+    182|   console.log('N5b report', JSON.stringify(report, null, 1)); console.…
+    183|   const bad = added.filter(f => !f.startsWith('Vault/') || /^Vault\/(\…
+    184|   expect(bad).toEqual([])
+       |               ^
+    185| })
+    186|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N6 a note whose only link is a path link to ANOTHER note is left byte-for-byte alone (rule 12)
+AssertionError: expected { …(2) } to deeply equal { changed: [], same: true }
+
+- Expected
++ Received
+
+  {
+-   "changed": [],
+-   "same": true,
++   "changed": [
++     "Gia đình/Nhà 1.md",
++   ],
++   "same": false,
+  }
+
+ ❯ evidence/T-26/probe.test.ts:194:86
+    192|   await store.load()
+    193|   const changed = await renameNote(store, OLD, NEW, now)
+    194|   expect({ changed, same: (await readFile(p('Gia đình/Nhà 1.md'))).equ…
+       |                                                                                      ^
+    195| })
+    196|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only
+AssertionError: expected { same: true, error: undefined } to deeply equal { same: true, error: 'not_utf8' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_utf8",
++   "error": undefined,
+    "same": true,
+  }
+
+ ❯ evidence/T-26/probe.test.ts:205:94
+    203|   await renameNote(store, 'Người/Cũ.md', 'Người/Mới.md', now).catch(()…
+    204|   const at = (await exists(p('Người/Mới.md'))) ? 'Người/Mới.md' : 'Ngư…
+    205|   expect({ same: (await readFile(p(at))).equals(bytes), error: store.g…
+       |                                                                                              ^
+    206| })
+    207|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 2, …(2) } to deeply equal { err: 'EPERM', afterFirst: 2, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 2,
+-   "afterRetry": 0,
++   "afterRetry": 2,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ evidence/T-26/probe.test.ts:221:13
+    219|   const r = await renameTwice(release)
+    220|   console.log('N8a', r)
+    221|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    222| })
+    223| test('N8b real full lock on one backlink note: the rename is refused, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+AssertionError: expected { first: 'note_changed', …(3) } to deeply equal { first: 'note_changed', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "dead": 0,
++   "dead": 1,
+    "first": "note_changed",
+    "movedAfterFirst": false,
+    "second": "ok:2",
+  }
+
+ ❯ evidence/T-26/probe.test.ts:232:13
+    230|   const r = { first, movedAfterFirst, second, dead: await dead() }
+    231|   console.log('N8b', r)
+    232|   expect(r).toEqual({ ...r, movedAfterFirst: false, dead: 0 })
+       |             ^
+    233| })
+    234| test('N8c real full lock while the store loads: the load works, and a …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+AssertionError: expected { loaded: 'ok', …(3) } to deeply equal { loaded: 'ok', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "dead": 0,
++   "dead": 1,
+    "flag": "unreadable",
+    "loaded": "ok",
+    "res": "ok:2",
+  }
+
+ ❯ evidence/T-26/probe.test.ts:243:13
+    241|   const r = { loaded, flag, res, dead: await dead() }
+    242|   console.log('N8c', r)
+    243|   expect(r).toEqual({ ...r, loaded: 'ok', dead: 0 })
+       |             ^
+    244| })
+    245| // ---- 9. Extra: a link fix must change only the link ---------------…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+ FAIL  evidence/T-26/probe.test.ts > N9 a link fix in a note that also holds NFD text changes only the link (rule 12)
+AssertionError: expected 'Bạn của Nguyễn Hòa: [[Lê Thị Bình]].\n' to be 'Bạn của Nguyễn Hòa: [[Lê Thị Bình]…' // Object.is equality
+
+- Expected
++ Received
+
+- Bạn của Nguyễn Hòa: [[Lê Thị Bình]].
++ Bạn của Nguyễn Hòa: [[Lê Thị Bình]].
+
+
+ ❯ evidence/T-26/probe.test.ts:251:43
+    249|   await store.load()
+    250|   await renameNote(store, OLD, NEW, now)
+    251|   expect(await read('Gia đình/Nhà 1.md')).toBe(`Bạn của ${nfd}: [[Lê T…
+       |                                           ^
+    252| })
+    253|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 8 passed (20)
+   Start at  02:57:22
+   Duration  1.47s (tests 90%, import 5%, transform 4%, worker 1%)
+

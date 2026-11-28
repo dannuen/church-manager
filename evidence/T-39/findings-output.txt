@@ -1,0 +1,215 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-39/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-39/findings.test.ts (11 tests | 10 failed) 149ms
+   × F1 hubAddChurch must not replace a churches.json it cannot understand 18ms
+   × F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing space 13ms
+   × F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing dot 11ms
+   × F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: empty 9ms
+   × F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: backslash path 9ms
+   × F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: slash path 11ms
+   × F2b a package that createPackage just made must open 12ms
+   × F3 createPackage should refuse a parent folder that is a junction into OneDrive 11ms
+   × F4 loadSettings should not report "no settings" when the file is there but cannot be read 3ms
+   × F5 ten churches added at once should all be in the list 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F1 hubAddChurch must not replace a churches.json it cannot understand
+AssertionError: expected '[\n  {\n    "id": "new",\n    "name":…' to be '{"churches":[{"id":"old-1","name":"Ta…' // Object.is equality
+
+- Expected
++ Received
+
+- {"churches":[{"id":"old-1","name":"Tam Dân","dir":"D:/x","archived":false},{"id":"old-2","name":"An Bình","dir":"D:/y","archived":false}]}
++ [
++   {
++     "id": "new",
++     "name": "Mới",
++     "dir": "D:/z",
++     "archived": false
++   }
++ ]
++
+
+ ❯ evidence/T-39/findings.test.ts:22:40
+     20|   await writeFile(file, before)
+     21|   await hubAddChurch(hub, { id: 'new', name: 'M\u1EDBi', dir: 'D:/z', …
+     22|   expect(await readFile(file, 'utf8')).toBe(before) // fails: the two …
+       |                                        ^
+     23| })
+     24|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing space
+AssertionError: expected 'Hội Thánh Tam Dân ' to be 'Hội Thánh Tam Dân' // Object.is equality
+
+Expected: "Hội Thánh Tam Dân"
+Received: "Hội Thánh Tam Dân "
+
+ ❯ evidence/T-39/findings.test.ts:37:25
+     35|   if (dir === null) { expect(await readdir(parent)).toEqual([]); retur…
+     36|   expect(dirname(dir)).toBe(resolve(parent))                       // …
+     37|   expect(basename(dir)).toBe(basename(dir).trim())                 // …
+       |                         ^
+     38|   expect(basename(dir)).not.toMatch(/[. ]$/)                       // …
+     39|   expect(basename(dir)).not.toBe('H\u1ED9i Th\u00E1nh')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing dot
+AssertionError: expected 'Hội Thánh Tam Dân.' not to match /[. ]$/
+
+- Expected:
+/[. ]$/
+
++ Received:
+"Hội Thánh Tam Dân."
+
+ ❯ evidence/T-39/findings.test.ts:38:29
+     36|   expect(dirname(dir)).toBe(resolve(parent))                       // …
+     37|   expect(basename(dir)).toBe(basename(dir).trim())                 // …
+     38|   expect(basename(dir)).not.toMatch(/[. ]$/)                       // …
+       |                             ^
+     39|   expect(basename(dir)).not.toBe('H\u1ED9i Th\u00E1nh')
+     40| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: empty
+AssertionError: expected 'Hội Thánh ' to be 'Hội Thánh' // Object.is equality
+
+Expected: "Hội Thánh"
+Received: "Hội Thánh "
+
+ ❯ evidence/T-39/findings.test.ts:37:25
+     35|   if (dir === null) { expect(await readdir(parent)).toEqual([]); retur…
+     36|   expect(dirname(dir)).toBe(resolve(parent))                       // …
+     37|   expect(basename(dir)).toBe(basename(dir).trim())                 // …
+       |                         ^
+     38|   expect(basename(dir)).not.toMatch(/[. ]$/)                       // …
+     39|   expect(basename(dir)).not.toBe('H\u1ED9i Th\u00E1nh')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: backslash path
+AssertionError: expected 'C:\Users\danng\AppData\Local\Temp\cm-…' to be 'C:\Users\danng\AppData\Local\Temp\cm-…' // Object.is equality
+
+Expected: "C:\Users\danng\AppData\Local\Temp\cm-t39f 1Ji9G4\p1\p2"
+Received: "C:\Users\danng\AppData\Local\Temp\cm-t39f 1Ji9G4\p1"
+
+ ❯ evidence/T-39/findings.test.ts:36:24
+     34|   const dir = await createPackage(parent, name).catch(() => null)
+     35|   if (dir === null) { expect(await readdir(parent)).toEqual([]); retur…
+     36|   expect(dirname(dir)).toBe(resolve(parent))                       // …
+       |                        ^
+     37|   expect(basename(dir)).toBe(basename(dir).trim())                 // …
+     38|   expect(basename(dir)).not.toMatch(/[. ]$/)                       // …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: slash path
+AssertionError: expected 'C:\Users\danng\AppData\Local\Temp\cm-…' to be 'C:\Users\danng\AppData\Local\Temp\cm-…' // Object.is equality
+
+Expected: "C:\Users\danng\AppData\Local\Temp\cm-t39f AiG69L\p1\p2"
+Received: "C:\Users\danng\AppData\Local\Temp\cm-t39f AiG69L\p1\p2\Hội Thánh a"
+
+ ❯ evidence/T-39/findings.test.ts:36:24
+     34|   const dir = await createPackage(parent, name).catch(() => null)
+     35|   if (dir === null) { expect(await readdir(parent)).toEqual([]); retur…
+     36|   expect(dirname(dir)).toBe(resolve(parent))                       // …
+       |                        ^
+     37|   expect(basename(dir)).toBe(basename(dir).trim())                 // …
+     38|   expect(basename(dir)).not.toMatch(/[. ]$/)                       // …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2b a package that createPackage just made must open
+AssertionError: promise rejected "Error: not_a_package" instead of resolving
+ ❯ evidence/T-39/findings.test.ts:44:33
+     42| test('F2b a package that createPackage just made must open', async () …
+     43|   const dir = await createPackage(tmp, '')
+     44|   await expect(openPackage(dir)).resolves.toBeTruthy() // fails: not_a…
+       |                                 ^
+     45| })
+     46|
+
+Caused by: Error: not_a_package
+ ❯ openPackage src/main/package.ts:18:102
+ ❯ evidence/T-39/findings.test.ts:44:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F3 createPackage should refuse a parent folder that is a junction into OneDrive
+AssertionError: promise resolved "'C:\Users\danng\AppData\Local\Temp\cm-…'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39f 4TWoPx\\link\\Hội Thánh Qua Junction"
+
+ ❯ evidence/T-39/findings.test.ts:59:52
+     57|   const real = join(tmp, 'OneDrive', 'Docs'); await mkdir(real, { recu…
+     58|   const link = join(tmp, 'link'); await symlink(real, link, 'junction')
+     59|   await expect(createPackage(link, 'Qua Junction')).rejects.toThrow('o…
+       |                                                    ^
+     60|   expect(await readdir(real)).toEqual([])
+     61| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F4 loadSettings should not report "no settings" when the file is there but cannot be read
+AssertionError: promise resolved "{ hubDir: null, lastChurch: null }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "hubDir": null,
++   "lastChurch": null,
+  }
+
+ ❯ evidence/T-39/findings.test.ts:66:32
+     64| test('F4 loadSettings should not report "no settings" when the file is…
+     65|   const f = join(tmp, 'settings.json'); await mkdir(f) // stands in fo…
+     66|   await expect(loadSettings(f)).rejects.toThrow() // fails: returns th…
+       |                                ^
+     67| })
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F5 ten churches added at once should all be in the list
+AssertionError: expected [ { id: 'c9', name: 'N9', …(2) } ] to have a length of 10 but got 1
+
+- Expected
++ Received
+
+- 10
++ 1
+
+ ❯ evidence/T-39/findings.test.ts:73:82
+     71|   const hub = join(tmp, 'Hub')
+     72|   await Promise.allSettled(Array.from({ length: 10 }, (_, i) => hubAdd…
+     73|   expect(JSON.parse(await readFile(join(hub, '_app', 'churches.json'),…
+       |                                                                                  ^
+     74| })
+     75|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 1 passed (11)
+   Start at  03:47:56
+   Duration  322ms (tests 75%, transform 15%, import 7%, worker 4%)
+

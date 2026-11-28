@@ -1,0 +1,40 @@
++ Received:
+undefined
+
+ ❯ tests/main/safety.test.ts:191:50
+    189|   await store.load()
+    190|   expect(await writeNote(store, 'Người/..ghi chú.md', { ho_ten: 'x' },…
+    191|   expect(() => store.abs('Người/./Lê Thị B.md')).toThrow('bad_path')
+       |                                                  ^
+    192| })
+    193|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  tests/main/safety.test.ts > P5b writeNote refuses _app/ and a non-.md file
+AssertionError: promise resolved "'written'" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+"written"
+
+ ❯ tests/main/safety.test.ts:196:73
+    194| test('P5b writeNote refuses _app/ and a non-.md file', async () => {
+    195|   await store.load()
+    196|   await expect(writeNote(store, '_app/church.json', {}, '{}', 'x', now…
+       |                                                                         ^
+    197|   await expect(writeNote(store, '_app/x.md', {}, '', 'x', now)).reject…
+    198|   await expect(writeNote(store, 'Người/x.txt', {}, '', 'x', now)).reje…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  16 failed | 66 passed (82)
+   Start at  02:38:32
+   Duration  612ms (import 42%, tests 34%, transform 15%, worker 8%)
+

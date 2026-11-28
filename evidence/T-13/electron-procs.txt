@@ -1,0 +1,40 @@
+
+Image Name:   electron.exe
+PID:          9712
+Session Name: Console
+Session#:     1
+Mem Usage:    99,024 K
+Status:       Running
+User Name:    DESKTOP-2ND3734\danng
+CPU Time:     0:00:00
+Window Title: Church Manager
+
+Image Name:   electron.exe
+PID:          26612
+Session Name: Console
+Session#:     1
+Mem Usage:    120,240 K
+Status:       Running
+User Name:    DESKTOP-2ND3734\danng
+CPU Time:     0:00:00
+Window Title: N/A
+
+Image Name:   electron.exe
+PID:          24184
+Session Name: Console
+Session#:     1
+Mem Usage:    49,748 K
+Status:       Running
+User Name:    DESKTOP-2ND3734\danng
+CPU Time:     0:00:00
+Window Title: OleMainThreadWndName
+
+Image Name:   electron.exe
+PID:          9928
+Session Name: Console
+Session#:     1
+Mem Usage:    70,292 K
+Status:       Unknown
+User Name:    DESKTOP-2ND3734\danng
+CPU Time:     0:00:00
+Window Title: N/A

@@ -1,0 +1,8 @@
+/* Local fonts only (all SIL OFL 1.1, see ../assets/SOURCES.md). All cover Vietnamese. */
+@font-face { font-family: "Be Vietnam Pro"; src: url(../assets/fonts/BeVietnamPro-Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url(../assets/fonts/BeVietnamPro-Medium.ttf) format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url(../assets/fonts/BeVietnamPro-SemiBold.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Noto Serif Display"; src: url(../assets/fonts/NotoSerifDisplay-VF.ttf) format("truetype"); font-weight: 100 900; font-stretch: 62.5% 100%; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url(../assets/fonts/BricolageGrotesque-VF.ttf) format("truetype"); font-weight: 200 800; font-stretch: 75% 100%; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(../assets/fonts/Inter-VF.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url(../assets/fonts/Lexend-VF.ttf) format("truetype"); font-weight: 100 900; font-display: swap; }

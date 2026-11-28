@@ -1,0 +1,5 @@
+forged notes -> Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: cm:exists, cm:not_a_package. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.
+newline note -> "Chưa có gì thay đổi. Một chương trình khác đang mở A\nB. Hãy đóng chương trình đó rồi thử lại."
+unknown and repeated module ids accepted: {"tiles":[{"module":"no-such-module","col":0,"row":0,"w":1,"h":1},{"module":"people","col":1,"row":0,"w":1,"h":1},{"module":"people","col":2,"row":0,"w":1,"h":1}]}
+ALL ASSERTS PASSED
+exit 0

@@ -1,0 +1,4 @@
+refused ".." bad_name
+refused "a/../b" bad_name
+CREATED "xy" C:\Users\danng\AppData\Local\Temp\cm-t28n\Hội Thánh xy
+refused "" bad_name

@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  x  1 tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) (1.6s)
+
+
+  1) tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) 
+
+    Error: expect(received).toMatch(expected)
+
+    Expected pattern: /\/renderer\/index\.html$/
+    Received string:  "file:///C:/Users/danng/AppData/Local/Temp/cm-e2e-LNsQRy/other.html"
+
+      101 |   await win.evaluate(u => { location.href = u }, pathToFileURL(other).href)
+      102 |   await win.waitForTimeout(1000)
+    > 103 |   expect(win.url()).toMatch(/\/renderer\/index\.html$/)
+          |                     ^
+      104 |   // Read the page directly: Playwright's title() and locators lose track after a stopped navigation.
+      105 |   expect(await win.evaluate(() => [document.title, document.body.innerText.includes('Tam Dân')])).toEqual(['Church Manager', true])
+      106 |   // A closed local port stands in for an outside address, so the test sends nothing out.
+        at F:\Church Manager App\tests\e2e\smoke.spec.ts:103:21
+
+    Error Context: test-results\smoke-the-window-stays-on--c99a3-opens-no-other-window-T-46-\error-context.md
+
+  1 failed
+    tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) 

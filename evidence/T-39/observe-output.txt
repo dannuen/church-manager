@@ -1,0 +1,178 @@
+A "http://127.0.0.1:5173/" => true (host 127.0.0.1 port=5173 user=)
+A "http://localhost:5173" => true (host localhost port=5173 user=)
+A "https://localhost" => true (host localhost port= user=)
+A "http://LOCALHOST:1" => true (host localhost port=1 user=)
+A "http://127.0.0.1:65535/x" => true (host 127.0.0.1 port=65535 user=)
+A "http://127.0.0.1@evil.com" => false (host evil.com port= user=127.0.0.1)
+A "http://localhost@evil.com/" => false (host evil.com port= user=localhost)
+A "http://127.0.0.1:80@evil.com" => false (host evil.com port= user=127.0.0.1)
+A "http://user:pw@127.0.0.1:5173" => true (host 127.0.0.1 port=5173 user=user)
+A "http://evil.com@127.0.0.1" => true (host 127.0.0.1 port= user=evil.com)
+A "http://evil.com#@127.0.0.1" => false (host evil.com port= user=)
+A "http://evil.com/?@localhost" => false (host evil.com port= user=)
+A "http://localhost\\@evil.com" => true (host localhost port= user=)
+A "http://127.0.0.1\\.evil.com" => true (host 127.0.0.1 port= user=)
+A "http://evil.com\\@127.0.0.1" => false (host evil.com port= user=)
+A "http://127.0.0.1.evil.com" => false (host 127.0.0.1.evil.com port= user=)
+A "http://localhost.evil.com" => false (host localhost.evil.com port= user=)
+A "http://localhost." => false (host localhost. port= user=)
+A "http://127.0.0.1." => true (host 127.0.0.1 port= user=)
+A "http://127.1" => true (host 127.0.0.1 port= user=)
+A "http://2130706433" => true (host 127.0.0.1 port= user=)
+A "http://0x7f.0.0.1" => true (host 127.0.0.1 port= user=)
+A "http://0177.0.0.1" => true (host 127.0.0.1 port= user=)
+A "http://127.0.0.2" => false (host 127.0.0.2 port= user=)
+A "http://0.0.0.0:5173" => false (host 0.0.0.0 port=5173 user=)
+A "http://[::1]:5173" => false (host [::1] port=5173 user=)
+A "http://[::ffff:127.0.0.1]" => false (host [::ffff:7f00:1] port= user=)
+A "http://locaIhost" => false (host locaihost port= user=)
+A "http://lоcalhost" => false (host xn--lcalhost-nbh port= user=)
+A "http://127。0。0。1" => true (host 127.0.0.1 port= user=)
+A "http://１２７.0.0.1" => true (host 127.0.0.1 port= user=)
+A "ws://127.0.0.1" => false (host 127.0.0.1 port= user=)
+A "file://localhost/C:/x.html" => false (host  port= user=)
+A "http://127.0.0.1:99999" => false (host (invalid))
+A " http://127.0.0.1 " => true (host 127.0.0.1 port= user=)
+A "http://127.0.0.1\n.evil.com" => false (host 127.0.0.1.evil.com port= user=)
+A "http://127.0.0.1%2eevil.com" => false (host 127.0.0.1.evil.com port= user=)
+A "http://127.0.0.1%00.evil.com" => false (host (invalid))
+A "http:127.0.0.1" => true (host 127.0.0.1 port= user=)
+A "http:/evil.com" => false (host evil.com port= user=)
+A "http:\\\\evil.com" => false (host evil.com port= user=)
+B save id=".." => THROWS  bad_path
+B save id="." => THROWS  bad_path
+B save id="../x" => THROWS  bad_path
+B save id="..\\x" => THROWS  bad_path
+B save id="a/b" => THROWS  bad_path
+B save id="a\\b" => THROWS  bad_path
+B save id="C:\\x" => THROWS  bad_path
+B save id="C:x" => THROWS  bad_path
+B save id="/abs" => THROWS  bad_path
+B save id="\\\\srv\\share\\x" => THROWS  bad_path
+B save id="a.b" => THROWS  bad_path
+B save id="a b" => THROWS  bad_path
+B save id="" => THROWS  bad_path
+B save id="x\n" => THROWS  bad_path
+B save id="x\u0000" => THROWS  bad_path
+B save id="a:b" => THROWS  bad_path
+B save id="%2e%2e" => THROWS  bad_path
+B save id="CON" => OK undefined
+B save id="NUL" => OK undefined
+B save id="ａ" => THROWS  bad_path
+B save id="é" => THROWS  bad_path
+B save id="_" => OK undefined
+B save id="-" => OK undefined
+B save id="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx => THROWS ENOENT ENOENT: no such file or directory, open '<tmp>\Hub\_app\layouts\xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.json.80e00f68-5611-4729-af65-a96f6bd55b25.tmp'
+B everything created: ["Hub","Hub\\_app","Hub\\_app\\layouts","Hub\\_app\\layouts\\-.json","Hub\\_app\\layouts\\CON.json","Hub\\_app\\layouts\\NUL.json","Hub\\_app\\layouts\\_.json"]
+C load broken settings => OK {"hubDir":null,"lastChurch":null}
+C broken settings file still: { broken
+C load array settings => OK {"hubDir":null,"lastChurch":null}
+C load null settings => OK {"hubDir":null,"lastChurch":null}
+C load BOM settings => OK {"hubDir":null,"lastChurch":null}
+C load wrong types => OK {"hubDir":null,"lastChurch":null}
+C load settings that is a folder => OK {"hubDir":null,"lastChurch":null}
+C hubChurches broken list => THROWS  Expected ',' or ']' after array element in JSON at position 52 (line 1 column 53)
+C hubAddChurch on broken list => THROWS  Expected ',' or ']' after array element in JSON at position 52 (line 1 column 53)
+C broken list file after: [{"id":"old","name":"Cũ","dir":"X","archived":false}
+C hubChurches object list => OK []
+C hubAddChurch on object list => OK undefined
+C object list file after: [ { "id": "new", "name": "Mới", "dir": "D", "archived": false } ] 
+C hubChurches BOM list => THROWS  Unexpected token '﻿', "﻿[{"id":"o"... is not valid JSON
+C hubAddChurch on BOM list => THROWS  Unexpected token '﻿', "﻿[{"id":"o"... is not valid JSON
+C BOM list file after:  [{"id":"old","name":"Cũ","dir":"X","archived":false}]
+C hubChurches junk items => OK [null,5,{"id":"old"}]
+C hubAddChurch on junk items => THROWS  Cannot read properties of null (reading 'id')
+C keeps others: [{"id":"a","name":"A","dir":"X","archived":false},{"id":"b","name":"B","dir":"Y","archived":true},{"id":"new","name":"Mới","dir":"D","archived":false}]
+C hubLayout broken => THROWS  Expected property name or '}' in JSON at position 2 (line 1 column 3)
+C hubLayout wrong shape => OK null
+C hubLayout unvalidated tiles => OK {"tiles":[{"module":"<script>","col":99,"row":-1,"w":50,"h":0}]}
+D writeJson circular => THROWS  Converting circular structure to JSON
+    --> starting at object with constructor 'Object'
+    --- property 'self' closes the circle
+D after failed stringify: {
+  "v": 1
+} | dir: ["a.json"]
+D writeJson undefined => OK undefined
+D after undefined: "undefined\n"
+D writeJson over a folder => THROWS EPERM EPERM: operation not permitted, rename '<tmp>\dir.json.719a985f-ae32-49a3-a3d9-25e7c8d365c3.tmp' -> '<tmp>\dir.json'
+D dir after: ["a.json","dir.json"]
+D writeJson over read-only file => THROWS EPERM EPERM: operation not permitted, rename '<tmp>\a.json.4ea1939c-3d27-475b-92fb-48f3b492ff57.tmp' -> '<tmp>\a.json'
+D read-only after: {
+  "v": 1
+} | dir: ["a.json","dir.json"]
+D writeJson while file is open for read => THROWS EPERM EPERM: operation not permitted, rename '<tmp>\a.json.ec64bc1f-9759-4824-b34b-6dce803e0ac2.tmp' -> '<tmp>\a.json'
+D open-handle after: {
+  "v": 1
+} | dir: ["a.json","dir.json"]
+D 10 concurrent hubAddChurch: 7 ok, 3 rejected, list has 1 | leftover tmp: []
+E parent=OneDrive => THROWS  onedrive
+E parent=onedrive => THROWS  onedrive
+E parent=ONEDRIVE - Church => THROWS  onedrive
+E parent=MyOneDriveBackup => THROWS  onedrive
+E parent=One Drive => OK "created"
+E parent=OneDrivе => OK "created"
+E name contains OneDrive => THROWS  onedrive
+E parent is a junction into OneDrive => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\link\\Hội Thánh Qua Junction"
+E inside the real OneDrive folder now: ["Hội Thánh Qua Junction"]
+E existing FILE with that name => THROWS  exists
+E existing JUNCTION with that name => THROWS  exists
+E junction target after: ["keep.txt"]
+E existing DANGLING junction with that name => THROWS ENOTDIR ENOTDIR: not a directory, mkdir '<tmp>\Hội Thánh Treo'
+E "gone" exists after: false
+E existing NFD twin folder => OK "created"
+E existing, other case => THROWS  exists
+E existing, NFD name typed => THROWS  exists
+E name="..\\..\\thoat" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\thoat"
+E name="../../thoat2" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\thoat2"
+E name="a\\b" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh a\\b"
+E name="a/b" => THROWS  exists
+E name="" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh "
+E name=" " => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh  "
+E name="." => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh ."
+E name=".." => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh .."
+E name="x." => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh x."
+E name="x " => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh x "
+E name="a:b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a:b\Vault\Người'
+E name="a?b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a?b\Vault\Người'
+E name="a*b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a*b\Vault\Người'
+E name="a<b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a<b\Vault\Người'
+E name="a\"b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a"b\Vault\Người'
+E name="a|b" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh a|b\Vault\Người'
+E name="tab\tname" => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh tab	name\Vault\Người'
+E name="CON" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 MkUoTP\\parent\\inner\\Hội Thánh CON"
+E name="xxxxxxxxxxxxxxxxxxxxxxxxxxxxx => THROWS ENOENT ENOENT: no such file or directory, mkdir '<tmp>\parent\inner\Hội Thánh xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+E tree under parent: ["inner","inner\\Hội Thánh ","inner\\Hội Thánh  ","inner\\Hội Thánh .","inner\\Hội Thánh ..","inner\\Hội Thánh a","inner\\Hội Thánh CON","inner\\Hội Thánh x ","inner\\Hội Thánh x.","inner\\thoat","inner\\thoat2","inner\\Hội Thánh \\Vault","inner\\Hội Thánh \\Ảnh & Video","inner\\Hội Thánh  \\Vault","inner\\Hội Thánh  \\Ảnh & Video","inner\\Hội Thánh .\\Vault","inner\\Hội Thánh .\\Ảnh & Video","inner\\Hội Thánh ..\\Vault","inner\\Hội Thánh ..\\Ảnh & Video","inner\\Hội Thánh a\\b","inner\\Hội Thánh CON\\Vault","inner\\Hội Thánh CON\\Ảnh & Video","inner\\Hội Thánh x \\Vault","inner\\Hội Thánh x \\Ảnh & Video","inner\\Hội Thánh x.\\Vault","inner\\Hội Thánh x.\\Ảnh & Video","inner\\thoat\\Vault","inner\\thoat\\Ảnh & Video","inner\\thoat2\\Vault","inner\\thoat2\\Ảnh & Video","inner\\Hội Thánh a\\b\\Vault","inner\\Hội Thánh a\\b\\Ảnh & Video","inner\\Hội Thánh \\Vault\\_app\\church.json","inner\\Hội Thánh  \\Vault\\_app\\church.json","inner\\Hội Thánh .\\Vault\\_app\\church.json","inner\\Hội Thánh ..\\Vault\\_app\\church.json","inner\\Hội Thánh CON\\Vault\\_app\\church.json","inner\\Hội Thánh x \\Vault\\_app\\church.json","inner\\Hội Thánh x.\\Vault\\_app\\church.json","inner\\thoat\\Vault\\_app\\church.json","inner\\thoat2\\Vault\\_app\\church.json","inner\\Hội Thánh a\\b\\Vault\\_app\\church.json"]
+E top level: ["elsewhere","Hội Thánh Tam Dân","Hội Thánh Hoa","Hội Thánh Nối","Hội Thánh Tam Dân","Hội Thánh Treo","Hội Thánh Tệp","link","One Drive","OneDrive","OneDrivе","parent"]
+F missing folder => THROWS  not_a_package
+F a file, not a folder => THROWS  not_a_package
+F empty string => THROWS  not_a_package
+F church.json: { "id": "b2275aea-eeb5-4d7f-a6d0-132b2b312e58", "name": "Thử Nghiệm", "media": "../Ảnh & Video" } 
+F package tree: ["Vault","Vault\\Ban Chấp sự","Vault\\Ban ngành","Vault\\Chi phái","Vault\\Danh sách","Vault\\Gia đình","Vault\\Lịch sử","Vault\\Người","Vault\\Roster","Vault\\Thăm viếng","Vault\\Tài chính","Vault\\Tài liệu","Vault\\Tài liệu\\Biên bản","Vault\\_app","Vault\\_app\\church.json","Vault\\_log","Ảnh & Video"]
+F open the Vault folder itself => THROWS  not_a_package
+F church.json null => THROWS  not_a_package
+F church.json array => THROWS  not_a_package
+F church.json string => THROWS  not_a_package
+F church.json id number => THROWS  not_a_package
+F church.json empty name => THROWS  not_a_package
+F church.json name spaces => OK {"id":"a","name":"   "}
+F church.json id traversal => OK {"id":"../../x","name":"x"}
+F church.json BOM => THROWS  not_a_package
+F church.json empty file => THROWS  not_a_package
+F church.json huge name => OK {"id":"a","name":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+F church.json html name => OK {"id":"a","name":"<img src=x onerror=alert(1)>"}
+F media="../Ảnh & Video" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Ảnh & Video"
+F media="..\\..\\..\\..\\..\\..\\..\\Windows" => OK "C:\\Users\\Windows"
+F media="C:\\Windows\\System32" => OK "C:\\Windows\\System32"
+F media="\\\\192.0.2.1\\share\\x" => OK "\\\\192.0.2.1\\share\\x"
+F media="//192.0.2.1/share" => OK "\\\\192.0.2.1\\share\\"
+F media="/abs" => OK "C:\\abs"
+F media="" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Ảnh & Video"
+F media=5 => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Ảnh & Video"
+F media=null => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Ảnh & Video"
+F media="." => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Vault"
+F media=".." => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm"
+F media="C:rel" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Vault\\rel"
+F media="~" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Vault\\~"
+F media="%USERPROFILE%" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Vault\\%USERPROFILE%"
+F media="x\u0000y" => OK "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t39 roEUhV\\Hội Thánh Thử Nghiệm\\Vault\\x\u0000y"
+F _app after opens (no new files expected): ["church.json"]

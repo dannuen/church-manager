@@ -1,0 +1,1 @@
+Before src/main/vault.ts and writer.ts existed: npx vitest run tests/main -> Test Files 2 failed (2), Tests no tests (modules missing).

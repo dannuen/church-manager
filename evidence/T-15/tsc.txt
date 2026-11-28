@@ -1,0 +1,1 @@
+tests/core/links.test.ts(35,108): error TS2554: Expected 3 arguments, but got 4.

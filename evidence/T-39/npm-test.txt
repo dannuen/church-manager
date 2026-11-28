@@ -1,0 +1,40 @@
+
+> church-manager@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/main/watch.test.ts (4 tests | 1 failed) 5572ms
+   × a burst of 200 new files gives one refresh with 200 added 1540ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/main/watch.test.ts:28:17
+     26|   await Promise.all(Array.from({ length: 200 }, (_, i) => writeFile(jo…
+     27|   await sleep(1000)
+     28|   expect(calls).toHaveLength(1)
+       |                 ^
+     29|   expect(calls[0].added).toHaveLength(200)
+     30|   expect(store.list('Người')).toHaveLength(201)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 128 passed (129)
+   Start at  03:48:05
+   Duration  12.29s (tests 92%, import 6%, worker 1%)
+

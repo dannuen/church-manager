@@ -1,0 +1,40 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-29/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-29/probe.test.ts > P1 own writeNote and renameNote are not logged as outside edits
+P1 log:
+- 2026-11-28 03:02 · Sửa [[Lê Văn Ân]]
+- 2026-11-28 03:02 · Thêm [[Mới]]
+- 2026-11-28 03:02 · Đổi tên Lê Văn An → Lê Văn Ân
+- 2026-11-28 03:02 · Đổi tên Lê Văn An → Lê Văn Ân trong [[Bạn]]
+- 2026-11-28 03:02 · Đổi tên Lê Văn An → Lê Văn Ân trong [[2026-11]]
+P1 onChange calls: []
+
+ ✓ evidence/T-29/probe.test.ts > P1 own writeNote and renameNote are not logged as outside edits 2141ms
+stdout | evidence/T-29/probe.test.ts > P2 own writes racing with running refreshes: no outside line for them, each outside file logged once
+P2 outside lines: 40, about own writes: 0
+
+ ✓ evidence/T-29/probe.test.ts > P2 own writes racing with running refreshes: no outside line for them, each outside file logged once 3028ms
+ ↓ evidence/T-29/probe.test.ts > P3 a 200-file burst gives exactly 200 log lines, none twice
+stdout | evidence/T-29/probe.test.ts > P4 a file added while a refresh is running is still picked up
+P4 refreshes: 3 calls: [{"added":["Người/A.md"],"changed":[],"removed":[]},{"added":["Người/B.md"],"changed":[],"removed":[]}]
+
+ ✓ evidence/T-29/probe.test.ts > P4 a file added while a refresh is running is still picked up 2991ms
+ ↓ evidence/T-29/probe.test.ts > P5 an NFD file name from outside is logged once under its NFC name
+ ↓ evidence/T-29/probe.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+ ↓ evidence/T-29/probe.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+ ↓ evidence/T-29/probe.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+ ↓ evidence/T-29/probe.test.ts > P9 a refresh that fails once is tried again without a new file event
+stdout | evidence/T-29/probe.test.ts > P10 the vault folder vanishes: no crash, no unhandled error, stop() still works
+P10 folder renamed; console.error: []; onChange: []; people still in memory: 2
+
+ ✓ evidence/T-29/probe.test.ts > P10 the vault folder vanishes: no crash, no unhandled error, stop() still works 1277ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 6 skipped (10)
+   Start at  03:02:02
+   Duration  9.65s (tests 99%, import 1%)
+

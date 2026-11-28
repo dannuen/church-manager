@@ -1,0 +1,236 @@
+
+> church-manager@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+N5b report {
+ "../x.md": "refused:bad_path",
+ "Người/../../x.md": "refused:bad_path",
+ "Người/.. /.. /x.md": "written",
+ "Người/.../x.md": "written",
+ "Người/..\\..\\x.md": "refused:bad_name",
+ ".git./x.md": "written",
+ ".git /x.md": "written",
+ ".GIT/x.md": "written",
+ "_APP/x.md": "written",
+ "_app./x.md": "written",
+ "Người/x.md:y.md": "refused:EINVAL",
+ "Người/..%2f..%2fx.md": "written",
+ "Người/..md": "written",
+ "/x.md": "refused:bad_path",
+ "Người//x.md": "written"
+}
+N5b new entries ["Vault/.git /","Vault/.git /x.md","Vault/.git./","Vault/.git./x.md","Vault/.git/x.md","Vault/Người/.. /","Vault/Người/.. /.. /","Vault/Người/.. /.. /x.md","Vault/Người/..%2f..%2fx.md","Vault/Người/.../","Vault/Người/.../x.md","Vault/Người/..md","Vault/Người/.x.md","Vault/Người/x.md","Vault/_app./","Vault/_app./x.md","Vault/_app/x.md"]
+
+stdout | tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+N8a { err: 'EPERM', afterFirst: 2, retry: 'not_found', afterRetry: 2 }
+
+stdout | tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+N8b {
+  first: 'note_changed',
+  movedAfterFirst: false,
+  second: 'ok:2',
+  dead: 1
+}
+
+stdout | tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+N8c { loaded: 'ok', flag: 'unreadable', res: 'ok:2', dead: 1 }
+
+ ❯ tests/main/rename-safety.test.ts (10 tests | 7 failed) 1079ms
+   × N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job 70ms
+   × N3b rename when the month log cannot be written: no dead links, or a second try finishes the job 33ms
+   × N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder 64ms
+   × N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only 15ms
+   × N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job 302ms
+   × N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links 273ms
+   × N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note 261ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 3, …(2) } to deeply equal { err: 'EPERM', afterFirst: 3, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 3,
+-   "afterRetry": 0,
++   "afterRetry": 3,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ tests/main/rename-safety.test.ts:63:13
+     61|   await chmod(p('Gia đình/Nhà 2.md'), 0o444)
+     62|   const r = await renameTwice(() => chmod(p('Gia đình/Nhà 2.md'), 0o66…
+     63|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+     64| })
+     65| test('N3b rename when the month log cannot be written: no dead links, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N3b rename when the month log cannot be written: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 3, …(2) } to deeply equal { err: 'EPERM', afterFirst: 3, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 3,
+-   "afterRetry": 0,
++   "afterRetry": 3,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ tests/main/rename-safety.test.ts:70:13
+     68|   await chmod(p('_log/2026-11.md'), 0o444)
+     69|   const r = await renameTwice(() => chmod(p('_log/2026-11.md'), 0o666))
+     70|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+     71| })
+     72| // ---- 5. Names with `..` and look-alike folder names ---------------…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+AssertionError: expected [ 'Vault/.git /', …(12) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Vault/.git /",
++   "Vault/.git /x.md",
++   "Vault/.git./",
++   "Vault/.git./x.md",
++   "Vault/.git/x.md",
++   "Vault/Người/.. /",
++   "Vault/Người/.. /.. /",
++   "Vault/Người/.. /.. /x.md",
++   "Vault/Người/.../",
++   "Vault/Người/.../x.md",
++   "Vault/_app./",
++   "Vault/_app./x.md",
++   "Vault/_app/x.md",
++ ]
+
+ ❯ tests/main/rename-safety.test.ts:89:15
+     87|   console.log('N5b report', JSON.stringify(report, null, 1)); console.…
+     88|   const bad = added.filter(f => !f.startsWith('Vault/') || /^Vault\/(\…
+     89|   expect(bad).toEqual([])
+       |               ^
+     90| })
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only
+AssertionError: expected { same: true, error: undefined } to deeply equal { same: true, error: 'not_utf8' }
+
+- Expected
++ Received
+
+  {
+-   "error": "not_utf8",
++   "error": undefined,
+    "same": true,
+  }
+
+ ❯ tests/main/rename-safety.test.ts:110:94
+    108|   await renameNote(store, 'Người/Cũ.md', 'Người/Mới.md', now).catch(()…
+    109|   const at = (await exists(p('Người/Mới.md'))) ? 'Người/Mới.md' : 'Ngư…
+    110|   expect({ same: (await readFile(p(at))).equals(bytes), error: store.g…
+       |                                                                                              ^
+    111| })
+    112|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+AssertionError: expected { err: 'EPERM', afterFirst: 2, …(2) } to deeply equal { err: 'EPERM', afterFirst: 2, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 2,
+-   "afterRetry": 0,
++   "afterRetry": 2,
+    "err": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ tests/main/rename-safety.test.ts:126:13
+    124|   const r = await renameTwice(release)
+    125|   console.log('N8a', r)
+    126|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    127| })
+    128| test('N8b real full lock on one backlink note: the rename is refused, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+AssertionError: expected { first: 'note_changed', …(3) } to deeply equal { first: 'note_changed', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "dead": 0,
++   "dead": 1,
+    "first": "note_changed",
+    "movedAfterFirst": false,
+    "second": "ok:2",
+  }
+
+ ❯ tests/main/rename-safety.test.ts:137:13
+    135|   const r = { first, movedAfterFirst, second, dead: await dead() }
+    136|   console.log('N8b', r)
+    137|   expect(r).toEqual({ ...r, movedAfterFirst: false, dead: 0 })
+       |             ^
+    138| })
+    139| test('N8c real full lock while the store loads: the load works, and a …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+AssertionError: expected { loaded: 'ok', …(3) } to deeply equal { loaded: 'ok', …(3) }
+
+- Expected
++ Received
+
+  {
+-   "dead": 0,
++   "dead": 1,
+    "flag": "unreadable",
+    "loaded": "ok",
+    "res": "ok:2",
+  }
+
+ ❯ tests/main/rename-safety.test.ts:148:13
+    146|   const r = { loaded, flag, res, dead: await dead() }
+    147|   console.log('N8c', r)
+    148|   expect(r).toEqual({ ...r, loaded: 'ok', dead: 0 })
+       |             ^
+    149| })
+    150| // ---- 9. Extra: a link fix must change only the link ---------------…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  7 failed | 96 passed (103)
+   Start at  03:02:19
+   Duration  5.55s (tests 85%, import 12%, worker 2%, transform 1%)
+

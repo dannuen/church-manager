@@ -1,0 +1,74 @@
+[
+ {
+  "tag": "BUTTON",
+  "label": "Mặc định",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Xong",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 1×1 cho ô Người",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Bỏ ô Người",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 1×1 cho ô Thăm tuần này",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Bỏ ô Thăm tuần này",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 1×1 cho ô Tuần này",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 1×2 cho ô Tuần này",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Bỏ ô Tuần này",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 1×1 cho ô Tài chính",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Cỡ 2×1 cho ô Tài chính",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Bỏ ô Tài chính",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ }
+]
