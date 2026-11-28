@@ -140,3 +140,8 @@ Critics on r18 (Sonnet Q, Opus R): S01 7.5/7.5, S02 6.5/7, S03 7.8/8, S05 7.3/7.
 
 ## Round 19
 Changes: only the current size chip is marked (others plain weight); small people tile leads with caption and rule as an eyebrow; rail 104px with one-line labels on wide windows; tall week list as seven equal steps, content centred, date level with title; start hub button outlined so the waiting create pill reads as waiting.
+Critics on r19 (Sonnet S, Opus T): S01 7.5/7.5, S02 6.5/6.5, S03 8/8.5, S05 7.5/7, S06 7/8. Median S01 7.5, S02 6.5, S03 8.25 (bar met), S05 7.25, S06 7.5.
+
+## Round 20
+Changes: edit bar sits centred on each card's lower edge (tile overflow visible while arranging, art band keeps its round corners), so cards keep the same content and layout as normal mode; bigger count in the small people tile; chart marks the current month (past months 80%, axis label bold), bars fuller; narrow week card wraps long job lines instead of cutting names.
+Measured: build ok, e2e 8/8, unit 151/151.

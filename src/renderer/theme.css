@@ -434,3 +434,18 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 /* Tall week list: seven equal steps, content centred in each, date level with the title. */
 .tile[data-module='roster-week'][data-h='2'] .pv-days li, .tile[data-module='roster-week'][data-h='2'] .pv-days li.free { flex: 1 1 0; min-height: 0; padding: 0 !important; flex-wrap: wrap; align-content: center; align-items: flex-start; }
 .tile[data-module='roster-week'][data-h='2'] .pv-days li.free .pv-day small { font-size: 17px !important; }
+
+/* Round 20. Arranging keeps every card's content in place: the bar sits on the card's lower edge instead of taking room inside. */
+.editing .tile { overflow: visible; padding-bottom: 22px; }
+.editing .controls { left: 50%; right: auto; transform: translateX(-50%); bottom: -21px; }
+.editing .hero-art { overflow: hidden; border-radius: 21px 21px 0 0; }
+.editing .hero-art.hero-cover { border-radius: 21px 0 0 21px; }
+/* Bigger count in the small people tile. */
+.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(40cqh, 34cqw), 220px); }
+/* Chart focus: the current month at full strength, past months softer; bars a little fuller. */
+.pv-month span { width: clamp(5px, 2cqw, 22px); }
+.pv-month:not(.now) span { opacity: 0.62; }
+.pv-axis span:nth-last-child(1) { color: var(--ink); font-weight: 600; }
+.pv-month:not(.now) span { opacity: 0.8; }
+/* Narrow week card: a long job line wraps instead of cutting a name. */
+.tile[data-module='roster-week'][data-w='1'] .pv-what small { white-space: normal; overflow: visible; }

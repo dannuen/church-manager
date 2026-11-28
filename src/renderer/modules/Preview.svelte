@@ -55,8 +55,8 @@
       <!-- HTML bars, so they keep their shape at every tile size. Heights are % of the tallest month. -->
       <div class="pv-chart" role="img" aria-label="Thu và chi theo tháng">
         <div class="pv-plot">
-          {#each m.months as x}
-            <div class="pv-month"><span class="pv-thu" style="height: {(x.thu / top) * 100}%"></span><span class="pv-chi" style="height: {(x.chi / top) * 100}%"></span></div>
+          {#each m.months as x, i}
+            <div class="pv-month" class:now={i === m.month - 1}><span class="pv-thu" style="height: {(x.thu / top) * 100}%"></span><span class="pv-chi" style="height: {(x.chi / top) * 100}%"></span></div>
           {/each}
           <span class="pv-avg thu" style="bottom: {(avg('thu') / top) * 100}%"></span>
           <span class="pv-avg chi" style="bottom: {(avg('chi') / top) * 100}%"></span>
