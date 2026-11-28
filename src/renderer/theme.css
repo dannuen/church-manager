@@ -93,6 +93,9 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .big-note { margin: 6px 0 0; color: var(--muted); }
 .soon { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 .editing .tile { padding-bottom: 62px; }
+/* While arranging, the content steps back so the controls lead. */
+.editing .tile > :not(.tile-head):not(.controls):not(.hero-art) { opacity: 0.22; transition: opacity 0.2s; }
+.editing .tile .hero-art { opacity: 0.7; }
 .controls { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; display: flex; flex-wrap: nowrap; gap: 0; padding: 4px;
   border-radius: 18px; background: rgba(251, 248, 243, 0.94); box-shadow: 0 6px 20px -8px rgba(23, 43, 59, 0.3), inset 0 0 0 1px var(--line); backdrop-filter: blur(6px); }
 .controls button { flex: 0 1 auto; height: 32px; min-width: 0; padding: 0 6px; justify-content: center; font-size: 13px; background: transparent; color: var(--ink); }
@@ -114,6 +117,16 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .tile[data-module='care-week'] .pv { padding-top: 14px; gap: 6px; }
 .tile[data-module='care-week'] .pv-list li { padding: 8px 0; }
 .tile[data-module='care-week'] .pv-track { height: 6px; }
+/* In a wide tile the painting becomes a cover column with the title on it, the list beside it. */
+.tile[data-module='care-week'] { container-type: inline-size; }
+.hero-art.hero-cover { display: none; }
+@container (min-width: 620px) {
+  .tile[data-module='care-week'] .hero-art.hero-band { display: none; }
+  .tile[data-module='care-week'] .hero-art.hero-cover { display: block; position: absolute; inset: 0 auto 0 0; width: 38%; height: 100%; margin: 0; }
+  .tile[data-module='care-week'] .tile-head { position: absolute; left: 24px; bottom: 22px; width: calc(38% - 48px); margin: 0; padding: 0; }
+  .tile[data-module='care-week'] .tile-title { font-size: 30px; white-space: normal; line-height: 1.1; }
+  .tile[data-module='care-week'] .pv { margin-left: calc(38% + 26px); padding-top: 26px; }
+}
 
 /* Sketch for tiles whose feature is not built yet. */
 .hills { display: none; }
@@ -136,7 +149,9 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .pv-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .pv-kpi { display: flex; flex-direction: column; gap: 2px; }
 .pv-kpi span { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
-.pv-kpi strong { font-family: var(--serif); font-size: 26px; font-weight: 420; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.tile[data-module='money'] { container-type: inline-size; }
+.pv-kpi strong { white-space: nowrap;  font-family: var(--serif); font-size: 26px; font-weight: 420; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+@container (max-width: 560px) { .pv-kpi strong { font-size: 19px; } .pv-kpis { gap: 10px; } }
 .pv-legend { margin: 0; display: flex; gap: 16px; font-size: 12px; color: var(--muted); }
 .pv-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .pv-legend .thu::before { background: var(--sea); }

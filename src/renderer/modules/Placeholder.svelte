@@ -11,7 +11,7 @@
   const preview = $derived((window.church as { tilePreview?: (id: string) => unknown }).tilePreview?.(id))
 </script>
 
-{#if id === 'care-week'}<Art scene="bay" class="hero-art" />{/if}
+{#if id === 'care-week'}<Art scene="bay" class="hero-art hero-band" /><Art scene="sea" class="hero-art hero-cover" />{/if}
 <div class="tile-head">
   <h2 class="tile-title"><span class="chip"><Icon name={id} size={18} /></span>{title}</h2>
   {#if !preview}<span class="soon">Sắp có</span>{/if}
