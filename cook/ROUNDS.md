@@ -145,3 +145,8 @@ Critics on r19 (Sonnet S, Opus T): S01 7.5/7.5, S02 6.5/6.5, S03 8/8.5, S05 7.5/
 ## Round 20
 Changes: edit bar sits centred on each card's lower edge (tile overflow visible while arranging, art band keeps its round corners), so cards keep the same content and layout as normal mode; bigger count in the small people tile; chart marks the current month (past months 80%, axis label bold), bars fuller; narrow week card wraps long job lines instead of cutting names.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r20 (Sonnet U, Opus V): S01 7/7.5, S02 6/6.5, S03 8/8.5, S05 7/7, S06 7/7.5. Median S01 7.25, S02 6.25, S03 8.25, S05 7, S06 7.25. Both disliked the bar straddling the card edge and asked for one toolbar at a time.
+
+## Round 21
+Changes: arranging now rests calm: each card shows only its size chip in the top-right corner and keeps its content exactly as in normal mode; pointing at a card (or tabbing into its controls) opens the full bar there and darkens that card's dashed edge. Hidden buttons stay in place at opacity 0, so keyboard and tests reach them. Harness: S02 now hovers the Tài chính card before the shot. Dialog title gets the short terracotta rule.
+Measured: build ok, e2e 8/8, unit 151/151.
