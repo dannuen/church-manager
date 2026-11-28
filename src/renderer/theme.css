@@ -35,7 +35,7 @@ button { font: inherit; font-size: 14px; display: inline-flex; align-items: cent
   border: 0; border-radius: 999px; background: var(--sand); color: var(--ink-soft); cursor: pointer;
   transition: background-color 0.15s, color 0.15s; }
 button:hover:not(:disabled) { background: var(--sand-deep); color: var(--ink); }
-button:disabled { opacity: 0.75; cursor: default; color: var(--muted); }
+button:disabled { opacity: 1; cursor: default; background: #efe8de; color: #857d73; }
 button.primary:disabled { opacity: 1; background: var(--sand); color: var(--muted); }
 button.primary, button[aria-pressed='true'] { background: var(--accent); color: #fff8f1; }
 button.primary:hover:not(:disabled), button[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-deep); color: #fff; }
@@ -72,15 +72,16 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 /* Question shown before leaving with unsaved layout edits: a note card. */
 .ask { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(500px, calc(100vw - 48px));
   padding: 34px 34px 30px; border-radius: 28px; background: var(--paper);
-  box-shadow: 0 2px 4px rgba(23, 43, 59, 0.06), 0 28px 70px -10px rgba(23, 43, 59, 0.32); }
+  border: 1px solid #e9e0d0; box-shadow: 0 2px 4px rgba(23, 43, 59, 0.06), 0 24px 60px rgba(27, 42, 59, 0.24); }
 /* Soft blur behind the question; clicks pass through, as before. */
-.ask-scrim { position: fixed; inset: 0; z-index: 9; pointer-events: none; background: rgba(246, 240, 231, 0.35); backdrop-filter: blur(2px); }
+.ask-scrim { position: fixed; inset: 0; z-index: 9; pointer-events: none; background: rgba(27, 42, 59, 0.1); backdrop-filter: blur(2px); }
 .ask h2 { margin: 0 0 10px; font-size: 26px; }
 .ask p { margin: 0 0 28px; font-size: 16px; color: var(--ink-soft); line-height: 1.6; }
 .ask-actions { display: flex; gap: 12px; justify-content: flex-end; }
 .ask-actions button { height: 42px; }
-.ask-actions button:not(.safe) { background: transparent; color: var(--accent-deep); box-shadow: inset 0 0 0 1px #d8cdbf; }
-.ask-actions button:not(.safe):hover { background: var(--ground); color: var(--accent-deep); }
+.ask-actions button { height: 44px; padding: 0 22px; font-size: 15px; }
+.ask-actions button:not(.safe) { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #d8cdbf; }
+.ask-actions button:not(.safe):hover { background: var(--ground); color: var(--ink); }
 .ask .safe { background: var(--accent); color: #fff8f1; }
 .ask .safe:hover { background: var(--accent-deep); color: #fff; }
 
@@ -98,13 +99,13 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .soon { font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 
 /* While arranging, the content steps back so the controls lead. */
-/* While arranging, content keeps its colour; it only fades out where the size bar floats over it. */
-.editing .tile > :not(.tile-head):not(.controls):not(.hero-art) { mask-image: linear-gradient(to bottom, #000 calc(100% - 76px), transparent calc(100% - 40px)); }
+/* While arranging, content keeps its colour and steps up to leave room for the size bar; the card edge turns dashed. */
+.editing .tile { padding-bottom: 66px; border: 1.5px dashed #c9ab95; box-shadow: none; }
 .controls { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; display: flex; flex-wrap: nowrap; gap: 0; padding: 4px;
   border-radius: 18px; background: rgba(251, 248, 243, 0.94); box-shadow: 0 6px 20px -8px rgba(23, 43, 59, 0.3), inset 0 0 0 1px var(--line); backdrop-filter: blur(6px); }
-.controls button { flex: 0 1 auto; height: 32px; min-width: 0; padding: 0 6px; justify-content: center; font-size: 13px; background: transparent; color: var(--ink); }
+.controls button { flex: 0 1 auto; height: 34px; min-width: 32px; padding: 0 7px; justify-content: center; font-size: 13.5px; background: transparent; color: #2b3a4a; }
 .controls button[aria-pressed='true'] { background: var(--accent); color: #fff8f1; }
-.controls button:disabled { opacity: 0.4; color: var(--ink); }
+.controls button:disabled { opacity: 0.35; background: transparent; color: #2b3a4a; }
 .controls button[aria-label^='Bỏ ô'] { margin-left: auto; color: var(--accent); }
 
 /* Big tiles: titles and captions grow with the card. */
@@ -115,7 +116,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 }
 
 /* People tile: the count with a tracked caption. */
-.tile[data-module='people'] .big { margin-top: 0; font-size: clamp(56px, min(30cqh, 24cqw), 240px); }
+.tile[data-module='people'] .big { margin-top: 0; font-size: clamp(56px, min(40cqh, 32cqw), 240px); }
 .tile[data-module='people'] .big-note { margin-top: 14px; font-size: 11px; line-height: 2; letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink-soft); }
 .tile[data-module='people'] .big-note::after { content: ''; display: block; width: 32px; height: 2px; margin-top: 10px; background: var(--accent); }
 
@@ -125,8 +126,8 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .tile[data-module='care-week'] .tile-head { margin-top: -52px; padding: 0 0 16px; position: relative; z-index: 1; }
 .tile[data-module='care-week'] .tile-title { color: #f7f0e5; font-size: 27px; text-shadow: 0 1px 12px rgba(14, 28, 40, 0.45); }
 .tile[data-module='care-week'] .chip, .tile[data-module='care-week'] .soon { color: #f7f0e5; }
-.tile[data-module='care-week'] .pv { padding-top: 22px; gap: 6px; }
-.tile[data-module='care-week'] .pv-list li { padding: 8px 0; }
+.tile[data-module='care-week'] .pv { padding-top: 20px; gap: 6px; }
+.tile[data-module='care-week'] .pv-list li { padding: 7px 0; }
 .tile[data-module='care-week'] .pv-track { height: 6px; }
 @container (min-height: 560px) {
   .tile[data-module='care-week'] .pv-list li { padding: 14px 0; gap: 16px; }
@@ -166,7 +167,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .pv-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .pv-kpi { display: flex; flex-direction: column; gap: 2px; }
 .pv-kpi span { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
-.pv-kpi strong { white-space: nowrap;  font-family: var(--serif); font-size: clamp(19px, 2.7cqw, 38px); font-weight: 420; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.pv-kpi strong { white-space: nowrap;  font-family: var(--serif); font-size: clamp(19px, 3.3cqw, 40px); font-weight: 420; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
 .pv-legend { margin: 0; display: flex; gap: 18px; font-size: 13px; color: var(--ink-soft); }
 .pv-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; }
 .pv-legend .thu::before { background: var(--sea); }
@@ -200,7 +201,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .pv-who, .pv-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .pv-why { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--ground); color: var(--ink-soft); white-space: nowrap; }
 .pv-check { color: var(--accent); }
-.done .pv-who b { color: var(--muted); }
+
 .pv-days li { padding: 8px 0; align-items: center; }
 .pv-day { width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .pv-day b { font-size: 11px; letter-spacing: 0.18em; color: var(--muted); }
@@ -318,6 +319,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .people-more .bar { height: 8px; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) { display: grid; grid-template-columns: minmax(200px, 0.8fr) 1.2fr; grid-template-rows: auto 1fr auto; column-gap: 40px; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .tile-head { grid-column: 1 / 3; }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .big { font-size: clamp(56px, min(32cqh, 17cqw), 200px); }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-main { grid-column: 1; grid-row: 2; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-more { grid-column: 2; grid-row: 2; justify-content: center; padding-top: 0; overflow: hidden; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .warn { grid-column: 1 / 3; }
@@ -347,3 +349,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .pv-cal-more { font-size: 11px; color: var(--muted); }
 .ghost-cal { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .ghost-cal span { border-radius: 8px; background: #f3ece2; }
+
+/* Lists show whole rows only: a row that does not fit wraps into a hidden second column instead of being cut in half. */
+.tile .pv > .pv-list, .tile .pv section > .pv-list { flex: 1 1 0; min-height: 0; flex-wrap: wrap; align-content: flex-start; overflow: hidden; }
+.tile .pv > .pv-list li, .tile .pv section > .pv-list li { width: 100%; }
