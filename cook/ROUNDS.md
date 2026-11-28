@@ -164,3 +164,19 @@ Scores (critic medians, eyeballed):
 
 Measured: vitest 151 passed and e2e 8 passed on r20; build ok and e2e 8 passed on r21.
 Note: the orb critics keep asking for the people card to be a sphere on a light card; the user chose the full colour card ("Bring back the colour"), so that ask stays open by design. Hook finding "side-tab" on the rail rim light suppressed for theme.css (a 1px highlight on the user's black capsule, not an accent bar).
+
+## Rounds 22 to 27 (user: "keep refining until reach the score", then "only 1 card should be the hero with a color background")
+
+- r22-r24: orbs as a layered component, cooler frame, whiter cards, glass rims on pills and rail.
+- r25: per the user, orbs removed from every card except the people hero. Other cards are plain white with neutral grey sketches. Orb.svelte deleted.
+- r26: roster rows fill the card, care rows spread with dividers, taller chart, 38px chips, glass shard on the hero, orange halo on the main pill, deeper lift.
+- r27: white cards turn translucent with a lit top rim, a faint sheen and a two-layer cool shadow. The hero shard now has a curved lens edge with a bloom. More air above the title row. The money stat strip is an inner glass tier with a clearer chart. Tuần này gets a spine through the day chips. Rail fillets are now 38px. Pill rims are bright on top and darker at the foot, and the orange pill glows from the bottom.
+
+Scores (critic medians, eyeballed):
+| Shot | r26 |
+|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 7/6/7/6/6 |
+| S01 vs R04 | 7/5/6/5/6 |
+| Rail and pills (light/mat/detail) | 5/4/5 |
+
+Measured: vitest 151 passed, build ok and e2e 8 passed on r26 (commit 22b9400).
