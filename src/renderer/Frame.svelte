@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
   import Icon from './Icon.svelte'
+  import { nav, go, back } from './nav.svelte'
 
   let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
 
@@ -16,14 +17,20 @@
 </script>
 
 <!-- Escape = stay wherever the focus is, while the question is open. -->
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />
+<!-- Alt+← = Quay lại, everywhere. -->
+<svelte:window onkeydown={e => {
+  if (asking && e.key === 'Escape') { e.preventDefault(); stay() }
+  else if (e.altKey && e.key === 'ArrowLeft' && nav.page !== 'home') { e.preventDefault(); back() }
+}} />
 
 <div class="bg" aria-hidden="true"></div>
 <div class="frame">
-  <!-- Inert for now: the module pages come in later plans. -->
   <nav class="rail" aria-label="Các mục">
-    <span class="rail-item active" data-module="home"><Icon name="home" size={24} /><span class="rail-label">Trang chủ</span></span>
-    {#each modules as m (m.id)}<span class="rail-item" data-module={m.id}><Icon name={m.id} size={24} /><span class="rail-label">{m.title}</span></span>{/each}
+    {#each [{ id: 'home', title: 'Trang chủ' }, ...modules.filter(m => m.rail !== false)] as m (m.id)}
+      {@const active = nav.page === m.id || (m.id === 'people' && nav.page === 'person')}
+      <button class="rail-item" class:active data-module={m.id} aria-label={m.title} aria-current={active ? 'page' : undefined}
+        onclick={() => go(m.id)}><Icon name={m.id} size={24} /><span class="rail-label" aria-hidden="true">{m.title}</span></button>
+    {/each}
   </nav>
   <header class="band">
     <div class="titles">

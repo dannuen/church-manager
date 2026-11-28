@@ -3,12 +3,26 @@ import type { Component } from 'svelte'
 import PeopleTile from './PeopleTile.svelte'
 import Placeholder from './Placeholder.svelte'
 
-export type Module = { id: string; title: string; icon: string; tile: Component<{ title: string; w?: number; h?: number }> }
+export type Module = {
+  id: string
+  title: string
+  icon: string
+  tile?: Component<{ title: string; w?: number; h?: number }>
+  /** The module's own page, opened from the rail or the tile's Xem tất cả. */
+  page?: Component<{ arg?: string }>
+  /** Shown in the rail; default true. */
+  rail?: boolean
+}
 
 export const modules: Module[] = []
 
 export function registerModule(m: Module): void {
   modules.push(m)
+}
+
+/** A page with no tile (Danh sách, Cài đặt later). */
+export function registerPage(id: string, title: string, icon: string, page: Component<{ arg?: string }>): void {
+  registerModule({ id, title, icon, page })
 }
 
 export const moduleById = (id: string): Module => modules.find(m => m.id === id) ?? { id, title: id, icon: '·', tile: Placeholder }

@@ -3,8 +3,10 @@
   import { plainError, type Plain } from '../shared/errors'
   import { modules, moduleById } from './modules/registry'
   import Icon from './Icon.svelte'
+  import Placeholder from './modules/Placeholder.svelte'
+  import { go } from './nav.svelte'
 
-  let { onDirty }: { onDirty?: (dirty: boolean) => void } = $props()
+  let { onDirty, hidden = false }: { onDirty?: (dirty: boolean) => void; hidden?: boolean } = $props()
 
   // Raw (not deep-reactive): every change makes a new layout, and plain objects can cross the bridge.
   let layout = $state.raw<Layout | null>(null)
@@ -35,7 +37,7 @@
     layout = next
   }
 
-  const missing = $derived(layout ? modules.filter(m => !layout!.tiles.some(t => t.module === m.id)) : [])
+  const missing = $derived(layout ? modules.filter(m => m.tile && !layout!.tiles.some(t => t.module === m.id)) : [])
   const canAdd = $derived(!!layout && missing.length > 0 && addTile(layout, missing[0].id) !== null)
 
   const back = () => { layout = undo.at(-1) ?? layout; undo = undo.slice(0, -1) }
@@ -46,7 +48,7 @@
   })
 </script>
 
-<div class="dash" class:editing>
+<div class="dash" class:editing {hidden}>
   <div class="toolbar">
     {#if editing}
       <button onclick={() => (adding = !adding)} disabled={!canAdd} aria-expanded={adding}>Thêm ô</button>
@@ -77,9 +79,11 @@
     {#if layout}
       {#each layout.tiles as t, i (i)}
         {@const m = moduleById(t.module)}
+        {@const TileView = m.tile ?? Placeholder}
         <section class="tile" data-module={t.module} data-w={t.w} data-h={t.h} aria-label={m.title}
           style="grid-column: {t.col + 1} / span {t.w}; grid-row: {t.row + 1} / span {t.h}">
-          <m.tile title={m.title} w={t.w} h={t.h} />
+          <TileView title={m.title} w={t.w} h={t.h} />
+          {#if m.page && !editing}<button class="see-all" onclick={() => go(m.id)}>Xem tất cả</button>{/if}
           {#if editing}
             <div class="controls">
               {#each MOVES as [turn, dc, dr, word]}
