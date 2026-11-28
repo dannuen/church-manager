@@ -337,3 +337,60 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .ghost-grid { stroke: #e3e4e9; stroke-dasharray: none; }
 .band h1 { font-weight: 500; color: #111; }
 .today { color: #7d808a; }
+
+/* Finished tile looks (care, roster, money), shown from preview data until each feature is built. */
+.pv { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px; padding-top: 18px; overflow: hidden; }
+.pv b { font-weight: 500; color: var(--ink); }
+.pv small { color: var(--muted); font-size: 12.5px; }
+.pv-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.pv-kpi { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 18px; background: linear-gradient(180deg, #f6f7fa, #eef0f4); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(30, 40, 70, 0.05); }
+.pv-kpi span { font-size: 12.5px; color: var(--muted); }
+.pv-kpi strong { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.pv-kpi:last-child strong { color: #1f8a5b; }
+.pv-chart { flex: 1; min-height: 0; width: 100%; }
+.pv-thu { fill: #2a2b31; }
+.pv-chi { fill: #c9ccd5; }
+.pv-avg { stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.pv-avg.thu { stroke: #2a2b31; opacity: 0.55; }
+.pv-avg.chi { stroke: #9aa0ad; }
+.pv-axis { font-size: 11px; fill: #8a8e99; text-anchor: middle; }
+.pv-progress { display: flex; align-items: center; gap: 12px; }
+.pv-count { font-size: 30px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pv-track { flex: 1; height: 8px; border-radius: 999px; background: #eceef2; box-shadow: inset 0 1px 2px rgba(30, 40, 70, 0.08); overflow: hidden; }
+.pv-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #3a3b42, #1d1d21); }
+.pv-list, .pv-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pv-list { gap: 4px; }
+.pv-list li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(30, 40, 70, 0.06); }
+.pv-list li:first-child { border-top: 0; }
+.pv-list li.done b { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(30, 40, 70, 0.25); }
+.pv-avatar { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 600; color: #3a3a40; background: linear-gradient(#fff, #eceef2); box-shadow: inset 0 0 0 1px rgba(30, 40, 70, 0.07), 0 4px 10px -6px rgba(30, 40, 70, 0.3); }
+.pv-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pv-who b, .pv-who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-why { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; color: #a24a12; background: #fff1e6; box-shadow: inset 0 0 0 1px #f6d3b8; white-space: nowrap; }
+.pv-days { flex: 1; justify-content: space-between; }
+.pv-days li { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid rgba(30, 40, 70, 0.06); }
+.pv-days li:first-child { border-top: 0; padding-top: 0; }
+.pv-day { width: 46px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding: 7px 0; border-radius: 14px; background: linear-gradient(#fff, #eef0f4); box-shadow: inset 0 0 0 1px rgba(30, 40, 70, 0.06), 0 4px 10px -6px rgba(30, 40, 70, 0.25); }
+.pv-day b { font-size: 15px; }
+.pv-days li:last-child .pv-day { background: linear-gradient(#3a3b42, #1d1d21); }
+.pv-days li:last-child .pv-day b, .pv-days li:last-child .pv-day small { color: #fff; }
+.pv-what { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pv-what small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv-what i { font-style: normal; display: inline-block; min-width: 74px; color: #8a8e99; }
+.pv-days li { align-items: flex-start; }
+.pv-days li.free { align-items: center; }
+.pv-days li.free .pv-day { box-shadow: inset 0 0 0 1px rgba(30, 40, 70, 0.05); background: transparent; }
+.pv-days li.free b { color: var(--faint); font-weight: 400; }
+.pv-days li.free .pv-day b { color: var(--muted); }
+.pv-thu { fill: #34353c; }
+/* r30: lighter chart, light-weight figures, empty days fold small, visits spread down the card. */
+.pv-thu { fill: #6b6f7c; }
+.pv-chi { fill: #d5d8df; }
+.pv-avg.thu { stroke: #6b6f7c; opacity: 0.5; }
+.pv-avg.chi { stroke: #b4b8c2; opacity: 0.7; }
+.pv-kpi strong { font-size: 26px; font-weight: 400; }
+.pv-days li.free { padding: 5px 0; opacity: 0.7; }
+.pv-days li.free .pv-day { flex-direction: row; gap: 6px; width: 46px; padding: 2px 0; justify-content: center; box-shadow: none; }
+.pv-days li.free .pv-day small { display: none; }
+.pv-days li.free b { font-size: 13px; }
+.pv-care-week .pv-list { flex: 1; justify-content: space-evenly; }
