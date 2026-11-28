@@ -416,3 +416,21 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .start-art { max-width: 880px; height: clamp(200px, 46vh, 480px); }
 .ask-scrim { background: rgba(60, 42, 28, 0.1); }
 .editing .cell::after { color: rgba(181, 84, 51, 0.55); }
+
+/* Round 19. Only the current size is marked; other live sizes are plain ink. */
+.controls button:not(:disabled):not([aria-pressed='true']) { font-weight: 400; color: #3d4a57; }
+/* Small people tile: caption and rule lead as an eyebrow, the count and groups follow. */
+.tile[data-module='people'][data-w='1'][data-h='1'] .big-note { order: -1; margin: 4px 0 0 !important; }
+.tile[data-module='people'][data-w='1'][data-h='1'] .people-strip { margin-bottom: 4px; }
+/* Wide windows: rail labels on one line. */
+@media (min-width: 1200px) {
+  :root { --rail: 104px; }
+  .rail-item { width: 94px; }
+  .rail-label { white-space: nowrap; font-size: 12.5px; }
+}
+/* Start: the hub button is an outlined secondary, so the waiting create pill reads as waiting. */
+.start-panel section:first-child button { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #cfc2b1; }
+.start form button:disabled { background: #f1ebe2; color: #a39a8e; }
+/* Tall week list: seven equal steps, content centred in each, date level with the title. */
+.tile[data-module='roster-week'][data-h='2'] .pv-days li, .tile[data-module='roster-week'][data-h='2'] .pv-days li.free { flex: 1 1 0; min-height: 0; padding: 0 !important; flex-wrap: wrap; align-content: center; align-items: flex-start; }
+.tile[data-module='roster-week'][data-h='2'] .pv-days li.free .pv-day small { font-size: 17px !important; }
