@@ -1,16 +1,22 @@
 <script lang="ts">
   import { modules } from './registry'
   import Icon from '../Icon.svelte'
+  import Preview from './Preview.svelte'
   let { title }: { title: string } = $props()
   // A grey sketch of what the tile will hold, so the empty tile reads as "coming", never as data.
   const id = $derived(modules.find(m => m.title === title)?.id ?? '')
   const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+  // Only the cook harness defines tilePreview (sample data for design stills); the app never does.
+  const preview = $derived((window.church as { tilePreview?: (id: string) => unknown }).tilePreview?.(id))
 </script>
 
 <div class="tile-head">
   <h2 class="tile-title"><span class="chip"><Icon name={id} size={18} /></span>{title}</h2>
-  <span class="soon">Sắp có</span>
+  {#if !preview}<span class="soon">Sắp có</span>{/if}
 </div>
+{#if preview}
+  <div class="pv pv-{id}"><Preview {id} data={preview} /></div>
+{:else}
 <svg class="hills hills-{id}" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
   <path d="M0 70 C60 40 110 52 170 66 S290 30 400 48 V120 H0Z" />
   <path d="M0 92 C80 70 140 76 210 88 S330 70 400 80 V120 H0Z" />
@@ -34,3 +40,4 @@
     {#each [62, 48, 55] as w}<div class="ghost-row"><span class="dot"></span><span class="lines"><span class="bar" style="width: {w}%"></span><span class="bar thin" style="width: {w - 20}%"></span></span></div>{/each}
   {/if}
 </div>
+{/if}

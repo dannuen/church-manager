@@ -190,3 +190,20 @@ Measured: vitest 151 passed, build ok and e2e 8 passed on r26 (commit 22b9400).
 
 Measured: vitest 151 passed, build ok and e2e 8 passed on r28 (commit 82ef4db).
 Note: plateau. Scores have stayed at 5-6 since r19, and the critics now contradict each other between rounds: r27 asked for translucent cards, r28 asks for more lift and opacity. Detail is held down mostly by empty "coming soon" tiles, which critics read as bare.
+
+## Rounds 29 to 30 (user: "Show real tile data", then chose "Sample data in stills only")
+
+- The care, roster and money features are later plans and have no data yet. Their finished tile looks are now built in `src/renderer/modules/Preview.svelte`:
+  - Tài chính: this month's Thu, Chi and Số dư, plus Thu and Chi bars per month with two average lines.
+  - Thăm tuần này: progress (1/3) and this week's suggestions, each with a "Cần thăm" reason chip.
+  - Tuần này: the week's days with events and jobs; empty days fold small.
+- The sample data lives only in `cook/harness/mock.js` (`tilePreview`). The app has no tilePreview, so it keeps the grey "Sắp có" sketch until each feature lands. `?sketch` in the harness shows the sketches.
+- r30: lighter graphite chart, light-weight figures, empty days folded, visit rows spread down the card.
+
+| Shot | r28 | r29 | r30 |
+|---|---|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 6/6/6/5/4 | 6/5/6/5/5 | not run |
+| S01 vs R04 | 6/5/7/4/5 | 6/5/7/4/5 | not run |
+
+Measured: vitest 151 passed, build ok and e2e 8 passed on r30. svelte-check shows one error that was already there (the `./theme.css` side-effect import type in App.svelte); it was not touched.
+Open asks from r29: a frame floating on a darker backdrop, inset rather than full-window; recessed money stat wells; a lighter material on the cards.
