@@ -154,3 +154,9 @@ Critics on r21 (Sonnet W, Opus X): S01 7.5/7.5, S02 7/7, S03 8/7.5, S05 6.5/7, S
 
 ## Round 22
 Changes: tall week list folds empty days to short lines while event days share the height; job lines wrap with text-wrap: pretty (no orphan word); tracked caps at 0.2em; rail labels on one line in small windows (10.5px); start art grain now dark and soft like the thumbnails (was light speckle that read as hatching).
+Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r22 (Sonnet Y, Opus Z): S01 7/7.5, S02 6.5/7, S03 7.5/7, S05 7/7.5, S06 7/8. Median S01 7.25, S02 6.75, S03 7.25, S05 7.25, S06 7.5.
+
+## Round 23
+Changes: start art cliff tapers into the sea and the scene scales to 0.9, so the rock no longer ends in a hard vertical cut; resting size chips in edit mode are quiet outlined pills (terracotta fill only inside the open bar); rail labels a step darker; leave-question title 30px and the leaving button gets a readable edge.
+Measured: build ok, e2e 8/8, unit 151/151.
