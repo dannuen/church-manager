@@ -2,6 +2,7 @@
   import { modules } from './registry'
   import Icon from '../Icon.svelte'
   import Preview from './Preview.svelte'
+  import Art from '../Art.svelte'
   let { title }: { title: string } = $props()
   // A grey sketch of what the tile will hold, so the empty tile reads as "coming", never as data.
   const id = $derived(modules.find(m => m.title === title)?.id ?? '')
@@ -10,6 +11,7 @@
   const preview = $derived((window.church as { tilePreview?: (id: string) => unknown }).tilePreview?.(id))
 </script>
 
+{#if id === 'care-week'}<Art scene="bay" class="hero-art" />{/if}
 <div class="tile-head">
   <h2 class="tile-title"><span class="chip"><Icon name={id} size={18} /></span>{title}</h2>
   {#if !preview}<span class="soon">Sắp có</span>{/if}
