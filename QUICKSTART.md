@@ -35,8 +35,11 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 The next time you start the app, the last church opens straight away.
 
+To go back to the start screen (to open another church or make a new one), click `Đổi Hội Thánh` at the top right of the dashboard (or Tab to it and press Enter).
+- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. A layout change not yet saved with `Xong` is dropped.
+
 To make a new church instead:
-1. On the start screen pick a Hub folder first (`Chọn thư mục Hub`).
+1. On the start screen (click `Đổi Hội Thánh` first if a church is open) pick a Hub folder first (`Chọn thư mục Hub`).
 2. Type a name in `Tên Hội Thánh mới` (for example `Thử Nghiệm`), click `Tạo Hội Thánh mới`, and pick a folder outside OneDrive.
 - You should see: a new folder `Hội Thánh Thử Nghiệm\` with `Vault\` and `Ảnh & Video\`, and the new church opens with `Người` showing `0`. A double click still makes only one church.
 - If something goes wrong (a folder in OneDrive, a name that is already there, a broken Hub list), a plain sentence in a yellow box says what to do; some offer `Thử lại`.

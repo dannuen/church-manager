@@ -16,7 +16,7 @@
 
 {#if ready}
   {#if church}
-    <Frame name={church.name}><Grid /></Frame>
+    <Frame name={church.name} onLeave={() => (church = null)}><Grid /></Frame>
   {:else}
     <Start onOpen={c => (church = c)} />
   {/if}

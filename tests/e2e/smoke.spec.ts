@@ -132,3 +132,24 @@ test('a broken note on the people tile: a warning with its name, never written, 
   await expect(tile.locator('.warn')).toHaveCount(0, { timeout: 2000 })
   await expect(tile.locator('.big')).toHaveText('101')
 })
+
+test('Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50)', async () => {
+  const listFile = join(hub, '_app', 'churches.json')
+  const listBefore = await readFile(listFile, 'utf8')
+  const app = await launch()
+  const win = await app.firstWindow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await expect(win.locator('.band')).toContainText('Hội Thánh Tam Dân')
+
+  const back = win.getByRole('button', { name: 'Đổi Hội Thánh' })
+  await back.focus()
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()
+  await expect(win.locator('.band')).toHaveCount(0)
+  expect(await readFile(listFile, 'utf8')).toBe(listBefore)
+  expect(await readdir(join(pkg, 'Vault', 'Người'))).toHaveLength(100)
+
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await expect(win.locator('.band')).toContainText('Hội Thánh Tam Dân')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('100')
+})
