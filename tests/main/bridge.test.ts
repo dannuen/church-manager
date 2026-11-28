@@ -1,0 +1,119 @@
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { VaultStore } from '../../src/main/vault'
+import { saveNote, createNote, writeMany, listNotes, checkNotePath } from '../../src/main/writer'
+import { encodeError, plainError } from '../../src/shared/errors'
+
+// A fake church vault in the temp folder (CONSTITUTION rule 13).
+const now = new Date(2026, 10, 28, 9, 30)
+const LOG = '_log/2026-11.md'
+let dir: string
+let store: VaultStore
+const read = (rel: string) => readFile(join(dir, rel), 'utf8')
+const logLines = () => read(LOG).then(t => t.split('\n').filter(Boolean).length, () => 0)
+const AN = '---\nho_ten: Nguyễn Văn An\nghi_chu_khac: viết trong Obsidian\ngioi_tinh: nam\n---\nGhi chú chung.\n'
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'cm-bridge-'))
+  await mkdir(join(dir, 'Người'))
+  await writeFile(join(dir, 'Người', 'Nguyễn Văn An.md'), AN)
+  await writeFile(join(dir, 'Người', 'Hỏng.md'), '---\nho_ten: [a\n---\n')
+  await writeFile(join(dir, 'Người', 'ảnh.jpg'), 'x')
+  store = new VaultStore(dir)
+  await store.load()
+})
+afterEach(() => rm(dir, { recursive: true, force: true }))
+
+test('saveNote refuses paths outside the notes with bad_path', async () => {
+  for (const rel of ['../x.md', '_log/2026-11.md', '_app/layout.json', 'Người/a.txt', '_LOG/x.md', '/x.md', 'Người\\x.md', 'Người/../../x.md'])
+    await expect(saveNote(store, rel, { ho_ten: 'X' }, '', 'Sửa', now), rel).rejects.toThrow('bad_path')
+  expect(await logLines()).toBe(0)
+})
+
+test('checkNotePath gives the NFC, normalized path', () => {
+  expect(checkNotePath('Người/./Nguyễn Văn An.md')).toBe('Người/Nguyễn Văn An.md')
+})
+
+test('createNote on an existing file gives exists and leaves the file as it was', async () => {
+  await expect(createNote(store, 'Người/Nguyễn Văn An.md', { ho_ten: 'Khác' }, '', 'Thêm', now)).rejects.toThrow('exists')
+  expect(await read('Người/Nguyễn Văn An.md')).toBe(AN)
+  expect(await logLines()).toBe(0)
+})
+
+test('createNote writes a new note and one log line', async () => {
+  await createNote(store, 'Người/Lê Thị Mai.md', { ho_ten: 'Lê Thị Mai' }, '', 'Thêm [[Lê Thị Mai]]', now)
+  expect(await read('Người/Lê Thị Mai.md')).toContain('ho_ten: Lê Thị Mai')
+  expect(await read(LOG)).toBe('- 2026-11-28 09:30 · Thêm [[Lê Thị Mai]]\n')
+})
+
+test('saving a person keeps a key the app does not know, in its place', async () => {
+  const [an] = (await listNotes(store, 'Người')).filter(r => r.name === 'Nguyễn Văn An')
+  expect(await saveNote(store, an.rel, { ...an.data, ten_goi: 'An' }, an.body, 'Sửa [[Nguyễn Văn An]]', now)).toBe('written')
+  const after = (await listNotes(store, 'Người')).find(r => r.name === 'Nguyễn Văn An')!
+  expect(Object.keys(after.data)).toEqual(['ho_ten', 'ghi_chu_khac', 'gioi_tinh', 'ten_goi'])
+  expect(after.data.ghi_chu_khac).toBe('viết trong Obsidian')
+  expect(await saveNote(store, an.rel, after.data, after.body, 'Sửa', now)).toBe('unchanged')
+})
+
+test('listNotes gives the .md notes in a folder as records, sorted the Vietnamese way', async () => {
+  await writeFile(join(dir, 'Người', 'Đỗ Văn Bình.md'), '---\nho_ten: Đỗ Văn Bình\n---\n')
+  await writeFile(join(dir, 'Người', 'Bùi Thị Cúc.md'), '---\nho_ten: Bùi Thị Cúc\n---\n')
+  await store.refresh()
+  const recs = await listNotes(store, 'Người')
+  expect(recs.map(r => r.name)).toEqual(['Bùi Thị Cúc', 'Đỗ Văn Bình', 'Hỏng', 'Nguyễn Văn An'])
+  const an = recs.find(r => r.name === 'Nguyễn Văn An')!
+  expect(an).toMatchObject({ rel: 'Người/Nguyễn Văn An.md', data: { ho_ten: 'Nguyễn Văn An' }, body: 'Ghi chú chung.\n' })
+  expect(an.error).toBeUndefined()
+  expect(typeof an.mtimeMs).toBe('number')
+  expect(recs.find(r => r.name === 'Hỏng')!.error).toBeTruthy()
+})
+
+describe('writeMany', () => {
+  const N = 300
+  const rels = Array.from({ length: N }, (_, i) => `Người/Người ${String(i).padStart(3, '0')}.md`)
+  beforeEach(async () => {
+    for (const rel of rels) await writeFile(join(dir, rel), '---\nho_ten: x\ntrang_thai: Tín hữu\n---\n')
+    await store.refresh()
+  })
+
+  test('300 files: returns 300 and writes exactly one log line', async () => {
+    const before = await logLines()
+    const n = await writeMany(store, rels.map(rel => ({ rel, data: { ho_ten: 'x', trang_thai: 'Tín hữu chính thức' }, body: '' })), 'Đổi tên trạng thái Tín hữu → Tín hữu chính thức', now)
+    expect(n).toBe(N)
+    expect(await logLines()).toBe(before + 1)
+    expect(await read(rels[123])).toContain('Tín hữu chính thức')
+    expect(await read('Người/Nguyễn Văn An.md')).toBe(AN) // not a target: untouched
+  })
+
+  test('one broken target: note_has_error and no file changed', async () => {
+    const items = [...rels, 'Người/Hỏng.md'].map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))
+    const before = await Promise.all(rels.map(r => stat(join(dir, r)).then(s => s.mtimeMs)))
+    await expect(writeMany(store, items, 'Đổi', now)).rejects.toThrow('note_has_error')
+    expect(await Promise.all(rels.map(r => stat(join(dir, r)).then(s => s.mtimeMs)))).toEqual(before)
+    expect(await read(rels[0])).toContain('ho_ten: x')
+    expect(await logLines()).toBe(0)
+  })
+
+  test('a target changed outside the app: note_changed and no file changed', async () => {
+    await writeFile(join(dir, rels[5]), '---\nho_ten: sửa ngoài\n---\n')
+    await expect(writeMany(store, rels.map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' })), 'Đổi', now)).rejects.toThrow('note_changed')
+    expect(await read(rels[0])).toContain('ho_ten: x')
+  })
+
+  test('a bad path among the targets: bad_path and no file changed', async () => {
+    await expect(writeMany(store, [{ rel: rels[0], data: { ho_ten: 'y' }, body: '' }, { rel: '_app/x.md', data: {}, body: '' }], 'Đổi', now)).rejects.toThrow('bad_path')
+    expect(await read(rels[0])).toContain('ho_ten: x')
+  })
+
+  test('nothing to change: 0 and no log line', async () => {
+    expect(await writeMany(store, rels.map(rel => ({ rel, data: { ho_ten: 'x', trang_thai: 'Tín hữu' }, body: '' })), 'Đổi', now)).toBe(0)
+    expect(await logLines()).toBe(0)
+  })
+})
+
+test('a new note that already exists shows the new-note sentence', () => {
+  const e = new Error(`Error invoking remote method 'church:createNote': Error: ${encodeError(new Error('exists')).message}`)
+  expect(plainError(e, 'create').text).toBe('Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.')
+  expect(plainError(e, 'note').text).toBe('Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.')
+})
