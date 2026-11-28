@@ -470,3 +470,21 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .pv-kpi, .pv-day, .pv-avatar, .soon, .pv-days li.free .pv-day {
   background: rgba(255, 255, 255, 0.32); backdrop-filter: blur(12px);
   box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 0.5px rgba(110, 80, 55, 0.12), 0 2px 8px rgba(90, 55, 30, 0.06); }
+
+/* r35: top pills in the glass card's material: a light glass chip with a thin white rim and a warm hairline,
+   like the card's "Save for later" button. Xong is the card's quiet copper button (no glow), like "Explore Role". */
+.toolbar button:not(.primary), .leave, .toolbar button:hover:not(:disabled):not(.primary), .leave:hover {
+  border: 0; color: #2e2a27;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.62), rgba(255, 252, 248, 0.38));
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+    0 0 0 0.5px rgba(110, 80, 55, 0.18), 0 2px 6px rgba(90, 55, 30, 0.07), 0 10px 22px -12px rgba(90, 55, 30, 0.22);
+}
+.toolbar button:hover:not(:disabled):not(.primary), .leave:hover { background: linear-gradient(140deg, rgba(255, 255, 255, 0.82), rgba(255, 252, 248, 0.55)); }
+.toolbar button:not(.primary)::before, .leave::before { display: none; }
+.toolbar button.primary, .toolbar button.primary:hover {
+  border: 0; color: #fff8f1; text-shadow: none;
+  background: linear-gradient(100deg, #b67e55, #8a5835);
+  box-shadow: inset 0.5px 1px 0.5px rgba(255, 226, 200, 0.55), 0 0 0 0.5px rgba(110, 70, 40, 0.3), 0 2px 5px rgba(92, 58, 32, 0.2);
+}
+.toolbar button.primary:hover { background: linear-gradient(100deg, #c08a61, #93603c); }
