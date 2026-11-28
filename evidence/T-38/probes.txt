@@ -1,0 +1,119 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-38/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-38/probes.test.ts > N1 no name can put the package anywhere but directly inside the given folder
+N1
+".." -> refused bad_name
+"../x" -> refused bad_name
+"..\\x" -> refused bad_name
+"a/.." -> refused bad_name
+"a/b" -> refused bad_name
+"a\\b" -> refused bad_name
+"/abs" -> refused bad_name
+"\\abs" -> refused bad_name
+"C:" -> refused bad_name
+"C:\\x" -> refused bad_name
+"C:x" -> refused bad_name
+"D:/x" -> refused bad_name
+"\\\\server\\share\\x" -> refused bad_name
+"\\\\?\\C:\\x" -> refused bad_name
+"x:stream" -> refused bad_name
+"." -> made <tmp>\given\Hội Thánh .
+" " -> made <tmp>\given\Hội Thánh  
+". ." -> made <tmp>\given\Hội Thánh . .
+"a∕b" -> made <tmp>\given\Hội Thánh a∕b
+"a／b" -> made <tmp>\given\Hội Thánh a／b
+"．．" -> made <tmp>\given\Hội Thánh ．．
+"x\u0000y" -> refused The argument 'path' must be a string, Uint8Array, or URL without null bytes. Received 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t38-3p4j6R\\given\\Hội Thánh x\x00y\\Vault\\Người'
+"CON" -> made <tmp>\given\Hội Thánh CON
+"OneDrive" -> refused onedrive
+"onedrive x" -> refused onedrive
+"" -> refused bad_name
+
+stdout | evidence/T-38/probes.test.ts > N2b the package folder itself being a junction into OneDrive (live or dangling) writes nothing there
+N2b live: refused onedrive | dangling: refused ENOTDIR: not a directory, mkdir 'C:\Users\danng\AppData\Local\Temp\cm-t38-1zeSgB\given\Hội Thánh Ghost'
+
+ ✓ evidence/T-38/probes.test.ts > N1 no name can put the package anywhere but directly inside the given folder 58ms
+ ✓ evidence/T-38/probes.test.ts > N2a a junction that leads to a junction that leads into OneDrive is refused 4ms
+ ✓ evidence/T-38/probes.test.ts > N2b the package folder itself being a junction into OneDrive (live or dangling) writes nothing there 4ms
+stdout | evidence/T-38/probes.test.ts > N2c CLI: <folder>/_app being a junction into OneDrive writes nothing there
+N2c {"code":0,"out":"Đã tạo Hội Thánh giả: C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t38-tmA5k7\\given\\Hội Thánh Ân Điển","err":""} OneDrive/app holds [ 'churches.json' ]
+
+stdout | evidence/T-38/probes.test.ts > N3 an existing church is never written over (same name, other case, trailing dot or space)
+N3
+undefined -> refused exists
+"Ân Điển" -> refused exists
+"ÂN ĐIỂN" -> refused exists
+"ân điển" -> refused exists
+"Ân Điển." -> made <tmp>\given\Hội Thánh Ân Điển.
+"Ân Điển " -> made <tmp>\given\Hội Thánh Ân Điển 
+"Ân Điển. ." -> made <tmp>\given\Hội Thánh Ân Điển. .
+N3 cli {"code":1,"out":"","err":"Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước."}
+
+ × evidence/T-38/probes.test.ts > N2c CLI: <folder>/_app being a junction into OneDrive writes nothing there 253ms
+   → expected [ 'churches.json' ] to deeply equal []
+ ✓ evidence/T-38/probes.test.ts > N3 an existing church is never written over (same name, other case, trailing dot or space) 266ms
+stdout | evidence/T-38/probes.test.ts > N4 --people: 0 works; -1, abc, 1.5, missing and 5001 are refused and write nothing
+N4
+--people -1 -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people abc -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people 1.5 -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people 5001 -> exit 1 | Số người tối đa là 5000. Hãy chọn một số nhỏ hơn.
+--people 300000 -> exit 1 | Số người tối đa là 5000. Hãy chọn một số nhỏ hơn.
+--people Infinity -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people 1e9 -> exit 1 | Số người tối đa là 5000. Hãy chọn một số nhỏ hơn.
+--people -0.5 -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people (no value) -> exit 1 | Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+--people 0 -> exit 0 | Đã tạo Hội Thánh giả: <tmp>\given\Hội Thánh Ân Điển
+
+ ✓ evidence/T-38/probes.test.ts > N4 --people: 0 works; -1, abc, 1.5, missing and 5001 are refused and write nothing 2535ms
+stdout | evidence/T-38/probes.test.ts > N4b API: 5000 is the last allowed number; 5001 and Infinity are refused; -1, NaN, 1.5 end at once
+N4b 5000 people took ms 3104
+
+stdout | evidence/T-38/probes.test.ts > N4b API: 5000 is the last allowed number; 5001 and Infinity are refused; -1, NaN, 1.5 end at once
+N4b people -1 -> 0 files
+
+stdout | evidence/T-38/probes.test.ts > N4b API: 5000 is the last allowed number; 5001 and Infinity are refused; -1, NaN, 1.5 end at once
+N4b people NaN -> 0 files
+
+stdout | evidence/T-38/probes.test.ts > N4b API: 5000 is the last allowed number; 5001 and Infinity are refused; -1, NaN, 1.5 end at once
+N4b people 1.5 -> 2 files
+
+stdout | evidence/T-38/probes.test.ts > N5 a Windows short name (8.3) of a OneDrive folder is refused
+N5 long <tmp>\OneDrive - Fake Church | short C:\Users\danng\AppData\Local\Temp\CM-T38~1\ONEDRI~1
+
+ ✓ evidence/T-38/probes.test.ts > N4b API: 5000 is the last allowed number; 5001 and Infinity are refused; -1, NaN, 1.5 end at once 3561ms
+ ✓ evidence/T-38/probes.test.ts > N5 a Windows short name (8.3) of a OneDrive folder is refused 363ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-38/probes.test.ts > N2c CLI: <folder>/_app being a junction into OneDrive writes nothing there
+AssertionError: expected [ 'churches.json' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "churches.json",
++ ]
+
+ ❯ evidence/T-38/probes.test.ts:60:42
+     58|   const r = cli(given, '--people', '1')
+     59|   console.log('N2c', JSON.stringify(r).replace(dir, '<tmp>'), 'OneDriv…
+     60|   expect(await readdir(join(od, 'app'))).toEqual([])
+       |                                          ^
+     61| })
+     62|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  03:52:57
+   Duration  7.24s (tests 99%, import 1%)
+

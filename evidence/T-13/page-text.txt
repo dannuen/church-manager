@@ -1,0 +1,6 @@
+TITLE: Church Manager
+URL: file:///F:/Church%20Manager%20App/out/renderer/index.html
+TEXT: "Church Manager"
+BOUNDS: {"x":896,"y":440,"width":1280,"height":800}
+PREFS: {"allowRunningInsecureContent":false,"contextIsolation":true,"disableDialogs":false,"disablePopups":false,"disableWakeLocks":false,"enableBlinkFeatures":"","experimentalFeatures":false,"javascript":true,"nodeIntegration":false,"nodeIntegrationInSubFrames":false,"nodeIntegrationInWorker":false,"safeDialogs":false,"safeDialogsMessage":"","sandbox":true,"webSecurity":true,"webviewTag":false}
+CONSOLE: []

@@ -1,0 +1,9 @@
+warm load of 1000 people: 144 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 686ms
+      Tests  5 passed (5)
+warm load of 1000 people: 151 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 705ms
+      Tests  5 passed (5)
+warm load of 1000 people: 146 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 741ms
+      Tests  5 passed (5)

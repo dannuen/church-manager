@@ -1,0 +1,142 @@
+/* Hoàng Hôn (dusk): rose-to-lavender evening sky with a soft horizon, smoky glass, amber accents.
+   No photos except people. Variables only. */
+:root {
+  /* Type */
+  --cm-font-size-base: clamp(15px, .6vw + .9vh, 19px);
+  --cm-font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --cm-font-display: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --cm-font-title: var(--cm-font-body);
+  --cm-font-num: var(--cm-font-body);
+  --cm-size-xs: .8rem; --cm-size-sm: .88rem; --cm-size-md: 1rem; --cm-size-lg: 1.1rem; --cm-size-xl: 1.6rem; --cm-size-num: 3.3rem;
+  --cm-headline-size: 2.6rem; --cm-headline-weight: 500; --cm-headline-tracking: -.025em;
+  --cm-weight-regular: 400; --cm-weight-medium: 500; --cm-weight-bold: 600; --cm-num-weight: 500;
+  --cm-leading: 1.5; --cm-icon-stroke: 1.6;
+  /* Layout */
+  --cm-cols: 3; --cm-gap: 1rem; --cm-inset: 1.25rem; --cm-rail-w: 5rem; --cm-band-h: 6.4rem;
+  --cm-tile-pad: 1.2rem; --cm-tile-gap: .75rem; --cm-control-h: 2.8rem;
+  /* Shape: big soft cards like a phone sheet, pill controls */
+  --cm-radius-tile: 2.2rem; --cm-radius-panel: 2rem; --cm-radius-art: 1.4rem; --cm-radius-control: 99rem; --cm-radius-chip: 99rem; --cm-radius-bar: .5rem;
+  /* Motion */
+  --cm-dur: 180ms; --cm-ease: cubic-bezier(.2, .7, .3, 1);
+
+  /* Text */
+  --cm-text: #2A1820; --cm-text-muted: #45303A; --cm-link: #66230D; --cm-focus: #6A2A12;
+  --cm-band-text: #2A1820; --cm-band-muted: #4C3640; --cm-band-shadow: none;
+  /* Background: evening sky, horizon haze, dark hills low on the screen */
+  --cm-bg-color: #D8ABA6;
+  --cm-bg-art:
+    radial-gradient(70% 22% at 70% 100%, #6E5866 0, rgba(110, 88, 102, 0) 100%),
+    radial-gradient(55% 18% at 15% 96%, #7C6270 0, rgba(124, 98, 112, 0) 100%),
+    radial-gradient(90% 14% at 50% 74%, rgba(255, 232, 214, .75) 0, rgba(255, 232, 214, 0) 100%),
+    linear-gradient(180deg, #E9BBA8 0, #DBA7A5 38%, #B997AA 70%, #8E85A2 100%);
+  --cm-bg-blur: 30px;
+  --cm-bg-wash: none;
+  --cm-grain: url(../assets/art/grain.svg); --cm-grain-opacity: .3; --cm-grain-blend: soft-light;
+  /* Glass: warm rose frost */
+  --cm-glass: rgba(255, 238, 234, .6); --cm-glass-strong: rgba(255, 242, 238, .76);
+  --cm-glass-border: 1px solid rgba(255, 245, 240, .6); --cm-glass-blur: 2rem; --cm-glass-saturate: 1.3;
+  --cm-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1.6rem 3rem -1.6rem rgba(70, 30, 50, .5);
+  --cm-glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, .3) 0, rgba(255, 255, 255, 0) 30%);
+  --cm-divider: rgba(80, 40, 55, .14); --cm-row-hover: rgba(255, 255, 255, .42); --cm-thead-bg: #F8E9E6; --cm-dialog-bg: #FFF6F3; --cm-scrollbar: rgba(80, 40, 55, .35);
+  --cm-scrim: rgba(60, 30, 45, .35); --cm-pop-shadow: 0 2rem 4rem -1rem rgba(60, 25, 40, .55); --cm-line: rgba(80, 40, 55, .22);
+  /* Rail */
+  --cm-rail-inset: .8rem; --cm-rail-radius: 99rem; --cm-rail-bg: rgba(255, 238, 234, .42); --cm-rail-border: 1px solid rgba(255, 245, 240, .6);
+  --cm-rail-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1.2rem 2.2rem -1.2rem rgba(70, 30, 50, .45);
+  --cm-rail-icon: #4C3640; --cm-rail-item-radius: 50%;
+  --cm-rail-active-bg: #2A1820; --cm-rail-active-icon: #FFD08A;
+  --cm-rail-active-shadow: 0 .5rem 1rem -.3rem rgba(42, 24, 32, .55);
+  /* Buttons: ink pill by day, white pill by night */
+  --cm-btn-main-bg: #2A1820; --cm-btn-main-text: #FFFFFF; --cm-btn-main-border: 1px solid #2A1820;
+  --cm-btn-main-shadow: 0 .6rem 1.2rem -.5rem rgba(42, 24, 32, .6);
+  --cm-btn-plain-bg: rgba(255, 245, 242, .6); --cm-btn-plain-text: #2A1820; --cm-btn-plain-border: 1px solid rgba(255, 255, 255, .7);
+  --cm-btn-plain-shadow: 0 .3rem .8rem -.4rem rgba(70, 30, 50, .35);
+  --cm-btn-danger-bg: #A3263A; --cm-btn-danger-text: #FFFFFF; --cm-btn-danger-border: 1px solid #A3263A;
+  --cm-btn-danger-shadow: 0 .6rem 1.2rem -.5rem rgba(163, 38, 58, .55);
+  /* Inputs, chips, toggles */
+  --cm-well: rgba(255, 250, 248, .55); --cm-well-border: 1px solid rgba(80, 40, 55, .22); --cm-well-shadow: none; --cm-placeholder: #6E5660;
+  --cm-chip-bg: rgba(255, 245, 242, .45); --cm-chip-text: #3A2430; --cm-chip-border: 1px solid rgba(80, 40, 55, .18);
+  --cm-chip-on-bg: #2A1820; --cm-chip-on-text: #FFE6C2; --cm-chip-on-shadow: 0 .4rem .8rem -.3rem rgba(42, 24, 32, .45);
+  --cm-seg-bg: rgba(80, 40, 55, .12); --cm-seg-shadow: inset 0 .1rem .25rem rgba(60, 25, 40, .18);
+  --cm-seg-thumb-bg: #FFF8F5; --cm-seg-thumb-text: #2A1820; --cm-seg-thumb-shadow: 0 .2rem .6rem -.15rem rgba(60, 25, 40, .4);
+  --cm-switch-track: rgba(80, 40, 55, .2); --cm-switch-shadow: inset 0 .1rem .25rem rgba(60, 25, 40, .25);
+  --cm-switch-on: linear-gradient(90deg, #F2B54E, #E08A2C); --cm-switch-on-shadow: 0 0 .9rem rgba(242, 170, 70, .55);
+  --cm-switch-knob: #FFFFFF; --cm-switch-knob-shadow: 0 .15rem .4rem rgba(60, 25, 40, .35);
+  --cm-ichip-bg: linear-gradient(160deg, #FFD08A, #E8952E); --cm-ichip-icon: #3A1E08; --cm-ichip-radius: 50%;
+  --cm-ichip-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 .4rem .8rem -.3rem rgba(200, 110, 30, .5);
+  --cm-avatar-bg: linear-gradient(150deg, #F4C9B8, #C99AB0); --cm-avatar-text: #3E2030; --cm-avatar-ring: rgba(255, 245, 242, .95);
+  /* Status groups */
+  --cm-st-in: #163D25; --cm-st-in-bg: rgba(80, 150, 100, .2); --cm-st-in-fill: #3C8A56;
+  --cm-st-coming: #5E3600; --cm-st-coming-bg: rgba(232, 149, 46, .24); --cm-st-coming-fill: #C47A12;
+  --cm-st-out: #33305E; --cm-st-out-bg: rgba(110, 100, 170, .2); --cm-st-out-fill: #6A62A8;
+  --cm-st-ended: #3C2E34; --cm-st-ended-bg: rgba(110, 85, 95, .16); --cm-st-ended-fill: #8E7882;
+  /* Feedback */
+  --cm-warn-bg: rgba(255, 215, 150, .55); --cm-warn-border: 1px solid rgba(200, 120, 30, .5); --cm-warn-text: #462800; --cm-warn-icon: #8A4E00;
+  --cm-good: #17402A; --cm-flag: #741626;
+  /* Art: gradients only, no photos */
+  --cm-art-people:
+    radial-gradient(40% 70% at 82% 30%, #FFD08A 0, rgba(255, 208, 138, 0) 80%),
+    linear-gradient(180deg, #E7B3A6 0, #B590A6 60%, #7D6A8E 100%);
+  --cm-art-care:
+    radial-gradient(45% 40% at 50% 38%, #FFE0A8 0, rgba(255, 224, 168, 0) 100%),
+    linear-gradient(180deg, #C98E9C, #6E5A7E);
+  --cm-art-roster:
+    radial-gradient(30% 140% at 88% 60%, #FFC56E 0, rgba(255, 197, 110, 0) 100%),
+    linear-gradient(90deg, #5C4660, #A87C8E);
+  --cm-art-money:
+    radial-gradient(60% 40% at 70% 100%, rgba(255, 170, 90, .3) 0, rgba(255, 170, 90, 0) 100%),
+    linear-gradient(180deg, #4E3650 0, #33243A 100%);
+  --cm-art-shadow: inset 0 0 0 1px rgba(255, 245, 240, .3), 0 .5rem 1rem -.5rem rgba(60, 25, 40, .45); --cm-art-grain: .45;
+  --cm-art-chip-bg: rgba(40, 22, 30, .72); --cm-art-chip-text: #FFF3EC; --cm-art-chip-border: 1px solid rgba(255, 255, 255, .18);
+  /* Charts */
+  --cm-chart-text: #FFF3EC; --cm-chart-grid: rgba(255, 235, 225, .16);
+  --cm-chart-1: linear-gradient(180deg, #FFDA9A, #E8952E); --cm-chart-1-glow: 0 0 .9rem rgba(255, 180, 80, .55);
+  --cm-chart-2: linear-gradient(180deg, rgba(255, 235, 228, .55), rgba(255, 235, 228, .25));
+  --cm-chart-avg-1: #FFDA9A; --cm-chart-avg-2: rgba(255, 235, 228, .8);
+  --cm-chart-line: #FFDA9A; --cm-chart-area: #E8952E;
+  --cm-ring: #FFC56E; --cm-ring-track: rgba(255, 255, 255, .3); --cm-ring-glow: drop-shadow(0 0 .35rem rgba(255, 190, 100, .7));
+}
+
+:root[data-mode=dark] {
+  --cm-text: #FFF3EE; --cm-text-muted: #E2CDD3; --cm-link: #FFD08A; --cm-focus: #FFD08A;
+  --cm-band-text: #FFF6F1; --cm-band-muted: #F6E8EC; --cm-band-shadow: 0 1px 1rem rgba(20, 8, 16, .55);
+  --cm-bg-color: #3A2A36;
+  --cm-bg-art:
+    radial-gradient(70% 22% at 70% 100%, #1E161E 0, rgba(30, 22, 30, 0) 100%),
+    radial-gradient(55% 18% at 15% 96%, #241A24 0, rgba(36, 26, 36, 0) 100%),
+    radial-gradient(90% 14% at 50% 74%, rgba(232, 150, 120, .45) 0, rgba(232, 150, 120, 0) 100%),
+    linear-gradient(180deg, #2B2238 0, #4A3346 40%, #7A4E58 72%, #3A2C38 100%);
+  --cm-grain-opacity: .32;
+  --cm-glass: rgba(56, 40, 48, .64); --cm-glass-strong: rgba(56, 42, 50, .82);
+  --cm-glass-border: 1px solid rgba(255, 225, 215, .16);
+  --cm-glass-shadow: inset 0 1px 0 rgba(255, 230, 220, .16), 0 1.6rem 3rem -1.6rem rgba(10, 4, 8, .8);
+  --cm-glass-sheen: linear-gradient(180deg, rgba(255, 225, 215, .1) 0, rgba(255, 225, 215, 0) 30%);
+  --cm-divider: rgba(255, 225, 215, .14); --cm-row-hover: rgba(255, 225, 215, .07); --cm-thead-bg: #46343E; --cm-dialog-bg: #4E3A44; --cm-scrollbar: rgba(255, 225, 215, .35);
+  --cm-scrim: rgba(15, 6, 12, .55); --cm-pop-shadow: 0 2rem 4rem -1rem rgba(5, 2, 4, .85); --cm-line: rgba(255, 225, 215, .22);
+  --cm-rail-bg: rgba(62, 46, 54, .5); --cm-rail-border: 1px solid rgba(255, 225, 215, .16);
+  --cm-rail-shadow: inset 0 1px 0 rgba(255, 230, 220, .16), 0 1.2rem 2.2rem -1.2rem rgba(10, 4, 8, .8);
+  --cm-rail-icon: #E6D2D8; --cm-rail-active-bg: #FFFFFF; --cm-rail-active-icon: #2A1820;
+  --cm-rail-active-shadow: 0 .5rem 1.2rem -.3rem rgba(0, 0, 0, .55);
+  --cm-btn-main-bg: #FFFFFF; --cm-btn-main-text: #2A1820; --cm-btn-main-border: 1px solid #FFFFFF;
+  --cm-btn-main-shadow: 0 .6rem 1.4rem -.5rem rgba(0, 0, 0, .55);
+  --cm-btn-plain-bg: rgba(40, 28, 34, .55); --cm-btn-plain-text: #FFF3EE; --cm-btn-plain-border: 1px solid rgba(255, 225, 215, .22);
+  --cm-btn-plain-shadow: 0 .3rem .8rem -.4rem rgba(0, 0, 0, .6);
+  --cm-btn-danger-bg: #C8414F; --cm-btn-danger-border: 1px solid #C8414F;
+  --cm-well: rgba(20, 10, 16, .38); --cm-well-border: 1px solid rgba(255, 225, 215, .22); --cm-placeholder: #C9B2BA;
+  --cm-chip-bg: rgba(255, 225, 215, .08); --cm-chip-text: #F6E4E8; --cm-chip-border: 1px solid rgba(255, 225, 215, .2);
+  --cm-chip-on-bg: #FFFFFF; --cm-chip-on-text: #2A1820; --cm-chip-on-shadow: 0 .4rem 1rem -.3rem rgba(0, 0, 0, .55);
+  --cm-seg-bg: rgba(20, 10, 16, .45); --cm-seg-shadow: inset 0 .1rem .3rem rgba(0, 0, 0, .45);
+  --cm-seg-thumb-bg: #5A4450; --cm-seg-thumb-text: #FFFFFF; --cm-seg-thumb-shadow: 0 .2rem .6rem -.15rem rgba(0, 0, 0, .6);
+  --cm-switch-track: rgba(20, 10, 16, .5); --cm-switch-shadow: inset 0 .1rem .3rem rgba(0, 0, 0, .5);
+  --cm-avatar-bg: linear-gradient(150deg, #6E4656, #4A3A5A); --cm-avatar-text: #FFE8EE; --cm-avatar-ring: rgba(56, 42, 50, .95);
+  --cm-st-in: #C6EBCF; --cm-st-in-bg: rgba(110, 200, 140, .18); --cm-st-in-fill: #7DCB93;
+  --cm-st-coming: #FFE0AA; --cm-st-coming-bg: rgba(242, 180, 80, .18); --cm-st-coming-fill: #F2B54E;
+  --cm-st-out: #DAD6FF; --cm-st-out-bg: rgba(150, 140, 230, .2); --cm-st-out-fill: #A9A1EE;
+  --cm-st-ended: #E6DADF; --cm-st-ended-bg: rgba(210, 190, 200, .14); --cm-st-ended-fill: #B9A5AE;
+  --cm-warn-bg: rgba(240, 170, 60, .16); --cm-warn-border: 1px solid rgba(240, 180, 80, .5); --cm-warn-text: #FFE9C4; --cm-warn-icon: #FFC35A;
+  --cm-good: #C6EBCF; --cm-flag: #FFBAC4;
+  --cm-art-people: radial-gradient(40% 70% at 82% 30%, rgba(255, 190, 110, .6) 0, rgba(255, 190, 110, 0) 80%), linear-gradient(180deg, #6E4656 0, #4A3650 60%, #2E2638 100%);
+  --cm-art-care: radial-gradient(45% 40% at 50% 38%, rgba(255, 200, 130, .5) 0, rgba(255, 200, 130, 0) 100%), linear-gradient(180deg, #5A3A4A, #2E2638);
+  --cm-art-roster: radial-gradient(30% 140% at 88% 60%, rgba(255, 180, 90, .6) 0, rgba(255, 180, 90, 0) 100%), linear-gradient(90deg, #2E2638, #5A3A4A);
+  --cm-art-money: radial-gradient(60% 40% at 70% 100%, rgba(255, 170, 90, .4) 0, rgba(255, 170, 90, 0) 100%), linear-gradient(180deg, #3E2E44, #231A28);
+  --cm-art-shadow: inset 0 0 0 1px rgba(255, 225, 215, .14), 0 .5rem 1rem -.5rem rgba(0, 0, 0, .7);
+}

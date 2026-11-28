@@ -1,0 +1,154 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-32/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-32/probe.test.ts > R1a the renamed note itself is read-only (no self link): all-or-nothing, no dead links
+R1a ok:3
+
+stdout | evidence/T-32/probe.test.ts > R1b the renamed note is read-only and links to itself: refused, nothing changed, retry works
+R1b { first: 'note_locked', same: true, second: 'ok:4' }
+
+ ✓ evidence/T-32/probe.test.ts > R1a the renamed note itself is read-only (no self link): all-or-nothing, no dead links 37ms
+ ✓ evidence/T-32/probe.test.ts > R1b the renamed note is read-only and links to itself: refused, nothing changed, retry works 39ms
+stdout | evidence/T-32/probe.test.ts > R2a the renamed note itself is held (read allowed): nothing changes, retry works
+R2a { first: 'EBUSY', same: true, second: 'ok:3' }
+
+ ✓ evidence/T-32/probe.test.ts > R2a the renamed note itself is held (read allowed): nothing changes, retry works 247ms
+stdout | evidence/T-32/probe.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+R2b {
+  first: 'EPERM',
+  moved: true,
+  afterFirst: 1,
+  retry: 'not_found',
+  afterRetry: 1
+}
+
+ × evidence/T-32/probe.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job 232ms
+   → expected { first: 'EPERM', moved: true, …(3) } to deeply equal { first: 'EPERM', moved: true, …(3) }
+stdout | evidence/T-32/probe.test.ts > R2c an UNRELATED note (no link) gets fully locked after the load: the rename leaves no dead links; after release it works
+R2c { first: 'ok:3', moved: true, second: 'not needed' }
+
+ ✓ evidence/T-32/probe.test.ts > R2c an UNRELATED note (no link) gets fully locked after the load: the rename leaves no dead links; after release it works 232ms
+stdout | evidence/T-32/probe.test.ts > R2d an UNRELATED note is locked while the store loads: rename refused, nothing moved; after release the retry works
+R2d {
+  flag: 'unreadable',
+  first: 'note_locked',
+  moved: false,
+  second: 'ok:3'
+}
+
+ ✓ evidence/T-32/probe.test.ts > R2d an UNRELATED note is locked while the store loads: rename refused, nothing moved; after release the retry works 216ms
+stdout | evidence/T-32/probe.test.ts > R3 the month log is held by another program (share Read): no dead links, nothing half done, retry works
+R3 Read {
+  first: 'note_locked',
+  moved: false,
+  deadNow: 0,
+  second: 'ok:3',
+  dead: 0,
+  renameLines: 1,
+  fixLines: 3
+}
+
+ ✓ evidence/T-32/probe.test.ts > R3 the month log is held by another program (share Read): no dead links, nothing half done, retry works 233ms
+stdout | evidence/T-32/probe.test.ts > R3 the month log is held by another program (share None): no dead links, nothing half done, retry works
+R3 None {
+  first: 'note_locked',
+  moved: false,
+  deadNow: 0,
+  second: 'ok:3',
+  dead: 0,
+  renameLines: 1,
+  fixLines: 3
+}
+
+ ✓ evidence/T-32/probe.test.ts > R3 the month log is held by another program (share None): no dead links, nothing half done, retry works 227ms
+stdout | evidence/T-32/probe.test.ts > R3 the month log is held by another program (share ReadWrite): no dead links, nothing half done, retry works
+R3 ReadWrite {
+  first: 'ok:3',
+  moved: true,
+  deadNow: 0,
+  second: 'not needed',
+  dead: 0,
+  renameLines: 1,
+  fixLines: 3
+}
+
+ ✓ evidence/T-32/probe.test.ts > R3 the month log is held by another program (share ReadWrite): no dead links, nothing half done, retry works 224ms
+ ✓ evidence/T-32/probe.test.ts > R4a NFD notes that link elsewhere stay byte-for-byte, are not listed and not logged 11ms
+ ✓ evidence/T-32/probe.test.ts > R4b an NFD-spelled link to the renamed note IS fixed, in the frontmatter too, and every other NFD byte is kept 14ms
+ ✓ evidence/T-32/probe.test.ts > R4c the renamed file has an NFD name on disk and an NFD note links to it: rename works, links fixed, no twin left 12ms
+ ✓ evidence/T-32/probe.test.ts > R5a three refusals in a row change no byte and write no log line; the retry then works once, with one rename line 49ms
+stdout | evidence/T-32/probe.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+R6a { first: 'EPERM', afterFirst: 1, retry: 'not_found', afterRetry: 1 }
+
+stdout | evidence/T-32/probe.test.ts > R6b (replaces T-26 N3e) after that half-done rename, renaming BACK to the old name makes every link good again, and the rename can then be done
+R6b { back: 'ok:2', good: 3, redo: 'ok:3', dead: 0 }
+
+stdout | evidence/T-32/probe.test.ts > R6c after that half-done rename, a restart (fresh store) plus rename back also repairs it
+R6c { back: 'ok:0', good: 3 }
+
+ ✓ evidence/T-32/probe.test.ts > R5b refusal by an outside edit (note_changed), then by a lock (note_locked), then free: the last try works and the outside edit is kept 32ms
+ × evidence/T-32/probe.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job 21ms
+   → expected { first: 'EPERM', afterFirst: 1, …(2) } to deeply equal { first: 'EPERM', afterFirst: 1, …(2) }
+ ✓ evidence/T-32/probe.test.ts > R6b (replaces T-26 N3e) after that half-done rename, renaming BACK to the old name makes every link good again, and the rename can then be done 42ms
+ ✓ evidence/T-32/probe.test.ts > R6c after that half-done rename, a restart (fresh store) plus rename back also repairs it 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-32/probe.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+AssertionError: expected { first: 'EPERM', moved: true, …(3) } to deeply equal { first: 'EPERM', moved: true, …(3) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 1,
+-   "afterRetry": 0,
++   "afterRetry": 1,
+    "first": "EPERM",
+    "moved": true,
+    "retry": "not_found",
+  }
+
+ ❯ evidence/T-32/probe.test.ts:107:13
+    105|   const r = { first, moved, afterFirst, retry, afterRetry: await dead(…
+    106|   console.log('R2b', r)
+    107|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    108| })
+    109| test('R2c an UNRELATED note (no link) gets fully locked after the load…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evidence/T-32/probe.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+AssertionError: expected { first: 'EPERM', afterFirst: 1, …(2) } to deeply equal { first: 'EPERM', afterFirst: 1, …(2) }
+
+- Expected
++ Received
+
+  {
+    "afterFirst": 1,
+-   "afterRetry": 0,
++   "afterRetry": 1,
+    "first": "EPERM",
+    "retry": "not_found",
+  }
+
+ ❯ evidence/T-32/probe.test.ts:225:13
+    223|   const r = { first, afterFirst, retry, afterRetry: await dead() }
+    224|   console.log('R6a', r)
+    225|   expect(r).toEqual({ ...r, afterRetry: 0 })
+       |             ^
+    226| })
+    227| test('R6b (replaces T-26 N3e) after that half-done rename, renaming BA…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 15 passed (17)
+   Start at  03:07:00
+   Duration  2.08s (tests 96%, import 3%, transform 1%)
+

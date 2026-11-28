@@ -1,0 +1,39 @@
+ok   default valid, fills 6 cells
+ok   move into occupied -> null
+ok   move off left -> null
+ok   move off top -> null
+ok   move down into money -> null
+ok   move unknown idx -> null
+ok   move into freed cell ok
+ok   move by 0,0 allowed (no-op)
+ok   grow people into care -> null
+ok   grow money into roster -> null
+ok   shrink money ok
+ok   shrink roster ok
+ok   regrow roster ok
+ok   grow people down into money -> null
+ok   resize unknown idx -> null
+ok   resize w=4 -> null
+ok   resize h=3 -> null
+ok   w=0 (info)
+info w=0 result: {"module":"people","col":0,"row":0,"w":0,"h":1}
+info NaN w: accepted
+info 1.5 w: undefined
+ok   add on full grid -> null
+ok   add fills first empty cell
+ok   add after shrink goes (1,1)
+ok   second add: grid full -> null
+ok   remove unknown idx -> unchanged copy
+ok   remove unknown returns new object
+ok   remove all -> empty
+ok   add on empty ok
+ok   info: overlapping input, move a down (other tile ignored? ) result valid=true
+info: ov resize b->same: null
+info: offgrid layout add: added  remove ok: 0
+ok   fits off-grid false
+ok   fits negative false
+ok   DEFAULT_LAYOUT not mutated
+ok   input not mutated
+info: duplicate module add: allowed
+ok   fuzz 20000 ops, accepted 1514, always valid
+ALL OK

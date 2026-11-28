@@ -1,0 +1,1069 @@
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\cm-t45-DPRfrp\Hub\Hội Thánh Ân Điển
+fake {"pkgName":"Hội Thánh Ân Điển","people":1000}
+warning: in the working copy of 'Người/Bùi Hữu An (1947).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Hùng (1935).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Hùng (2016).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Nam (1969).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Oanh (1989).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Kim Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Minh Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Anh (1971).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Nga (1990).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Mỹ Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Quốc Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Yến (1980).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Linh (2006).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Văn Hải (1958).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Văn Long (1994).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Văn Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Thắng (1960).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Tâm (1953).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Bùi Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Phúc (1982).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Sơn (2018).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Minh Tâm (1969).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Minh Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Mỹ Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Mỹ Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Mỹ Yến (1969).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Tâm (1944).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thanh Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thanh Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thanh Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Chi (1996).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Mai (1935).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Thị Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Hải (1945).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Văn Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Dương Đức Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Hữu Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Khoa (1964).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Ngọc Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Ngọc Nga (1957).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Ngọc Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Tâm (2008).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Dung (1965).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Thảo (1946).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Thảo (2004).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Thị Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Văn Khoa (1939).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Văn Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Nam (1968).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Thắng (1988).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hoàng Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Dung (1985).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Hương (1985).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Yến (1954).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Mai (1950).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Mai (1957).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Ngọc Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Ngọc Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Dũng (1974).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Hải (1945).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Hạnh (1983).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thanh Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thị Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn Vinh (1988).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Dũng (1977).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Huỳnh Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Hà (2009).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Hương (2021).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Mỹ Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Anh (1958).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Ngọc Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Quốc Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thị Chi (2019).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thị Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thị Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Thị Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Hùng (1986).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Sơn (2016).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Vinh (1981).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Đức Bình (1978).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Đức Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Hồ Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Vinh (2002).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Nga (1943).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Nga (1963).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Kim Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Hải (2003).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Vinh (1976).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Vinh (2001).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Mỹ Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Mỹ Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Lan (1951).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Ngọc Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Quốc Phúc (1964).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Quốc Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thanh Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thanh Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Linh (1947).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Vinh (1962).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Hùng (2006).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lê Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Hữu Bình (1980).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Hữu Bình (2000).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Kim Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Linh (2014).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Ngọc Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Ngọc Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Ngọc Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Ngọc Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Anh (1989).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Nam (1955).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Hải (2016).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Khoa (2006).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Lý Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Thắng (1937).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Thắng (1955).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Mỹ Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Ngọc Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Ngọc Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc An (1941).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Chi (2014).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Thảo (1989).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Thị Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Đức Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Nguyễn Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Linh (1977).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Minh Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Minh Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Hương (1961).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Ngọc Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Tâm (1973).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Hạnh (1977).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Oanh (2007).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thị Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thị Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Thị Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Quang (1984).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Quang (1987).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Ngô Đức Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Tâm (2012).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Hữu Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Kim Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Kim Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Kim Mai (2015).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Minh Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Minh Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Linh (1947).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Ngọc Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Dũng (1951).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Long (2008).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Quốc Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Hà (1971).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Hà (1989).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Oanh (1938).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thanh Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thị Oanh (2000).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thị Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Hải (1980).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Hải (1986).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phan Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Sơn (2005).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Hương (2022).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Vinh (1976).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Mỹ Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Mỹ Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Mỹ Yến (1977).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Ngọc Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Ngọc Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Ngọc Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Ngọc Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Cường (1939).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Khoa (2011).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thanh Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thanh Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Bích (1940).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Bình (1942).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Văn Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Đức Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Đức Sơn (1955).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Đức Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Phạm Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Hữu Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Kim Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Kim Linh (2003).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Khoa (1961).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Phúc (1999).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Mỹ Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Mỹ Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Anh (1982).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Hạnh (2020).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Hải (1999).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Thắng (1963).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Bích (2000).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thanh Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Nam (1990).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Thắng (1944).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Trần Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Hữu Bình (1947).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Hữu Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Bích (2014).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Oanh (1984).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Sơn (1985).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Bích (1991).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Hà (1952).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Hà (1980).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Ngọc Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Ngọc Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Ngọc Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Sơn (1949).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Quốc Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Dung (1952).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Dung (1968).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Dung (1984).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Thảo (1957).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Thị Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn An (1971).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn Cường (1959).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn Cường (1987).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Văn Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Dũng (1940).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Vinh (1936).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Vinh (2006).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Võ Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Hữu Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Hữu Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Hữu Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Hạnh (1958).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Lan (2008).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Kim Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Minh Bình (1941).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Minh Bình (2022).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Minh Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Minh Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Minh Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Mỹ Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Mỹ Mai (1945).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Ngọc Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Ngọc Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Ngọc Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Ngọc Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Quốc Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Hạnh (1971).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Thảo (1951).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Anh (1953).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Anh (1999).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Linh (2017).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Nga (2001).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Bình (1964).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Văn Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Đức Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Đức Thắng (1999).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Vũ Đức Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Hùng (2000).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Hữu Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Kim Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Kim Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Kim Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Bình.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Hải (1971).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Minh Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Oanh (1973).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Chi.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Hạnh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Ngọc Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Dung (1954).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thanh Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Lan (1977).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Thảo (1938).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Thị Thảo.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn Long (1937).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Văn Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Tâm.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Vinh (1954).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đặng Đức Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Hữu Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Hữu Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Hữu Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Hữu Thắng (1955).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Hữu Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Hà (1964).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Yến (1935).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Yến (1939).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Kim Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh An.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Sơn (1951).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Thắng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Minh Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Bích.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Hà (1990).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Mỹ Yến.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Ngọc Hương.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Ngọc Oanh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Quang (2019).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Vinh (1989).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Quốc Vinh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thanh Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thanh Lan.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thanh Linh (1992).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thanh Linh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thanh Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Anh.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Dung (1940).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Dung.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Hà.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Mai.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Nga (2011).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Nga.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Thị Phượng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Văn Cường.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Văn Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Dũng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Hùng.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Hải (1959).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Hải (1991).md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Hải.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Khoa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Long.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Nam.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Phúc.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Quang.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'Người/Đỗ Đức Sơn.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_app/church.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '_app/layout.json', LF will be replaced by CRLF the next time Git touches it
+title "Church Manager"
+startText "Church Manager\nThư mục Hub\n\nChưa chọn thư mục Hub. Hub là thư mục giữ danh sách Hội Thánh và bố cục của bạn.\n\nChọn thư mục Hub"
+startTab_noHub ["Chọn thư mục Hub","Chọn thư mục Hub","Chọn thư mục Hub"]
+startText2 "Church Manager\nThư mục Hub\n\nC:\\Users\\danng\\AppData\\Local\\Temp\\cm-t45-DPRfrp\\Hub\n\nChọn thư mục Hub\nHội Thánh\nÂn Điển\nTạo Hội Thánh mới\nTên Hội Thánh mới  Tạo Hội Thánh mới\n\nSau đó chọn nơi đặt thư mục (ngoài OneDrive)."
+startTab_hub ["Ân Điển | solid 2.85714px rgb(26, 95, 180) | none","Ví dụ: Thử Nghiệm | solid 2.85714px rgb(26, 95, 180) | none","Chọn thư mục Hub | solid 2.85714px rgb(26, 95, 180) | none"]
+openMs 880
+band "Hội Thánh Ân Điển"
+cells 6
+peopleTile "1000"
+tiles0 ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+dashText "⌂\nN\nT\nL\n₫\nHội Thánh Ân Điển\nSửa bố cục\nNgười\n\n1000\n\nThăm tuần này\nTuần này\nTài chính"
+netstat {"pids":["21128","23480","8668","24516"],"mineCount":4,"mine":["  TCP    127.0.0.1:51761        0.0.0.0:0              LISTENING       21128\r","  TCP    127.0.0.1:51761        127.0.0.1:51762        ESTABLISHED     21128\r","  TCP    127.0.0.1:51763        0.0.0.0:0              LISTENING       21128\r","  TCP    127.0.0.1:51763        127.0.0.1:51764        ESTABLISHED     21128\r"]}
+tabDashboard ["Sửa bố cục | solid 2.85714px rgb(26, 95, 180) | none","Sửa bố cục | solid 2.85714px rgb(26, 95, 180) | none","Sửa bố cục | solid 2.85714px rgb(26, 95, 180) | none"]
+editTab 12
+resize3x1MoneyDisabled true
+disabledCount 34
+moveErr "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /"
+afterMove ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+resizeErr "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '"
+afterResize ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+afterRemove ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2"]
+afterAdd ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 1|2 / span 1"]
+afterUndo ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2"]
+afterDefault ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+savedLayout ["people@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+restartLayout ["people@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+layoutSameAfterRestart true
+restartBand "Hội Thánh Ân Điển"
+1001ms 340
+peopleAfterCopy "1001"
+logFiles ["2026-11.md"]
+logHasLine true
+burstMs 528
+peopleAfterBurst "1201"
+peopleAfterDelete "1200"
+logLines 202
+peopleAfterRestart "1200"
+gitStatus "?? \"Ng\\306\\260\\341\\273\\235i/Burst 0 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 1 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 10 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 100 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 101 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 102 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 103 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 104 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 105 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 106 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 107 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 108 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 109 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 11 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 110 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 111 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 112 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 113 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 114 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 115 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 116 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 117 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 118 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 119 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 12 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 120 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 121 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 122 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 123 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 124 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 125 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 126 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 127 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 128 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 129 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 13 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 130 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 131 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 132 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 133 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 134 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 135 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 136 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 137 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 138 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 139 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 14 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 140 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 141 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 142 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 143 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 144 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 145 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 146 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 147 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 148 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 149 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 15 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 150 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 151 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 152 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 153 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 154 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 155 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 156 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 157 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 158 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 159 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 16 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 160 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 161 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 162 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 163 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 164 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 165 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 166 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 167 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 168 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 169 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 17 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 170 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 171 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 172 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 173 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 174 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 175 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 176 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 177 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 178 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 179 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 18 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 180 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 181 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 182 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 183 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 184 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 185 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 186 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 187 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 188 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 189 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 19 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 190 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 191 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 192 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 193 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 194 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 195 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 196 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 197 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 198 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 199 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 2 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 20 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 21 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 22 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 23 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 24 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 25 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 26 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 27 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 28 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 29 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 3 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 30 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 31 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 32 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 33 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 34 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 35 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 36 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 37 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 38 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 39 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 4 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 40 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 41 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 42 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 43 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 44 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 45 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 46 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 47 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 48 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 49 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 5 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 50 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 51 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 52 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 53 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 54 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 55 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 56 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 57 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 58 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 59 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 6 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 60 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 61 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 62 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 63 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 64 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 65 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 66 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 67 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 68 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 69 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 7 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 70 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 71 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 72 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 73 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 74 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 75 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 76 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 77 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 78 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 79 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 8 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 80 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 81 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 82 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 83 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 84 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 85 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 86 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 87 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 88 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 89 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 9 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 90 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 91 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 92 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 93 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 94 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 95 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 96 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 97 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 98 \\304\\220\\341\\272\\267ng.md\"\n?? \"Ng\\306\\260\\341\\273\\235i/Burst 99 \\304\\220\\341\\272\\267ng.md\"\n?? _log/\n"
+size_1280x800 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+size_1024x700 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+size_800x600 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+size_600x800 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+size_420x760 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+size_320x600 {"iw":1280,"ih":760,"sw":1280,"sh":760,"hscroll":false}
+hubLayoutBroken_tiles ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+hubLayoutBroken_alert 0
+hubLayoutBadValues_tiles ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+vaultLayoutBroken_tiles ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+vaultLayoutBroken_alert 0
+alert_notChurch "Thư mục này không phải là một Hội Thánh. Hãy chọn thư mục \"Hội Thánh <tên>\" có thư mục \"Vault\" bên trong."
+createBtnDisabledBlank true
+createBtnDisabledSpaces true
+alert_onedrive "Không thể tạo Hội Thánh trong OneDrive. Hãy chọn một thư mục ngoài OneDrive, ví dụ trong ổ C: hoặc D:."
+alert_badname "Tên Hội Thánh không được trống, không kết thúc bằng dấu chấm và không có các ký tự \\ / : * ? \" < > |. Hãy sửa tên rồi thử lại."
+longName_band "Hội Thánh Đặng Trần Thị Ngọc Ánh Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài"
+longName_hscroll false
+emptyChurchPeople "0"
+emptyFolders ["Hội Thánh Đặng Trần Thị Ngọc Á"]
+emptyChurchTree {"top":["Vault","Ảnh & Video"],"vault":["Ban Chấp sự","Ban ngành","Chi phái","Danh sách","Gia đình","Lịch sử","Người","Roster","Thăm viếng","Tài chính","Tài liệu","_app","_log"],"churchJson":"{\n  \"id\": \"c31e6b53-1788-4ef9-9536-44f8abb137c5\",\n  \"name\": \"Đặng Trần Thị Ngọc Ánh Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài Rất Dài\",\n  \"media\": \"../Ảnh & Video\"\n}\n"}
+alert_badlist "Không đọc được danh sách Hội Thánh trong thư mục Hub, nên ứng dụng không ghi đè lên nó. Hãy mở tệp _app\\churches.json trong thư mục Hub để sửa, hoặc chọn thư mục Hub khác.\nThử lại"
+badlist_retryBtn 1
+badlist_after_retry_alert 1
+reload_ok true
+emptyHubText "Church Manager\nThư mục Hub\n\nC:\\Users\\danng\\AppData\\Local\\Temp\\cm-t45-DPRfrp\\EmptyHub\n\nChọn thư mục Hub\nHội Thánh\n\nChưa có Hội Thánh nào trong Hub này.\n\nTạo Hội Thánh mới\nTên Hội Thánh mới  Tạo Hội Thánh mới\n\nSau đó chọn nơi đặt thư mục (ngoài OneDrive)."
+DONE

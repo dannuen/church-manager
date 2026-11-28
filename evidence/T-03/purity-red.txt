@@ -1,0 +1,63 @@
+== planted forbidden files in src/core (removed after) ==
+import os from 'os'
+import { execSync } from 'child_process'
+import { randomUUID } from 'crypto'
+import 'node:fs'
+const fs = require('fs')
+export const x = await import('node:fs')
+import v from '../../main/vault'
+import { mount } from 'svelte'
+import x from '../../src/main/vault'
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core-purity.test.ts (2 tests | 1 failed) 10ms
+   × src/core imports no node, electron or renderer code (all sub-folders) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core-purity.test.ts > src/core imports no node, electron or renderer code (all sub-folders)
+AssertionError: expected { 'bad-node.ts': [ 'os', …(3) ], …(2) } to deeply equal {}
+
+- Expected
++ Received
+
+- {}
++ {
++   "bad-node.ts": [
++     "os",
++     "child_process",
++     "crypto",
++     "node:fs",
++   ],
++   "bad-svelte.ts": [
++     "svelte",
++     "../../src/main/vault",
++   ],
++   "sub\\bad-sub.ts": [
++     "fs",
++     "node:fs",
++     "../../main/vault",
++   ],
++ }
+
+ ❯ tests/core-purity.test.ts:53:17
+     51|     if (bad.length) found[f] = bad
+     52|   }
+     53|   expect(found).toEqual({})
+       |                 ^
+     54| })
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  02:17:11
+   Duration  195ms (transform 48%, tests 19%, worker 18%, import 15%)
+
+exit 1

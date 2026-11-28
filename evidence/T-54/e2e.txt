@@ -1,0 +1,17 @@
+
+> church-manager@0.1.0 e2e
+> playwright test
+
+
+Running 7 tests using 1 worker
+
+  ok 1 tests\e2e\smoke.spec.ts:33:1 › open a church, live people tile, edit with undo, layout kept after restart (2.7s)
+  ok 2 tests\e2e\smoke.spec.ts:66:1 › create church: a double click makes one church; a raw error shows a plain sentence (2.3s)
+  ok 3 tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) (2.5s)
+  ok 4 tests\e2e\smoke.spec.ts:112:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (2.2s)
+  ok 5 tests\e2e\smoke.spec.ts:136:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (1.5s)
+  ok 6 tests\e2e\smoke.spec.ts:157:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53) (2.4s)
+  ok 7 tests\e2e\smoke.spec.ts:211:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53) (1.4s)
+
+  7 passed (16.0s)
+exit 0

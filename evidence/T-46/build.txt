@@ -1,0 +1,28 @@
+
+> church-manager@0.1.0 build
+> electron-vite build
+
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 84 modules transformed.
+rendering chunks...
+out/main/index.js  253.86 kB
+
+[32m✓ built in 55ms[39m
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+out/preload/index.js  0.72 kB
+
+[32m✓ built in 8ms[39m
+4:17:35 AM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+out/renderer/index.html                   0.43 kB
+out/renderer/assets/index-C17FpOig.css    2.85 kB
+out/renderer/assets/index-BoBEHWy7.js   220.40 kB
+
+[32m✓ built in 126ms[39m

@@ -1,0 +1,109 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ tests/main/rename-safety.test.ts > N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job 45ms
+ ✓ tests/main/rename-safety.test.ts > N3b rename when the month log cannot be written: no dead links, or a second try finishes the job 24ms
+stdout | tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+N5b report {
+ "../x.md": "refused:bad_path",
+ "Người/../../x.md": "refused:bad_path",
+ "Người/.. /.. /x.md": "refused:bad_path",
+ "Người/.../x.md": "refused:bad_path",
+ "Người/..\\..\\x.md": "refused:bad_name",
+ ".git./x.md": "refused:bad_path",
+ ".git /x.md": "refused:bad_path",
+ ".GIT/x.md": "refused:bad_path",
+ "_APP/x.md": "refused:bad_path",
+ "_app./x.md": "refused:bad_path",
+ "Người/x.md:y.md": "refused:EINVAL",
+ "Người/..%2f..%2fx.md": "written",
+ "Người/..md": "written",
+ "/x.md": "refused:bad_path",
+ "Người//x.md": "written"
+}
+N5b new entries ["Vault/Người/..%2f..%2fx.md","Vault/Người/..md","Vault/Người/.x.md","Vault/Người/x.md"]
+
+ ✓ tests/main/rename-safety.test.ts > N5a harmless names with dots are allowed 32ms
+ ✓ tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder 30ms
+ ✓ tests/main/rename-safety.test.ts > N6 a note whose only link is a path link to ANOTHER note is left byte-for-byte alone (rule 12) 12ms
+ ✓ tests/main/rename-safety.test.ts > N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only 13ms
+stdout | tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+R2b {
+  first: 'links_not_fixed',
+  moved: true,
+  afterFirst: 1,
+  retry: 'ok:1',
+  afterRetry: 0
+}
+
+stdout | tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+R6a {
+  first: 'links_not_fixed',
+  afterFirst: 1,
+  retry: 'ok:1',
+  afterRetry: 0
+}
+
+stdout | tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+N8a {
+  err: 'note_locked',
+  afterFirst: 0,
+  retry: 'not needed',
+  afterRetry: 0
+}
+
+ ✓ tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job 316ms
+ ✓ tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job 33ms
+ ✓ tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job 262ms
+ ✓ tests/main/rename-keeps-going.test.ts > the unfixed notes are named in the error and in the log 268ms
+stdout | tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+N8b {
+  first: 'note_locked',
+  movedAfterFirst: false,
+  second: 'ok:3',
+  dead: 0
+}
+
+ ✓ tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links 267ms
+stdout | tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+P6 calls after stop: []
+
+stdout | tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+N8c { loaded: 'ok', flag: 'unreadable', res: 'note_locked', dead: 0 }
+
+ ✓ tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note 231ms
+ ✓ tests/main/rename-safety.test.ts > N9 a link fix in a note that also holds NFD text changes only the link (rule 12) 12ms
+ ✓ tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written) 879ms
+ ✓ tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1127ms
+stdout | tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once
+watcher delay: 313 ms
+
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 954ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2441ms
+ ✓ tests/main/watch.test.ts > stop ends watching 622ms
+stdout | tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+P7 first onChange after 1515 ms
+
+ ✓ tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing 4927ms
+stdout | tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+P8 calls: [{"added":[],"changed":["Người/Lê Văn An.md"],"removed":[]}]
+P8 log:
+- 2026-11-28 03:12 · Sửa [[Lê Văn An]]
+- 2026-11-28 03:12 · Sửa ngoài ứng dụng: [[Lê Văn An]]
+
+
+ ✓ tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged 2006ms
+stdout | tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event
+P9 refresh tries: 3 calls: [{"added":["Người/A.md"],"changed":[],"removed":[]}]
+
+ ✓ tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event 2086ms
+ ✓ tests/main/watch-fixes.test.ts > a log write that fails is kept and written by a later refresh 1595ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  03:12:46
+   Duration  11.75s (tests 98%, import 2%)
+

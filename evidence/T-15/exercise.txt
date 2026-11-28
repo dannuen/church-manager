@@ -1,0 +1,33 @@
+PASS roundtrip LF
+PASS roundtrip CRLF
+PASS roundtrip BOM
+PASS roundtrip no frontmatter
+PASS roundtrip empty
+PASS roundtrip empty fm
+PASS roundtrip no trailing nl
+PASS roundtrip NFD name
+PASS roundtrip hr in body
+PASS edit keeps other lines
+PASS new key last, rest same
+PASS delete key
+PASS body change only
+PASS CRLF edit no lone LF
+PASS BOM kept
+PASS new note
+PASS new note empty data
+PASS number text kept
+FAIL number edited => "---\nSĐT: \"0987\"\nBig: 12345678901234567890\nHex: 0x1F\nEmpty:\nT: yes\n---\n"
+PASS date kept
+PASS broken bad yaml
+PASS broken unclosed
+PASS broken alias
+PASS broken list top
+PASS broken tab
+PASS broken scalar
+PASS broken dup key
+PASS roundtrip only comments
+PASS roundtrip trailing spaces on ---
+PASS roundtrip long
+PASS roundtrip anchors
+PASS roundtrip multiline
+bad 1

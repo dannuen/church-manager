@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+CRLF parse                                   {"data":{"ho_ten":"Lê Văn An","sdt":912345678},"body":"Dòng 1\r\nDòng 2\r\n","raw":"---\r\nho_ten: Lê Văn An\r\nsdt: 0912345678\r\n---\r\nDòng 1\r\nDòng 2\r\n","eol":"\r\n"}
+CRLF unchanged === raw                       true
+CRLF edit key                                "---\r\nho_ten: Lê Văn Bình\r\nsdt: 0912345678\r\n---\r\nDòng 1\r\nDòng 2\r\n"
+CRLF add key                                 "---\r\nho_ten: Lê Văn An\r\nsdt: 0912345678\r\nmoi: x\r\n---\r\nDòng 1\r\nDòng 2\r\n"
+empty file parse                             {"data":{},"body":"","raw":"","eol":"\n"}
+empty file unchanged                         ""
+empty file add data                          "---\na: 1\n---\n"
+empty file add body                          "xin chào\n"
+only front matter (newline)                  {"data":{"a":1},"body":"","raw":"---\na: 1\n---\n","eol":"\n"}
+only front matter (no final newline)         {"data":{"a":1},"body":"","raw":"---\na: 1\n---","eol":"\n"}
+only fm no newline, unchanged === raw        true
+only fm no newline, edit                     "---\na: 2\n---\n"
+only fm, add body                            "---\na: 1\n---\nthân\n"
+order+comments edit y                        "---\n# đầu\nz: 1 # cuối dòng\ny: \"ba\"\n\nx: [a, b]\nw:\n  - 1\n  - 2\n---\nthân\n"
+order+comments add key                       "---\n# đầu\nz: 1 # cuối dòng\ny: \"hai\"\n\nx: [a, b]\nw:\n  - 1\n  - 2\na: 0\n---\nthân\n"
+order+comments drop z                        "---\ny: \"hai\"\n\nx: [a, b]\nw:\n  - 1\n  - 2\n---\nthân\n"
+byte-for-byte "---\n# đầu\nz: 1 # cuối d     true
+byte-for-byte "---\r\nho_ten: Lê Văn An\     true
+byte-for-byte ""                             true
+byte-for-byte "---\n---\n"                   true
+byte-for-byte "﻿---\na: 1\n--- \nx"          true
+byte-for-byte "﻿không có khối\n"             true
+byte-for-byte "văn bản\n---\nkhác\n"         true
+byte-for-byte "---\na: 1\n---\n---\nb\n-     true
+BOM + CRLF edit                              "﻿---\r\na: 2\r\n---\r\nx\r\n"
+BOM no fm, body edit                         "﻿tạm biệt\n"
+BOM no fm, add data                          "﻿---\na: 1\n---\nchào\n"
+BOM only                                     {"data":{},"body":"","raw":"﻿","eol":"\n"}
+just ---                                     {"data":{},"body":"---","raw":"---","eol":"\n","error":"Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó."}
+--- then ... closer                          "error"
+opening --- with tab                         {"data":{"a":1},"body":"x\n","raw":"---\t\na: 1\n---\t \nx\n","eol":"\n"}
+---- four dashes                             {"data":{},"body":"----\na: 1\n----\n","raw":"----\na: 1\n----\n","eol":"\n"}
+--- x on closer                              "error"
+body has later ---                           {"data":{"a":1},"body":"b\n---\nc\n","raw":"---\na: 1\n---\nb\n---\nc\n","eol":"\n"}
+hr first, valid yaml between two hr          {"data":{},"body":"thân\n","raw":"---\nMột dòng chữ\n---\nthân\n","eol":"\n","error":"Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó."}
+number forms kept                            "---\na: 0912345678\nb: 0x1F\nc: 1e3\nd: +5\ne: .5\nf: 007\ng: 1.50\nh: 2.0\ni: 0o17\nj: -0\nk: 12345678901234567890\nl: 1.0e+3\nz: 2\n---\n"
+inf/nan forms                                "---\na: .inf\nb: -.inf\nc: .nan\nd: .inf\ne: .nan\nz: 2\n---\n"
+nested numbers kept                          "---\no:\n  sdt: 0912345678\n  l: [007, 0x1F]\nz: 2\n---\n"
+tagged !!int "007"                           "---\na: !!int 007\nz: 2\n---\n"
+null -> 0                                    "---\nso_con: 0\nz: 1\n---\n"
+~ -> 0                                       "---\nso_con: 0\n---\n"
+"" -> 0                                      "---\nso_con: 0\n---\n"
+" " -> 0                                     "---\nso_con: 0\n---\n"
+"5" -> 5                                     "---\na: 5\n---\n"
+0b11 (text) -> 3                             "---\na: 3\n---\n"
+0X1F (text) -> 31                            "---\na: 31\n---\n"
+Infinity (text) -> Infinity                  "---\na: .inf\n---\n"
+| 5 -> 5                                     "---\na: 5\nz: 1\n---\n"
+0912345678 -> "0912345678"                   "---\nsdt: \"0912345678\"\n---\n"
+0912345678 -> 912345678 (same value)         "---\nsdt: 0912345678\n---\n"
+5 -> null                                    "---\na: null\n---\n"
+200k lines no closer ms                      [0,true]
+100k near-closers ms                         [5,true]
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:31:32
+   Duration  215ms (import 55%, tests 29%, transform 9%, worker 6%)
+

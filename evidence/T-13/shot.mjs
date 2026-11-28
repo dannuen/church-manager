@@ -1,0 +1,14 @@
+import { _electron as electron } from '@playwright/test';
+const app = await electron.launch({ args: ['.'], cwd: process.cwd() });
+const page = await app.firstWindow();
+const errs=[]; page.on('console',m=>errs.push(m.type()+': '+m.text())); page.on('pageerror',e=>errs.push('pageerror: '+e.message));
+await page.waitForLoadState('load');
+console.log('TITLE:', await page.title());
+console.log('URL:', page.url());
+console.log('TEXT:', JSON.stringify(await page.innerText('body')));
+console.log('BOUNDS:', JSON.stringify(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getBounds())));
+console.log('PREFS:', JSON.stringify(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences())));
+await page.screenshot({ path: 'evidence/T-13/window.png' });
+await page.waitForTimeout(1500);
+console.log('CONSOLE:', JSON.stringify(errs));
+await app.close();

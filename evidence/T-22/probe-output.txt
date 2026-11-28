@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+untouched 2.0                      "---\na: 2.0\nz: 1\n---\n" + {"z":2} => "---\na: 2.0\nz: 2\n---\n" | reads {"a":2,"z":2}
+untouched 2.0 CRLF                 "---\r\na: 2.0\r\nz: 1\r\n---\r\n" + {"z":2} => "---\r\na: 2.0\r\nz: 2\r\n---\r\n" | reads {"a":2,"z":2}
+untouched 2.0 nested               "---\nm:\n  a: 2.0\n  l: [2.0, x]\nz: 1\n---\n" + {"z":2} => "---\nm:\n  a: 2.0\n  l: [2.0, x]\nz: 2\n---\n" | reads {"m":{"a":2,"l":[2,"x"]},"z":2}
+untouched 1.50                     "---\na: 1.50\nz: 1\n---\n" + {"z":2} => "---\na: 1.50\nz: 2\n---\n" | reads {"a":1.5,"z":2}
+untouched 1.50 CRLF                "---\r\na: 1.50\r\nz: 1\r\n---\r\n" + {"z":2} => "---\r\na: 1.50\r\nz: 2\r\n---\r\n" | reads {"a":1.5,"z":2}
+untouched 1.50 nested              "---\nm:\n  a: 1.50\n  l: [1.50, x]\nz: 1\n---\n" + {"z":2} => "---\nm:\n  a: 1.50\n  l: [1.50, x]\nz: 2\n---\n" | reads {"m":{"a":1.5,"l":[1.5,"x"]},"z":2}
+untouched -0                       "---\na: -0\nz: 1\n---\n" + {"z":2} => "---\na: -0\nz: 2\n---\n" | reads {"a":0,"z":2}
+untouched -0 CRLF                  "---\r\na: -0\r\nz: 1\r\n---\r\n" + {"z":2} => "---\r\na: -0\r\nz: 2\r\n---\r\n" | reads {"a":0,"z":2}
+untouched -0 nested                "---\nm:\n  a: -0\n  l: [-0, x]\nz: 1\n---\n" + {"z":2} => "---\nm:\n  a: -0\n  l: [-0, x]\nz: 2\n---\n" | reads {"m":{"a":0,"l":[0,"x"]},"z":2}
+untouched 1_000                    "---\na: 1_000\nz: 1\n---\n" + {"z":2} => "---\na: 1_000\nz: 2\n---\n" | reads {"a":"1_000","z":2}
+untouched 1_000 CRLF               "---\r\na: 1_000\r\nz: 1\r\n---\r\n" + {"z":2} => "---\r\na: 1_000\r\nz: 2\r\n---\r\n" | reads {"a":"1_000","z":2}
+untouched 1_000 nested             "---\nm:\n  a: 1_000\n  l: [1_000, x]\nz: 1\n---\n" + {"z":2} => "---\nm:\n  a: 1_000\n  l: [1_000, x]\nz: 2\n---\n" | reads {"m":{"a":"1_000","l":["1_000","x"]},"z":2}
+blank() -> 0                       "---\na:\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( ) -> 0                      "---\na: \nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( "") -> 0                    "---\na: \"\"\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( '') -> 0                    "---\na: ''\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( " ") -> 0                   "---\na: \" \"\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( ~) -> 0                     "---\na: ~\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank( null) -> 0                  "---\na: null\nz: 1\n---\n" + {"a":0} => "---\na: 0\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank(  # ghi chú) -> 0            "---\na:  # ghi chú\nz: 1\n---\n" + {"a":0} => "---\na: 0 # ghi chú\nz: 1\n---\n" | reads {"a":0,"z":1}
+blank -> 0 CRLF                    "---\r\na:\r\n---\r\n" + {"a":0} => "---\r\na: 0\r\n---\r\n" | reads {"a":0}
+2.0 -> 3                           "---\na: 2.0\n---\n" + {"a":3} => "---\na: 3.0\n---\n" | reads {"a":3}
+2.0 -> 2.5                         "---\na: 2.0\n---\n" + {"a":2.5} => "---\na: 2.5\n---\n" | reads {"a":2.5}
+1.50 -> 1.5                        "---\na: 1.50\n---\n" + {"a":1.5} => "---\na: 1.50\n---\n" | reads {"a":1.5}
+1.50 -> 2                          "---\na: 1.50\n---\n" + {"a":2} => "---\na: 2.00\n---\n" | reads {"a":2}
+-0 -> 1                            "---\na: -0\n---\n" + {"a":1} => "---\na: 1\n---\n" | reads {"a":1}
+0912345678 -> 912345679            "---\na: 0912345678\n---\n" + {"a":912345679} => "---\na: 912345679\n---\n" | reads {"a":912345679}
+0x1F -> 32                         "---\na: 0x1F\n---\n" + {"a":32} => "---\na: 0x20\n---\n" | reads {"a":32}
+1e3 -> 1001                        "---\na: 1e3\n---\n" + {"a":1001} => "---\na: 1.001e+3\n---\n" | reads {"a":1001}
+text 1_000 -> 1000                 "---\na: 1_000\n---\n" + {"a":1000} => "---\na: 1000\n---\n" | reads {"a":1000}
+text "007" -> 7                    "---\na: \"007\"\n---\n" + {"a":7} => "---\na: 007\n---\n" | reads {"a":7}
+text "5" -> 5                      "---\na: \"5\"\n---\n" + {"a":5} => "---\na: 5\n---\n" | reads {"a":5}
+text '2.0' -> 2                    "---\na: '2.0'\n---\n" + {"a":2} => "---\na: 2.0\n---\n" | reads {"a":2}
+text " 5" -> 5                     "---\na: \" 5\"\n---\n" + {"a":5} => "---\na: 5\n---\n" | reads {"a":5}
+text "0x1F" -> 31                  "---\na: \"0x1F\"\n---\n" + {"a":31} => "---\na: 0x1F\n---\n" | reads {"a":31}
+text 0b11 -> 3                     "---\na: 0b11\n---\n" + {"a":3} => "---\na: 3\n---\n" | reads {"a":3}
+text 0X1F -> 31                    "---\na: 0X1F\n---\n" + {"a":31} => "---\na: 31\n---\n" | reads {"a":31}
+text 1,5 -> 1.5                    "---\na: 1,5\n---\n" + {"a":1.5} => "---\na: 1.5\n---\n" | reads {"a":1.5}
+text "1e3" -> 1000                 "---\na: \"1e3\"\n---\n" + {"a":1000} => "---\na: 1e3\n---\n" | reads {"a":1000}
+text Infinity -> Infinity          "---\na: Infinity\n---\n" + {"a":null} => "---\na: .inf\n---\n" | reads {"a":null}
+number 2.0 -> text                 "---\na: 2.0\n---\n" + {"a":"2.0"} => "---\na: \"2.0\"\n---\n" | reads {"a":"2.0"}
+number 1.50 -> text                "---\na: 1.50\n---\n" + {"a":"1.50"} => "---\na: \"1.50\"\n---\n" | reads {"a":"1.50"}
+number 0912345678 -> text          "---\na: 0912345678\n---\n" + {"a":"0912345678"} => "---\na: \"0912345678\"\n---\n" | reads {"a":"0912345678"}
+number 5 -> text                   "---\na: 5\n---\n" + {"a":"5"} => "---\na: \"5\"\n---\n" | reads {"a":"5"}
+twice                              "---\na: 2.0\nb: 1.50\nc: -0\nd: 1_000\ne: 0\nz: 1\n---\n"
+text "-0" -> 0                     "---\na: \"-0\"\n---\n" + {"a":0} => "---\na: -0\n---\n" | reads {"a":0}
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  02:37:35
+   Duration  260ms (import 44%, transform 28%, tests 23%, worker 5%)
+

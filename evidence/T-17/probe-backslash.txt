@@ -1,0 +1,3 @@
+extract backslash ["Người\\Lê Thị B"]
+rename backslash "[[Người\\Lê Thị B]]"
+noteName backslash "Lê Thị B"

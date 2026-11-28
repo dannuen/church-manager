@@ -1,0 +1,6 @@
+P3 parsed: {"data":{"ho_ten":"Bom"},"body":"thân\n"}
+P3 write: written
+P3 after: "﻿---\nho_ten: Bom\ngioi_tinh: Nam\n---\nthân\n"
+P2 before hex: 676869206368fa205b5b4cc3aa205468e1bb8b20425d5d0a
+P2 rename: []
+P2 after hex:  676869206368fa205b5b4cc3aa205468e1bb8b20425d5d0a

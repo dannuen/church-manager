@@ -1,0 +1,45 @@
+// T-14 reviewer probe: prints what note.ts does on odd input. Not an app test.
+import { parseNote, serializeNote } from '../../src/core/note'
+import { readFileSync } from 'node:fs'
+const show = (name: string, f: () => unknown) => {
+  let r: unknown
+  try { r = f() } catch (e) { r = 'THROW ' + (e as Error).message }
+  console.log(`## ${name}\n${JSON.stringify(r)}\n`)
+}
+test('probe', () => {
+  show('mutate data in place then save', () => { const n = parseNote('---\na: 1\n---\nx\n'); n.data.a = 2; return serializeNote(n, n.data, n.body) })
+  show('BOM file, edit', () => { const n = parseNote('﻿---\na: 1\n---\nx\n'); return [n.data, n.error, serializeNote(n, { ...n.data, b: 2 }, n.body)] })
+  show('closing --- with trailing space, edit', () => { const n = parseNote('---\na: 1\n--- \nx\n'); return [n.data, n.error, serializeNote(n, { ...n.data, b: 2 }, n.body)] })
+  show('unclosed frontmatter, edit', () => { const n = parseNote('---\na: 1\nx\n'); return [n.data, n.error, serializeNote(n, { b: 2 }, n.body)] })
+  show('list frontmatter', () => { const n = parseNote('---\n- a\n---\nx\n'); return [n.data, n.error] })
+  show('scalar frontmatter', () => { const n = parseNote('---\nhello\n---\nx\n'); return [n.data, n.error] })
+  show('duplicate keys', () => { const n = parseNote('---\na: 1\na: 2\n---\nx\n'); return [n.data, !!n.error] })
+  show('numeric key drop', () => { const n = parseNote('---\n1: a\nb: 2\n---\nx\n'); return [n.data, serializeNote(n, { b: 3 }, n.body)] })
+  show('numeric key edit', () => { const n = parseNote('---\n1: a\nb: 2\n---\nx\n'); return serializeNote(n, { '1': 'z', b: 2 }, n.body) })
+  show('bool/null key keep', () => { const n = parseNote('---\ntrue: a\nb: 2\n---\nx\n'); return [n.data, serializeNote(n, { ...n.data, b: 3 }, n.body)] })
+  show('NaN untouched', () => { const raw = '---\na:   .nan\nb: 1\n---\nx\n'; const n = parseNote(raw); return [serializeNote(n, n.data, n.body) === raw, serializeNote(n, { ...n.data }, n.body)] })
+  show('untouched copy of data', () => { const raw = '---\na:   1\nb: [1,  2]\nc: {x: 1}\n---\nx\n'; const n = parseNote(raw); return serializeNote(n, JSON.parse(JSON.stringify(n.data)), n.body) === raw })
+  show('empty frontmatter, body edit', () => { const n = parseNote('---\n---\nx\n'); return serializeNote(n, n.data, 'y\n') })
+  show('remove all keys', () => { const n = parseNote('---\na: 1\n---\nx\n'); return serializeNote(n, {}, n.body) })
+  show('comment only frontmatter, add key', () => { const n = parseNote('---\n# note\n---\nx\n'); return [n.error, serializeNote(n, { a: 1 }, n.body)] })
+  show('comments + blank lines kept on edit', () => { const n = parseNote('---\n# top\na: 1\n\n# mid\nb: "2"\nc:\n  - x\n  - y\n---\nx\n'); return serializeNote(n, { ...n.data, a: 9 }, n.body) })
+  show('block scalar kept', () => { const n = parseNote('---\na: |\n  dòng 1\n  dòng 2\nb: 1\n---\nx\n'); return serializeNote(n, { ...n.data, b: 2 }, n.body) })
+  show('CRLF block scalar', () => { const n = parseNote('---\r\na: |\r\n  dòng 1\r\n  dòng 2\r\nb: 1\r\n---\r\nx\r\n'); return [n.data, serializeNote(n, { ...n.data, b: 2 }, n.body)] })
+  show('leading zero + date + long int kept', () => { const n = parseNote('---\nsdt: 0912345678\nngay: 1990-05-01\nid: 12345678901234567890\nb: 1\n---\nx\n'); return [n.data, serializeNote(n, { ...n.data, b: 2 }, n.body)] })
+  show('anchor/alias', () => { const n = parseNote('---\na: &x [1]\nb: *x\nc: 1\n---\nx\n'); return [n.data, n.error, serializeNote(n, { ...n.data, c: 2 }, n.body)] })
+  show('merge key <<', () => { const n = parseNote('---\nbase: &b {x: 1}\nd:\n  <<: *b\nc: 1\n---\nx\n'); return [n.data, n.error] })
+  show('--- inside body kept', () => { const n = parseNote('---\na: 1\n---\nx\n---\ny\n'); return [n.body, serializeNote(n, { a: 2 }, n.body)] })
+  show('no trailing newline after closing', () => { const n = parseNote('---\na: 1\n---'); return [n.body, serializeNote(n, { a: 2 }, n.body)] })
+  show('undefined value', () => { const n = parseNote('---\na: 1\nb: 2\n---\nx\n'); return serializeNote(n, { a: undefined, b: 2 }, n.body) })
+  show('__proto__ key', () => { const n = parseNote('---\n__proto__: {polluted: 1}\nb: 2\n---\nx\n'); return [n.data, ({} as any).polluted, serializeNote(n, { b: 3 }, n.body)] })
+  show('constructor key drop', () => { const n = parseNote('---\na: 1\n---\nx\n'); return serializeNote(n, Object.create({ a: 1 }), n.body) })
+  show('value needing quotes', () => serializeNote(null, { ho_ten: 'Lê: An #1', b: 'yes', c: '0123', d: 'a\nb', e: '' , f: null}, ''))
+  show('long line not folded', () => { const s = 'chữ '.repeat(60).trim(); return serializeNote(null, { a: s }, '') === `---\na: ${s}\n---\n` })
+  show('new file empty data', () => serializeNote(null, {}, 'x\n'))
+  show('tab indent', () => { const n = parseNote('---\na:\n\t- x\n---\nx\n'); return [n.data, !!n.error] })
+  show('yaml doc end marker ...', () => { const n = parseNote('---\na: 1\n...\nb: 2\n---\nx\n'); return [n.data, !!n.error] })
+  show('huge alias bomb', () => { const y = 'a: &a [x,x,x,x,x,x,x,x,x]\n' + 'bcdefghij'.split('').map((k, i) => `${k}: &${k} [${Array(9).fill('*' + 'abcdefghi'[i]).join(',')}]`).join('\n'); const t = Date.now(); const n = parseNote(`---\n${y}\n---\n`); return [!!n.error, Date.now() - t] })
+  show('redos-ish: many lines no closing', () => { const raw = '---\n' + 'a\n'.repeat(200000); const t = Date.now(); parseNote(raw); return Date.now() - t })
+  show('key order when same() order differs', () => { const raw = '---\nb: {y: 1, x: 2}\n---\n'; const n = parseNote(raw); return serializeNote(n, { b: { x: 2, y: 1 } }, n.body) === raw })
+  show('real-ish NFD name', () => { const raw = '---\nho_ten: ' + 'Lê Văn Ân'.normalize('NFD') + '\n---\n'; const n = parseNote(raw); return [serializeNote(n, n.data, n.body) === raw, serializeNote(n, { ...n.data, b: 1 }, n.body).includes('Lê Văn Ân'.normalize('NFD'))] })
+})

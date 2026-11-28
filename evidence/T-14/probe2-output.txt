@@ -1,0 +1,120 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+## untouched value 0912345678 after editing another key
+[912345678,"k: 912345678","CHANGED"]
+
+## untouched value 007 after editing another key
+[7,"k: 7","CHANGED"]
+
+## untouched value 1.50 after editing another key
+[1.5,"k: 1.50","KEPT"]
+
+## untouched value 2.0 after editing another key
+[2,"k: 2.0","KEPT"]
+
+## untouched value 0x1F after editing another key
+[31,"k: 0x1f","CHANGED"]
+
+## untouched value 0o17 after editing another key
+[15,"k: 0o17","KEPT"]
+
+## untouched value 1e3 after editing another key
+[1000,"k: 1e+3","CHANGED"]
+
+## untouched value +5 after editing another key
+[5,"k: 5","CHANGED"]
+
+## untouched value .5 after editing another key
+[0.5,"k: 0.5","CHANGED"]
+
+## untouched value 12345678901234567890 after editing another key
+[12345678901234567000,"k: 12345678901234567000","CHANGED"]
+
+## untouched value True after editing another key
+[true,"k: True","KEPT"]
+
+## untouched value TRUE after editing another key
+[true,"k: TRUE","KEPT"]
+
+## untouched value Null after editing another key
+[null,"k: Null","KEPT"]
+
+## untouched value ~ after editing another key
+[null,"k: ~","KEPT"]
+
+## untouched value yes after editing another key
+["yes","k: yes","KEPT"]
+
+## untouched value "0912345678" after editing another key
+["0912345678","k: \"0912345678\"","KEPT"]
+
+## untouched value 'a''b' after editing another key
+["a'b","k: 'a''b'","KEPT"]
+
+## untouched value "a	b" after editing another key
+["a\tb","k: \"a\\tb\"","CHANGED"]
+
+## untouched value 1990-05-01 after editing another key
+["1990-05-01","k: 1990-05-01","KEPT"]
+
+## untouched value .inf after editing another key
+[null,"k: .inf","KEPT"]
+
+## same, body-only edit
+"---\nsdt: 912345678\n---\ny\n"
+
+## markdown bold as value: *quan trọng*
+"THROW ReferenceError: Unresolved alias (the anchor must be set before the alias): quan"
+
+## unresolved alias *abc
+"THROW ReferenceError: Unresolved alias (the anchor must be set before the alias): abc"
+
+## value starting with @ or `
+[{},true]
+
+## value [[link]] unquoted
+[{"vo":[["Lê Thị B"]],"b":1},false,"---\nvo: [ [ Lê Thị B ] ]\nb: 2\n---\nx\n"]
+
+## quoted [[link]] kept
+"---\nvo: \"[[Lê Thị B]]\"\nds:\n  - \"[[A]]\"\nb: 2\n---\nx\n"
+
+## tags inline list
+"---\ntags: [ a, b ]\nb: 2\n---\nx\n"
+
+## purity sees: import(/* x */ 'fs')
+[]
+
+## purity sees: const m = "fs"; await import(m)
+[]
+
+## purity sees: const r = require; r("fs")
+[]
+
+## purity sees: process.platform
+[]
+
+## purity sees: Buffer.from("a")
+[]
+
+## purity sees: import x from 'yaml/util'
+["yaml/util"]
+
+## purity sees: import x from '@main/vault'
+["@main/vault"]
+
+## purity sees: import x from './../core/../../main/vault'
+["./../core/../../main/vault"]
+
+## purity sees: import('node:' + 'fs')
+["node:"]
+
+## file filter skips
+["a.tsx","a.mts","a.cts","a.jsx"]
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  02:23:28
+   Duration  518ms (import 68%, tests 19%, transform 7%, worker 5%)
+

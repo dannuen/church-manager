@@ -1,0 +1,30 @@
+✓ 2 modules transformed.
+rendering chunks...
+out/preload/index.js  0.72 kB
+
+[32m✓ built in 8ms[39m
+4:31:52 AM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+out/renderer/index.html                   0.43 kB
+out/renderer/assets/index-B4JVOUIL.css    3.08 kB
+out/renderer/assets/index-7fWRL5fI.js   221.28 kB
+
+[32m✓ built in 121ms[39m
+BUILD_EXIT=0
+
+> church-manager@0.1.0 e2e
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+  ok 1 tests\e2e\smoke.spec.ts:33:1 › open a church, live people tile, edit with undo, layout kept after restart (1.9s)
+  ok 2 tests\e2e\smoke.spec.ts:66:1 › create church: a double click makes one church; a raw error shows a plain sentence (1.2s)
+  ok 3 tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) (2.1s)
+  ok 4 tests\e2e\smoke.spec.ts:112:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (2.0s)
+
+  4 passed (7.7s)
+E2E_EXIT=0

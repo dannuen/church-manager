@@ -1,0 +1,9 @@
+transforming...
+✓ 121 modules transformed.
+rendering chunks...
+out/renderer/index.html                   0.43 kB
+out/renderer/assets/index-B1_ITHMt.css    3.97 kB
+out/renderer/assets/index-fm86d20I.js   231.84 kB
+
+[32m✓ built in 193ms[39m
+build exit 0

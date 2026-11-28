@@ -1,0 +1,29 @@
+hub: Hội Thánh Ân Điển, private, _app | pkg: Vault, Ảnh & Video
+start text: Church Manager | Thư mục Hub | C:\Users\danng\AppData\Local\Temp\cm-t54-Op6TGt\Hub | Chọn thư mục Hub | Hội Thánh | Ân Điển | Tạo Hội Thánh mới | Tên Hội Thánh mới  Tạo Hội Thánh mới | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+start has vault: false
+church has vault: false
+A no change: dialog=0 startscreen=true
+B question: Bỏ thay đổi bố cục? | Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước. | Ở lại | Bỏ và rời đi | focus=Ở lại
+(c) mouse Ở lại: dialog=0 tiles=3 (was 4) Xong=1 focus=Đổi Hội Thánh
+(a) Escape with focus on body: dialog=1
+(a2) after Tab focus=Bỏ và rời đi
+(a2) Escape after Tab: dialog=0
+(b) reopened question: dialog=1
+(b) Hoàn tác behind question: dialog=1 tiles=4
+(b) leave after undo: startscreen=true
+(b2) Xong behind question: dialog=1 tiles=3 Sửa bố cục btn=1
+hub/_app after Xong: churches.json,layouts
+(b2) leave after Xong: startscreen=true
+(b2) reopen tiles=3 (Xong layout should be 3)
+(d) Xong then leave: dialog=0 startscreen=true
+(d) reopen tiles=2 expected 2
+K Enter opens: 1 focus=Ở lại
+K Escape: dialog=0 tiles=1 (was 1) focus=Đổi Hội Thánh
+K Tab+Enter leave: startscreen=true
+errors so far: []
+width=406 hscroll start=false
+hscroll church=false
+420 question box={"x":72,"y":52,"width":318.3999938964844,"height":161.8000030517578} hscroll=false
+not-a-church: Church Manager | Thư mục Hub | C:\Users\danng\AppData\Local\Temp\cm-t54-Op6TGt\Hub2 | Chọn thư mục Hub | Thư mục này không phải là một Hội Thánh. Hãy chọn đúng thư mục "Hội Thánh <tên>" mà ứng dụng đã tạo, không chọn thư mục bên trong nó. | Hội Thánh | Giả | Tạo Hội Thánh mới | Tên Hội Thánh mới  Tạo Hội Thánh mới | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+not-a-church has vault: false
+Vault folder on disk: true

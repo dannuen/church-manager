@@ -1,0 +1,95 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-36/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-36/probe.test.ts > Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named?
+Y3b { flag: 'not_utf8', first: 'ok:3', sameBytes: true, dead: 0 }
+
+stdout | evidence/T-36/probe.test.ts > Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named?
+Y3c { flag: 'not_utf8', first: 'ok:0', sameBytes: true }
+
+stdout | evidence/T-36/probe.test.ts > Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+Y5 {
+  share: 'Delete',
+  first: 'ok:3',
+  moved: true,
+  deadFirst: 0,
+  again: 'not needed',
+  dead: 0,
+  outside: [ '- 2026-11-28 03:34 · Sửa ngoài ứng dụng: [[Lê Thị Bình]]' ],
+  flag: undefined,
+  moveLines: 1
+}
+
+ ❯ evidence/T-36/probe.test.ts (20 tests | 3 failed) 37288ms
+   × Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named? 138ms
+   × Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named? 124ms
+   × Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line 3102ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y3b (information) a UTF-16 note (Notepad "Unicode") that links to the renamed note: same bytes; is it named?
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-36/probe.test.ts:184:36
+    182|   console.log('Y3b', r)
+    183|   expect(r.sameBytes).toBe(true)
+    184|   expect(r.first.startsWith('ok')).toBe(false) // safe = told
+       |                                    ^
+    185| })
+    186|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y3c (information) a Windows-1252 note where the link name itself holds the bad byte: same bytes; is it named?
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-36/probe.test.ts:196:36
+    194|   console.log('Y3c', r)
+    195|   expect(r.sameBytes).toBe(true)
+    196|   expect(r.first.startsWith('ok')).toBe(false) // safe = told
+       |                                    ^
+    197| })
+    198|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  evidence/T-36/probe.test.ts > Y5 renamed note held with share "Delete", watcher on: never success with dead links; after release the same rename again leaves none; no false outside line
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ evidence/T-36/probe.test.ts:276:30
+    274|     expect(r.dead).toBe(0)
+    275|     expect(r.moveLines).toBe(1)
+    276|     expect(r.outside.length).toBe(0)
+       |                              ^
+    277|   })
+    278| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 17 passed (20)
+   Start at  03:33:50
+   Duration  37.55s (tests 100%)
+

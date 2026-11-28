@@ -1,0 +1,20 @@
+[
+ {
+  "tag": "BUTTON",
+  "label": "Ân Điển",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "INPUT",
+  "label": "Ví dụ: Thử Nghiệm",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Chọn thư mục Hub",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ }
+]

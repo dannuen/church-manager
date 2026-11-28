@@ -1,0 +1,106 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-29/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-29/probe.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+P6 calls after stop: [{"added":["Người/Sau.md"],"changed":[],"removed":[]}]
+
+stdout | evidence/T-29/probe.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+P7 first onChange after 4235 ms
+
+stdout | evidence/T-29/probe.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+P8 calls: [{"added":[],"changed":["Người/Lê Văn An.md"],"removed":[]}]
+P8 log:
+- 2026-11-28 03:01 · Sửa [[Lê Văn An]]
+
+
+stdout | evidence/T-29/probe.test.ts > P9 a refresh that fails once is tried again without a new file event
+P9 refresh tries: 1 calls: []
+
+ ❯ evidence/T-29/probe.test.ts (10 tests | 4 failed) 22101ms
+   × P6 no onChange after stop() (stop called while the log line is being written) 871ms
+   × P7 an outside change is seen within 2 s even when other files keep changing 4944ms
+   × P8 an outside edit 1 s after the app wrote the same note is logged 2007ms
+   × P9 a refresh that fails once is tried again without a new file event 2084ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-29/probe.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+AssertionError: expected [ { added: [ 'Người/Sau.md' ], …(2) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ evidence/T-29/probe.test.ts:100:17
+     98|   await sleep(800)
+     99|   console.log('P6 calls after stop: ' + JSON.stringify(calls))
+    100|   expect(calls).toHaveLength(0)
+       |                 ^
+    101| })
+    102|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-29/probe.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+AssertionError: expected 4235 to be less than 2000
+ ❯ evidence/T-29/probe.test.ts:114:23
+    112|   console.log(`P7 first onChange after ${seenAt ? seenAt - t0 : 'never…
+    113|   expect(seenAt).toBeGreaterThan(0)
+    114|   expect(seenAt - t0).toBeLessThan(2000)
+       |                       ^
+    115| })
+    116|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-29/probe.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ evidence/T-29/probe.test.ts:126:36
+    124|   console.log('P8 calls: ' + JSON.stringify(calls) + '\nP8 log:\n' + a…
+    125|   expect(calls).toEqual([{ added: [], changed: ['Người/Lê Văn An.md'],…
+    126|   expect(outside(await readLog())).toHaveLength(1)
+       |                                    ^
+    127| })
+    128|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-29/probe.test.ts > P9 a refresh that fails once is tried again without a new file event
+AssertionError: expected [] to deeply equal [ 'Người/A.md' ]
+
+- Expected
++ Received
+
+- [
+-   "Người/A.md",
+- ]
++ []
+
+ ❯ evidence/T-29/probe.test.ts:140:39
+    138|   spy.mockRestore()
+    139|   console.log('P9 refresh tries: ' + n + ' calls: ' + JSON.stringify(c…
+    140|   expect(calls.flatMap(c => c.added)).toEqual(['Người/A.md'])
+       |                                       ^
+    141| })
+    142|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed (10)
+   Start at  03:01:31
+   Duration  22.38s (tests 99%)
+

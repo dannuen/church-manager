@@ -1,0 +1,10 @@
+requires/imports in built main and preload:
+      1 require("buffer")
+      2 require("electron")
+      1 require("node:crypto")
+      1 require("node:fs")
+      1 require("node:fs/promises")
+      1 require("node:path")
+      3 require("process")
+network or markup sinks in src (none expected):
+src/main/index.ts:114:  if (!app.isPackaged && devUrl && isLocalUrl(devUrl)) win.loadURL(devUrl)

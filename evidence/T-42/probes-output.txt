@@ -1,0 +1,92 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-42/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: two words 26ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: NFD typed 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: NFD plus spaces around 9ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: inner double space 9ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: dot inside 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: leading dot 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: CON 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: NUL 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: COM1 8ms
+T42 name zero-width space after dot => made "Hội Thánh a.​" | left in parent: 1
+T42 name wide slash => made "Hội Thánh a／b" | left in parent: 1
+T42 name right-to-left mark => made "Hội Thánh a‮b" | left in parent: 1
+T42 name 300 letters => refused: ENOENT: no such file or directory, mkdir 'C:\Users\danng\App | left in parent: 0
+T42 name 245 letters => made "Hội Thánh xxxxxxxxxxxxxxxxxxxxxxxxxxxxx | left in parent: 1
+T42 name OneDrive in name => refused: onedrive | left in parent: 0
+T42 name not text undefined => refused: Cannot read properties of undefined (reading 'norm
+T42 name not text null => refused: Cannot read properties of null (reading 'normalize
+T42 name not text 5 => refused: name.normalize is not a function
+T42 name not text {} => refused: name.normalize is not a function
+T42 name not text ["a"] => refused: name.normalize is not a function
+T42 churches.json object => refused: bad_list
+T42 churches.json object with list => refused: bad_list
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: LPT1.txt 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: aux 11ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: trailing NBSP 8ms
+ ✓ evidence/T-42/probes.test.ts > 1 good name is made and opens: ampersand percent 8ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: dot then space 3ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: two dots 4ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: one dot 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: NBSP only 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: NFD then dot 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: newline 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: DEL 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: NUL byte 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: pipe 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: quote 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: drive 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: UNC 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: up 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: star 2ms
+ ✓ evidence/T-42/probes.test.ts > 2 bad name is refused and leaves nothing: lt 2ms
+ ✓ evidence/T-42/probes.test.ts > 2b OBSERVATION odd names 27ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: object 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: object with list 8ms
+T42 churches.json empty file => refused: Unexpected end of JSON input
+T42 churches.json spaces only => refused: Unexpected end of JSON input
+T42 churches.json null => refused: bad_list
+T42 churches.json text => refused: bad_list
+T42 churches.json number => refused: bad_list
+T42 churches.json true => refused: bad_list
+T42 churches.json BOM + empty list => refused: Unexpected token '﻿', "﻿[]" is not valid JSON
+T42 churches.json BOM + real list => refused: Unexpected token '﻿', "﻿[{"id":"o"... is not valid
+T42 churches.json cut off => refused: Expected ',' or '}' after property value in JSON a
+T42 churches.json junk entries => refused: Cannot read properties of null (reading 'id')
+T42 churches.json list of null => refused: Cannot read properties of null (reading 'id')
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: empty file 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: spaces only 5ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: null 5ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: text 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: number 5ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: true 5ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: BOM + empty list 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: BOM + real list 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: cut off 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: junk entries 6ms
+ ✓ evidence/T-42/probes.test.ts > 3 unknown churches.json is never overwritten: list of null 7ms
+ ✓ evidence/T-42/probes.test.ts > 3b hubChurches: missing file is an empty list, a good list comes back as it is 5ms
+T42 dead junction parent => refused: ENOTDIR: not a directory, mkdir 'C:\Users\danng\AppData\Loca
+T42 double create => made | made | folders: 1
+ ✓ evidence/T-42/probes.test.ts > 4a fifty adds at once, three rounds: all there, in call order, no temp files 207ms
+ ✓ evidence/T-42/probes.test.ts > 4b ten adds of the same id at once leave one entry, the last one 15ms
+ ✓ evidence/T-42/probes.test.ts > 4c a bad Hub in the middle of ten adds fails alone; the nine others are saved and the bad file is untouched 16ms
+ ✓ evidence/T-42/probes.test.ts > 4d an entry that cannot be saved fails alone and the list is kept 6ms
+ ✓ evidence/T-42/probes.test.ts > 5a junction to a normal folder: the package is made in the target and opens through the link 19ms
+ ✓ evidence/T-42/probes.test.ts > 5b a chain of two junctions that ends in OneDrive is refused, nothing made 3ms
+ ✓ evidence/T-42/probes.test.ts > 5c a missing sub-folder under a junction into OneDrive is refused, nothing made 3ms
+ ✓ evidence/T-42/probes.test.ts > 5d the package folder itself already exists as a junction: refused, target untouched 4ms
+ ✓ evidence/T-42/probes.test.ts > 5e a dead junction as parent: refused, nothing made 2ms
+ ✓ evidence/T-42/probes.test.ts > 5f a normal parent that does not exist yet is not refused by mistake 8ms
+ ✓ evidence/T-42/probes.test.ts > 6 OBSERVATION two createPackage calls at once with the same name 7ms
+
+ Test Files  1 passed (1)
+      Tests  54 passed (54)
+   Start at  03:56:46
+   Duration  707ms (tests 96%, import 2%, transform 1%, worker 1%)
+

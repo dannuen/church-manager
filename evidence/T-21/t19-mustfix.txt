@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  02:31:27
+   Duration  223ms (import 60%, transform 21%, tests 12%, worker 8%)
+

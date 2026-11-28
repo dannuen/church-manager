@@ -1,0 +1,33 @@
+--- speed run 1
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+--- speed run 2
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+--- speed run 3
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+--- watch run 1
+ ✓ tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1108ms
+watcher delay: 323 ms
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 961ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2443ms
+ ✓ tests/main/watch.test.ts > stop ends watching 623ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+--- watch run 2
+ ✓ tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1100ms
+watcher delay: 306 ms
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 953ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2445ms
+ ✓ tests/main/watch.test.ts > stop ends watching 620ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+--- watch run 3
+ ✓ tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1139ms
+watcher delay: 331 ms
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 966ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2460ms
+ ✓ tests/main/watch.test.ts > stop ends watching 609ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

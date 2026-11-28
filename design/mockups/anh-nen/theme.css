@@ -1,0 +1,104 @@
+/* Ánh Nến (candlelight): charcoal cards with ember glow. The cards stay dark in both modes:
+   light mode lights the stage around them, dark mode turns the stage off. Variables only. */
+:root {
+  /* Type */
+  --cm-font-size-base: clamp(15px, .6vw + .9vh, 19px);
+  --cm-font-body: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --cm-font-display: "Lexend", "Segoe UI", system-ui, sans-serif;
+  --cm-font-title: var(--cm-font-display);
+  --cm-font-num: var(--cm-font-display);
+  --cm-size-xs: .8rem; --cm-size-sm: .86rem; --cm-size-md: .97rem; --cm-size-lg: 1.14rem; --cm-size-xl: 1.6rem; --cm-size-num: 3.4rem;
+  --cm-headline-size: 2.6rem; --cm-headline-weight: 600; --cm-headline-tracking: -.035em;
+  --cm-weight-regular: 350; --cm-weight-medium: 500; --cm-weight-bold: 600; --cm-num-weight: 600;
+  --cm-leading: 1.5; --cm-icon-stroke: 1.9;
+  /* Layout */
+  --cm-cols: 3; --cm-gap: 1rem; --cm-inset: 1.25rem; --cm-rail-w: 5.2rem; --cm-band-h: 6.4rem;
+  --cm-tile-pad: 1.1rem; --cm-tile-gap: .75rem; --cm-control-h: 2.8rem;
+  /* Shape */
+  --cm-radius-tile: 1.7rem; --cm-radius-panel: 1.6rem; --cm-radius-art: 1.15rem; --cm-radius-control: 99rem; --cm-radius-chip: 99rem; --cm-radius-bar: 99rem;
+  /* Motion */
+  --cm-dur: 160ms; --cm-ease: cubic-bezier(.2, .7, .3, 1);
+
+  /* Text: on the cards */
+  --cm-text: #F5F0EA; --cm-text-muted: #B9B2AA; --cm-link: #FFA36B; --cm-focus: #E04E12;
+  /* Text: on the stage (the band) */
+  --cm-band-text: #14161A; --cm-band-muted: #3B4347; --cm-band-shadow: none;
+  /* Background: a lit stage, with the ember orb in the empty cell */
+  --cm-bg-color: #DCE4E2;
+  --cm-bg-art: url(../assets/art/orb-ember.svg) 53% 20% / auto 46% no-repeat,
+    radial-gradient(55% 60% at 12% 0, #F4F6F2 0, rgba(244, 246, 242, 0) 70%),
+    radial-gradient(60% 70% at 95% 100%, #AFC9C4 0, rgba(175, 201, 196, 0) 70%),
+    linear-gradient(160deg, #E6ECEA, #CBD8D5);
+  --cm-bg-blur: 0px;
+  --cm-bg-wash: none;
+  --cm-grain: url(../assets/art/grain.svg); --cm-grain-opacity: .5; --cm-grain-blend: soft-light;
+  /* Glass: smoked */
+  --cm-glass: rgba(22, 24, 28, .88); --cm-glass-strong: rgba(20, 22, 26, .95);
+  --cm-glass-border: 1px solid rgba(255, 255, 255, .08); --cm-glass-blur: 1.2rem; --cm-glass-saturate: 1.4;
+  --cm-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1.8rem 2.6rem -1.3rem rgba(22, 34, 34, .6), 0 2.4rem 2.6rem -1.9rem rgba(255, 96, 40, .5);
+  --cm-glass-sheen: radial-gradient(120% 80% at 0 0, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 60%);
+  --cm-divider: rgba(255, 255, 255, .09); --cm-row-hover: rgba(255, 255, 255, .05); --cm-thead-bg: #1D1F24; --cm-dialog-bg: #2A2D33; --cm-scrollbar: rgba(255, 255, 255, .3);
+  --cm-scrim: rgba(0, 0, 0, .45); --cm-pop-shadow: 0 2rem 3.5rem -1rem rgba(0, 0, 0, .8), 0 2.6rem 3rem -1.8rem rgba(255, 96, 40, .55); --cm-line: rgba(255, 255, 255, .16);
+  /* Rail */
+  --cm-rail-inset: .8rem; --cm-rail-radius: 1.6rem; --cm-rail-bg: rgba(22, 24, 28, .92); --cm-rail-border: 1px solid rgba(255, 255, 255, .08);
+  --cm-rail-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 1.6rem 2.4rem -1.2rem rgba(22, 34, 34, .6);
+  --cm-rail-icon: #B9B2AA; --cm-rail-item-radius: 50%;
+  --cm-rail-active-bg: radial-gradient(circle at 35% 30%, #FFD36B 0, #FF8A2B 45%, #E8491C 100%); --cm-rail-active-icon: #2A0E02;
+  --cm-rail-active-shadow: 0 0 1.3rem rgba(255, 110, 40, .85), inset 0 1px 0 rgba(255, 255, 255, .5);
+  /* Buttons */
+  --cm-btn-main-bg: linear-gradient(180deg, #FFA04D, #FF6A2B); --cm-btn-main-text: #220C02; --cm-btn-main-border: 1px solid rgba(255, 220, 180, .4);
+  --cm-btn-main-shadow: inset 0 1px 0 rgba(255, 240, 210, .6), 0 .7rem 1.6rem -.5rem rgba(255, 96, 40, .8);
+  --cm-btn-plain-bg: linear-gradient(180deg, #2D3036, #22252A); --cm-btn-plain-text: #F5F0EA; --cm-btn-plain-border: 1px solid rgba(255, 255, 255, .12);
+  --cm-btn-plain-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 .5rem 1rem -.5rem rgba(0, 0, 0, .6);
+  --cm-btn-danger-bg: linear-gradient(180deg, #3A1418, #2A0E12); --cm-btn-danger-text: #FFA3A8; --cm-btn-danger-border: 1px solid rgba(255, 90, 100, .6);
+  --cm-btn-danger-shadow: 0 .6rem 1.4rem -.6rem rgba(255, 50, 70, .75);
+  /* Inputs, chips, toggles */
+  --cm-well: rgba(8, 9, 11, .6); --cm-well-border: 1px solid rgba(255, 255, 255, .14); --cm-well-shadow: inset 0 .15rem .4rem rgba(0, 0, 0, .6); --cm-placeholder: #A39D95;
+  --cm-chip-bg: rgba(255, 255, 255, .06); --cm-chip-text: #D8D2CA; --cm-chip-border: 1px solid rgba(255, 255, 255, .14);
+  --cm-chip-on-bg: linear-gradient(180deg, #FFB05C, #FF7A33); --cm-chip-on-text: #220C02; --cm-chip-on-shadow: 0 0 1rem rgba(255, 110, 40, .6);
+  --cm-seg-bg: rgba(8, 9, 11, .65); --cm-seg-shadow: inset 0 .15rem .4rem rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .07);
+  --cm-seg-thumb-bg: linear-gradient(180deg, #3A3D44, #2A2D33); --cm-seg-thumb-text: #FFFFFF; --cm-seg-thumb-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 .3rem .6rem -.2rem rgba(0, 0, 0, .7), 0 .6rem 1rem -.5rem rgba(255, 96, 40, .7);
+  --cm-switch-track: rgba(8, 9, 11, .7); --cm-switch-shadow: inset 0 .15rem .4rem rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08);
+  --cm-switch-on: linear-gradient(90deg, #E8491C, #FF8A2B 60%, #FFC24A); --cm-switch-on-shadow: 0 0 1.1rem rgba(255, 110, 40, .75), inset 0 1px 0 rgba(255, 255, 255, .3);
+  --cm-switch-knob: linear-gradient(180deg, #F6F1EA, #CFC8BF); --cm-switch-knob-shadow: 0 .15rem .4rem rgba(0, 0, 0, .5);
+  --cm-ichip-bg: radial-gradient(circle at 35% 30%, #FFD36B 0, #FF8A2B 50%, #E8491C 100%); --cm-ichip-icon: #2A0E02; --cm-ichip-radius: 50%;
+  --cm-ichip-shadow: 0 0 1rem rgba(255, 110, 40, .55), inset 0 1px 0 rgba(255, 255, 255, .5);
+  --cm-avatar-bg: linear-gradient(150deg, #3A3D44, #26282D); --cm-avatar-text: #FFC58A; --cm-avatar-ring: #17191D;
+  /* Status groups */
+  --cm-st-in: #A5E89A; --cm-st-in-bg: rgba(110, 220, 110, .13); --cm-st-in-fill: #6FD264;
+  --cm-st-coming: #FFCF70; --cm-st-coming-bg: rgba(255, 190, 60, .14); --cm-st-coming-fill: #FFB238;
+  --cm-st-out: #9CCBFF; --cm-st-out-bg: rgba(90, 160, 255, .16); --cm-st-out-fill: #5AA5FF;
+  --cm-st-ended: #C9C2BA; --cm-st-ended-bg: rgba(200, 190, 180, .12); --cm-st-ended-fill: #99928A;
+  /* Feedback */
+  --cm-warn-bg: rgba(255, 178, 56, .12); --cm-warn-border: 1px solid rgba(255, 178, 56, .5); --cm-warn-text: #FFE2AE; --cm-warn-icon: #FFB238;
+  --cm-good: #A5E89A; --cm-flag: #FF9A9A;
+  /* Art: glowing shapes */
+  --cm-art-people: radial-gradient(circle at 20% 62%, #FFE9A8 0, #FFC24A 5%, rgba(255, 194, 74, 0) 5.6%), radial-gradient(circle at 20% 62%, rgba(255, 220, 120, .6) 0, rgba(255, 220, 120, 0) 20%), radial-gradient(circle at 74% 34%, #FFF1C4 0, #FFB03B 8.5%, rgba(255, 176, 59, 0) 9.2%), radial-gradient(circle at 74% 34%, rgba(255, 230, 140, .65) 0, rgba(255, 230, 140, 0) 30%), linear-gradient(180deg, #FF9A3D, #EC5F1E);
+  --cm-art-care: radial-gradient(circle at 50% 36%, rgba(255, 96, 60, .95) 0, rgba(255, 96, 60, 0) 58%), linear-gradient(180deg, #3A1A1C, #1C1214);
+  --cm-art-roster: radial-gradient(circle at 86% 46%, #FFF1C4 0, #FF9A3D 8%, rgba(255, 154, 61, 0) 8.8%), radial-gradient(circle at 86% 46%, rgba(255, 120, 50, .75) 0, rgba(255, 120, 50, 0) 42%), linear-gradient(90deg, #2A1B1A, #4A2018);
+  --cm-art-money: radial-gradient(60% 80% at 78% 115%, rgba(255, 70, 60, .6) 0, rgba(255, 70, 60, 0) 70%), radial-gradient(50% 70% at 18% 118%, rgba(255, 150, 40, .45) 0, rgba(255, 150, 40, 0) 70%), linear-gradient(180deg, #1B1D21, #221416);
+  --cm-art-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 .8rem 1.6rem -.8rem rgba(255, 96, 40, .5); --cm-art-grain: .5;
+  --cm-art-chip-bg: rgba(14, 10, 8, .72); --cm-art-chip-text: #FFF3E6; --cm-art-chip-border: 1px solid rgba(255, 255, 255, .14);
+  /* Charts */
+  --cm-chart-text: #F5F0EA; --cm-chart-grid: rgba(255, 255, 255, .1);
+  --cm-chart-1: linear-gradient(180deg, #FFE08A, #FF8A2B); --cm-chart-1-glow: 0 0 1rem rgba(255, 150, 50, .75);
+  --cm-chart-2: linear-gradient(180deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, .18));
+  --cm-chart-avg-1: #FFD36B; --cm-chart-avg-2: rgba(255, 255, 255, .72);
+  --cm-chart-line: #FFD36B; --cm-chart-area: #FF7A33;
+  --cm-ring: #FFC24A; --cm-ring-track: rgba(255, 255, 255, .14); --cm-ring-glow: drop-shadow(0 0 .5rem rgba(255, 140, 50, .95));
+}
+
+:root[data-mode=dark] {
+  --cm-focus: #FF8A4C;
+  --cm-band-text: #F5F0EA; --cm-band-muted: #B9B2AA;
+  --cm-bg-color: #0A0B0D;
+  --cm-bg-art: url(../assets/art/orb-ember.svg) 53% 20% / auto 46% no-repeat,
+    radial-gradient(50% 60% at 0 100%, rgba(255, 90, 40, .28) 0, rgba(255, 90, 40, 0) 70%),
+    radial-gradient(45% 55% at 100% 0, rgba(255, 60, 80, .18) 0, rgba(255, 60, 80, 0) 70%),
+    linear-gradient(180deg, #101115, #08090B);
+  --cm-grain-opacity: .35; --cm-grain-blend: overlay;
+  --cm-glass: rgba(26, 28, 33, .86); --cm-glass-strong: rgba(22, 24, 28, .94);
+  --cm-glass-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 1.8rem 2.6rem -1.3rem rgba(0, 0, 0, .8), 0 2.4rem 2.8rem -1.9rem rgba(255, 96, 40, .5);
+  --cm-rail-bg: rgba(24, 26, 30, .82);
+  --cm-rail-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 1.6rem 2.4rem -1.2rem rgba(0, 0, 0, .8);
+}

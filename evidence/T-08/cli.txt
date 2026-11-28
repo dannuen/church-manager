@@ -1,0 +1,41 @@
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\claude\182a1cc58a576659\4b8c26ea-e466-4cd3-824b-f9462b7e82fb\scratchpad\cm-fake\Hội Thánh Ân Điển
+exit 0
+Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.
+exit 1
+Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\cm-fake".
+exit 1
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit 1
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit 1
+[
+  {
+    "id": "6c81d04c-1f70-40f1-9afe-fcd0d8b2ad08",
+    "name": "Ân Điển",
+    "dir": "C:\\Users\\danng\\AppData\\Local\\Temp\\claude\\182a1cc58a576659\\4b8c26ea-e466-4cd3-824b-f9462b7e82fb\\scratchpad\\cm-fake\\Hội Thánh Ân Điển",
+    "archived": false
+  }
+]
+Hội Thánh Ân Điển
+_app
+private
+1000
+== Bùi Hữu An (1947).md
+---
+ho_ten: Bùi Hữu An
+gioi_tinh: nam
+ngay_sinh: "1947"
+---
+== Bùi Hữu Cường.md
+---
+ho_ten: Bùi Hữu Cường
+gioi_tinh: nam
+ngay_sinh: "?"
+---
+== Bùi Hữu An (1947).md
+---
+ho_ten: Bùi Hữu An
+gioi_tinh: nam
+ngay_sinh: "1947"
+---
+duplicates with (YYYY): 160

@@ -1,0 +1,96 @@
+[main stderr] Debugger ending on ws://127.0.0.1:51761/5a0b9c52-35c6-4822-b4d4-813490135b82
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64198/9ad7dbbe-2c6a-45f9-bd10-a5f4fc41d518
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64206/ff1b2869-f4b1-4198-998f-bfd42656e93e
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64212/32568ba7-ec7d-4cf4-8f87-a1bc3d195887
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64218/4e167a35-ce45-412a-9919-0340d3e67b44
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64222/2d976070-3fe7-4edc-b016-d980cb70fc99
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64226/9dc2c894-f786-445c-8641-3410f0b0e6d7
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] church:openChurch Error: not_a_package
+    at openPackage (F:\Church Manager App\out\main\index.js:108:9)
+    at async openChurch (F:\Church Manager App\out\main\index.js:7267:15)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+
+[main stderr] Error occurred in handler for 'church:openChurch': Error: cm:not_a_package
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:createChurch Error: onedrive
+    at refuseOneDrive (F:\Church Manager App\out\main\index.js:134:83)
+    at async createPackage (F:\Church Manager App\out\main\index.js:140:2)
+    at async F:\Church Manager App\out\main\index.js:7252:33
+    at async F:\Church Manager App\out\main\index.js:7293:10
+Error occurred in handler for 'church:createChurch': Error: cm:onedrive
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:createChurch Error: bad_name
+    at createPackage (F:\Church Manager App\out\main\index.js:138:83)
+    at F:\Church Manager App\out\main\index.js:7252:39
+    at async F:\Church Manager App\out\main\index.js:7293:10
+
+[main stderr] Error occurred in handler for 'church:createChurch': Error: cm:bad_name
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] Debugger ending on ws://127.0.0.1:64230/e7f6d947-d13f-4c4b-814e-cb828788fa37
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] church:openChurch Error: bad_list
+    at listChurches (F:\Church Manager App\out\main\index.js:7221:39)
+    at async openChurch (F:\Church Manager App\out\main\index.js:7265:18)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+
+[main stderr] Error occurred in handler for 'church:openChurch': Error: cm:bad_list
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:listChurches Error: bad_list
+    at listChurches (F:\Church Manager App\out\main\index.js:7221:39)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+
+[main stderr] Error occurred in handler for 'church:listChurches': Error: cm:bad_list
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:listChurches Error: bad_list
+    at listChurches (F:\Church Manager App\out\main\index.js:7221:39)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+Error occurred in handler for 'church:listChurches': Error: cm:bad_list
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:openChurch Error: bad_list
+    at listChurches (F:\Church Manager App\out\main\index.js:7221:39)
+    at async openChurch (F:\Church Manager App\out\main\index.js:7265:18)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+Error occurred in handler for 'church:openChurch': Error: cm:bad_list
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] church:listChurches Error: bad_list
+    at listChurches (F:\Church Manager App\out\main\index.js:7221:39)
+    at async F:\Church Manager App\out\main\index.js:7293:10
+
+[main stderr] Error occurred in handler for 'church:listChurches': Error: cm:bad_list
+    at encodeError (F:\Church Manager App\out\main\index.js:7191:9)
+    at F:\Church Manager App\out\main\index.js:7296:9
+
+[main stderr] Debugger ending on ws://127.0.0.1:64238/3f53e74e-1e9d-4375-87e6-d2b63150495c
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+[main stderr] Debugger ending on ws://127.0.0.1:64242/6affe045-3532-4c0e-92d6-e950d99aba91
+For help, see: https://nodejs.org/learn/getting-started/debugging

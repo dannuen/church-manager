@@ -1,0 +1,20 @@
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  03:41:49
+   Duration  216ms (tests 43%, transform 31%, import 14%, worker 11%)
+
+=== npm test
+
+ Test Files  18 passed (18)
+      Tests  124 passed (124)
+   Start at  03:41:50
+   Duration  11.92s (tests 91%, import 7%, worker 2%, transform 1%)
+
+=== tsc
+tsc exit 0
+=== scan
+PASS: secrets: no secret patterns found (grep fallback; gitleaks not installed)
+PASS: dependency audit: npm audit: no high or critical issues
+PASS: localhost-only bind: no 0.0.0.0 / all-interfaces bind found (heuristic; check the start command uses 127.0.0.1)
+scan exit 0

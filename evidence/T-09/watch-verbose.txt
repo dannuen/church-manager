@@ -1,0 +1,7 @@
+ ✓ tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1113ms
+watcher delay: 320 ms
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 952ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2442ms
+ ✓ tests/main/watch.test.ts > stop ends watching 627ms
+ Test Files  1 passed (1)
+      Tests  4 passed (4)

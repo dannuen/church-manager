@@ -1,0 +1,302 @@
+/* Members card: CSS twin of members-card.psd (same numbers as build.py, 1x px). */
+
+.members-card {
+  --ink: #0d0d0d;
+  --grey: #9a9a9a;
+  --accent: #e2487e;
+
+  position: relative;
+  width: 455px;
+  height: 474px;
+  border-radius: 46px;
+  background: linear-gradient(to top, #ececec, #f8f8f8);
+  box-shadow:
+    0 26px 52px rgb(0 0 0 / 0.13),
+    0 4px 10px rgb(0 0 0 / 0.05),
+    inset 0 0 0 1.25px rgb(255 255 255 / 0.85);
+  color: var(--ink);
+  font-family: "Inter Display", "Inter", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.members-card * {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.members-card button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.members-card button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---- header ---- */
+
+.mc-date {
+  position: absolute;
+  left: 27px;
+  top: 26px;
+  color: #5c5c5c;
+}
+
+.mc-greeting {
+  position: absolute;
+  left: 27px;
+  top: 46.5px;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.mc-avatar {
+  position: absolute;
+  left: 383px;
+  top: 26px;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(to top, #8a90a3, #c9cdd8);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+}
+
+/* placeholder person: head, then shoulders. Swap for an <img> when there is a photo. */
+.mc-avatar::before,
+.mc-avatar::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: #f3f4f7;
+}
+
+.mc-avatar::before {
+  left: 14.2px;
+  top: 7.7px;
+  width: 15.6px;
+  height: 15.6px;
+}
+
+.mc-avatar::after {
+  left: 5px;
+  top: 28px;
+  width: 34px;
+  height: 34px;
+}
+
+.mc-avatar img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---- chart panel ---- */
+
+.mc-panel {
+  position: absolute;
+  left: 25px;
+  top: 98px;
+  width: 413px;
+  height: 248px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.09);
+}
+
+.mc-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mc-tabs {
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  display: flex;
+  width: 197px;
+  height: 31px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #eee;
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.07),
+    inset 0 0 0 0.75px #e2e2e2;
+}
+
+.mc-tabs button {
+  height: 25px;
+  border-radius: 7px;
+  color: #8c8c8c;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 26px; /* text sits 0.5px below the pill centre, as in the PSD */
+}
+
+.mc-tabs button:nth-child(1) { width: 56px; }
+.mc-tabs button:nth-child(2) { width: 52px; margin-right: 2px; }
+.mc-tabs button:nth-child(3) { width: 81px; padding-right: 1px; }
+
+.mc-tabs button[aria-pressed="true"] {
+  background: #fff;
+  box-shadow: 0 1.5px 4px rgb(0 0 0 / 0.14);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mc-total {
+  position: absolute;
+  right: 22px;
+  top: 17px;
+  font-size: 29px;
+  line-height: 34px;
+}
+
+.mc-total-label {
+  position: absolute;
+  right: 22px;
+  top: 55.5px;
+  color: #8a8a8a;
+  font-size: 10.5px;
+  line-height: 14px;
+}
+
+.mc-title {
+  position: absolute;
+  left: 16px;
+  top: 63px;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.mc-desc {
+  position: absolute;
+  left: 16px;
+  top: 85px;
+  color: var(--grey);
+}
+
+.mc-marker {
+  position: absolute;
+  left: 296px;
+  top: 119px;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--ink);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.22);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 27px;
+  text-align: center;
+}
+
+.mc-months {
+  position: absolute;
+  left: 16.5px; /* first label centre at 32px */
+  top: 213px;
+  display: flex;
+  gap: 26.33px; /* label centres 57.33px apart */
+  padding: 0;
+  list-style: none;
+}
+
+.mc-months li {
+  width: 31px;
+  height: 20px;
+  border-radius: 7px;
+  color: #a8a8a8;
+  line-height: 20px;
+  text-align: center;
+}
+
+.mc-months li[aria-current="true"] {
+  background: #fff;
+  box-shadow: 0 1.5px 4px rgb(0 0 0 / 0.1);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ---- nav ---- */
+
+.mc-nav button {
+  position: absolute;
+  top: 382px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 60px;
+  color: var(--grey);
+}
+
+.mc-nav button:nth-child(1) { left: 21px; }
+.mc-nav button:nth-child(2) { left: 106px; }
+.mc-nav button:nth-child(3) { left: 189px; }
+.mc-nav button:nth-child(3) svg { translate: 0.5px; }
+.mc-nav button:nth-child(4) { left: 275px; }
+
+.mc-nav button[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.mc-nav svg {
+  width: 30px;
+  height: 30px;
+  overflow: visible; /* the Team icon's back figure reaches past the 30px box */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mc-nav svg .solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.members-card .mc-add {
+  position: absolute;
+  left: 362px;
+  top: 374px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(to top, #f3f3f3, #fff);
+  box-shadow:
+    0 12px 24px rgb(0 0 0 / 0.15),
+    inset 0 0 0 1px rgb(255 255 255 / 0.9);
+}
+
+.mc-add::before,
+.mc-add::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: 34.8px;
+  width: 20px;
+  height: 2.4px;
+  border-radius: 1.2px;
+  background: var(--ink);
+}
+
+.mc-add::after {
+  transform: rotate(90deg);
+}

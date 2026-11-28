@@ -1,0 +1,15 @@
+--- speed run 1
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 135 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 713ms
+      Tests  5 passed (5)
+--- speed run 2
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 138 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 688ms
+      Tests  5 passed (5)
+--- speed run 3
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 138 ms
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 700ms
+      Tests  5 passed (5)

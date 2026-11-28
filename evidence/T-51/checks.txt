@@ -1,0 +1,31 @@
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  22 passed (22)
+      Tests  150 passed (150)
+   Start at  09:14:59
+   Duration  12.12s (tests 89%, import 9%, worker 2%)
+
+---TSC
+exit 0
+---BUILD
+out/renderer/index.html                   0.43 kB
+out/renderer/assets/index-pyapPvgU.css    3.25 kB
+out/renderer/assets/index-Bvn_p_Vc.js   221.61 kB
+
+[32m✓ built in 166ms[39m
+---E2E
+
+> church-manager@0.1.0 e2e
+> playwright test
+
+
+Running 5 tests using 1 worker
+
+  ok 1 tests\e2e\smoke.spec.ts:33:1 › open a church, live people tile, edit with undo, layout kept after restart (2.1s)
+  ok 2 tests\e2e\smoke.spec.ts:66:1 › create church: a double click makes one church; a raw error shows a plain sentence (1.8s)
+  ok 3 tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) (2.5s)
+  ok 4 tests\e2e\smoke.spec.ts:112:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (2.5s)
+  ok 5 tests\e2e\smoke.spec.ts:136:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (1.3s)
+
+  5 passed (10.9s)

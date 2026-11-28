@@ -1,0 +1,54 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-39/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-39/findings.test.ts (11 tests | 2 failed) 112ms
+   × F2b a package that createPackage just made must open 3ms
+   × F4 loadSettings should not report "no settings" when the file is there but cannot be read 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F2b a package that createPackage just made must open
+Error: bad_name
+ ❯ createPackage src/main/package.ts:40:84
+     38|   name = name.normalize('NFC').trim()
+     39|   // Windows refuses these in a folder name, a slash would put the pac…
+     40|   if (!name || /[\\/:*?"<>|\x00-\x1f\x7f]/.test(name) || name.endsWith…
+       |                                                                                    ^
+     41|   const dir = join(resolve(parentDir), `Hội Thánh ${name}`)
+     42|   await refuseOneDrive(dir)
+ ❯ evidence/T-39/findings.test.ts:43:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evidence/T-39/findings.test.ts > F4 loadSettings should not report "no settings" when the file is there but cannot be read
+AssertionError: promise resolved "{ hubDir: null, lastChurch: null }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "hubDir": null,
++   "lastChurch": null,
+  }
+
+ ❯ evidence/T-39/findings.test.ts:66:32
+     64| test('F4 loadSettings should not report "no settings" when the file is…
+     65|   const f = join(tmp, 'settings.json'); await mkdir(f) // stands in fo…
+     66|   await expect(loadSettings(f)).rejects.toThrow() // fails: returns th…
+       |                                ^
+     67| })
+     68|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  03:56:38
+   Duration  296ms (tests 64%, transform 23%, import 8%, worker 4%)
+

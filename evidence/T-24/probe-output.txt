@@ -1,0 +1,35 @@
+PASS broken note loaded with error: Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó.
+PASS broken note write refused note_has_error
+PASS broken note bytes identical
+PASS writeNote returned written
+PASS An edited and CRLF kept: "---\r\ntên: An\r\nghi_chú: \"mới\"\r\n---\r\nThân bài CRLF\r\n"
+PASS unchanged files byte-for-byte
+PASS same content again -> unchanged
+PASS log: "- 2026-11-28 03:37 · Sửa An\n"
+PASS outside edit -> note_changed
+PASS outside-edited file untouched
+PASS retry after reread succeeds
+PASS bad name refused: Người/a[b.md -> bad_name
+PASS bad name refused: Người/a#b.md -> bad_name
+PASS bad name refused: Người/a|b.md -> bad_name
+PASS bad name refused: Người/a^b.md -> bad_name
+PASS bad name refused: Người/.md -> bad_name
+PASS bad name refused: Người/a.txt -> bad_name
+PASS bad name refused: Người\a.md -> bad_name
+PASS bad name refused: ../x.md -> bad_path
+PASS bad name refused: .git/x.md -> bad_path
+PASS bad name refused: _app/x.md -> bad_path
+PASS bad name refused: Người/./x.md -> bad_path
+PASS bad name refused: .GIT./x.md -> bad_path
+PASS rename to bad name refused
+FAIL probe crash Error: links_not_fixed
+PASS links rewritten: "---\nbạn: \"[[Anh]]\"\n---\nGặp [[Anh]] và [[Anh|anh An]] hôm nay.\n"
+PASS Hỏng.md after rename: "---\ntên: [oops\n---\nGiữ nguyên [[An]]\n"
+PASS log after rename: "- 2026-11-28 03:37 · Sửa An\n- 2026-11-28 03:37 · Sửa ngoài ứng dụng: [[Chi]]\n- 2026-11-28 03:37 · l\n- 2026-11-28 03:37 · Đổi tên An → Anh\n- 2026-11-28 03:37 · Đổi tên An → Anh trong [[BinhNgoai]]\n- 2026-11-28 03:37 · Đổi tên An → Anh trong [[Bình]]\n- 2026-11-28 03:37 · Đổi tên An → Anh trong [[Khoá]]\n- 2026-11-28 03:37 · Đổi tên An → Anh: chưa sửa được liên kết trong [[Hỏng]]\n"
+PASS locked linking note -> note_locked ["Người/Linker.md"]
+PASS An.md still at old name after refusal: yes
+PASS after unlock, same rename -> no error
+PASS Linker fixed after unlock: "Xem [[Anh]]\n"
+PASS broken linking note -> links_not_fixed ["Người/Broken.md"]
+PASS Broken.md bytes: "---\n[bad\n---\nXem [[An]]\n"
+PASS log: "- 2026-11-28 03:37 · Đổi tên An → Anh\n- 2026-11-28 03:37 · Đổi tên An → Anh: chưa sửa được liên kết trong [[Broken]]\n"

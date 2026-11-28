@@ -1,0 +1,20 @@
+[
+ {
+  "tag": "BUTTON",
+  "label": "Sửa bố cục",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Sửa bố cục",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ },
+ {
+  "tag": "BUTTON",
+  "label": "Sửa bố cục",
+  "outline": "solid 2.85714px rgb(26, 95, 180)",
+  "shadow": "none"
+ }
+]

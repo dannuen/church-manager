@@ -1,0 +1,1 @@
+"---\na: 0x1F\nb: 1e3\nc: +5\nd: .5\ne: 007\nf: .inf\ng: 1.50\nz: 2\n---\nx\n"

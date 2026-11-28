@@ -1,0 +1,35 @@
+A_noFlag_sockets {"pids":["6888","25736","2656","12832"],"count":0,"lines":[]}
+A_gitStatus_after_open_close_noflag "\"\""
+B_git_after_open_playwright "\"\""
+B_tab_dashboard {"enabledCount":1,"missed":[],"noFocusRing":[]}
+B_tab_edit {"enabledCount":12,"missed":[],"noFocusRing":[]}
+B_after_remove ["people@1 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+B_after_resize_people_2x1 ["people@1 / span 2|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+B_move_right_disabled_when_blocked true
+B_move_down_disabled_money_there true
+B_3x1_disabled_covers_roster true
+B_after_2_undos ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+B_undo_disabled_when_empty true
+B_add_disabled_all_present true
+B_add_menu_open_after_Escape 1
+B_reload_midedit_tiles ["people@1 / span 1|1 / span 1","care-week@2 / span 1|1 / span 1","roster-week@3 / span 1|1 / span 2","money@1 / span 2|2 / span 1"]
+B_reload_midedit_start_screen? 0
+B_burst_events 1
+B_burst_people "1200"
+B_people_with_broken_yaml "1201"
+B_broken_yaml_unchanged true
+B_people_after_txt "1201"
+C_size_1280x800 {"iw":1281,"ih":801,"hscroll":false,"clippedTiles":[],"gridClipped":false,"bandClipped":false,"tileW":390}
+C_size_1024x700 {"iw":1025,"ih":701,"hscroll":false,"clippedTiles":[],"gridClipped":false,"bandClipped":false,"tileW":304}
+C_size_800x600 {"iw":801,"ih":601,"hscroll":false,"clippedTiles":[],"gridClipped":false,"bandClipped":false,"tileW":230}
+C_size_600x800 {"iw":601,"ih":801,"hscroll":false,"clippedTiles":[],"gridClipped":false,"bandClipped":false,"tileW":163}
+C_size_420x760 {"iw":421,"ih":761,"hscroll":false,"clippedTiles":["people"],"gridClipped":false,"bandClipped":false,"tileW":103}
+C_size_320x600 {"iw":321,"ih":601,"hscroll":false,"clippedTiles":["people"],"gridClipped":false,"bandClipped":false,"tileW":70}
+C_edit_1280x800 {"clippedTiles":[],"unreachable":0}
+C_edit_800x600 {"clippedTiles":[],"unreachable":0}
+C_edit_420x760 {"clippedTiles":["people 318>318"],"unreachable":0}
+D_alert_shown 0
+D_file_untouched_after_open true
+D_after_xong_file "{\n  \"tiles\": [\n    {\n      \"module\": \"people\",\n      \"col\": "
+E_alert_exists "Đã có thư mục Hội Thánh với tên này. Hãy đặt tên khác hoặc chọn thư mục khác. Không có gì bị ghi đè."
+DONE

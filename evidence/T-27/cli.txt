@@ -1,0 +1,26 @@
+temp: C:\Users\danng\AppData\Local\Temp/cm-t27-cli-b3gR
+## 1 first run
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\cm-t27-cli-b3gR\Hội Thánh Ân Điển
+exit 0
+## 2 same folder again (must refuse)
+Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.
+exit 1
+## 3 OneDrive path (must refuse)
+Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\cm-fake".
+exit 1
+Hội Thánh Ân Điển
+_app
+private
+## 4 people count
+5
+[
+  {
+    "id": "2541dddd-b556-4831-ae39-9c3fa705bc8e",
+    "name": "Ân Điển",
+    "dir": "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t27-cli-b3gR\\Hội Thánh Ân Điển",
+    "archived": false
+  }
+]
+## 5 --people 300000 with a 25 s limit (name space is 2,400 names x 89 = 213,600 files at most)
+exit 124 (124 = still running at 25 s, stopped)
+Hội Thánh Ân Điển

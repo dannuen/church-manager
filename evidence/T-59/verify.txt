@@ -1,0 +1,59 @@
+== HEAD
+561ec95
+== npm test
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  22 passed (22)
+      Tests  151 passed (151)
+   Start at  09:46:40
+   Duration  12.09s (tests 90%, import 8%, worker 2%, transform 1%)
+
+test exit 0
+== tsc
+tsc exit 0
+== build
+out/renderer/assets/index-fm86d20I.js   231.84 kB
+
+[32m✓ built in 181ms[39m
+build exit 0
+== e2e
+> church-manager@0.1.0 e2e
+> playwright test
+
+
+Running 8 tests using 1 worker
+
+  ok 1 tests\e2e\smoke.spec.ts:33:1 › open a church, live people tile, edit with undo, layout kept after restart (2.1s)
+  ok 2 tests\e2e\smoke.spec.ts:66:1 › create church: a double click makes one church; a raw error shows a plain sentence (1.5s)
+  ok 3 tests\e2e\smoke.spec.ts:95:1 › the window stays on the app page and opens no other window (T-46) (2.3s)
+  ok 4 tests\e2e\smoke.spec.ts:112:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (2.3s)
+  ok 5 tests\e2e\smoke.spec.ts:136:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (1.2s)
+  ok 6 tests\e2e\smoke.spec.ts:157:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53) (1.8s)
+  ok 7 tests\e2e\smoke.spec.ts:211:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57) (1.5s)
+  ok 8 tests\e2e\smoke.spec.ts:253:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53) (922ms)
+
+  8 passed (14.5s)
+e2e exit 0
+== probe
+
+Running 2 tests using 1 worker
+
+  ok 1 evidence\T-59\probe.spec.ts:34:1 › two changes, one undo: the question stays (still true); second undo closes it; nothing on disk (1.3s)
+  ok 2 evidence\T-59\probe.spec.ts:58:1 › Escape is swallowed only while the question is open; the Thêm ô menu is not touched (1.2s)
+
+  2 passed (3.1s)
+probe exit 0
+== scan
+PASS: secrets: no secret patterns found (grep fallback; gitleaks not installed)
+PASS: dependency audit: npm audit: no high or critical issues
+PASS: localhost-only bind: no 0.0.0.0 / all-interfaces bind found (heuristic; check the start command uses 127.0.0.1)
+scan exit 0
+== risky
+RISKY
+evidence/T-57/verify.txt:28: secret/key: PASS: secrets: no secret patterns found (grep fallback; gitleaks not installed)
+evidence/T-57/verify.txt:30: 0.0.0.0: PASS: localhost-only bind: no 0.0.0.0 / all-interfaces bind found (heuristic; check the start comman
+risky exit 0
+== Escape/keydown handlers in src
+src/renderer/Frame.svelte:16:<!-- Escape = stay wherever the focus is, while the question is open. -->
+src/renderer/Frame.svelte:17:<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />

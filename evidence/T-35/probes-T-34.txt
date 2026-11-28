@@ -1,0 +1,176 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-34/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stderr | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+watch: log failed [Error: EBUSY: resource busy or locked, open 'C:\Users\danng\AppData\Local\Temp\cm-t34-QLhasc\Vault\_log\2026-11.md'] {
+  errno: -4082,
+  code: 'EBUSY',
+  syscall: 'open',
+  path: 'C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t34-QLhasc\\Vault\\_log\\2026-11.md'
+}
+
+stdout | evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+W5 {
+  hold: 4000,
+  msAfterRelease: -1,
+  onlyAfterNextEvent: 343,
+  lines: 1,
+  diffs: 2
+}
+
+stdout | evidence/T-34/probe.test.ts > X4 after links_not_fixed, a rename to a THIRD name: the old dead link must not stay with no error
+X4 {
+  first: 'links_not_fixed ["Gia đình/Nhà 2.md"]',
+  second: 'ok:2',
+  again: 'not_found',
+  texts: [
+    'Có [[Lê Thị Bích]].\n',
+    'Có [[Lê Thị B]].\n',
+    'Có [[Lê Thị Bích]].\n'
+  ],
+  stillOld: 1
+}
+
+stdout | evidence/T-34/probe.test.ts > X5 the month log cannot be written right after the move (injected at store.reread): links are still fixed, or the same rename again finishes
+X5 {
+  hit: true,
+  first: 'EPERM',
+  moved: true,
+  afterFirst: 3,
+  again: 'not_found',
+  afterAgain: 3
+}
+
+stdout | evidence/T-34/probe.test.ts > X7 a link that sits in a YAML key or a YAML comment: not left dead with plain success
+X7 {
+  first: 'ok:3',
+  after: '---\n# xem [[Lê Thị B]]\n"[[Lê Thị B]]": vợ\n---\nthân\n',
+  dead: 2
+}
+
+ ❯ evidence/T-34/probe.test.ts (17 tests | 4 failed) 44395ms
+   × W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event 8930ms
+   × X4 after links_not_fixed, a rename to a THIRD name: the old dead link must not stay with no error 371ms
+   × X5 the month log cannot be written right after the move (injected at store.reread): links are still fixed, or the same rename again finishes 124ms
+   × X7 a link that sits in a YAML key or a YAML comment: not left dead with plain success 126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-34/probe.test.ts > W5 the month log is held by another program for 4000 ms while a note is edited outside: the line is written after release, with no new file event
+AssertionError: expected -1 to be greater than or equal to 0
+ ❯ evidence/T-34/probe.test.ts:141:19
+    139|     console.log('W5', r)
+    140|     expect(r.lines).toBe(1)
+    141|     expect(quiet).toBeGreaterThanOrEqual(0)
+       |                   ^
+    142|   })
+    143| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-34/probe.test.ts > X4 after links_not_fixed, a rename to a THIRD name: the old dead link must not stay with no error
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-34/probe.test.ts:249:55
+    247|   console.log('X4', r)
+    248|   // Safe: either the third rename is refused/warns, or it also fixes …
+    249|   expect(r.second.startsWith('ok') && r.stillOld > 0).toBe(false)
+       |                                                       ^
+    250| })
+    251|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-34/probe.test.ts > X5 the month log cannot be written right after the move (injected at store.reread): links are still fixed, or the same rename again finishes
+AssertionError: expected 3 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ evidence/T-34/probe.test.ts:267:24
+    265|   const r = { hit, first, moved, afterFirst, again, afterAgain: await …
+    266|   console.log('X5', r)
+    267|   expect(r.afterAgain).toBe(0)
+       |                        ^
+    268| })
+    269|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-34/probe.test.ts > X7 a link that sits in a YAML key or a YAML comment: not left dead with plain success
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-34/probe.test.ts:290:50
+    288|   const r = { first, after, dead: after.split('[[Lê Thị B]]').length -…
+    289|   console.log('X7', r)
+    290|   expect(r.first.startsWith('ok') && r.dead > 0).toBe(false)
+       |                                                  ^
+    291| })
+    292|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 13 passed (17)
+   Start at  03:28:18
+   Duration  44.65s (tests 100%)
+

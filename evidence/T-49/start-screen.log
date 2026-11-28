@@ -1,0 +1,29 @@
+
+Running 1 test using 1 worker
+
+every button on the screen: ["Thêm ô","Hoàn tác","Mặc định","Xong","◀","▶","▲","▼","1×1","2×1","3×1","1×2","2×2","3×2","✕","◀","▶","▲","▼","1×1","2×1","3×1","1×2","2×2","3×2","✕","◀","▶","▲","▼","1×1","2×1","3×1","1×2","2×2","3×2","✕","◀","▶","▲","▼","1×1","2×1","3×1","1×2","2×2","3×2","✕"]
+  x  1 evidence\T-49\start-screen.spec.ts:11:1 › after a church was opened once, the start screen (Tạo Hội Thánh mới) can be reached again (1.2s)
+
+
+  1) evidence\T-49\start-screen.spec.ts:11:1 › after a church was opened once, the start screen (Tạo Hội Thánh mới) can be reached again 
+
+    Error: a button or link that leads to the start screen
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      32 |     // QUICKSTART step: "On the start screen ... click Tạo Hội Thánh mới". Some way to get there must exist.
+      33 |     const ways = win.getByText(/Tạo Hội Thánh mới|Chọn thư mục Hub|Đổi Hội Thánh|Hội Thánh khác|Trang đầu|Màn hình đầu/)
+    > 34 |     expect(await ways.count(), 'a button or link that leads to the start screen').toBeGreaterThan(0)
+         |                                                                                   ^
+      35 |   } finally {
+      36 |     await app.close().catch(() => {})
+      37 |     await rm(root, { recursive: true, force: true }).catch(() => {})
+        at F:\Church Manager App\evidence\T-49\start-screen.spec.ts:34:83
+
+    Error Context: test-results\T-49\start-screen-after-a-churc-2d95d-nh-mới-can-be-reached-again\error-context.md
+
+  1 failed
+    evidence\T-49\start-screen.spec.ts:11:1 › after a church was opened once, the start screen (Tạo Hội Thánh mới) can be reached again 

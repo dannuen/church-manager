@@ -1,0 +1,6 @@
+   × P4 writer: a refused write while the watcher refresh is running gives ONE log line, not two 136ms
+   × P5 writer: when the log cannot be written, the refusal is still note_changed and the line is not lost 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  evidence/T-27/probes.test.ts > P4 writer: a refused write while the watcher refresh is running gives ONE log line, not two
+ FAIL  evidence/T-27/probes.test.ts > P5 writer: when the log cannot be written, the refusal is still note_changed and the line is not lost
+      Tests  2 failed | 4 passed (6)

@@ -1,0 +1,94 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-19/mustfix.test.ts (5 tests | 4 failed) 16ms
+   × G1 an empty key set to 0 is saved as 0 11ms
+   × G1 an empty text "" set to 0 is saved as 0 1ms
+   × G1 a blank text " " set to 0 is saved as 0 1ms
+   × G1 a text that only looks like a number to JavaScript, set to that number, reads back as the number 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-19/mustfix.test.ts > G1 an empty key set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ evidence/T-19/mustfix.test.ts:14:38
+     12| test('G1 an empty key set to 0 is saved as 0', () => {
+     13|   const out = save(now, '---\nso_con:\nz: 1\n---\n', { so_con: 0 })
+     14|   expect(parseNote(out).data.so_con).toBe(0)
+       |                                      ^
+     15| })
+     16| test('G1 an empty text "" set to 0 is saved as 0', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-19/mustfix.test.ts > G1 an empty text "" set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ evidence/T-19/mustfix.test.ts:17:85
+     15| })
+     16| test('G1 an empty text "" set to 0 is saved as 0', () => {
+     17|   expect(parseNote(save(now, '---\nso_con: ""\n---\n', { so_con: 0 }))…
+       |                                                                                     ^
+     18| })
+     19| test('G1 a blank text " " set to 0 is saved as 0', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-19/mustfix.test.ts > G1 a blank text " " set to 0 is saved as 0
+AssertionError: expected null to be +0 // Object.is equality
+
+- Expected:
+0
+
++ Received:
+null
+
+ ❯ evidence/T-19/mustfix.test.ts:20:86
+     18| })
+     19| test('G1 a blank text " " set to 0 is saved as 0', () => {
+     20|   expect(parseNote(save(now, '---\nso_con: " "\n---\n', { so_con: 0 })…
+       |                                                                                      ^
+     21| })
+     22| test('G1 a text that only looks like a number to JavaScript, set to th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-19/mustfix.test.ts > G1 a text that only looks like a number to JavaScript, set to that number, reads back as the number
+AssertionError: expected '0b11' to be 3 // Object.is equality
+
+- Expected:
+3
+
++ Received:
+"0b11"
+
+ ❯ evidence/T-19/mustfix.test.ts:23:72
+     21| })
+     22| test('G1 a text that only looks like a number to JavaScript, set to th…
+     23|   expect(parseNote(save(now, '---\na: 0b11\n---\n', { a: 3 })).data.a)…
+       |                                                                        ^
+     24|   expect(parseNote(save(now, '---\na: 0X1F\n---\n', { a: 31 })).data.a…
+     25| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  02:28:35
+   Duration  252ms (import 39%, transform 36%, worker 13%, tests 12%)
+
+exit 1
