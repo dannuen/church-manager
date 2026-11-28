@@ -58,7 +58,7 @@
       <button onclick={reset}>Mặc định</button>
       <button class="primary" onclick={done}>Xong</button>
     {:else}
-      <button onclick={() => (editing = true)} disabled={!layout}><Icon name="edit" size={17} />Sửa bố cục</button>
+      <button class="primary" onclick={() => (editing = true)} disabled={!layout}><Icon name="edit" size={17} />Sửa bố cục</button>
     {/if}
   </div>
 
