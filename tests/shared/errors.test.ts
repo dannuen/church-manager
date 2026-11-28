@@ -57,3 +57,14 @@ test('a saveMany that stopped part-way says what was saved; one that wrote nothi
   expect(plainManyError(locked(['Người/An.md', 'Người/Bình.md']), 2).text).toMatch(/^Chưa có gì thay đổi\./)
   expect(plainManyError(fromMain(new Error('note_has_error')), 2).text).toMatch(/^Ghi chú này đang bị lỗi/)
 })
+
+// An outside edit seen after part of the batch was written (T-77 "not checked"): never say nothing changed.
+test('a saveMany stopped part-way by an outside edit says some files were saved and Thử lại finishes it', async () => {
+  const { plainManyError } = await import('../../src/shared/errors')
+  const changed = (notes?: string[]) => fromMain(Object.assign(new Error('note_changed'), notes ? { notes } : {}))
+  const r = plainManyError(changed(['Người/Bình.md', 'Danh sách/Trạng thái.md']), 3)
+  expect(r.text).toBe('Đã lưu một phần. Ghi chú Bình vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.')
+  expect(r.retry).toBe(true)
+  expect(plainManyError(changed(), 3).text).toMatch(/chưa thay đổi gì/) // nothing written: the old sentence
+  expect(plainError(changed(['Người/Bình.md'])).text).toMatch(/chưa thay đổi gì/) // a single save keeps its sentence
+})

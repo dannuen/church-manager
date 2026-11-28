@@ -60,6 +60,16 @@ test('checkNotePath gives the NFC, normalized path', () => {
   expect(checkNotePath('Người/./Nguyễn Văn An.md')).toBe('Người/Nguyễn Văn An.md')
 })
 
+// A person create sits directly in Người/ (T-80 finding 2); `.`/`..` steps never build a create path.
+test('createNote refuses a path not directly under Người/ with bad_path and leaves nothing', async () => {
+  const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
+  const before = await tree()
+  for (const rel of ['Người/../Lê Thị Mai.md', 'Người/../Danh sách/Lê Thị Mai.md', 'Người/Lê Thị Mai/Hoa.md', 'Người/./Lê Thị Mai.md', 'người/a/b.md', 'Nhóm/../Người/X.md'])
+    await expect(createNote(store, rel, { ho_ten: 'Mai' }, '', 'Thêm', now), rel).rejects.toThrow('bad_path')
+  expect(await tree()).toEqual(before)
+  expect(await logLines()).toBe(0)
+})
+
 test('createNote on an existing file gives exists and leaves the file as it was', async () => {
   await expect(createNote(store, 'Người/Nguyễn Văn An.md', { ho_ten: 'Khác' }, '', 'Thêm', now)).rejects.toThrow('exists')
   expect(await read('Người/Nguyễn Văn An.md')).toBe(AN)
@@ -191,6 +201,24 @@ describe('writeMany', () => {
     await run
     expect(await read(last)).toContain('Viết trong Obsidian.')
   }, 30_000)
+
+  // Same file twice: the first write changes its mtime, so the second item is "changed since read" after 1 file was written.
+  test('an outside edit seen after part of the batch was written: note_changed names the notes left, the saved file stays', async () => {
+    const r = listNotes(store, 'Người').find(x => x.rel === rels[0])!
+    const items = [{ rel: rels[0], data: { ho_ten: 'y' }, body: '', mtimeMs: r.mtimeMs }, { rel: rels[0], data: { ho_ten: 'z' }, body: '', mtimeMs: r.mtimeMs }]
+    const err: any = await writeMany(store, items, 'Đổi', now).catch(e => e)
+    expect(err.message).toBe('note_changed')
+    expect(err.notes).toEqual([rels[0]])
+    expect(await read(rels[0])).toContain('ho_ten: y')
+    expect(await logLines()).toBe(1)
+  })
+
+  test('an outside edit before anything was written: note_changed with no notes (nothing saved)', async () => {
+    const items = [{ rel: rels[0], data: { ho_ten: 'y' }, body: '', mtimeMs: 1 }]
+    const err: any = await writeMany(store, items, 'Đổi', now).catch(e => e)
+    expect(err.message).toBe('note_changed')
+    expect(err.notes).toBeUndefined()
+  })
 
   test('nothing to change: 0 and no log line', async () => {
     expect(await writeMany(store, rels.map(rel => ({ rel, data: { ho_ten: 'x', trang_thai: 'Tín hữu' }, body: '' })), 'Đổi', now)).toBe(0)

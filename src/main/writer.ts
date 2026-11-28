@@ -211,7 +211,10 @@ export const saveNote = async (store: VaultStore, rel: string, data: Record<stri
 
 /** A new note; `exists` when a file is already there (any letter case), and then nothing changes. */
 export async function createNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<void> {
+  const raw = nfc(String(rel))
   rel = checkNotePath(rel)
+  // A `.`/`..` step never builds a create path, and a person file sits directly in Người/ (T-80 finding 2).
+  if (rel !== raw || (/^người\//i.test(rel) && rel.split('/').length !== 2)) throw new Error('bad_path')
   if (store.get(rel) || await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
   await writeNote(store, rel, data, body, logText, now)
 }
@@ -241,6 +244,8 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
       if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs) === 'written') n++
     } catch (e: any) {
       if (n && !logged.has(logText)) await log(store, [logText], now).then(() => { logged.set(logText, true) }, () => {}) // the error below still names what is left
+      // Stopped by an outside edit after some files were written: name the notes left, so the screen says "saved in part".
+      if (e?.message === 'note_changed' && n) throw Object.assign(e, { notes: todo.slice(i).map(t => t.rel) })
       if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e
       throw Object.assign(new Error('note_locked'), { notes: todo.slice(i).map(t => t.rel) })
     }

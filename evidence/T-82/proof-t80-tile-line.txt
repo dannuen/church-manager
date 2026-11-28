@@ -1,0 +1,69 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses
+files in Người: 2
+
+stdout | tests/t80.test.ts > Thêm người never overwrites > FINDING 2: a name with "/" stays a person file in Người/
+made: [] new on disk: []
+
+ ✓ tests/t80.test.ts > search > folds accents, case, đ and NFD on both sides 2ms
+ ✓ tests/t80.test.ts > search > does not match by accident 0ms
+ ✓ tests/t80.test.ts > week and birthdays > Monday and Sunday are in, the days next to them are out 1ms
+ ✓ tests/t80.test.ts > week and birthdays > today is a Sunday or a Monday 1ms
+ ✓ tests/t80.test.ts > week and birthdays > across a year end 0ms
+ ✓ tests/t80.test.ts > week and birthdays > unknown and partial birth dates do not crash and are not listed 0ms
+ ✓ tests/t80.test.ts > week and birthdays > odd frontmatter does not crash parsePerson or the table columns 0ms
+ ✓ tests/t80.test.ts > week and birthdays > 29 February in a leap year 0ms
+ ✓ tests/t80.test.ts > week and birthdays > FINDING 1: a person born on 29 February has a birthday in a year without one 1ms
+ ✓ tests/t80.test.ts > Thêm người never overwrites > same name (NFC, NFD, other letter case), with and without a year 34ms
+ ✓ tests/t80.test.ts > Thêm người never overwrites > a stale list on the screen: the bridge still refuses 6ms
+ × tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses 14ms
+   → expected 'created' to be 'exists' // Object.is equality
+ × tests/t80.test.ts > Thêm người never overwrites > forbidden characters are refused and leave nothing behind 12ms
+   → expected [Function] to throw error including 'exists' but got 'bad_name'
+ ✓ tests/t80.test.ts > Thêm người never overwrites > FINDING 2: a name with "/" stays a person file in Người/ 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses
+AssertionError: expected 'created' to be 'exists' // Object.is equality
+
+Expected: "exists"
+Received: "created"
+
+ ❯ tests/t80.test.ts:133:15
+    131|     expect(await original()).toBe(AN) // not overwritten
+    132|     console.log('files in Người:', (await readdir(join(dir, 'Người')))…
+    133|     expect(r).toBe('exists')
+       |               ^
+    134|   })
+    135|   it('forbidden characters are refused and leave nothing behind', asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/t80.test.ts > Thêm người never overwrites > forbidden characters are refused and leave nothing behind
+AssertionError: expected [Function] to throw error including 'exists' but got 'bad_name'
+
+Expected: "exists"
+Received: "bad_name"
+
+ ❯ tests/t80.test.ts:139:49
+    137|     for (const n of ['A:B', 'A?', 'A*', 'A<B>', 'A"B', 'A|B', 'A[B]', …
+    138|       await expect(add(n), n).rejects.toThrow(/bad_name|bad_path/)
+    139|     await expect(add('../Danh sách/Trạng thái')).rejects.toThrow('exis…
+       |                                                 ^
+    140|     expect(await tree()).toEqual(before)
+    141|     expect(await original()).toBe(AN)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+   Start at  00:43:17
+   Duration  343ms (tests 36%, import 33%, transform 27%, worker 4%)
+

@@ -41,6 +41,8 @@
     const name = str(data, 'ho_ten')
     if (!name) { error = { text: 'Hãy gõ họ tên.', retry: false }; return }
     const t = tag.normalize('NFC').trim()
+    // A name is a file name, never a path: `../x` or `a/b` would save outside Người/ (T-80 finding 2). Core refuses it too.
+    if (/[/\\]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
     let file: string | null
     if (askTag) {
       if (!t) { error = { text: 'Hãy gõ một chữ ngắn để phân biệt, ví dụ tên chi phái hoặc nơi ở.', retry: false }; return }
