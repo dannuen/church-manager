@@ -2,7 +2,7 @@
   // A person's fields (plan 3 Task 5; Task 6 reuses it on the person page). Keys the form does not show
   // stay as they are and in their place: the form edits a copy of `data` and hands it back.
   import { useNotes } from '../data.svelte'
-  import { str, arr, linkName, linkTo } from '../../core/records'
+  import { str, linkName, linkTo } from '../../core/records'
   import { setStatus, parsePerson } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
@@ -43,32 +43,51 @@
   const pair = (a: unknown, b: unknown) => (t(a) ? `${t(a)}: ${t(b)}` : t(b))
   const split = (val: string) => val.split('\n').map(l => l.trim()).filter(Boolean)
 
+  const clean = (s: string) => s.normalize('NFC').split('\n').map(l => l.trim()).join('\n').trim()
+
+  // List boxes (T-83 finding 4). An item the box can show as one line is "known"; anything else (a plain-text phone,
+  // an email not in a list, a nested value) is "other": shown as text under the box and always written back as it was.
+  const PAIR: Partial<Record<Kind, [a: string, b: string]>> = { phones: ['nhan', 'so'], dates: ['ten', 'ngay'] }
+  const isList = (kind: Kind) => kind === 'phones' || kind === 'emails' || kind === 'dates'
+  const scalar = (x: unknown) => x == null || typeof x === 'string' || typeof x === 'number'
+  function lineOf(x: unknown, kind: Kind): string | null {
+    const ab = PAIR[kind]
+    if (!ab) return typeof x === 'string' && x.trim() ? x.trim() : null
+    return isObj(x) && scalar(x[ab[0]]) && scalar(x[ab[1]]) && (t(x[ab[0]]) || t(x[ab[1]])) ? pair(x[ab[0]], x[ab[1]]) : null
+  }
+  const items = (k: string): unknown[] => (Array.isArray(data[k]) ? data[k] as unknown[] : [])
+  // A value that is not a list (`email: a@b.c`) is one "other" item.
+  const others = (k: string, kind: Kind) => (Array.isArray(data[k]) ? items(k).filter(x => x != null && lineOf(x, kind) === null) : data[k] == null ? [] : [data[k]])
+  const otherText = (x: unknown) => (scalar(x) ? String(x) : JSON.stringify(x))
+
   function show(k: string, kind: Kind): string {
-    const items = arr<unknown>(data, k)
-    if (kind === 'phones') return items.filter(isObj).map(p => pair(p.nhan, p.so)).join('\n')
-    if (kind === 'dates') return items.filter(isObj).map(p => pair(p.ten, p.ngay)).join('\n')
-    if (kind === 'emails') return items.map(t).filter(Boolean).join('\n')
+    if (isList(kind)) return items(k).map(x => lineOf(x, kind)).filter(x => x !== null).join('\n')
     if (kind === 'link') return linkName(data[k]) ?? str(data, k)
     return str(data, k)
   }
 
-  // Phones `nhãn: số` (or just the number), dates `tên: ngày`. Each old entry keeps its other keys (matched by line).
-  function lines(val: string, k: string, a: string, b: string): Entry[] {
-    const old = arr<unknown>(data, k)
-    return split(val).map((l, i) => {
-      const m = /^(.*?):\s*(.+)$/.exec(l)
-      const [x, y] = m ? [m[1].trim(), m[2].trim()] : k === 'ngay_rieng' ? [l, ''] : ['', l]
-      const o: Entry = isObj(old[i]) ? { ...old[i] } : {}
-      if (x) o[a] = x; else delete o[a]
-      if (y) o[b] = y; else delete o[b]
+  // A line that reads the same as an old item reuses that item exactly (its other keys, a number's own text);
+  // any other line is a new item. Phones split at the first colon, dates at the last (a date's name may hold one).
+  function lines(val: string, k: string, kind: Kind): unknown[] {
+    const old = items(k).filter(x => lineOf(x, kind) !== null)
+    const used = new Set<number>()
+    const box = split(val).map(l => {
+      const j = old.findIndex((x, i) => !used.has(i) && clean(lineOf(x, kind)!) === l)
+      if (j >= 0) { used.add(j); return old[j] }
+      const ab = PAIR[kind]
+      if (!ab) return l
+      const m = (kind === 'dates' ? /^(.*):\s*(.+)$/ : /^(.*?):\s*(.+)$/).exec(l)
+      const [x, y] = m ? [m[1].trim(), m[2].trim()] : kind === 'dates' ? [l, ''] : ['', l]
+      const o: Entry = {}
+      if (x) o[ab[0]] = x
+      if (y) o[ab[1]] = y
       return o
     })
+    return [...others(k, kind), ...box]
   }
 
   function value(val: string, k: string, kind: Kind): unknown {
-    if (kind === 'phones') return lines(val, k, 'nhan', 'so')
-    if (kind === 'dates') return lines(val, k, 'ten', 'ngay')
-    if (kind === 'emails') return split(val)
+    if (isList(kind)) return lines(val, k, kind)
     if (kind === 'link') { const n = val.replace(/^\[\[|\]\]$/g, '').trim(); return n ? linkTo(n) : '' }
     return val // a cleared field keeps its key and place
   }
@@ -77,21 +96,23 @@
   let v = $state({ ...start })
   let note = $state(body)
   const startNote = body
-  // A new person starts as Khách (PLAN decision 11).
+  // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
-  let st = $state(was || 'Khách')
-  const clean = (s: string) => s.normalize('NFC').split('\n').map(l => l.trim()).join('\n').trim()
-  $effect(() => { onDirty?.(FIELDS.some(([k]) => clean(v[k] ?? '') !== start[k]) || note !== startNote || st !== (was || 'Khách')) })
+  const isNew = !Object.keys(data).length
+  const st0 = was || 'Khách'
+  let st = $state(st0)
+  // Cleaned text on both sides: an untouched NFD value is not typed text (T-83 finding 6).
+  $effect(() => { onDirty?.(FIELDS.some(([k]) => clean(v[k] ?? '') !== clean(start[k])) || note !== startNote || st !== st0) })
 
   function save(e: SubmitEvent) {
     e.preventDefault()
     let out: Record<string, unknown> = { ...data }
     for (const [k, , kind] of FIELDS) {
       const val = clean(v[k] ?? '')
-      if (val === start[k]) continue // untouched: keep the value exactly as the file has it (rule 12)
+      if (val === clean(start[k])) continue // untouched: keep the value exactly as the file has it (rule 12)
       out[k] = value(val, k, kind)
     }
-    if (st !== was) out = setStatus(out, st, '', new Date())
+    if (st !== st0 || (isNew && !was)) out = setStatus(out, st, '', new Date())
     onSave(out, note === startNote ? body : note) // untouched notes: the current body, which may hold an outside edit
   }
 </script>
@@ -106,6 +127,9 @@
         </select>
       {:else if kind === 'phones' || kind === 'emails' || kind === 'dates'}
         <textarea bind:value={v[k]} readonly={readOnly} rows="2" placeholder={HINT[k]}></textarea>
+        {#if others(k, kind).length}
+          <small class="muted">Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): {others(k, kind).map(otherText).join('; ')}</small>
+        {/if}
       {:else}
         <input bind:value={v[k]} readonly={readOnly} placeholder={HINT[k] ?? ''}
           list={kind === 'link' ? 'person-form-people' : k === 'chuc_vu' ? 'person-form-roles' : undefined} />

@@ -2,23 +2,23 @@
   // The pastor's private note for one note (PLAN "Private notes"): kept only in the Hub, never in the church folder or its log.
   import { plainError, type Plain } from '../../shared/errors'
 
-  let { rel, onDirty }: { rel: string; onDirty?(dirty: boolean): void } = $props()
+  // `text` is bindable so the page keeps typed text when it is drawn again (a rename, T-83 finding 3); null = not read yet.
+  let { rel, onDirty, text = $bindable(null) }: { rel: string; onDirty?(dirty: boolean): void; text?: string | null } = $props()
 
   let before = $state<string | null>(null) // the text readPrivate gave; null while reading
-  let text = $state('')
   let newer = $state<string | null>(null) // the Hub file after an edit outside the app
   let error = $state<Plain | null>(null)
   let busy = $state(false)
   let saved = $state(false)
 
-  window.church.readPrivate(rel).then(t => { before = t; text = t }, e => { error = plainError(e, 'note') })
+  window.church.readPrivate(rel).then(t => { before = t; text ??= t }, e => { error = plainError(e, 'note') })
   $effect(() => { onDirty?.(before !== null && text !== before) })
 
   async function save() {
     if (before === null) return
     busy = true; error = null; saved = false
     try {
-      await window.church.savePrivate(rel, text, before)
+      await window.church.savePrivate(rel, text ?? '', before)
       before = text; newer = null; saved = true
     } catch (e) {
       error = plainError(e, 'note')
@@ -40,7 +40,7 @@
     <pre class="private-newer">{newer}</pre>
     <p>Chữ bạn gõ vẫn còn bên dưới. Bấm Lưu để thay bản trong Hub bằng chữ của bạn.</p>
   {/if}
-  <textarea id="private-note-text" aria-describedby="private-note-hint" rows="5" bind:value={text} disabled={before === null} oninput={() => (saved = false)}></textarea>
+  <textarea id="private-note-text" aria-describedby="private-note-hint" rows="5" value={text ?? ''} oninput={e => { text = e.currentTarget.value; saved = false }} disabled={before === null}></textarea>
   <div class="form-actions">
     <button class="primary" onclick={save} disabled={busy || before === null}>Lưu ghi chú riêng</button>
     {#if busy}<span aria-live="polite">Đang lưu…</span>{:else if saved}<span aria-live="polite">Đã lưu.</span>{/if}

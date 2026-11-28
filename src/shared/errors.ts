@@ -62,3 +62,15 @@ export function plainManyError(e: unknown, total: number): Plain {
   if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
   return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
 }
+
+/** A name change whose file rename stopped after `ho_ten` was saved (T-83 finding 1): say what was saved and that Thử lại finishes it. */
+export function plainRenameError(e: unknown): Plain {
+  const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  const notes = m?.[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
+  const head = 'Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ'
+  if (m?.[1] === 'links_not_fixed') return plainError(e, 'note')
+  if (m?.[1] === 'note_locked') return { text: `${head}, vì một chương trình khác đang mở ${notes ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
+  if (m?.[1] === 'note_changed') return { text: `${head}, vì một ghi chú vừa được sửa bên ngoài ứng dụng. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
+  if (m?.[1] === 'exists') return { text: `${head}, vì đã có một ghi chú mang tên mới. Hãy sửa họ tên (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu.`, retry: false }
+  return { text: `${head}. Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.`, retry: true }
+}

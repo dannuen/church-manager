@@ -227,3 +227,50 @@ test('an Obsidian edit just before Lưu: plain sentence, typed text kept, the ed
   await expect(win.locator('.private-newer')).toHaveText('sửa bên ngoài')
   expect(await readFile(priv, 'utf8')).toBe('sửa bên ngoài')
 })
+
+test('T-85: Thử lại finishes a rename whose links were left in a broken note, once the note is repaired', async () => {
+  await person('Hỏng Liên Kết.md', '---\nho_ten: [Hỏng\n---\nGặp [[Lê Thị Mai]] tuần trước.\n')
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Họ tên').fill('Lê Thị Mai Anh')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('heading', { name: 'Lê Thị Mai Anh', exact: true })).toBeVisible()
+  await expect(win.getByRole('alert')).toContainText('vẫn dùng tên cũ: Hỏng Liên Kết')
+  await person('Hỏng Liên Kết.md', '---\nho_ten: Hỏng Liên Kết\n---\nGặp [[Lê Thị Mai]] tuần trước.\n') // repaired in Obsidian
+  await expect.poll(async () => (await data('Hỏng Liên Kết.md')).ho_ten).toBe('Hỏng Liên Kết')
+  await win.waitForTimeout(800) // the app reads the repaired note
+  await win.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(win.getByRole('button', { name: 'Thử lại' })).toHaveCount(0)
+  await expect(win.getByRole('alert')).toHaveCount(0)
+  expect(await readFile(join(vault, 'Người', 'Hỏng Liên Kết.md'), 'utf8')).toContain('[[Lê Thị Mai Anh]]')
+})
+
+test('T-85: no Tin Chúa button once the milestone is there; impossible dates are refused with a plain sentence', async () => {
+  await person('Đã Tin.md', '---\nho_ten: Đã Tin\ntrang_thai:\n  - ten: Thân hữu\n    tu: "2024"\nmoc:\n  - loai: Tin Chúa\n    ngay: "2025"\n---\n')
+  const before = await readFile(join(vault, 'Người', 'Đã Tin.md'), 'utf8')
+  const win = await launch()
+  await openPerson(win, 'Đã Tin', 'da tin')
+  await expect(win.getByRole('button', { name: 'Đổi trạng thái' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Tin Chúa', exact: true })).toHaveCount(0)
+
+  await win.getByRole('button', { name: 'Đổi trạng thái' }).click()
+  const st = win.getByRole('form', { name: 'Đổi trạng thái' })
+  await st.getByLabel('Trạng thái mới').selectOption('Tín hữu')
+  await st.getByLabel('Từ ngày').fill('2026-13')
+  await st.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('alert')).toHaveText(/^Ngày chưa đúng\./)
+  await st.getByRole('button', { name: 'Huỷ' }).click()
+
+  await win.getByRole('button', { name: 'Thêm mốc' }).click()
+  const m = win.getByRole('form', { name: 'Thêm mốc' })
+  await m.getByLabel('Loại mốc').fill('Báp-têm')
+  await m.getByLabel('Ngày').fill('2026-02-45')
+  await m.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('alert')).toHaveText(/^Ngày chưa đúng\./)
+  expect(await readFile(join(vault, 'Người', 'Đã Tin.md'), 'utf8')).toBe(before)
+  await m.getByLabel('Ngày').fill('2026-02-28') // a real date goes through
+  await m.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Thêm mốc' })).toBeVisible()
+  expect((await data('Đã Tin.md')).moc).toEqual([{ loai: 'Tin Chúa', ngay: '2025' }, { loai: 'Báp-têm', ngay: '2026-02-28' }])
+})
