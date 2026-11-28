@@ -87,3 +87,9 @@ test('personFileName: the name, else name (year), else null so the caller asks f
 test('MILESTONES lists the fixed kinds', () => {
   expect(MILESTONES).toEqual(['Tin Chúa', 'Báp-têm', 'Thành viên chính thức', 'Kết hôn', 'Kỷ luật'])
 })
+
+// A name is a file name, never a path (T-80 finding 2): no caller can build `Người/../x` or `Người/a/b` from it.
+test('personFileName refuses a name with / or \\ with bad_name', () => {
+  for (const n of ['Lê Thị Mai/Hoa', '../Lê Thị Mai', '../Danh sách/Lê Thị Mai', 'A\\B', '..\\A'])
+    expect(() => personFileName(n, { y: 1990 }, new Set()), n).toThrow('bad_name')
+})

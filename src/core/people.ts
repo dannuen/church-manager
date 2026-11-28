@@ -109,6 +109,7 @@ export function believe(data: Record<string, unknown>, date: string): Record<str
 export function personFileName(fullName: string, birth: PartialDate, taken: Set<string>): string | null {
   const used = new Set([...taken].map(t => nfc(t).toLowerCase()))
   const name = nfc(fullName.trim())
+  if (/[/\\]/.test(name)) throw new Error('bad_name') // a name is a file name, never a path (T-80 finding 2)
   if (!used.has(name.toLowerCase())) return name
   if (birth === 'unknown') return null
   const withYear = `${name} (${birth.y})`

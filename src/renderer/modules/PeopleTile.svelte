@@ -5,7 +5,7 @@
   import { useNotes } from '../data.svelte'
   import { parsePerson, isInside } from '../../core/people'
   import { readStatusLists, LISTS } from '../../core/lists'
-  import { weekDays } from '../../core/week'
+  import { birthdayDays } from '../../core/week'
   let { title, w = 1, h = 1 }: { title: string; w?: number; h?: number } = $props()
   // A bigger tile shows more. The status breakdown is not built yet: only the cook harness hands in sample data.
   const more = $derived((window.church as { tilePreview?: (id: string) => unknown }).tilePreview?.('people'))
@@ -20,7 +20,7 @@
   const friends = $derived(people.filter(p => p.status === 'Thân hữu').length)
   // Birthdays need a known day and month; the week is Monday to Sunday.
   const birthdays = $derived.by(() => {
-    const days = new Set(weekDays(new Date()).map(d => d.slice(5)))
+    const days = birthdayDays(new Date())
     return inside.filter(p => p.birth !== 'unknown' && p.birth.m && p.birth.d && days.has(`${String(p.birth.m).padStart(2, '0')}-${String(p.birth.d).padStart(2, '0')}`))
   })
   const broken = $derived(notes.list.filter(r => r.error).map(r => r.name))

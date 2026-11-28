@@ -52,6 +52,8 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 - You should see: a second file `Người\Lê Thị Mai (1990).md`; the first one is not touched.
 6. Add `Lê Thị Mai`, born `1990`, a third time.
 - You should see: a yellow box `Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt.` and a box `Chữ ngắn để phân biệt`. Nothing is saved yet. Type `Q7` and click `Lưu`: the file `Người\Lê Thị Mai (Q7).md` is made. `Huỷ` closes the form without saving.
+7. Add a person named `../Lê Thị Mai` (or with a `\` in the name).
+- You should see: the box `Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.` and nothing is saved anywhere.
 
 ### Plan 3: Edit the lists (Danh sách)
 A new church (and the fake church) starts with 4 list files in its `Danh sách\` folder: `Trạng thái`, `Chức vụ`, `Vai trò gia đình`, `Loại thăm`. In the fake church every person has a status (most are `Tín hữu`).

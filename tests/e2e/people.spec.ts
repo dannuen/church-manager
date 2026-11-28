@@ -133,3 +133,21 @@ test('People page on 1,000 people: filters, accent-free search, fast filter, add
   await expect.poll(logLines).toBe(log0 + 1) // the log line follows the file
   await expect(win.locator('.people-table tbody td.name', { hasText: 'Lê Thị Mai' })).toHaveCount(3)
 })
+
+// T-80 finding 2: a name with / or \ is refused on the page with a plain sentence; nothing is written anywhere.
+test('Thêm người refuses a name with / or \\ and writes nothing', async () => {
+  const tree = async () => (await readdir(vault, { recursive: true })).map(String).sort()
+  const before = await tree(), log0 = await logLines()
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.getByRole('button', { name: 'Thêm người' }).click()
+  for (const name of ['../Lê Thị Mai', 'Lê Thị Mai/Hoa', '..\\Danh sách\\Lê Thị Mai']) {
+    await win.getByLabel('Họ tên').fill(name)
+    await win.getByRole('button', { name: 'Lưu' }).click()
+    await expect(win.getByRole('alert')).toHaveText('Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.')
+  }
+  await win.waitForTimeout(500)
+  expect(await tree()).toEqual(before)
+  expect(await logLines()).toBe(log0)
+})

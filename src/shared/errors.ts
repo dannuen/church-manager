@@ -55,8 +55,10 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'chu
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */
 export function plainManyError(e: unknown, total: number): Plain {
-  const m = /cm:note_locked((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
-  const left = m?.[1] ? m[1].slice(1).split('|') : []
+  const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  const left = m?.[2] ? m[2].slice(1).split('|') : []
   if (!left.length || left.length >= total) return plainError(e, 'note')
+  // note_changed: main names the changed note first, then the ones not reached.
+  if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
   return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
 }
