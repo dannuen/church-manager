@@ -394,3 +394,17 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .pv-days li.free .pv-day small { display: none; }
 .pv-days li.free b { font-size: 13px; }
 .pv-care-week .pv-list { flex: 1; justify-content: space-evenly; }
+
+/* Main pill (Xong): quiet smoked glass like R08, not lit orange. Dark body, a thin light rim
+   brightest along the foot, a soft inner shade at the top, no glow or halo. */
+.toolbar button.primary, .toolbar button.primary:hover {
+  color: #fff; text-shadow: none; border: 1.5px solid transparent; filter: none;
+  background: linear-gradient(180deg, #2b3036, #3a4047 60%, #4a5159) padding-box,
+    linear-gradient(180deg, rgba(150, 170, 185, 0.55), rgba(120, 135, 150, 0.25) 45%, rgba(225, 235, 242, 0.95)) border-box;
+  box-shadow: inset 0 6px 10px -6px rgba(0, 0, 0, 0.45), inset 0 -2px 6px -2px rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(20, 25, 35, 0.12), 0 8px 18px -10px rgba(20, 25, 35, 0.4);
+}
+.toolbar button.primary:hover { background: linear-gradient(180deg, #30363c, #40474e 60%, #505860) padding-box,
+    linear-gradient(180deg, rgba(150, 170, 185, 0.55), rgba(120, 135, 150, 0.25) 45%, rgba(225, 235, 242, 0.95)) border-box; }
+.toolbar button.primary::before { background: none; }
+.toolbar button.primary:not(:focus-visible) { outline: 0; }

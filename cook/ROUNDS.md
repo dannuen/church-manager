@@ -207,3 +207,5 @@ Note: plateau. Scores have stayed at 5-6 since r19, and the critics now contradi
 
 Measured: vitest 151 passed, build ok and e2e 8 passed on r30. svelte-check shows one error that was already there (the `./theme.css` side-effect import type in App.svelte); it was not touched.
 Open asks from r29: a frame floating on a darker backdrop, inset rather than full-window; recessed money stat wells; a lighter material on the cards.
+
+- r31: user: "this button looks too popped out, change it design to something more subtle" (the orange Xong pill, with R08 smoked-glass toggle as the look). Xong is now dark smoked glass: graphite body, a thin rim brightest at the foot, a soft inner shade on top, no glow or halo. R08 saved to cook/refs.
