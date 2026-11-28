@@ -160,3 +160,8 @@ Critics on r22 (Sonnet Y, Opus Z): S01 7/7.5, S02 6.5/7, S03 7.5/7, S05 7/7.5, S
 ## Round 23
 Changes: start art cliff tapers into the sea and the scene scales to 0.9, so the rock no longer ends in a hard vertical cut; resting size chips in edit mode are quiet outlined pills (terracotta fill only inside the open bar); rail labels a step darker; leave-question title 30px and the leaving button gets a readable edge.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r23 (Sonnet AA, Opus AB): S01 7.5/7, S02 6.5/6.5, S03 7.5/6.5, S05 7/7, S06 7/7. Median S01 7.25, S02 6.5, S03 7, S05 7, S06 7.
+
+## Round 24
+Changes: resting size chip is one sand pill on every card (was invisible on paper, a disc on art); inactive toolbar pills darker so they read as resting, not broken; rail marks the current page with a soft tinted tile; narrow week card balances job lines; leave question: stronger blur and warmer veil behind, wider card with deeper shadow, body text 16px with no lone word.
+Measured: build ok, e2e 8/8, unit 151/151.

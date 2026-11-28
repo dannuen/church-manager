@@ -481,3 +481,17 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 /* Leave question: a larger title; the leaving choice in plain ink with a readable edge. */
 .ask h2 { font-size: 30px; }
 .ask-actions button.drop { box-shadow: inset 0 0 0 1px #b9ab99; }
+
+/* Round 24. Resting size chip: one sand pill on every card, readable on paper and on art alike. */
+.editing .tile:not(:hover) .controls:not(:focus-within) button[aria-pressed='true'] { background: #f3ebe0; box-shadow: inset 0 0 0 1px #d6bfae; padding: 0 10px; min-width: 44px; border-radius: 999px; }
+/* Inactive toolbar pills read as resting, not broken. */
+button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8177; box-shadow: inset 0 0 0 1px #d6cbbc; }
+/* Rail: the current page sits on a soft tinted tile. */
+.rail-item.active { background: #f4e7dc; border-radius: 14px; }
+/* Narrow week card: balanced job lines, no lone name on its own line. */
+.tile[data-module='roster-week'][data-w='1'] .pv-what small { text-wrap: balance; }
+/* Leave question: the page behind falls back further; the card stands clear of it. */
+.ask-scrim { background: rgba(70, 50, 34, 0.08); backdrop-filter: blur(7px) saturate(0.9); }
+.ask { width: min(540px, calc(100vw - 48px)); box-shadow: 0 2px 8px rgba(23, 38, 56, 0.1), 0 32px 80px rgba(23, 38, 56, 0.26); }
+.ask p { font-size: 16px; color: #3b4652; }
+.ask p { text-wrap: pretty; }
