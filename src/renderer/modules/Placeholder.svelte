@@ -1,5 +1,6 @@
 <script lang="ts">
   import { modules } from './registry'
+  import Icon from '../Icon.svelte'
   let { title }: { title: string } = $props()
   // A grey sketch of what the tile will hold, so the empty tile reads as "coming", never as data.
   const id = $derived(modules.find(m => m.title === title)?.id ?? '')
@@ -7,7 +8,7 @@
 </script>
 
 <div class="tile-head">
-  <h2 class="tile-title">{title}</h2>
+  <h2 class="tile-title"><span class="chip"><Icon name={id} size={18} /></span>{title}</h2>
   <span class="soon">Sắp có</span>
 </div>
 <div class="ghost" aria-hidden="true">

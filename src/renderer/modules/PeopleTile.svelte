@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '../Icon.svelte'
   let { title }: { title: string } = $props()
   let r = $state<{ n: number; broken: string[] } | null>(null)
 
@@ -10,7 +11,9 @@
   })
 </script>
 
-<h2 class="tile-title">{title}</h2>
+<div class="tile-head">
+  <h2 class="tile-title"><span class="chip"><Icon name="people" size={18} /></span>{title}</h2>
+</div>
 <p class="big" aria-live="polite">{r?.n ?? '…'}</p>
 <p class="big-note">người trong Hội Thánh</p>
 {#if r?.broken.length}
