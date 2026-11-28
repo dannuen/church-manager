@@ -149,3 +149,18 @@ Measured: see commit; critics not run on r18 yet.
 - r19: user "Bring back the colour": people card back to the full orange-red-violet orb fill with white type; it keeps that size on short windows. vitest 151 passed, build ok, e2e 8 passed.
 
 r19 critics (full size): S01 vs R01 6/6/6/6/5; orbs vs R07 light 6, color 6, materials 4, detail 4 (up from 4/6/3/3 on r17); rail and pills light 5, materials 4, detail 5. Main asks: wide soft chromatic halo per orb, remove the hard white streak on the blue orb, a deep dark core per orb, thicker bright rim and inner glow on the pills, subtle rim light on the black rail.
+
+## Rounds 20 to 21 (user: "Yes, fix them")
+
+- r20: orbs with a dark core, a two-hue chromatic fringe and a wide tinted halo. People card with a glass sheen and a lit top edge, its orb widened so no pale fringe shows. Pills with a 2.5px bright rim, milky body and inner glow; the orange pill lit from inside. Rail with a dark gradient and a faint rim light; ring buttons with a coloured inner and outer glow.
+- r21: orb bodies crisper (blur 6px to 2.5px); money orb moved under the chart line so it no longer crosses the stat tiles; hover label dark (#111) with a hairline border.
+
+Scores (critic medians, eyeballed):
+| Shot | r19 | r20 | r21 |
+|---|---|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 6/6/6/6/5 | 6/6/6/6/5 | not run |
+| Orbs vs R07 (light/color/mat/detail) | 6/6/4/4 | 5/5/4/4 | 5/5/4/4 |
+| Rail and pills (light/mat/detail) | 5/4/5 | 6/5/6 | not run |
+
+Measured: vitest 151 passed and e2e 8 passed on r20; build ok and e2e 8 passed on r21.
+Note: the orb critics keep asking for the people card to be a sphere on a light card; the user chose the full colour card ("Bring back the colour"), so that ask stays open by design. Hook finding "side-tab" on the rail rim light suppressed for theme.css (a 1px highlight on the user's black capsule, not an accent bar).

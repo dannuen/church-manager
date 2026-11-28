@@ -71,24 +71,26 @@ input::placeholder { color: var(--faint); }
 /* Rail: a black capsule grown out of the shell's left edge, concave fillets where it meets the edge.
    Round dark buttons with a coloured ring, one hue per module; the current page has a white ring. */
 .rail { grid-row: 1 / 4; align-self: center; position: relative; z-index: 3; width: 76px; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  padding: 18px 0; border-radius: 0 38px 38px 0; background: #0f0f11; box-shadow: 10px 0 30px -14px rgba(10, 10, 20, 0.5); }
+  padding: 18px 0; border-radius: 0 38px 38px 0; background: linear-gradient(90deg, #0b0b0d, #17171a); box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08), 10px 0 30px -14px rgba(10, 10, 20, 0.5); }
 .rail::before, .rail::after { content: ''; position: absolute; left: 0; width: 30px; height: 30px; pointer-events: none; }
-.rail::before { top: -30px; background: radial-gradient(circle at 100% 0, transparent 29.5px, #0f0f11 30px); }
-.rail::after { bottom: -30px; background: radial-gradient(circle at 100% 100%, transparent 29.5px, #0f0f11 30px); }
+.rail::before { top: -30px; background: radial-gradient(circle at 100% 0, transparent 29.5px, #0b0b0d 30px); }
+.rail::after { bottom: -30px; background: radial-gradient(circle at 100% 100%, transparent 29.5px, #0b0b0d 30px); }
 .rail-item {
   --ring: #8a8a90; position: relative; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%;
-  color: #f4f4f5; background: radial-gradient(circle at 50% 35%, #2c2c30, #1b1b1e 70%);
-  box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 0 6px #1b1b1e, inset 0 1px 0 6px rgba(255, 255, 255, 0.04); transition: transform 0.15s, box-shadow 0.15s;
+  --glow: color-mix(in srgb, var(--ring) 45%, transparent);
+  color: #f4f4f5; background: radial-gradient(circle at 50% 30%, #2e2e32, #0d0d0f 75%);
+  box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 6px 3px var(--glow), inset 0 0 0 6px #121214, inset 0 1px 0 6px rgba(255, 255, 255, 0.1), 0 0 10px -2px var(--glow);
+  transition: transform 0.15s, box-shadow 0.15s;
 }
 .rail-item[data-module='people'] { --ring: #ff5a1f; }
 .rail-item[data-module='care-week'] { --ring: #2fd08a; }
 .rail-item[data-module='roster-week'] { --ring: #f2e01e; }
 .rail-item[data-module='money'] { --ring: #5c86ff; }
 .rail-item.active { --ring: #ffffff; background: radial-gradient(circle at 50% 35%, #3a3a3f, #232327 70%); }
-.rail-item:hover { transform: scale(1.06); box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 0 6px #1b1b1e, 0 0 18px -4px var(--ring); }
+.rail-item:hover { transform: scale(1.06); box-shadow: inset 0 0 0 3px var(--ring), inset 0 0 6px 3px var(--glow), inset 0 0 0 6px #121214, inset 0 1px 0 6px rgba(255, 255, 255, 0.1), 0 0 18px 0 var(--glow); }
 .rail-label {
   position: absolute; left: calc(100% + 12px); top: 50%; transform: translate(-6px, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
-  padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #fff; background: rgba(43, 43, 46, 0.9); backdrop-filter: blur(10px);
+  padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; color: #fff; background: #111113; border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 10px 24px -8px rgba(20, 20, 30, 0.45); transition: opacity 0.15s, transform 0.15s;
 }
 .rail-item:hover .rail-label { opacity: 1; transform: translate(0, -50%); }
@@ -96,9 +98,9 @@ input::placeholder { color: var(--faint); }
 /* Top pills: frosted glass with a bright rim; the main action is lit orange glass. */
 .toolbar button, .leave {
   height: 40px; padding: 0 18px; color: #2a2b31;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.2) 55%, rgba(255, 255, 255, 0.4));
-  backdrop-filter: blur(14px) saturate(1.6);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 2px 1px -1px #fff, inset 0 -4px 10px rgba(255, 255, 255, 0.45), inset 0 3px 12px rgba(110, 120, 150, 0.12),
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.34) 55%, rgba(255, 255, 255, 0.52));
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 255, 255, 0.9), inset 0 0 0 3.5px rgba(30, 40, 70, 0.04), inset 0 -3px 6px rgba(40, 40, 70, 0.07), inset 0 0 14px rgba(255, 255, 255, 0.7),
     0 0 0 1px rgba(30, 40, 70, 0.07), 0 1px 1px rgba(0, 0, 0, 0.05), 0 6px 14px rgba(40, 30, 60, 0.08), 0 18px 30px -12px rgba(40, 30, 60, 0.2);
 }
 .toolbar button:hover:not(:disabled):not(.primary), .leave:hover {
@@ -113,8 +115,8 @@ input::placeholder { color: var(--faint); }
 .toolbar button.primary::before { background: linear-gradient(rgba(255, 236, 220, 0.75), rgba(255, 236, 220, 0)); }
 .toolbar button.primary {
   color: #fff; text-shadow: 0 1px 6px rgba(160, 60, 10, 0.35);
-  background: radial-gradient(90% 140% at 25% 30%, rgba(255, 168, 100, 0.95), rgba(255, 122, 50, 0.92) 55%, rgba(240, 100, 40, 0.9));
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55), inset 0 2px 1px -1px rgba(255, 255, 255, 0.9), inset 0 -5px 12px rgba(255, 220, 190, 0.35),
+  background: radial-gradient(70% 120% at 50% 50%, #ffb070, #ff8a3c 45%, #f06a2a 100%);
+  box-shadow: inset 0 0 0 2.5px rgba(255, 236, 220, 0.6), inset 0 0 14px rgba(255, 200, 130, 0.75), inset 0 -3px 6px rgba(160, 50, 10, 0.18),
     0 0 0 1px rgba(200, 80, 20, 0.15), 0 10px 24px -6px rgba(255, 110, 40, 0.6), 0 0 22px -4px rgba(255, 130, 60, 0.45);
 }
 .toolbar button.primary:hover { filter: brightness(1.05); }
@@ -208,17 +210,18 @@ input::placeholder { color: var(--faint); }
 }
 /* Orange to red to violet, a violet pocket at the left edge, a magenta rim. */
 .tile[data-module='people']::before {
-  width: 120%; left: -14%; top: -26%; filter: blur(12px);
+  width: 140%; left: -20%; top: -30%; filter: blur(12px);
   background:
     radial-gradient(18% 26% at 9% 52%, #8a2fd0, rgba(138, 47, 208, 0) 100%),
     radial-gradient(55% 55% at 28% 72%, #ffa64a, rgba(255, 166, 74, 0) 75%),
     radial-gradient(50% 50% at 78% 72%, #5a1e8a, rgba(90, 30, 138, 0) 80%),
     linear-gradient(150deg, #ff9d5c 15%, #f0582a 45%, #cf3048 68%, #6a2488 92%);
-  box-shadow: 0 0 0 9px rgba(255, 90, 210, 0.45), 0 0 90px 30px rgba(255, 150, 120, 0.4);
 }
 /* A light shade top and bottom so the white type holds. */
 .tile[data-module='people']::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, rgba(90, 20, 80, 0.18), rgba(90, 20, 80, 0) 30%, rgba(90, 20, 80, 0) 55%, rgba(80, 20, 90, 0.3)); }
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.16) 40%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0) 56%),
+    linear-gradient(180deg, rgba(90, 20, 80, 0.16), rgba(90, 20, 80, 0) 30%, rgba(90, 20, 80, 0) 55%, rgba(80, 20, 90, 0.28));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.22); border-radius: inherit; }
 .tile[data-module='people'] .tile-title { color: #fff; text-shadow: 0 1px 8px rgba(90, 20, 60, 0.3); }
 .tile[data-module='people'] .chip { color: #fff; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset; backdrop-filter: blur(8px); }
 .tile[data-module='people'] .big { text-shadow: 0 2px 18px rgba(90, 20, 60, 0.25); }
@@ -235,18 +238,30 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 /* Quiet layered hills at the foot of the tiles that have no data yet: one hue per tile. */
 .tile:has(.soon) { isolation: isolate; }
 .hills { display: none; }
-/* Each card holds one whole orb: a soft but defined edge, light leaking at the rim, a coloured halo. */
+/* Each card holds one whole orb, as on the album covers: a soft rim, a dark core on one side, light on the other,
+   a chromatic fringe (one hue left and up, another right and down) and a wide halo bleeding into the card. */
 .tile { isolation: isolate; }
-.tile::before { content: ''; position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; filter: blur(3px); }
-.tile[data-module='care-week']::before { width: min(36%, 150px); right: 26px; bottom: 24px;
-  background: radial-gradient(45% 45% at 76% 66%, #3e5cc0, rgba(62, 92, 192, 0) 90%), linear-gradient(140deg, #c4e6ee 10%, #9cc9e4 30%, #eef0f6 42%, #7aa6df 56%, #4a6cc8 86%);
-  box-shadow: inset 0 0 16px 3px rgba(255, 160, 200, 0.6), 0 0 0 2px rgba(255, 150, 200, 0.28), 0 0 40px 12px rgba(255, 180, 215, 0.42), 0 0 80px 26px rgba(215, 235, 205, 0.36); }
-.tile[data-module='roster-week']::before { width: min(60%, 220px); left: 50%; bottom: 34px; transform: translateX(-50%);
-  background: radial-gradient(50% 42% at 30% 28%, #f8e37c, rgba(248, 227, 124, 0) 85%), linear-gradient(150deg, #f6dc72 8%, #f6b84c 34%, #ee7a38 50%, #f6cf7c 62%, #dde995 90%);
-  box-shadow: inset 0 0 20px 5px rgba(110, 230, 160, 0.6), 0 0 0 2px rgba(120, 225, 160, 0.3), 0 0 46px 14px rgba(150, 232, 172, 0.4), 0 0 100px 32px rgba(250, 232, 168, 0.36); }
-.tile[data-module='money']::before { width: min(26%, 190px); right: 48px; bottom: 34px;
-  background: radial-gradient(55% 60% at 28% 64%, #3434c8, rgba(52, 52, 200, 0) 85%), linear-gradient(115deg, #4a4ee0 8%, #6a9cf3 42%, #c9c6ff 72%, #f1ecff 92%);
-  box-shadow: inset 0 0 18px 4px rgba(215, 110, 255, 0.55), 0 0 0 2px rgba(200, 120, 255, 0.28), 0 0 46px 14px rgba(200, 160, 255, 0.4), 0 0 100px 30px rgba(230, 215, 255, 0.36); }
+.tile::before { content: ''; position: absolute; z-index: -1; pointer-events: none; aspect-ratio: 1; border-radius: 50%; filter: blur(2.5px); }
+.tile[data-module='care-week']::before { width: min(34%, 140px); right: 34px; bottom: 30px;
+  background:
+    radial-gradient(42% 42% at 74% 70%, #23307e, rgba(35, 48, 126, 0) 100%),
+    linear-gradient(140deg, #bfe3ec 8%, #9cc6e2 32%, #cfd6ee 46%, #86aee2 58%, #4d6fcb 84%);
+  box-shadow: inset 0 0 18px 4px rgba(255, 150, 200, 0.55),
+    -8px -6px 26px 6px rgba(255, 150, 200, 0.4), 8px 8px 26px 6px rgba(190, 236, 200, 0.4), 0 0 70px 26px rgba(255, 170, 215, 0.3), 0 0 150px 60px rgba(200, 225, 250, 0.35); }
+.tile[data-module='roster-week']::before { width: min(48%, 176px); left: 50%; bottom: 56px; transform: translateX(-50%);
+  background:
+    radial-gradient(40% 40% at 28% 26%, #fff3a8, rgba(255, 243, 168, 0) 100%),
+    radial-gradient(44% 44% at 78% 76%, #c8452a, rgba(200, 69, 42, 0) 100%),
+    linear-gradient(150deg, #f6dc72 8%, #f6b84c 34%, #ee7a38 50%, #f6cf7c 64%, #dde995 92%);
+  box-shadow: inset 0 0 18px 4px rgba(110, 230, 160, 0.6),
+    -8px -6px 28px 6px rgba(130, 232, 170, 0.45), 8px 8px 28px 6px rgba(255, 170, 200, 0.32), 0 0 80px 30px rgba(250, 210, 110, 0.32), 0 0 170px 70px rgba(150, 230, 175, 0.28); }
+.tile[data-module='money']::before { width: min(13%, 108px); right: 56px; bottom: 26px;
+  background:
+    radial-gradient(46% 50% at 26% 66%, #1c1c8a, rgba(28, 28, 138, 0) 100%),
+    linear-gradient(115deg, #4a4ee0 8%, #6a9cf3 42%, #c9c6ff 72%, #f1ecff 94%);
+  box-shadow: inset 0 0 16px 4px rgba(215, 110, 255, 0.55),
+    -8px -6px 26px 6px rgba(210, 120, 255, 0.4), 8px 8px 26px 6px rgba(150, 220, 255, 0.35), 0 0 70px 26px rgba(185, 150, 255, 0.34), 0 0 150px 60px rgba(160, 200, 255, 0.28); }
+/* The stat tiles are frosted, so the money orb glows through them. */
 
 /* Start: a clearer airy backdrop behind the card. */
 .start ~ .bg, .bg:has(+ .start) { background:
@@ -278,7 +293,7 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 
 /* Short windows: smaller orbs, so they stay clear of the sketches and the number. */
 @media (max-height: 800px) {
-  .tile[data-module='care-week']::before { width: min(26%, 96px); right: 20px; bottom: 18px; }
-  .tile[data-module='roster-week']::before { width: min(46%, 130px); bottom: 18px; }
-  .tile[data-module='money']::before { width: min(20%, 120px); right: 32px; bottom: 22px; }
+  .tile[data-module='care-week']::before { width: min(24%, 90px); right: 24px; bottom: 22px; }
+  .tile[data-module='roster-week']::before { width: min(40%, 110px); bottom: 30px; }
+  .tile[data-module='money']::before { width: min(11%, 70px); right: 40px; bottom: 18px; }
 }
