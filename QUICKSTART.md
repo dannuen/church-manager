@@ -27,7 +27,9 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-### US1: Open a church on the dashboard
+The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the People page, a page for each person, private notes and the Lists page; each build Task adds its steps here when it is built. Until then, clicking a rail item does nothing yet.
+
+### Plan 1, US1: Open a church on the dashboard
 1. Start the app.
 2. Click `Chọn thư mục Hub` and pick `$env:TEMP\cm-fake`.
 3. Click the fake church in the list.
@@ -44,14 +46,14 @@ To make a new church instead:
 - You should see: a new folder `Hội Thánh Thử Nghiệm\` with a notes folder and `Ảnh & Video\` inside, and the new church opens with `Người` showing `0`. A double click still makes only one church.
 - If something goes wrong (a folder in OneDrive, a name that is already there, a broken Hub list), a plain sentence in a yellow box says what to do; some offer `Thử lại`.
 
-### US2: Arrange the dashboard
+### Plan 1, US2: Arrange the dashboard
 1. Open a church and click `Sửa bố cục`.
 2. Move a tile with ◀ ▶ ▲ ▼, change its size with `1×1 2×1 3×1 1×2 2×2 3×2`, remove it with ✕, add one with `Thêm ô`.
 3. Try `Hoàn tác` (undo) and `Mặc định` (back to the default), then click `Xong`.
 4. Close the app and start it again.
 - You should see: a size that would cover another tile cannot be clicked; after the restart the layout is the same as when you clicked `Xong`.
 
-### US3: Files stay safe and git-friendly
+### Plan 1, US3: Files stay safe and git-friendly
 1. With the fake church open, open `Hội Thánh <tên>\`, then its notes folder, then `Người\`; copy any file there and give the copy a new name.
 - You should see: the `Người` tile goes from `1000` to `1001` within 2 seconds, and the change log `_log\YYYY-MM.md` in the same notes folder has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
 2. Run `git init`, `git add -A`, `git commit -m start` inside the notes folder, then open and close the app and run `git status`.
