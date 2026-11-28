@@ -64,6 +64,14 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .page { grid-column: 2 / 5; grid-row: 2 / 4; min-height: 0; overflow: auto; padding: 0 var(--inset) var(--inset); }
 .page-head { display: flex; align-items: center; gap: 16px; }
 .person-name { height: auto; padding: 0; background: transparent; color: var(--accent); }
+.list-intro, .list-busy { color: var(--muted); }
+.list-section { margin-bottom: var(--gap); }
+.list-items { list-style: none; margin: 0 0 8px; padding: 0; }
+.list-row, .list-row form, .list-add, .list-actions { display: flex; align-items: center; gap: 8px; }
+.list-row { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.list-row.hidden .list-name { color: var(--muted); }
+.list-name { flex: 1; }
+.list-tag { font-size: 13px; color: var(--muted); }
 
 .titles { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; padding: 0 0 14px var(--inset); }
 .band h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 420; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -71,3 +71,11 @@ test('settings: defaults when missing, round trip after save', async () => {
   await saveSettings(file, { hubDir: join(tmp, 'Hub'), lastChurch: 'abc' })
   expect(await loadSettings(file)).toEqual({ hubDir: join(tmp, 'Hub'), lastChurch: 'abc' })
 })
+
+test('createPackage writes the 4 list files with the defaults (plan 3 Task 4)', async () => {
+  const dir = await createPackage(tmp, 'Tam Dân')
+  const st = await readFile(join(dir, 'Vault', 'Danh sách', 'Trạng thái.md'), 'utf8')
+  expect(st).toContain('trong:\n    - Tân tín hữu\n    - Tín hữu')
+  for (const f of ['Chức vụ', 'Vai trò gia đình', 'Loại thăm']) expect(await readFile(join(dir, 'Vault', 'Danh sách', `${f}.md`), 'utf8')).toMatch(/^---\nmuc:\n/)
+  expect(await readFile(join(dir, 'Vault', 'Danh sách', 'Chức vụ.md'), 'utf8')).toContain('- Trưởng lão')
+})

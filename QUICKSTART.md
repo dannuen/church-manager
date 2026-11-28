@@ -39,6 +39,21 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 4. Press Tab from the top of the window.
 - You should see: each rail item gets a visible outline in turn; Enter opens it.
 
+### Plan 3: Edit the lists (Danh sách)
+A new church (and the fake church) starts with 4 list files in its `Danh sách\` folder: `Trạng thái`, `Chức vụ`, `Vai trò gia đình`, `Loại thăm`. In the fake church every person has a status (most are `Tín hữu`).
+1. Open a church. Click `Danh sách` in the rail.
+- You should see: four sections, `Trạng thái` (in its 4 groups `Ngoài`, `Đang đến`, `Trong`, `Đã kết thúc`), `Chức vụ`, `Vai trò gia đình` and `Loại thăm`. Each name has `Đổi tên` and `Ẩn` buttons; statuses also have `Lên` and `Xuống` (they move only inside their group).
+2. Next to `Tín hữu` click `Đổi tên`, type `Tín hữu chính thức`, press Enter (or click `Lưu`). On a 1,000-person church this takes a few seconds (`Đang lưu…`).
+- You should see: the new name in the list. Every person file that had `Tín hữu` now has `Tín hữu chính thức`; person files without it are not touched. The change log `_log\YYYY-MM.md` has exactly one new line `Đổi tên trạng thái Tín hữu → Tín hữu chính thức`. The `Người` tile number does not change.
+3. Try to rename `Khách` to a name that is already in the list, for example `Thân hữu`.
+- You should see: a yellow box `Đã có “Thân hữu” trong danh sách trạng thái. Hãy chọn tên khác.` Nothing is saved. Click `Huỷ` (or press Escape) to stop.
+4. In `Chức vụ`, type `Chấp sự` in the box under the list and press Enter (or click `Thêm`). Then click `Ẩn` next to `Mục sư`.
+- You should see: `Chấp sự` added; `Mục sư` marked `đang ẩn` with a `Hiện` button. A hidden name stays on old records but is not offered when you pick one. Each change is one line in the change log.
+5. Look at `Khách` (the only status in `Đang đến`).
+- You should see: its `Ẩn` button cannot be clicked, because a group always keeps at least one visible status.
+6. Press Tab through the page.
+- You should see: every button and box gets a visible outline in turn.
+
 ### Plan 1, US1: Open a church on the dashboard
 1. Start the app.
 2. Click `Chọn thư mục Hub` and pick `$env:TEMP\cm-fake`.

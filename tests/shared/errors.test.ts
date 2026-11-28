@@ -43,3 +43,17 @@ test('no sentence on the screen says "Vault" (Done check 9)', () => {
   for (const code of codes) for (const kind of ['church', 'note'] as const)
     expect(plainError(fromMain(new Error(code)), kind).text).not.toMatch(/vault/i)
 })
+
+test('the note bad_name sentence names every character checkName refuses (T-73)', () => {
+  const t = plainError(fromMain(new Error('bad_name')), 'note').text
+  for (const c of ['[', ']', '#', '|', '^', '<', '>', '"', '?', '*', '\\', 'Tab']) expect(t, c).toContain(c)
+})
+
+test('a saveMany that stopped part-way says what was saved; one that wrote nothing says nothing changed', async () => {
+  const { plainManyError } = await import('../../src/shared/errors')
+  const locked = (notes: string[]) => fromMain(Object.assign(new Error('note_locked'), { notes }))
+  expect(plainManyError(locked(['Người/An.md', 'Danh sách/Trạng thái.md']), 5).text)
+    .toBe('Đã lưu một phần. Một chương trình khác đang mở An, Trạng thái. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.')
+  expect(plainManyError(locked(['Người/An.md', 'Người/Bình.md']), 2).text).toMatch(/^Chưa có gì thay đổi\./)
+  expect(plainManyError(fromMain(new Error('note_has_error')), 2).text).toMatch(/^Ghi chú này đang bị lỗi/)
+})

@@ -48,18 +48,15 @@ const refresh = (rels: string[]) => {
 }
 
 export async function saveNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<'written' | 'unchanged'> {
-  const r = await window.church.saveNote(rel, data, body, logText)
-  refresh([rel])
-  return r
+  try { return await window.church.saveNote(rel, $state.snapshot(data), body, logText) } finally { refresh([rel]) }
 }
 
 export async function createNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<void> {
-  await window.church.createNote(rel, data, body, logText)
-  refresh([rel])
+  try { await window.church.createNote(rel, $state.snapshot(data), body, logText) } finally { refresh([rel]) }
 }
 
 export async function saveMany(items: NoteItem[], logText: string): Promise<number> {
-  const n = await window.church.saveMany(items, logText)
-  refresh(items.map(i => i.rel))
-  return n
+  // Cached notes are $state proxies, which IPC cannot copy: send plain snapshots.
+  // A part-way stop wrote some files: refresh on failure too, so Thử lại starts from what is on disk.
+  try { return await window.church.saveMany($state.snapshot(items), logText) } finally { refresh(items.map(i => i.rel)) }
 }
