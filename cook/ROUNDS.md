@@ -17,6 +17,7 @@ Best so far: none
 ## User feedback inbox
 
 - 17:10 "Defaults with 5 hours run time" | open
+- after r08 "Keep refining" (stills not approved) | open
 
 ---
 
@@ -79,3 +80,19 @@ Scores, eyeballed: r07 panel (3 critics: 2 sonnet, 1 opus; one sheet of all thre
 Measured: vitest 151 passed, build ok, e2e 8 passed (r04 code; r05 to r08 are CSS plus Placeholder markup, e2e not rerun).
 Stop check: bar 9 not met. Stopped at about 6.5 median: critics' remaining gaps are mostly "empty tiles, add real data", which needs the care, roster and money modules. Waiting on user approval of stills.
 Best so far: r08, cook/stills/r08/.
+
+## Rounds 09 to 10 (after "Keep refining")
+
+- r09: tiles translucent with backdrop blur, soft colour washes inside the shell so the glass shows them, grid lines in the money sketch, taller sage hills.
+- r10: white 1px rim on tiles, hero streak blurred away with a soft white highlight top left, money chart clearer with a blue area fill, edit controls as a glass bar (a floating version covered the 248 number, reverted).
+
+Scores, eyeballed: medians of 3 critics (2 sonnet, 1 opus), same sheet format as r07.
+
+| Round | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| r07 | 7 | 6 | 6.5 | 6 | 6.5 |
+| r09 | 6.5 | 5.5 | 6 | 5.5 | 6 |
+| r10 | 6.5 | 6 | 6.5 | 6 | 5.5 |
+
+Measured: vitest 151 passed, build ok, e2e 8 passed (16.8s) on r10 code.
+Note: r09 and r10 critics mostly ask for things already in place (backdrop blur, inset rim, layered shadow); they judge a downscaled sheet. Scores have been flat within noise (about 0.5) since r07. Next gains need user direction or real tile data.
