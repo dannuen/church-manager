@@ -104,3 +104,26 @@ User approved r10 stills. Deliverable: commits on branch design/glass-theme (the
 ## Reopened
 
 - after ship "can we keep refining?" | open. Decision: critics now get full-size stills (one shot per critic) instead of the downscaled sheet, since r09/r10 critics could not see the detail.
+
+## Rounds 11 to 15 (after "can we keep refining?" and "keep going")
+
+Critics now get one full-size still each: opus S01 vs R01, sonnet S01 vs R04, sonnet S03 vs R02.
+
+- r11: compact edit chips, wider rail, frosted disabled button, grain on the shell.
+- r12: hero cleanup, roster sketch spacing.
+- r13: tinted start card, rows at 60% white, top-left scrim on the hero so the title reads, roster rows spread.
+- r14: wave footers cut from 34% to 13-17% of tile height and fainter; hero peach centre removed (it went grey where it met the blue); 248 at 92px; title 44px; start sections translucent with one rim, smaller avatars, deeper card shadow.
+- r15: card bodies near-neutral white (tints only at the foot); roster as a list at 58px pitch with hairline dividers and two-line rows; sketch bars and chart grid stronger; start inner panels at 46% white.
+
+Scores, eyeballed: per-critic (R01 / R04 / R02), median.
+
+| Round | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| r13 | 6 / 7 / 6 | 6 / 6 / 6 | 6 / 6 / 6 | 7 / 6 / 5 | 6 / 6 / 6 |
+| r14 | 6 / 7 / 7 | 6 / 6 / 6 | 5 / 6 / 6 | 6 / 5 / 6 | 6 / 6 / 6 |
+| r15 | 7 / 7 / 7 | 7 / 6 / 6 | 7 / 6 / 6 | 7 / 5 / 6 | 6 / 6 / 6 |
+| r15 median | 7 | 6 | 6 | 6 | 6 |
+
+Measured: vitest 151 passed (r13 code); build ok and e2e 8 passed (24.3s) on r14 code. r15 changes are CSS only.
+Note: critics conflict. R01 asks for neutral near-opaque white cards; R04 asks for 55-65% translucent cards. Rail size, hero saturation and title size get opposite asks too. The R01 critic (opus) rose to 7/7/7/7/6 on r15. The remaining gap is mostly empty placeholder tiles, which stay empty until real modules exist.
+Bar 9 not met. Best so far: r15.
