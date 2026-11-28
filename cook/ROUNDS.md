@@ -165,3 +165,7 @@ Critics on r23 (Sonnet AA, Opus AB): S01 7.5/7, S02 6.5/6.5, S03 7.5/6.5, S05 7/
 ## Round 24
 Changes: resting size chip is one sand pill on every card (was invisible on paper, a disc on art); inactive toolbar pills darker so they read as resting, not broken; rail marks the current page with a soft tinted tile; narrow week card balances job lines; leave question: stronger blur and warmer veil behind, wider card with deeper shadow, body text 16px with no lone word.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r24 (Sonnet AC, Opus AD): S01 7.5/7, S02 7/6.5, S03 7.5/7, S05 7/6.5, S06 6.5/7. Median S01 7.25, S02 6.75, S03 7.25, S05 6.75, S06 6.75.
+
+## Stop
+User asked to stop after round 24. Bar of 8 not reached: best medians were S03 8.25 (r19, r20); since r21 every shot sits 6.75 to 7.75 with critics contradicting each other round to round. Remaining critic themes: week-list rhythm, People card empty band, edit-mode chrome and toolbar pill styles, start screen composition and art style, dialog scrim strength, 1024x700 density.
