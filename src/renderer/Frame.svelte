@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
+  import Icon from './Icon.svelte'
 
   let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
 
@@ -11,6 +12,7 @@
   const focus = (el: HTMLElement) => { el.focus() }
   // Saved (Xong) or undone to the start: nothing unsaved, so the question would say something false.
   $effect(() => { if (!dirty) asking = false })
+  const today = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 </script>
 
 <!-- Escape = stay wherever the focus is, while the question is open. -->
@@ -20,13 +22,16 @@
 <div class="frame">
   <!-- Inert for now: the module pages come in later plans. -->
   <nav class="rail" aria-label="Các mục">
-    <span class="rail-item" title="Trang chủ">⌂</span>
-    {#each modules as m (m.id)}<span class="rail-item" title={m.title}>{m.icon}</span>{/each}
+    <span class="rail-item active" title="Trang chủ"><Icon name="home" /><span class="rail-label">Trang chủ</span></span>
+    {#each modules as m (m.id)}<span class="rail-item" title={m.title}><Icon name={m.id} /><span class="rail-label">{m.title}</span></span>{/each}
   </nav>
   <header class="band">
-    <h1 title="Hội Thánh {name}">Hội Thánh {name}</h1>
+    <div class="titles">
+      <h1 title="Hội Thánh {name}">Hội Thánh {name}</h1>
+      <p class="today">{today}</p>
+    </div>
     <!-- Only goes back to the start screen: nothing on disk changes. Unsaved layout edits ask first. -->
-    <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}>Đổi Hội Thánh</button>
+    <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}><Icon name="swap" size={18} />Đổi Hội Thánh</button>
     {#if asking}
       <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1">
         <h2 id="ask-title">Bỏ thay đổi bố cục?</h2>

@@ -12,6 +12,7 @@
 
 <h2 class="tile-title">{title}</h2>
 <p class="big" aria-live="polite">{r?.n ?? '…'}</p>
+<p class="big-note">người trong Hội Thánh</p>
 {#if r?.broken.length}
   <details class="warn">
     <summary>{r.broken.length} ghi chú đang bị lỗi, ứng dụng không ghi vào chúng</summary>

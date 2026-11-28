@@ -2,6 +2,7 @@
   import { moveTile, resizeTile, removeTile, addTile, type Layout, type Tile } from '../core/layout'
   import { plainError, type Plain } from '../shared/errors'
   import { modules, moduleById } from './modules/registry'
+  import Icon from './Icon.svelte'
 
   let { onDirty }: { onDirty?: (dirty: boolean) => void } = $props()
 
@@ -55,9 +56,9 @@
       {/if}
       <button onclick={back} disabled={!undo.length}>Hoàn tác</button>
       <button onclick={reset}>Mặc định</button>
-      <button onclick={done}>Xong</button>
+      <button class="primary" onclick={done}>Xong</button>
     {:else}
-      <button onclick={() => (editing = true)} disabled={!layout}>Sửa bố cục</button>
+      <button onclick={() => (editing = true)} disabled={!layout}><Icon name="edit" size={17} />Sửa bố cục</button>
     {/if}
   </div>
 
