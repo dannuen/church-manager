@@ -232,3 +232,6 @@ Both critics agree on next focus: uneven gaps in Tuần này (rows should size t
 | Cards vs design/glass-card (light/mat/detail/overall) | not run | 4/4/5/4 |
 
 Measured: vitest 151, build ok and e2e 8 passed on r33; build and e2e rerun on r34. r34 has not been scored by critics.
+
+Decision (user, after r34): "Keep warm light, match the top button with the card style too."
+- r35: top pills take the glass card's chip material (light glass, white rim, warm hairline, soft warm shadow). Xong is the card's quiet copper button: a matte gradient with no glow, which keeps the earlier "more subtle" ask.
