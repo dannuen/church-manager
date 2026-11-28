@@ -3,7 +3,7 @@
   // stay as they are and in their place: the form edits a copy of `data` and hands it back.
   import { useNotes } from '../data.svelte'
   import { str, linkName, linkTo } from '../../core/records'
-  import { setStatus, parsePerson } from '../../core/people'
+  import { setStatus, parsePerson, boxText, boxOthers, boxValue, type BoxKind } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
 
@@ -20,7 +20,6 @@
   const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
   const roles = $derived(readList(lists.list.find(r => r.rel.normalize('NFC') === LISTS.chuc_vu.rel), LISTS.chuc_vu.defaults))
 
-  type Entry = Record<string, unknown>
   type Kind = 'text' | 'gender' | 'link' | 'phones' | 'emails' | 'dates'
   // Every spec §6.2 field, in the order a new file gets them (PLAN: person keys). Lists are one item per line.
   const FIELDS: [key: string, label: string, kind: Kind][] = [
@@ -38,56 +37,20 @@
     email: 'Mỗi dòng một địa chỉ',
     ngay_rieng: 'Mỗi dòng một ngày, ví dụ: Ngày cưới: 2010-05-20',
   }
-  const isObj = (x: unknown): x is Entry => typeof x === 'object' && x !== null && !Array.isArray(x)
-  const t = (x: unknown) => (x == null || typeof x === 'object' ? '' : String(x).trim())
-  const pair = (a: unknown, b: unknown) => (t(a) ? `${t(a)}: ${t(b)}` : t(b))
-  const split = (val: string) => val.split('\n').map(l => l.trim()).filter(Boolean)
-
   const clean = (s: string) => s.normalize('NFC').split('\n').map(l => l.trim()).join('\n').trim()
 
-  // List boxes (T-83 finding 4). An item the box can show as one line is "known"; anything else (a plain-text phone,
-  // an email not in a list, a nested value) is "other": shown as text under the box and always written back as it was.
-  const PAIR: Partial<Record<Kind, [a: string, b: string]>> = { phones: ['nhan', 'so'], dates: ['ten', 'ngay'] }
-  const isList = (kind: Kind) => kind === 'phones' || kind === 'emails' || kind === 'dates'
-  const scalar = (x: unknown) => x == null || typeof x === 'string' || typeof x === 'number'
-  function lineOf(x: unknown, kind: Kind): string | null {
-    const ab = PAIR[kind]
-    if (!ab) return typeof x === 'string' && x.trim() ? x.trim() : null
-    return isObj(x) && scalar(x[ab[0]]) && scalar(x[ab[1]]) && (t(x[ab[0]]) || t(x[ab[1]])) ? pair(x[ab[0]], x[ab[1]]) : null
-  }
-  const items = (k: string): unknown[] => (Array.isArray(data[k]) ? data[k] as unknown[] : [])
-  // A value that is not a list (`email: a@b.c`) is one "other" item.
-  const others = (k: string, kind: Kind) => (Array.isArray(data[k]) ? items(k).filter(x => x != null && lineOf(x, kind) === null) : data[k] == null ? [] : [data[k]])
-  const otherText = (x: unknown) => (scalar(x) ? String(x) : JSON.stringify(x))
+  // List boxes: core `boxValue` diffs per item, so only what the pastor typed changes (T-83 finding 4, T-86 findings 1, 2).
+  const isList = (kind: Kind): kind is BoxKind => kind === 'phones' || kind === 'emails' || kind === 'dates'
+  const otherText = (x: unknown) => (x == null || typeof x !== 'object' ? String(x) : JSON.stringify(x))
 
   function show(k: string, kind: Kind): string {
-    if (isList(kind)) return items(k).map(x => lineOf(x, kind)).filter(x => x !== null).join('\n')
+    if (isList(kind)) return boxText(data[k], kind)
     if (kind === 'link') return linkName(data[k]) ?? str(data, k)
     return str(data, k)
   }
 
-  // A line that reads the same as an old item reuses that item exactly (its other keys, a number's own text);
-  // any other line is a new item. Phones split at the first colon, dates at the last (a date's name may hold one).
-  function lines(val: string, k: string, kind: Kind): unknown[] {
-    const old = items(k).filter(x => lineOf(x, kind) !== null)
-    const used = new Set<number>()
-    const box = split(val).map(l => {
-      const j = old.findIndex((x, i) => !used.has(i) && clean(lineOf(x, kind)!) === l)
-      if (j >= 0) { used.add(j); return old[j] }
-      const ab = PAIR[kind]
-      if (!ab) return l
-      const m = (kind === 'dates' ? /^(.*):\s*(.+)$/ : /^(.*?):\s*(.+)$/).exec(l)
-      const [x, y] = m ? [m[1].trim(), m[2].trim()] : kind === 'dates' ? [l, ''] : ['', l]
-      const o: Entry = {}
-      if (x) o[ab[0]] = x
-      if (y) o[ab[1]] = y
-      return o
-    })
-    return [...others(k, kind), ...box]
-  }
-
   function value(val: string, k: string, kind: Kind): unknown {
-    if (isList(kind)) return lines(val, k, kind)
+    if (isList(kind)) return boxValue(data[k], kind, val)
     if (kind === 'link') { const n = val.replace(/^\[\[|\]\]$/g, '').trim(); return n ? linkTo(n) : '' }
     return val // a cleared field keeps its key and place
   }
@@ -125,10 +88,10 @@
         <select bind:value={v[k]} disabled={readOnly}>
           <option value="">Chưa rõ</option><option value="nam">nam</option><option value="nữ">nữ</option>
         </select>
-      {:else if kind === 'phones' || kind === 'emails' || kind === 'dates'}
+      {:else if isList(kind)}
         <textarea bind:value={v[k]} readonly={readOnly} rows="2" placeholder={HINT[k]}></textarea>
-        {#if others(k, kind).length}
-          <small class="muted">Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): {others(k, kind).map(otherText).join('; ')}</small>
+        {#if boxOthers(data[k], kind).length}
+          <small class="muted">Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): {boxOthers(data[k], kind).map(otherText).join('; ')}</small>
         {/if}
       {:else}
         <input bind:value={v[k]} readonly={readOnly} placeholder={HINT[k] ?? ''}

@@ -142,12 +142,14 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
       await (await open(abs, 'r+')).close() // fails when the note is read-only or another program holds it
     } catch { locked.push(rel) }
   }
+  // On a resume the file has already moved: a refusal is still "links not fixed", naming every note left (T-86 finding 3).
+  const refuse = (e: Error) => (resume ? Object.assign(new Error('links_not_fixed'), { notes: [...todo, ...broken] }) : e)
   if (stale.length) {
     await markOutsideEdits(store, stale, now) // refresh will not see these edits any more, so log them now
-    throw new Error('note_changed')
+    throw refuse(new Error('note_changed'))
   }
   await open(store.abs(logRel(now)), 'r+').then(h => h.close(), (e: any) => { if (e.code !== 'ENOENT') locked.push(logRel(now)) })
-  if (locked.length) throw Object.assign(new Error('note_locked'), { notes: locked })
+  if (locked.length) throw refuse(Object.assign(new Error('note_locked'), { notes: locked }))
   const text = `Đổi tên ${oldName} → ${newName}`
   if (!resume) {
     await mkdir(dirname(to), { recursive: true })
