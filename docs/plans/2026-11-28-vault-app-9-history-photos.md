@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§6.10, §6.11). Builds on plans 3 and 8: `useNotes`, `createNote`, `saveNote`, `registerPage`, `go`, `fileUrl`, `thumb`, `church-file://`.
 
-**Style:** plan 2 not finished; plain markup with `theme.css` variables. The History article and album need a strong look; leave clear CSS hooks (`.article`, `.album-cover`, `.photo-grid`, `.viewer`) for plan 2.
+**Style:** coding only, styled later by design step D4 (`docs/plans/2026-11-28-design-steps.md`); plain markup with `theme.css` variables. The History article and album need a strong look; leave clear CSS hooks (`.article`, `.album-cover`, `.photo-grid`, `.viewer`) for design step D4.
 
 ## Global Constraints
 

@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§2 money rule, §6.8). Builds on plans 3 and 6: `NoteRec`, `useNotes`, `createNote`, `saveNote`, `settingsStore`, `registerModule`, `go`.
 
-**Style:** plan 2 not finished; plain markup and `theme.css` variables (`--thu`, `--chi` colour hooks are added to `theme.css` with neutral values; plan 2 sets them).
+**Style:** coding only, styled later by design step D3 (`docs/plans/2026-11-28-design-steps.md`); plain markup and `theme.css` variables (`--thu`, `--chi` colour hooks are added to `theme.css` with neutral values; design step D3 sets them).
 
 ## Global Constraints
 

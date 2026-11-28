@@ -1,5 +1,8 @@
 # Style step (plan 2): decisions so far
 
+> 2026-11-28: the style step is now split into design steps D1–D5, separate from the coding plans.
+> Order and rules: `docs/plans/2026-11-28-design-steps.md`. The theme decisions below still hold.
+
 Working notes from the 2026-11-28 brainstorm. They feed the prompt for the design session (Fable 5.2).
 The full design stays in `2026-11-27-markdown-vault-redesign-design.md` §8.
 

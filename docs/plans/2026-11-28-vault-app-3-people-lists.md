@@ -12,7 +12,7 @@
 
 **Plan order (renumbered 2026-11-28):** 1 Foundation (done) · 2 Style (in progress, separate) · **3 People + Lists** · 4 Families + Chi phái · 5 Ministries + Ban Chấp sự · 6 Care · 7 Money · 8 Documents + Biên bản · 9 History + Photo Album · 10 Roster display · 11 Handover + `AGENTS.md`/`Vault map.md`.
 
-**Style (plan 2) is not done yet.** Build every screen with plain markup and the CSS variables already in `src/renderer/theme.css`; no colors or fonts hard-coded in components. Tiles must not assume their size: plan 2 may change how the dashboard places tiles. A tile component gets `{ title }` and fills whatever box it is given.
+**Style:** coding only; design step D2 (`docs/plans/2026-11-28-design-steps.md`, a separate cook session) styles these screens after this plan. Build every screen with plain markup and the CSS variables already in `src/renderer/theme.css`; no colors or fonts hard-coded in components. Tiles must not assume their size: a design step may change how the dashboard places tiles. A tile component gets `{ title }` and fills whatever box it is given.
 
 ## Global Constraints
 
@@ -170,7 +170,7 @@
   - Type in `Ghi chú riêng` and save → file appears in `<hub>/private/<id>/Người/`; grep of the package folder for that text finds nothing.
   - A broken file opens with the warning "Ghi chú này có lỗi, hãy sửa trong Obsidian" and no `Lưu` button.
 - [ ] **Step 2:** Run it. Expected: FAIL.
-- [ ] **Step 3:** Implement. Layout of the page (structure only; style comes from plan 2): header (initials in place of the photo for now; plan 8 adds the file protocol that shows `anh`), name, prefix, age/grade, status; sections Liên hệ, Công việc, Ngày đáng nhớ, Dòng thời gian, Ghi chú, Ghi chú riêng (`PrivateNote`, labelled "Chỉ lưu trong Hub của Mục sư, không đi theo bàn giao"). Milestone `Kỷ luật` asks only start/end dates; its reason goes in the private note (hint text says so). Buttons: `Sửa`, `Đổi trạng thái`, `Thêm mốc`, `Tin Chúa` (only for status Thân hữu).
+- [ ] **Step 3:** Implement. Layout of the page (structure only; style comes from design step D2): header (initials in place of the photo for now; plan 8 adds the file protocol that shows `anh`), name, prefix, age/grade, status; sections Liên hệ, Công việc, Ngày đáng nhớ, Dòng thời gian, Ghi chú, Ghi chú riêng (`PrivateNote`, labelled "Chỉ lưu trong Hub của Mục sư, không đi theo bàn giao"). Milestone `Kỷ luật` asks only start/end dates; its reason goes in the private note (hint text says so). Buttons: `Sửa`, `Đổi trạng thái`, `Thêm mốc`, `Tin Chúa` (only for status Thân hữu).
 - [ ] **Step 4:** Run it and `npm test`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(renderer): person page with timeline, Tin Chúa and private note`.
 

@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§5 Membership history, §6.3, §6.4). Builds on plan 3 (`2026-11-28-vault-app-3-people-lists.md`): `NoteRec`, `str`, `arr`, `linkName`, `linkTo`, `useNotes`, `go`, `PersonName`, `PrivateNote`, `parsePerson`, `ageAndGrade`, `isInside`, `readList`.
 
-**Style:** plan 2 not finished; plain markup with `theme.css` variables only.
+**Style:** coding only, styled later by design step D3 (`docs/plans/2026-11-28-design-steps.md`); plain markup with `theme.css` variables only.
 
 ## Global Constraints
 

@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§6.12). Builds on plans 3 and 6: `NoteRec`, `useNotes`, `registerModule`, `go`, `weekOf` (plan 3), the `window.__today` test hook (plan 6).
 
-**Style:** plan 2 not finished; plain markup and `theme.css` variables. The tile fills whatever box it is given.
+**Style:** coding only, styled later by design step D5 (`docs/plans/2026-11-28-design-steps.md`); plain markup and `theme.css` variables. The tile fills whatever box it is given.
 
 ## Global Constraints
 
