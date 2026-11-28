@@ -208,6 +208,48 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
 })
 
+test('the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57)', async () => {
+  const app = await launch()
+  const win = await app.firstWindow()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await expect(win.locator('.tile')).toHaveCount(4)
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' })
+  const leave = win.getByRole('button', { name: 'Đổi Hội Thánh' })
+
+  // Mouse click on Ở lại: closes, the edit stays.
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
+  await leave.click()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.tile')).toHaveCount(3)
+
+  // Escape with focus outside the question still closes it (= stay).
+  await leave.click()
+  await expect(ask).toBeVisible()
+  await win.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); document.body.focus() })
+  await expect(ask.getByRole('button', { name: 'Ở lại' })).not.toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.tile')).toHaveCount(3)
+
+  // Hoàn tác with the question open: nothing unsaved left, so it closes.
+  await leave.click()
+  await expect(ask).toBeVisible()
+  await win.getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(ask).toHaveCount(0)
+
+  // Xong with the question open: saved, so it closes and leaving is direct.
+  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
+  await leave.click()
+  await expect(ask).toBeVisible()
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
+  await leave.click()
+  await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()
+})
+
 test('a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53)', async () => {
   const empty = join(root, 'Không phải')
   await mkdir(empty)

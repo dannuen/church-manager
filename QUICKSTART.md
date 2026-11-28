@@ -36,7 +36,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 The next time you start the app, the last church opens straight away.
 
 To go back to the start screen (to open another church or make a new one), click `Đổi Hội Thánh` at the top right of the dashboard (or Tab to it and press Enter).
-- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once.
+- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once. If you press `Xong` (or undo back) while the question is open, the question closes by itself.
 
 To make a new church instead:
 1. On the start screen (click `Đổi Hội Thánh` first if a church is open) pick a Hub folder first (`Chọn thư mục Hub`).

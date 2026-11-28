@@ -1,0 +1,25 @@
+    Locator:  getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' }) with timeout 5000ms
+      - waiting for getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      231 |   await expect(ask.getByRole('button', { name: 'Ở lại' })).not.toBeFocused()
+      232 |   await win.keyboard.press('Escape')
+    > 233 |   await expect(ask).toHaveCount(0)
+          |                     ^
+      234 |   await expect(win.locator('.tile')).toHaveCount(3)
+      235 |
+      236 |   // Hoàn tác with the question open: nothing unsaved left, so it closes.
+        at F:\Church Manager App\tests\e2e\smoke.spec.ts:233:21
+
+    Error Context: test-results\smoke-the-leave-question-f-e2c31-s-outside-mouse-Ở-lại-T-57-\error-context.md
+
+  1 failed
+    tests\e2e\smoke.spec.ts:211:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57) 
