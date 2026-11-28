@@ -1,4 +1,8 @@
 <script lang="ts">
+  import '@fontsource-variable/newsreader/opsz.css'
+  import '@fontsource/be-vietnam-pro/400.css'
+  import '@fontsource/be-vietnam-pro/500.css'
+  import '@fontsource/be-vietnam-pro/600.css'
   import './theme.css'
   import Start from './Start.svelte'
   import Frame from './Frame.svelte'

@@ -1,0 +1,57 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mockups",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4173",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design/mockups"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "members-card",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4174",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design/members-card"
+      ],
+      "port": 4174
+    },
+    {
+      "name": "glass-card",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4175",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design/glass-card"
+      ],
+      "port": 4175
+    },
+    {
+      "name": "cook-harness",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "cook/harness/vite.config.mjs"
+      ],
+      "port": 5199
+    }
+  ]
+}
