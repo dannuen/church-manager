@@ -76,12 +76,12 @@ No new package in this Goal (GOAL Clarifications 2026-11-28). The list the user 
 - `NoteRec = { rel, name, data, body, error?, mtimeMs }` (`name` = `noteName(rel)`; `error` = the note's error mark, e.g. broken YAML, `not_utf8`, `unreadable`).
 - New `ChurchApi` calls (next to plan 1's `settings`, `pickHub`, `listChurches`, `createChurch`, `openChurch`, `layout`, `saveLayout`, `resetLayout`, `count`, `onVaultChange`, which all stay):
   - `notes(folder): Promise<NoteRec[]>` (the `.md` files under the folder, sorted by `name` with `localeCompare(…, 'vi')`)
-  - `saveNote(rel, data, body, logText): Promise<'written' | 'unchanged'>` (calls `writeNote`)
+  - `saveNote(rel, data, body, logText, mtimeMs): Promise<'written' | 'unchanged'>` (calls `writeNote`; `mtimeMs` is the `NoteRec.mtimeMs` of the copy the screen changed, `null` when it saw no file; a file in main with another `mtimeMs` is refused with `note_changed`)
   - `createNote(rel, data, body, logText): Promise<void>` (error `exists` if the file is there; nothing changes)
-  - `saveMany(items: { rel, data, body }[], logText): Promise<number>` (calls `writeMany`)
+  - `saveMany(items: { rel, data, body, mtimeMs }[], logText): Promise<number>` (calls `writeMany`; each `mtimeMs` as in `saveNote`, checked before the batch and again right before that file is written)
   - `renameNote(oldRel, newRel): Promise<string[]>` (calls `renameNote`; every `[[link]]` follows)
   - `backlinks(name): Promise<string[]>` (`store.backlinks`)
-  - `readPrivate(rel): Promise<string>` ('' when there is none), `savePrivate(rel, text): Promise<void>`
+  - `readPrivate(rel): Promise<string>` ('' when there is none), `savePrivate(rel, text, before): Promise<void>` (`before` = the text `readPrivate` gave; a file that differs is refused with `note_changed`)
   - `mediaDir(): Promise<string>` (the open church's media folder)
 - Page router (`nav.svelte.ts`): `nav = { page, arg? }` starting at `{ page: 'home' }` (the dashboard `Grid`); `go(page, arg?)`, `back()` (history stack; `Alt+←` and a `Quay lại` button). Pages: `home`, `people`, `person` (arg = note name), `lists`. An unknown page shows "Chưa có trang này" and `Về trang chủ`.
 - Rail (`Frame.svelte`): one `<button>` per module with `rail !== false`, `aria-label` = title, `aria-current="page"` when active, visible focus.
@@ -157,3 +157,4 @@ Note marks (not thrown, shown on a note in the list): `not_utf8` (the note is no
 - 2026-11-28 (T-53): wording only, no data-shape change. The `not_a_package` sentence no longer says "Vault" (the user chose: screens say "Hub" and "Hội Thánh"; the folder on disk stays `Vault`).
 - 2026-11-28 (T-60): plan 3 (People + Lists). Points at the new build plan. Adds the full person keys (spec §6.2), the 4 `Danh sách/` list files, private notes `<Hub>/private/<church id>/<rel>` and the Hub log, the new bridge calls and the page router, the Packages section (no new package), and "Decisions for plan 3" (11 points from checking the build plan against the plan 1 code: the `bad_path` note-path check, a third `exists` wording, `lop` key names, bad dates, pages without a tile, `saveMany` part-way failure, the private note following a rename, name edits, the private path check, the People tile data, spec vs build plan on a new person's status). Error table: new `exists` row and plan 3 causes for `bad_path`, `note_has_error`, `note_changed`, `note_locked`.
 - 2026-11-29 (T-64): error table wording only, no data-shape change. The `bad_name` (note) row and its sentence in `src/shared/errors.ts` now name every character `checkName` refuses since T-73 (`< > " ? *`, `\`, tab and control characters), so a pastor who types `?` is told which characters are not allowed.
+- 2026-11-29 (T-77): bridge shape only. `saveNote` and each `saveMany` item carry the `mtimeMs` of the copy the screen holds, and `savePrivate` carries the text the screen read, so a save never writes over an edit made in Obsidian after the screen read the note (`note_changed`). Nothing else changed.

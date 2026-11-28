@@ -36,8 +36,9 @@
     return true
   }
 
-  const saveStatus = (next: StatusLists, log: string) => { const r = recOf('trang_thai'); return saveNote(LISTS.trang_thai.rel, statusData(r, next), r?.body ?? '', log) }
-  const saveList = (k: ListKind, next: List, log: string) => { const r = recOf(k); return saveNote(LISTS[k].rel, listData(r, next), r?.body ?? '', log) }
+  // The cached copy's mtimeMs goes along: a file edited in Obsidian since is refused (note_changed), never written over.
+  const saveStatus = (next: StatusLists, log: string) => { const r = recOf('trang_thai'); return saveNote(LISTS.trang_thai.rel, statusData(r, next), r?.body ?? '', log, r?.mtimeMs ?? null) }
+  const saveList = (k: ListKind, next: List, log: string) => { const r = recOf(k); return saveNote(LISTS[k].rel, listData(r, next), r?.body ?? '', log, r?.mtimeMs ?? null) }
 
   function add(k: ListKind, group?: StatusGroup) {
     const key = group ?? k
@@ -68,7 +69,8 @@
     if (to === from) { editing = null; return }
     if (refuse(k, to, from)) return
     // Built fresh on each try: after a part-way stop the people already renamed are left out, the list file (last) is not.
-    const plan = renameItem(k, recOf(k), people.list, from, to)
+    let plan: ReturnType<typeof renameItem>
+    try { plan = renameItem(k, recOf(k), people.list, from, to) } catch (e) { error = plainError(e, 'note'); return } // refuse() above already catches these
     run(() => saveMany(plan.items, plan.logText).then(() => { editing = null }), () => rename(k, from), plan.items.length)
   }
 

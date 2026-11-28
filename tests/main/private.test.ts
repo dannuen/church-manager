@@ -75,3 +75,15 @@ test('movePrivate follows a rename, logs it, and never overwrites', async () => 
   expect(await readPrivate(hub, ID, 'Người/B.md')).toBe('của B')
   expect(await readPrivate(hub, ID, 'Người/C.md')).toBe('của C')
 })
+
+// T-77: the screen sends the text it read; a private note edited outside since then is never written over.
+test('savePrivate refuses note_changed when the file is not the text the screen read', async () => {
+  const rel = 'Người/Nguyễn Văn An.md'
+  await savePrivate(hub, ID, rel, 'bản đầu', now, '')
+  await writeFile(join(hub, 'private', ID, 'Người', 'Nguyễn Văn An.md'), 'bản đầu\nviết thêm ngoài ứng dụng')
+  await expect(savePrivate(hub, ID, rel, 'bản đầu sửa', now, 'bản đầu')).rejects.toThrow('note_changed')
+  expect(await readPrivate(hub, ID, rel)).toBe('bản đầu\nviết thêm ngoài ứng dụng')
+  await expect(savePrivate(hub, ID, 'Người/Mới.md', 'x', now, 'không phải trống')).rejects.toThrow('note_changed')
+  await savePrivate(hub, ID, rel, 'bản mới', now, 'bản đầu\nviết thêm ngoài ứng dụng')
+  expect(await readPrivate(hub, ID, rel)).toBe('bản mới')
+})

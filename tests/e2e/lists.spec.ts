@@ -106,3 +106,25 @@ test('add, hide and show an item; each is one log line in the list file only', a
   await win.keyboard.press('Enter')
   await expect(win.getByRole('button', { name: 'Ẩn Mục sư', exact: true })).toBeVisible()
 })
+
+// T-77 (T-75 finding 1): an Obsidian edit made just before Lưu is refused with a plain sentence, the typed name stays, Thử lại finishes.
+test('a list edited in Obsidian just before Lưu: note_changed sentence, typed text kept, the edit kept, Thử lại works', async () => {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Danh sách' }).click()
+  await win.getByRole('button', { name: 'Đổi tên Truyền đạo', exact: true }).click()
+  const box = win.getByRole('textbox', { name: 'Tên mới cho Truyền đạo' })
+  await box.fill('Truyền đạo viên')
+  const rel = join(vault, 'Danh sách', 'Chức vụ.md')
+  await writeFile(rel, (await readFile(rel, 'utf8')).replace('  - Trưởng lão', '  - Trưởng lão\n  - Chấp sự'))
+  await box.press('Enter') // before the watcher (300 ms) and the screen have read the edit
+  await expect(win.getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng.')
+  await expect(box).toHaveValue('Truyền đạo viên')
+  expect(await readFile(rel, 'utf8')).toContain('- Chấp sự')
+  await expect(win.getByRole('button', { name: 'Đổi tên Chấp sự', exact: true })).toBeVisible() // the screen read the new copy
+  await win.getByRole('alert').getByRole('button', { name: 'Thử lại' }).click()
+  await expect(win.getByRole('button', { name: 'Đổi tên Truyền đạo viên', exact: true })).toBeVisible({ timeout: 20000 })
+  const after = await readFile(rel, 'utf8')
+  expect(after).toContain('- Chấp sự')
+  expect(after).toContain('- Truyền đạo viên')
+})

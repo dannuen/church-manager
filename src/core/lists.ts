@@ -13,8 +13,12 @@ const DEFAULT_GROUPS: Record<StatusGroup, string[]> = {
   ket_thuc: ['Nghỉ nhóm', 'Chuyển Hội Thánh', 'Dứt phép thông công', 'Về với Chúa']
 }
 
-const texts = (v: unknown): string[] | null =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string').map(x => nfc(x.trim())) : null
+// YAML reads `- 2020` as a number and `- yes` as true: keep them as text, or the next save drops them (T-75 finding 2).
+// A single name (`trong: Tín hữu`) is a one-item list; only a missing (null) value gives the defaults.
+const texts = (v: unknown): string[] | null => {
+  const one = (x: unknown) => (['string', 'number', 'boolean'].includes(typeof x) ? [nfc(String(x).trim())] : [])
+  return Array.isArray(v) ? v.flatMap(one) : v == null || typeof v === 'object' ? null : one(v)
+}
 
 /** The status lists from the file; a missing file, or a missing or broken group, keeps the defaults. */
 export function readStatusLists(rec: NoteRec | undefined): StatusLists {
@@ -66,7 +70,7 @@ export function defaultListFiles(): { rel: string; data: Record<string, unknown>
   }))
 }
 
-type Item = { rel: string; data: Record<string, unknown>; body: string }
+type Item = { rel: string; data: Record<string, unknown>; body: string; mtimeMs: number | null }
 const same = (v: unknown, name: string) => typeof v === 'string' && nfc(v.trim()) === name
 const swap = (a: string[], from: string, to: string) => a.map(x => (x === from ? to : x))
 
@@ -87,10 +91,13 @@ function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: stri
  */
 export function renameItem(kind: ListKind, listRec: NoteRec | undefined, people: NoteRec[], from: string, to: string): { items: Item[]; logText: string } {
   from = nfc(from.trim()); to = nfc(to.trim())
+  if (!to) throw new Error('bad_name')
+  const names = kind === 'trang_thai' ? GROUPS.flatMap(g => readStatusLists(listRec).groups[g]) : readList(listRec, LISTS[kind].defaults).items
+  if (to !== from && names.includes(to)) throw new Error('exists')
   const items: Item[] = []
   for (const p of people) {
     const data = p.error ? null : renamedPerson(kind, p.data, from, to)
-    if (data) items.push({ rel: p.rel, data, body: p.body })
+    if (data) items.push({ rel: p.rel, data, body: p.body, mtimeMs: p.mtimeMs })
   }
   let data: Record<string, unknown>
   if (kind === 'trang_thai') {
@@ -102,6 +109,6 @@ export function renameItem(kind: ListKind, listRec: NoteRec | undefined, people:
     const l = readList(listRec, LISTS[kind].defaults)
     data = listData(listRec, { items: swap(l.items, from, to), hidden: swap(l.hidden, from, to) })
   }
-  items.push({ rel: listRec?.rel ?? LISTS[kind].rel, data, body: listRec?.body ?? '' })
+  items.push({ rel: listRec?.rel ?? LISTS[kind].rel, data, body: listRec?.body ?? '', mtimeMs: listRec?.mtimeMs ?? null })
   return { items, logText: `Đổi tên ${LISTS[kind].label} ${from} → ${to}` }
 }

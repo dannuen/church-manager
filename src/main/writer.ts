@@ -35,14 +35,18 @@ async function readDisk(abs: string): Promise<string | null> {
   try { return await readText(abs) } catch (e: any) { if (e.code === 'ENOENT') return null; throw e }
 }
 
-export async function writeNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<'written' | 'unchanged'> {
-  const r = await writeOne(store, rel, data, body, now)
+// Logged batches that stopped part-way: their logText, so the same batch finished with Thử lại logs no second line.
+const partLogged = new WeakMap<VaultStore, Map<string, true>>()
+
+/** `mtimeMs`: the copy the screen holds (null: it saw no file); a different file in main is refused. Undefined: no such check. */
+export async function writeNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date(), mtimeMs?: number | null): Promise<'written' | 'unchanged'> {
+  const r = await writeOne(store, rel, data, body, now, mtimeMs)
   if (r === 'written') await log(store, [logText], now)
   return r
 }
 
 // Checks the note on disk against the cache: throws note_has_error (broken) or note_changed (edited outside).
-async function checkOne(store: VaultStore, rel: string, now: Date): Promise<{ abs: string; raw: string | null; old: Note | null }> {
+async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: number | null): Promise<{ abs: string; raw: string | null; old: Note | null }> {
   checkName(rel)
   const abs = await store.realAbs(rel)
   // Read the file again: the cache may be stale, and its note may have been edited in place (T-14 finding 4).
@@ -60,12 +64,14 @@ async function checkOne(store: VaultStore, rel: string, now: Date): Promise<{ ab
     await markOutsideEdits(store, [rel], now) // refresh will not see this edit any more, so log it now
     throw new Error('note_changed')
   }
+  // Main already read an outside edit the screen has not seen (the watcher is ~300 ms behind): never write the older copy over it (T-75 finding 1).
+  if (mtimeMs !== undefined && (store.get(rel)?.mtimeMs ?? null) !== mtimeMs) throw new Error('note_changed')
   return { abs, raw, old }
 }
 
-async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date): Promise<'written' | 'unchanged'> {
+async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date, mtimeMs?: number | null): Promise<'written' | 'unchanged'> {
   rel = nfc(rel)
-  const { abs, raw, old } = await checkOne(store, rel, now)
+  const { abs, raw, old } = await checkOne(store, rel, now, mtimeMs)
   const out = serializeNote(old, data, body)
   if (out === raw) return 'unchanged'
   await mkdir(dirname(abs), { recursive: true })
@@ -199,8 +205,9 @@ export function checkNotePath(rel: string): string {
   return p
 }
 
-export const saveNote = async (store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()) =>
-  writeNote(store, checkNotePath(rel), data, body, logText, now)
+/** The screens' save: `mtimeMs` of the copy they hold (null for no file); anything else counts as null, so it is refused when a file is there. */
+export const saveNote = async (store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, mtimeMs: number | null, now = new Date()) =>
+  writeNote(store, checkNotePath(rel), data, body, logText, now, typeof mtimeMs === 'number' ? mtimeMs : null)
 
 /** A new note; `exists` when a file is already there (any letter case), and then nothing changes. */
 export async function createNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<void> {
@@ -221,21 +228,24 @@ export function listNotes(store: VaultStore, folder: string): NoteRec[] {
  * Writes many notes with ONE log line; returns how many were written. Every target is checked first:
  * a bad path, a broken note or one changed outside the app stops it with 0 files written.
  * A write that fails part-way (a file held by another program) keeps what was written, still logs,
- * and throws note_locked naming the rest; the same call again finishes it (PLAN decision 6).
+ * and throws note_locked naming the rest; the same call again finishes it (PLAN decision 6) without a second log line.
+ * Each item's `mtimeMs` (as in writeNote) is checked before the batch and again right before its own write.
  */
-export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string }[], logText: string, now = new Date()): Promise<number> {
+export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string; mtimeMs?: number | null }[], logText: string, now = new Date()): Promise<number> {
   const todo = items.map(it => ({ ...it, rel: checkNotePath(it.rel) }))
-  for (const it of todo) await checkOne(store, it.rel, now)
+  for (const it of todo) await checkOne(store, it.rel, now, it.mtimeMs)
+  const logged = mapOf(partLogged, store)
   let n = 0
   for (let i = 0; i < todo.length; i++) {
     try {
-      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now) === 'written') n++
+      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs) === 'written') n++
     } catch (e: any) {
-      if (n) await log(store, [logText], now).catch(() => {}) // the error below still names what is left
+      if (n && !logged.has(logText)) await log(store, [logText], now).then(() => { logged.set(logText, true) }, () => {}) // the error below still names what is left
       if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e
       throw Object.assign(new Error('note_locked'), { notes: todo.slice(i).map(t => t.rel) })
     }
   }
-  if (n) await log(store, [logText], now)
+  if (n && !logged.has(logText)) await log(store, [logText], now)
+  logged.delete(logText)
   return n
 }
