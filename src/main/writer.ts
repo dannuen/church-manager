@@ -173,8 +173,8 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
       if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
     } catch { unfixed.push(rel) }
   }
-  // Only unwritable notes can be finished by the same rename again; broken ones need the pastor to repair them.
-  if (unfixed.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
+  // The same rename again finishes what is left: unwritable notes, and broken ones once the pastor has repaired them (T-83 finding 2).
+  if (unfixed.length || broken.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
   const left = [...unfixed, ...broken]
   if (left.length) {
     await log(store, [`${text}: chưa sửa được liên kết trong ${left.map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them

@@ -1,6 +1,7 @@
 // One shared note cache per vault folder. Refetched when the vault changes under that folder,
 // or after a save through the helpers below (the watcher may be slower than the screen).
 import type { NoteRec, NoteItem } from '../shared/api'
+import type { Plain } from '../shared/errors'
 
 type Entry = { list: NoteRec[]; loading: boolean; load: () => Promise<void>; stop: () => void }
 const cache = new Map<string, Entry>()
@@ -41,7 +42,11 @@ export function useNotes(folder: string): { readonly list: NoteRec[]; readonly l
 export function clearNotes(): void {
   for (const e of cache.values()) e.stop()
   cache.clear()
+  for (const k of Object.keys(pendingRenames)) delete pendingRenames[k]
 }
+
+/** Name changes whose file rename is not finished, keyed by the person's current rel (NFC); Thử lại runs `from → to` again (T-83 findings 1, 2). */
+export const pendingRenames: Record<string, { from: string; to: string; error: Plain }> = $state({})
 
 // Awaited by the save helpers: the next save must send the mtimeMs of the app's own write, or main refuses it as note_changed.
 const refresh = (rels: string[]) => Promise.all([...cache].filter(([folder]) => rels.some(r => under(r, folder))).map(([, e]) => e.load()))

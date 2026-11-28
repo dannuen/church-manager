@@ -1,4 +1,4 @@
-import { parseDocument, Document, isMap } from 'yaml'
+import { parseDocument, Document, isMap, isSeq } from 'yaml'
 import type { Tags } from 'yaml'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
@@ -63,7 +63,18 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   const doc = prev?.has ? parseDocument(prev.yaml, { customTags: keepNumbers }) : new Document({})
   if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as any
   for (const k of Object.keys(old?.data ?? {})) if (!(k in data)) doc.delete(k)
-  for (const [k, v] of Object.entries(data)) if (!old || !same(old.data[k], v)) doc.set(k, v)
+  for (const [k, v] of Object.entries(data)) {
+    if (old && same(old.data[k], v)) continue
+    const node = doc.get(k, true), was = old?.data[k]
+    // A changed list keeps each untouched item's own node, so `so: 0901234567` keeps its leading 0 (T-83 finding 4).
+    // With no item kept it is printed afresh, as before (an empty `[]` becomes a block list).
+    const used = new Set<number>()
+    const keep = isSeq(node) && Array.isArray(v) && Array.isArray(was) && node.items.length === was.length
+      ? v.map(x => { const j = was.findIndex((o, i) => !used.has(i) && same(o, x)); if (j >= 0) used.add(j); return j })
+      : null
+    if (keep && used.size && isSeq(node)) node.items = keep.map((j, i) => (j < 0 ? doc.createNode((v as unknown[])[i]) : node.items[j])) as typeof node.items
+    else doc.set(k, v)
+  }
   if (!Object.keys(data).length && !prev?.has) return bom + body
   const yaml = doc.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\r?\n/g, eol)
   return `${bom}---${eol}${yaml}---${eol}${body}`

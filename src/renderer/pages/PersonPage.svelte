@@ -1,7 +1,12 @@
+<script module lang="ts">
+  // Typed private text carried to the page drawn again after a rename (Page.svelte redraws on a new arg; T-83 finding 3).
+  let carry: { arg: string; privText: string | null } | null = null
+</script>
+
 <script lang="ts">
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
-  import { useNotes, saveNote, renameNote } from '../data.svelte'
+  import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
   import { holdLeave, replaceArg } from '../nav.svelte'
   import PersonForm from '../components/PersonForm.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -12,7 +17,7 @@
   import { arr, str, linkName } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, type Plain } from '../../shared/errors'
+  import { plainError, plainRenameError, type Plain } from '../../shared/errors'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -28,6 +33,8 @@
   const now = new Date()
   const isoToday = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
   const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/ // what the timeline sorts correctly
+  // YYYY, YYYY-MM or YYYY-MM-DD that is a real date: no month 13, no 45 February (T-83 finding 9).
+  const realDate = (s: string) => { const d = parsePartialDate(s); return DATE.test(s) && typeof d === 'object' && !('error' in d) }
 
   type Mode = '' | 'edit' | 'status' | 'moc' | 'believe'
   let mode = $state<Mode>('')
@@ -38,6 +45,11 @@
   // Unsaved typed text: Quay lại, Alt+← and the rail ask before dropping it (T-71 finding 3).
   let formDirty = $state(false)
   let privDirty = $state(false)
+  const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+  carry = null
+  let privText = $state<string | null>(carried?.privText ?? null)
+  // A name change whose file rename is not finished: its sentence and Thử lại stay until it is done (T-83 findings 1, 2).
+  const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
   const dirty = $derived((mode === 'edit' && formDirty) || privDirty)
   let asking = $state<(() => void) | null>(null)
   $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))
@@ -64,7 +76,9 @@
     const t = tag.normalize('NFC').trim()
     if (/[/\\]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
     let file = r.name
-    if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag) {
+    if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag || pend) {
+      // Characters a file name or a [[link]] cannot hold: refused before anything is saved, so no rename stops part-way.
+      if (/[:\[\]#|^<>"?*\x00-\x1f]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có các ký tự : [ ] # | ^ < > " ? *. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
       const taken = new Set(notes.list.filter(x => x.rel !== r.rel).map(x => x.name))
       if (askTag) {
         if (!t) { error = { text: 'Hãy gõ một chữ ngắn để phân biệt, ví dụ tên chi phái hoặc nơi ở.', retry: false }; return }
@@ -80,20 +94,30 @@
       }
     }
     if (!await write(data, body, `Sửa người ${r.name}`)) return
-    if (file !== r.name) {
-      busy = true
-      try { await renameNote(r.rel, `Người/${file}.md`) }
-      catch (e) {
-        error = plainError(e, 'note')
-        // links_not_fixed: the file DID move; follow it so Thử lại (the same rename) is not needed for the page itself.
-        if (!/cm:links_not_fixed/.test(e instanceof Error ? e.message : '')) return
-      } finally { busy = false }
-      mode = ''; formDirty = false
-      replaceArg(file)
-      return
-    }
+    if (file !== r.name) { await rename(r.rel, `Người/${file}.md`); return }
+    if (pend && nfc(pend.from) === nfc(r.rel)) delete pendingRenames[nfc(r.rel)] // the name went back to the file's name
     mode = ''; formDirty = false
   }
+
+  // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
+  async function rename(from: string, to: string) {
+    const cur = rec ? nfc(rec.rel) : nfc(from)
+    busy = true; error = null
+    let moved = true
+    try {
+      await renameNote(from, to)
+      delete pendingRenames[cur]; delete pendingRenames[nfc(to)]
+    } catch (e) {
+      moved = /cm:links_not_fixed/.test(e instanceof Error ? e.message : '')
+      delete pendingRenames[cur]
+      pendingRenames[nfc(moved ? to : from)] = { from, to, error: plainRenameError(e) } // ho_ten is saved either way
+    } finally { busy = false }
+    if (!moved) return // the form stays open; Lưu or Thử lại tries again
+    mode = ''; formDirty = false
+    const name = noteName(to)
+    if (nfc(name) !== nfc(arg)) { carry = { arg: name, privText: privDirty ? privText : null }; replaceArg(name) }
+  }
+  const retry = () => { if (pend) rename(pend.from, pend.to) }
 
   // Đổi trạng thái: the old entry gets an end date, nothing is deleted.
   let newStatus = $state('')
@@ -102,7 +126,7 @@
     e.preventDefault()
     if (!rec) return
     if (!newStatus) { error = { text: 'Hãy chọn một trạng thái.', retry: false }; return }
-    if (since.trim() && !DATE.test(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
+    if (since.trim() && !realDate(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
     if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) { mode = ''; newStatus = ''; since = '' }
   }
 
@@ -120,7 +144,7 @@
     if (!loai) { error = { text: 'Hãy chọn hoặc gõ loại mốc.', retry: false }; return }
     const discipline = loai === 'Kỷ luật'
     const dates = discipline ? [mTu, mDen] : [mNgay]
-    if (dates.some(d => d.trim() && !DATE.test(d.trim()))) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11-28.', retry: false }; return }
+    if (dates.some(d => d.trim() && !realDate(d.trim()))) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11-28.', retry: false }; return }
     const m: Record<string, string> = { loai }
     const put = (k: string, v: string) => { if (v.trim()) m[k] = v.normalize('NFC').trim() }
     if (discipline) { put('tu', mTu); put('den', mDen) } else { put('ngay', mNgay); put('noi', mNoi); put('boi', mBoi) }
@@ -134,9 +158,9 @@
   async function doBelieve(e: SubmitEvent) {
     e.preventDefault()
     if (!rec) return
-    if (!DATE.test(bDate.trim())) { error = { text: 'Hãy chọn ngày tin Chúa.', retry: false }; return }
+    if (!realDate(bDate.trim())) { error = { text: 'Hãy chọn ngày tin Chúa.', retry: false }; return }
     const next = believe(rec.data, bDate, new Date())
-    if (next === rec.data) { mode = ''; return }
+    if (next === rec.data) { error = { text: 'Không có gì thay đổi: người này đã có mốc Tin Chúa hoặc không còn là Thân hữu.', retry: false }; return }
     if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) mode = ''
   }
 
@@ -153,6 +177,8 @@
   const phones = $derived(rec ? arr<unknown>(rec.data, 'dien_thoai').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => (t(x.nhan) ? `${t(x.nhan)}: ${t(x.so)}` : t(x.so))).filter(Boolean) : [])
   const days = $derived(rec ? arr<unknown>(rec.data, 'ngay_rieng').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => `${t(x.ten)}${t(x.ngay) ? `: ${t(x.ngay)}` : ''}`).filter(Boolean) : [])
   const link = (k: string) => (rec ? linkName(rec.data[k]) : null)
+  // Tin Chúa is offered once: not when the milestone is already there (T-83 finding 8).
+  const believed = $derived(rec ? arr<unknown>(rec.data, 'moc').some(m => !!m && typeof m === 'object' && nfc(String((m as Record<string, unknown>).loai ?? '')).trim() === 'Tin Chúa') : false)
 </script>
 
 <svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />
@@ -171,7 +197,7 @@
   <section class="person" aria-label={rec.name}>
     <h3>{rec.name}</h3>
     <div role="alert" class="alert">Ghi chú này có lỗi, hãy sửa trong Obsidian</div>
-    <PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} />
+    <PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} />
   </section>
 {:else if p}
   <section class="person" aria-label={p.name}>
@@ -190,10 +216,11 @@
         <button onclick={() => open('edit')}>Sửa</button>
         <button onclick={() => open('status')}>Đổi trạng thái</button>
         <button onclick={() => open('moc')}>Thêm mốc</button>
-        {#if p.status === 'Thân hữu'}<button class="primary" onclick={() => { bDate = isoToday; open('believe') }}>Tin Chúa</button>{/if}
+        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={() => { bDate = isoToday; open('believe') }}>Tin Chúa</button>{/if}
       </div>
     {/if}
-    {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
+    {#if error ?? pend?.error}<div role="alert" class="alert">{(error ?? pend?.error)!.text}</div>{/if}
+    {#if pend?.error.retry && !error}<div class="form-actions"><button onclick={retry} disabled={busy}>Thử lại</button></div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     {#if mode === 'edit'}
@@ -257,7 +284,7 @@
       <section><h4>Ngày đáng nhớ</h4>{@render rows([['Ngày sinh', str(rec.data, 'ngay_sinh')], ['Ngày khác', days]])}</section>
       <section class="wide"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>
       <section class="wide"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="person-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
-      <section class="wide"><PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} /></section>
+      <section class="wide"><PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} /></section>
       <section class="wide">
         <h4>Liên kết đến đây</h4>
         {#if links.length}
