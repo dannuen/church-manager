@@ -1,0 +1,395 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:41.989Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/people.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.099Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/person.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.208Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.321Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.430Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/nang-som/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.562Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.686Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/people.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.816Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/person.html"
+        ],
+        "createdAt": "2026-11-28T04:47:42.994Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.131Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.295Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/mat-ho/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.453Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.638Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/people.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.810Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/person.html"
+        ],
+        "createdAt": "2026-11-28T04:47:43.967Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:44.080Z",
+        "reason": "user brief, style session prompt 2026-11-28: asks for 'soft glows', 'one dark with glow', glowing controls as in references 06, 09, 10"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T04:47:44.230Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/anh-nen/parts.html"
+        ],
+        "createdAt": "2026-11-28T04:47:44.353Z",
+        "reason": "user brief, style session prompt 2026-11-28: 'tiles carry photos or rich gradient art', 'graphs sit on a gradient behind them, never on a plain card'; the dialog on the parts sheet is a sample inside a stage"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.156Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.263Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.363Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.481Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.577Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.678Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.781Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/suong-mai/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.895Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:36.988Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.083Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.176Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.269Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.361Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.456Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.567Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/hoang-hon/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.675Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.776Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:37.909Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.014Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.108Z",
+        "reason": "Claude: glow accents come from the user's reference images (06, 09, 10, 04) the user asked to design from; same exception Fable took for round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/dashboard.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.202Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/parts.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.294Z",
+        "reason": "Claude: gradient art panels inside tiles are the tile design (user asked for lively tiles, charts on gradients); same as round 1"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/people.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.405Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "design/mockups/than-hong/person.html"
+        ],
+        "createdAt": "2026-11-28T05:14:38.502Z",
+        "reason": "Claude: false positive, table header cells and list rows have their own padding; the border is a divider"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/renderer/theme.css"
+        ],
+        "createdAt": "2026-11-28T11:14:23.891Z",
+        "reason": "agent judgement: L73 is a 1px faint rim light on the black capsule sidebar the user asked to match from their reference, not a coloured side-tab accent"
+      }
+    ]
+  }
+}
