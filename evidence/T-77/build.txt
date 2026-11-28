@@ -1,0 +1,73 @@
+
+> church-manager@0.1.0 build
+> electron-vite build
+
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 87 modules transformed.
+rendering chunks...
+out/main/index.js  273.49 kB
+
+[32m✓ built in 92ms[39m
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+out/preload/index.js  1.00 kB
+
+[32m✓ built in 13ms[39m
+12:35:46 AM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+12:35:46 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:27:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+25:   const start = Object.fromEntries(FIELDS.map(([k]) => [k, k === 'dien_thoai' ? String(arr<Phone>(data, k)[0]?.so ?? '').trim() : str(data, k)]))
+26:   let v = $state({ ...start })
+27:   let note = $state(body)
+                            ^
+28:   // A new person starts as Khách (PLAN decision 11).
+29:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+12:35:46 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:29:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+27:   let note = $state(body)
+28:   // A new person starts as Khách (PLAN decision 11).
+29:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                       ^
+30:   let st = $state(was || 'Khách')
+31: 
+12:35:46 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:29:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+27:   let note = $state(body)
+28:   // A new person starts as Khách (PLAN decision 11).
+29:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                             ^
+30:   let st = $state(was || 'Khách')
+31: 
+✓ 141 modules transformed.
+rendering chunks...
+out/renderer/index.html                                                    0.43 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff     6.56 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff     6.88 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff     6.88 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff      8.90 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff      9.20 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff      9.22 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2   11.53 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2   12.17 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2   12.17 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2    13.05 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2    13.54 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2    13.60 kB
+out/renderer/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff         16.43 kB
+out/renderer/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff         16.99 kB
+out/renderer/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff         17.01 kB
+out/renderer/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2        21.16 kB
+out/renderer/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2        21.89 kB
+out/renderer/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2        22.03 kB
+out/renderer/assets/newsreader-vietnamese-opsz-normal-BjhtXyW2.woff2      27.24 kB
+out/renderer/assets/newsreader-latin-ext-opsz-normal-BQn1nviT.woff2       86.60 kB
+out/renderer/assets/newsreader-latin-opsz-normal-s-izfB6B.woff2          132.00 kB
+out/renderer/assets/index-BXq1UJM0.css                                    46.48 kB
+out/renderer/assets/index-DpDRwrBx.js                                    336.78 kB
+
+[32m✓ built in 460ms[39m

@@ -27,9 +27,13 @@ export async function readPrivate(hubDir: string, churchId: string, rel: string)
   try { return await readFile(privatePath(hubDir, churchId, rel), 'utf8') } catch (e: any) { if (e.code === 'ENOENT') return ''; throw e }
 }
 
-/** Atomic (temp file + rename). Empty text writes an empty file: nothing is deleted. */
-export async function savePrivate(hubDir: string, churchId: string, rel: string, text: string, now = new Date()): Promise<void> {
+/**
+ * Atomic (temp file + rename). Empty text writes an empty file: nothing is deleted.
+ * `before`: the text the screen read ('' for none); a file that differs was edited outside, so note_changed (T-77). Undefined: no check.
+ */
+export async function savePrivate(hubDir: string, churchId: string, rel: string, text: string, now = new Date(), before?: string): Promise<void> {
   const file = privatePath(hubDir, churchId, rel)
+  if (before !== undefined && await readFile(file, 'utf8').catch((e: any) => { if (e.code === 'ENOENT') return ''; throw e }) !== before) throw new Error('note_changed')
   await mkdir(dirname(file), { recursive: true })
   const tmp = join(dirname(file), `.${basename(file)}.${randomUUID()}.tmp`)
   try {

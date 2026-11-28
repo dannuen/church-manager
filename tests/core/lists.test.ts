@@ -20,10 +20,11 @@ test('groupOf finds the group of a status, null for an unknown name', () => {
   expect(groupOf(lists, 'Không có')).toBeNull()
 })
 
-test('the file wins over the defaults; a missing or broken group keeps its defaults', () => {
-  const lists = readStatusLists(rec({ nhom: { trong: ['Tân tín hữu', 'Tín hữu chính thức'], ngoai: 'x' }, an: ['Liên hệ'] }))
+test('the file wins over the defaults; a missing group keeps its defaults, a single name is a one-item group (T-77)', () => {
+  const lists = readStatusLists(rec({ nhom: { trong: ['Tân tín hữu', 'Tín hữu chính thức'], ngoai: 'x', ket_thuc: null }, an: ['Liên hệ'] }))
   expect(lists.groups.trong).toEqual(['Tân tín hữu', 'Tín hữu chính thức'])
-  expect(lists.groups.ngoai).toEqual(['Liên hệ', 'Thân hữu'])
+  expect(lists.groups.ngoai).toEqual(['x'])
+  expect(lists.groups.ket_thuc).toEqual(['Nghỉ nhóm', 'Chuyển Hội Thánh', 'Dứt phép thông công', 'Về với Chúa'])
   expect(lists.groups.dang_den).toEqual(['Khách'])
   expect(lists.hidden).toEqual(['Liên hệ'])
   expect(groupOf(lists, 'Tín hữu chính thức')).toBe('trong')
@@ -91,11 +92,34 @@ test('renameItem (chức vụ) changes chuc_vu; a missing list file is written w
   expect(r.logText).toBe('Đổi tên chức vụ Trưởng lão → Trưởng lão hội')
   expect(r.items.map(i => i.rel)).toEqual(['Người/An.md', 'Danh sách/Chức vụ.md'])
   expect(r.items[0].data).toEqual({ ho_ten: 'An', chuc_vu: 'Trưởng lão hội' })
-  expect(r.items[1]).toEqual({ rel: 'Danh sách/Chức vụ.md', data: { muc: ['Mục sư', 'Truyền đạo', 'Trưởng lão hội'], an: [] }, body: '' })
+  expect(r.items[1]).toEqual({ rel: 'Danh sách/Chức vụ.md', data: { muc: ['Mục sư', 'Truyền đạo', 'Trưởng lão hội'], an: [] }, body: '', mtimeMs: null })
 })
 
 test('renameItem (vai trò gia đình, loại thăm) touches only the list file for now', () => {
   const people = [person('An', { ho_ten: 'An', chuc_vu: 'Con' })]
   expect(renameItem('vai_tro', undefined, people, 'Con', 'Con cái').items.map(i => i.rel)).toEqual(['Danh sách/Vai trò gia đình.md'])
   expect(renameItem('loai_tham', undefined, people, 'Khác', 'Khác nữa').logText).toBe('Đổi tên loại thăm Khác → Khác nữa')
+})
+
+// T-77 (T-75 findings 1, 2, 4).
+test('renameItem sends the mtimeMs of each copy it was built from', () => {
+  const people = [{ ...person('An', { ho_ten: 'An', chuc_vu: 'Trưởng lão' }), mtimeMs: 111 }]
+  const r = renameItem('chuc_vu', { ...rec({ muc: ['Trưởng lão'] }), rel: LISTS.chuc_vu.rel, mtimeMs: 222 }, people, 'Trưởng lão', 'Trưởng lão hội')
+  expect(r.items.map(i => i.mtimeMs)).toEqual([111, 222])
+})
+
+test('list items that YAML reads as numbers or true/false stay, as text; a single name is a one-item list', () => {
+  expect(readList(rec({ muc: ['Mục sư', 2020, true, null, 'Trưởng lão'], an: [2021] }), []).items).toEqual(['Mục sư', '2020', 'true', 'Trưởng lão'])
+  expect(readList(rec({ muc: ['A'], an: [2021] }), []).hidden).toEqual(['2021'])
+  expect(readList(rec({ muc: 'Mục sư' }), LISTS.chuc_vu.defaults).items).toEqual(['Mục sư'])
+  const r = renameItem('chuc_vu', rec({ muc: ['Mục sư', 2020, 'Trưởng lão'], an: [] }), [], 'Trưởng lão', 'Trưởng lão hội')
+  expect(r.items[0].data.muc).toEqual(['Mục sư', '2020', 'Trưởng lão hội'])
+  const s = renameItem('trang_thai', rec({ nhom: { trong: 'Tín hữu' } }), [], 'Khách', 'Khách mới')
+  expect((s.items[0].data.nhom as any).trong).toEqual(['Tín hữu'])
+})
+
+test('renameItem refuses an empty or a taken new name by itself', () => {
+  expect(() => renameItem('trang_thai', undefined, [], 'Tín hữu', '  ')).toThrow('bad_name')
+  expect(() => renameItem('trang_thai', undefined, [], 'Tín hữu', 'Khách')).toThrow('exists')
+  expect(() => renameItem('chuc_vu', undefined, [], 'Mục sư', 'Trưởng lão')).toThrow('exists')
 })

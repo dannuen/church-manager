@@ -95,11 +95,12 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     return { n: notes.length, broken: notes.filter(f => f.note!.error).map(f => noteName(f.rel)).sort((a, b) => a.localeCompare(b, 'vi')) }
   },
   notes: async (folder: string) => listNotes(needChurch().store, String(folder)),
-  saveNote: (rel: string, data: Record<string, unknown>, body: string, logText: string) => saveNote(needChurch().store, rel, data, String(body), String(logText)),
+  saveNote: (rel: string, data: Record<string, unknown>, body: string, logText: string, mtimeMs: number | null) => saveNote(needChurch().store, rel, data, String(body), String(logText), mtimeMs),
   createNote: (rel: string, data: Record<string, unknown>, body: string, logText: string) => createNote(needChurch().store, rel, data, String(body), String(logText)),
-  saveMany: async (items: { rel: string; data: Record<string, unknown>; body: string }[], logText: string) => {
+  saveMany: async (items: { rel: string; data: Record<string, unknown>; body: string; mtimeMs: number | null }[], logText: string) => {
     if (!Array.isArray(items)) throw new Error('bad_path')
-    return writeMany(needChurch().store, items.map(it => ({ rel: it?.rel, data: it?.data ?? {}, body: String(it?.body ?? '') })), String(logText))
+    // A missing mtimeMs counts as "the screen saw no file": refused when a file is there (T-77).
+    return writeMany(needChurch().store, items.map(it => ({ rel: it?.rel, data: it?.data ?? {}, body: String(it?.body ?? ''), mtimeMs: typeof it?.mtimeMs === 'number' ? it.mtimeMs : null })), String(logText))
   },
   renameNote: async (oldRel: string, newRel: string) => {
     const { store, pkg } = needChurch()
@@ -118,7 +119,7 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   },
   backlinks: async (name: string) => needChurch().store.backlinks(String(name)),
   readPrivate: async (rel: string) => readPrivate(needHub(), needChurch().pkg.info.id, rel),
-  savePrivate: async (rel: string, text: string) => savePrivate(needHub(), needChurch().pkg.info.id, rel, String(text)),
+  savePrivate: async (rel: string, text: string, before: string) => savePrivate(needHub(), needChurch().pkg.info.id, rel, String(text), new Date(), String(before ?? '')),
   mediaDir: async () => needChurch().pkg.mediaDir
 }
 

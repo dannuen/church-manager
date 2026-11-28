@@ -27,7 +27,7 @@ afterEach(() => rm(dir, { recursive: true, force: true }))
 
 test('saveNote refuses paths outside the notes with bad_path', async () => {
   for (const rel of ['../x.md', '_log/2026-11.md', '_app/layout.json', 'Người/a.txt', '_LOG/x.md', '/x.md', 'Người\\x.md', 'Người/../../x.md'])
-    await expect(saveNote(store, rel, { ho_ten: 'X' }, '', 'Sửa', now), rel).rejects.toThrow('bad_path')
+    await expect(saveNote(store, rel, { ho_ten: 'X' }, '', 'Sửa', null, now), rel).rejects.toThrow('bad_path')
   expect(await logLines()).toBe(0)
 })
 
@@ -37,7 +37,7 @@ test('a colon anywhere in the path gives bad_path and adds nothing to the vault'
   const before = await tree()
   for (const rel of ['Người/Mai: chị của An.md', 'Người/Nguyễn Văn An.md:x.md', 'Người:x/a.md'])
     await expect(createNote(store, rel, { ho_ten: 'Mai' }, '', 'Thêm', now), rel).rejects.toThrow('bad_path')
-  await expect(saveNote(store, 'Người/Mai: chị của An.md', { ho_ten: 'Mai' }, '', 'Sửa', now)).rejects.toThrow('bad_path')
+  await expect(saveNote(store, 'Người/Mai: chị của An.md', { ho_ten: 'Mai' }, '', 'Sửa', null, now)).rejects.toThrow('bad_path')
   expect(await tree()).toEqual(before)
 })
 
@@ -49,7 +49,7 @@ test('a character Windows forbids gives bad_name before any folder is made', asy
   for (const c of WINDOWS_BAD)
     for (const rel of [`Người/a${c}b.md`, `Nhóm mới/a${c}b.md`, `Nhóm${c}mới/a.md`]) {
       await expect(createNote(store, rel, { ho_ten: 'x' }, '', 'Thêm', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
-      await expect(saveNote(store, rel, { ho_ten: 'x' }, '', 'Sửa', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
+      await expect(saveNote(store, rel, { ho_ten: 'x' }, '', 'Sửa', null, now), JSON.stringify(rel)).rejects.toThrow('bad_name')
       await expect(writeMany(store, [{ rel, data: { ho_ten: 'x' }, body: '' }], 'Đổi', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
     }
   expect(await tree()).toEqual(before)
@@ -74,11 +74,32 @@ test('createNote writes a new note and one log line', async () => {
 
 test('saving a person keeps a key the app does not know, in its place', async () => {
   const [an] = (await listNotes(store, 'Người')).filter(r => r.name === 'Nguyễn Văn An')
-  expect(await saveNote(store, an.rel, { ...an.data, ten_goi: 'An' }, an.body, 'Sửa [[Nguyễn Văn An]]', now)).toBe('written')
+  expect(await saveNote(store, an.rel, { ...an.data, ten_goi: 'An' }, an.body, 'Sửa [[Nguyễn Văn An]]', an.mtimeMs, now)).toBe('written')
   const after = (await listNotes(store, 'Người')).find(r => r.name === 'Nguyễn Văn An')!
   expect(Object.keys(after.data)).toEqual(['ho_ten', 'ghi_chu_khac', 'gioi_tinh', 'ten_goi'])
   expect(after.data.ghi_chu_khac).toBe('viết trong Obsidian')
-  expect(await saveNote(store, an.rel, after.data, after.body, 'Sửa', now)).toBe('unchanged')
+  expect(await saveNote(store, an.rel, after.data, after.body, 'Sửa', after.mtimeMs, now)).toBe('unchanged')
+})
+
+// T-77 (T-75 finding 1): the screen sends the mtimeMs of the copy it holds; a newer file on disk is never written over.
+test('saveNote refuses note_changed when the file changed after the copy the screen holds, even once main has read the edit', async () => {
+  const [an] = listNotes(store, 'Người').filter(r => r.name === 'Nguyễn Văn An')
+  await new Promise(r => setTimeout(r, 20))
+  await writeFile(join(dir, an.rel), AN.replace('Ghi chú chung.', 'Ghi chú chung.\nViết thêm trong Obsidian.'))
+  await store.refresh() // what the watcher does ~300 ms later
+  await expect(saveNote(store, an.rel, { ...an.data, ten_goi: 'An' }, an.body, 'Sửa', an.mtimeMs, now)).rejects.toThrow('note_changed')
+  expect(await read(an.rel)).toContain('Viết thêm trong Obsidian.')
+  expect(await logLines()).toBe(0)
+  // A copy without a file (null) is refused too when a file is there.
+  await expect(saveNote(store, an.rel, { ho_ten: 'X' }, '', 'Sửa', null, now)).rejects.toThrow('note_changed')
+})
+
+test('a second save with the copy read after the app\'s own first save is not refused', async () => {
+  const an = listNotes(store, 'Người').find(r => r.name === 'Nguyễn Văn An')!
+  expect(await saveNote(store, an.rel, { ...an.data, ten_goi: 'An' }, an.body, 'Sửa', an.mtimeMs, now)).toBe('written')
+  const again = listNotes(store, 'Người').find(r => r.name === 'Nguyễn Văn An')!
+  expect(await saveNote(store, an.rel, { ...again.data, ten_goi: 'Anh An' }, again.body, 'Sửa', again.mtimeMs, now)).toBe('written')
+  expect(await read(an.rel)).toContain('ten_goi: Anh An')
 })
 
 test('listNotes gives the .md notes in a folder as records, sorted the Vietnamese way', async () => {
@@ -142,7 +163,34 @@ describe('writeMany', () => {
       expect(await logLines()).toBe(1)
     } finally { await chmod(join(dir, four[2]), 0o666) }
     expect(await writeMany(store, items, 'Đổi', now)).toBe(2)
+    expect(await logLines()).toBe(1) // finished with Thử lại: still one line for the one change (T-75 finding 3)
+    expect(await writeMany(store, items.map(i => ({ ...i, data: { ho_ten: 'z' } })), 'Đổi', now)).toBe(4)
+    expect(await logLines()).toBe(2) // a later, finished change logs again
   })
+
+  test('a target edited outside after the screen read it, already seen by main: note_changed and no file changed (T-75 F1a)', async () => {
+    const recs = listNotes(store, 'Người').filter(r => rels.includes(r.rel))
+    await new Promise(r => setTimeout(r, 20))
+    await writeFile(join(dir, rels[7]), '---\nho_ten: x\ntrang_thai: Tín hữu\n---\nViết trong Obsidian.\n')
+    await store.refresh()
+    const items = recs.map(r => ({ rel: r.rel, data: { ...r.data, trang_thai: 'Khác' }, body: r.body, mtimeMs: r.mtimeMs }))
+    await expect(writeMany(store, items, 'Đổi', now)).rejects.toThrow('note_changed')
+    expect(await read(rels[7])).toContain('Viết trong Obsidian.')
+    expect(await read(rels[0])).toContain('trang_thai: Tín hữu\n')
+    expect(await logLines()).toBe(0)
+  })
+
+  test('an edit that lands while the batch runs is not written over (T-75 F1b)', async () => {
+    const recs = listNotes(store, 'Người').filter(r => rels.includes(r.rel))
+    const items = recs.map(r => ({ rel: r.rel, data: { ...r.data, trang_thai: 'Khác' }, body: r.body, mtimeMs: r.mtimeMs }))
+    const last = items[items.length - 1].rel
+    const run = writeMany(store, items, 'Đổi', now).catch(e => e)
+    await new Promise(r => setTimeout(r, 30))
+    await writeFile(join(dir, last), '---\nho_ten: x\ntrang_thai: Tín hữu\n---\nViết trong Obsidian.\n')
+    await store.refresh() // the watcher catching up mid-batch
+    await run
+    expect(await read(last)).toContain('Viết trong Obsidian.')
+  }, 30_000)
 
   test('nothing to change: 0 and no log line', async () => {
     expect(await writeMany(store, rels.map(rel => ({ rel, data: { ho_ten: 'x', trang_thai: 'Tín hữu' }, body: '' })), 'Đổi', now)).toBe(0)

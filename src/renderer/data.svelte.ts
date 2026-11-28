@@ -2,7 +2,7 @@
 // or after a save through the helpers below (the watcher may be slower than the screen).
 import type { NoteRec, NoteItem } from '../shared/api'
 
-type Entry = { list: NoteRec[]; loading: boolean; load: () => void; stop: () => void }
+type Entry = { list: NoteRec[]; loading: boolean; load: () => Promise<void>; stop: () => void }
 const cache = new Map<string, Entry>()
 
 const under = (rel: string, folder: string) => rel.normalize('NFC').startsWith(folder.normalize('NFC') + '/')
@@ -17,7 +17,7 @@ function entry(folder: string): Entry {
     load: () => {
       const mine = ++run // a later load wins
       e.loading = true
-      window.church.notes(folder).then(
+      return window.church.notes(folder).then(
         list => { if (mine === run) { e.list = list; e.loading = false } },
         () => { if (mine === run) e.loading = false }, // shortcut: a failed read keeps the last list; show an error when a page needs one
       )
@@ -43,20 +43,20 @@ export function clearNotes(): void {
   cache.clear()
 }
 
-const refresh = (rels: string[]) => {
-  for (const [folder, e] of cache) if (rels.some(r => under(r, folder))) e.load()
-}
+// Awaited by the save helpers: the next save must send the mtimeMs of the app's own write, or main refuses it as note_changed.
+const refresh = (rels: string[]) => Promise.all([...cache].filter(([folder]) => rels.some(r => under(r, folder))).map(([, e]) => e.load()))
 
-export async function saveNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<'written' | 'unchanged'> {
-  try { return await window.church.saveNote(rel, $state.snapshot(data), body, logText) } finally { refresh([rel]) }
+/** `mtimeMs`: of the cached copy the change was made from (`NoteRec.mtimeMs`), null for no file. */
+export async function saveNote(rel: string, data: Record<string, unknown>, body: string, logText: string, mtimeMs: number | null): Promise<'written' | 'unchanged'> {
+  try { return await window.church.saveNote(rel, $state.snapshot(data), body, logText, mtimeMs) } finally { await refresh([rel]) }
 }
 
 export async function createNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<void> {
-  try { await window.church.createNote(rel, $state.snapshot(data), body, logText) } finally { refresh([rel]) }
+  try { await window.church.createNote(rel, $state.snapshot(data), body, logText) } finally { await refresh([rel]) }
 }
 
 export async function saveMany(items: NoteItem[], logText: string): Promise<number> {
   // Cached notes are $state proxies, which IPC cannot copy: send plain snapshots.
   // A part-way stop wrote some files: refresh on failure too, so Thử lại starts from what is on disk.
-  try { return await window.church.saveMany($state.snapshot(items), logText) } finally { refresh(items.map(i => i.rel)) }
+  try { return await window.church.saveMany($state.snapshot(items), logText) } finally { await refresh(items.map(i => i.rel)) }
 }
