@@ -190,9 +190,10 @@ export async function markOutsideEdits(store: VaultStore, changed: string[], now
 }
 
 /** The note-path check for the screens' note calls (PLAN decision 1): NFC, normalized, inside the vault, a `.md` outside `_log/` and `_app/`. */
+// No `:` anywhere: it is a drive letter or, on Windows, an NTFS stream name that leaves a stray file.
 export function checkNotePath(rel: string): string {
   const p = posix.normalize(nfc(String(rel)))
-  if (p.includes('\\') ||p.startsWith('..') || p.startsWith('/') || /^[a-z]:/i.test(p) || /^_(log|app)\//i.test(p) || !/\.md$/i.test(p)) throw new Error('bad_path')
+  if (p.includes('\\') ||p.startsWith('..') || p.startsWith('/') || p.includes(':') || /^_(log|app)\//i.test(p) || !/\.md$/i.test(p)) throw new Error('bad_path')
   return p
 }
 

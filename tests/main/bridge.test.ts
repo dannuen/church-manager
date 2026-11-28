@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, writeFile, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, rm, stat, chmod, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
@@ -29,6 +29,16 @@ test('saveNote refuses paths outside the notes with bad_path', async () => {
   for (const rel of ['../x.md', '_log/2026-11.md', '_app/layout.json', 'Người/a.txt', '_LOG/x.md', '/x.md', 'Người\\x.md', 'Người/../../x.md'])
     await expect(saveNote(store, rel, { ho_ten: 'X' }, '', 'Sửa', now), rel).rejects.toThrow('bad_path')
   expect(await logLines()).toBe(0)
+})
+
+// On Windows a colon names an NTFS stream: the save would fail with a raw error and leave a stray file (T-67 finding 1).
+test('a colon anywhere in the path gives bad_path and adds nothing to the vault', async () => {
+  const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
+  const before = await tree()
+  for (const rel of ['Người/Mai: chị của An.md', 'Người/Nguyễn Văn An.md:x.md', 'Người:x/a.md'])
+    await expect(createNote(store, rel, { ho_ten: 'Mai' }, '', 'Thêm', now), rel).rejects.toThrow('bad_path')
+  await expect(saveNote(store, 'Người/Mai: chị của An.md', { ho_ten: 'Mai' }, '', 'Sửa', now)).rejects.toThrow('bad_path')
+  expect(await tree()).toEqual(before)
 })
 
 test('checkNotePath gives the NFC, normalized path', () => {
@@ -104,6 +114,19 @@ describe('writeMany', () => {
   test('a bad path among the targets: bad_path and no file changed', async () => {
     await expect(writeMany(store, [{ rel: rels[0], data: { ho_ten: 'y' }, body: '' }, { rel: '_app/x.md', data: {}, body: '' }], 'Đổi', now)).rejects.toThrow('bad_path')
     expect(await read(rels[0])).toContain('ho_ten: x')
+  })
+
+  test('a locked file part-way: note_locked names the notes left, one log line, and the same call again finishes', async () => {
+    const four = rels.slice(0, 4), items = four.map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))
+    await chmod(join(dir, four[2]), 0o444) // read-only: the rename fails with EPERM on Windows
+    try {
+      const err: any = await writeMany(store, items, 'Đổi', now).catch(e => e)
+      expect(err.message).toBe('note_locked')
+      expect(err.notes).toEqual([four[2], four[3]])
+      expect(await Promise.all(four.map(r => read(r).then(t => t.includes('ho_ten: y'))))).toEqual([true, true, false, false])
+      expect(await logLines()).toBe(1)
+    } finally { await chmod(join(dir, four[2]), 0o666) }
+    expect(await writeMany(store, items, 'Đổi', now)).toBe(2)
   })
 
   test('nothing to change: 0 and no log line', async () => {
