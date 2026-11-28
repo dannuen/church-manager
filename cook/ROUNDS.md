@@ -127,3 +127,12 @@ Agreed fixes taken into r16: Mặc định looked selected; ✕ touching the bar
 ## Round 16 (af9319d)
 Changes: header secondaries all ghost pills, gap before Xong; disabled buttons fainter (#a79e93 on #e6ddd1); edit bar uses line chevrons, live sizes in ink 500, dead sizes 35%, ✕ given room; warm scrim rgba(60,42,28,.12) blur 2.5px, leave button terracotta text; grain kept inside the start art shapes; week dates top-aligned; start mark as a navy tile; KPI min 22px.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r16 (Sonnet M, Opus N): S01 7.5/7, S02 6.5/5.5, S03 8/6.5, S05 7.5/6, S06 7/6.5.
+
+## Round 17 (c4cb2dc)
+Changes: small people tile shows the three largest groups under the count; tall week rows share the spare height with the date level with the title (wrapped flex line, align-content center); narrow week card caps jobs at 2 plus "+N"; month axis T1..T11; secondary lines 13px #5f6670; terracotta dashes in edit mode; lighter grain on start art.
+Critics (Sonnet O, Opus P): S01 8/7, S02 7/6, S03 8/6.5, S05 8/7, S06 7/7. Median S01 7.5, S02 6.5, S03 7.25, S05 7.5, S06 7.
+
+## Round 18
+Changes: empty grid slot in edit mode is a clear dashed slot with a faint plus (was a blank card under the blur); empty days shorter and dimmer; dialog leave button neutral outline, light warm veil; start create button waits as a sand pill; start art larger; grain lighter still.
+Measured: build ok, e2e 8/8, unit 151/151.

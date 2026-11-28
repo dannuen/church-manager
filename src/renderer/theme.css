@@ -401,3 +401,18 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .tile[data-module='roster-week'][data-h='2'] .pv-days li:not(.free) { align-items: center; }
 /* One wrapped flex line: the row's content sits centred, the date stays level with the title. */
 .tile[data-module='roster-week'][data-h='2'] .pv-days li:not(.free) { flex-wrap: wrap; align-content: center; align-items: flex-start; }
+
+/* Round 18. Empty slot while arranging: clear dashed outline and a faint plus, so the hole reads as room for a tile. */
+.editing .cell { position: relative; background: transparent; border: 1.5px dashed rgba(181, 84, 51, 0.4); }
+.editing .cell::after { content: '+'; position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 44px; font-weight: 300; color: rgba(181, 84, 51, 0.35); }
+/* Empty days step back: shorter and dimmer, so events lead. */
+.pv-days li.free { padding: 7px 0; opacity: 0.8; }
+.pv-days li.free .pv-day small { font-size: 14px !important; }
+/* Leave question: navy veil, light blur; only the safe choice carries the accent. */
+.ask-scrim { background: rgba(23, 37, 58, 0.16); backdrop-filter: blur(4px); }
+.ask-actions button.drop { color: var(--ink); box-shadow: inset 0 0 0 1px #cdbfae; }
+/* Start: the create button waits as a sand pill, not a faint outline; bigger art. */
+.start form button:disabled { background: #ece4d8; color: #857c71; box-shadow: none; }
+.start-art { max-width: 880px; height: clamp(200px, 46vh, 480px); }
+.ask-scrim { background: rgba(60, 42, 28, 0.1); }
+.editing .cell::after { color: rgba(181, 84, 51, 0.55); }
