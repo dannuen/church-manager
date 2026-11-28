@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ChurchInfo, HubChurch } from '../shared/api'
   import { plainError, type Plain } from '../shared/errors'
+  import Icon from './Icon.svelte'
 
   let { onOpen }: { onOpen: (c: ChurchInfo) => void } = $props()
 
@@ -37,13 +38,15 @@
   })
 </script>
 
+<div class="bg" aria-hidden="true"></div>
 <main class="start">
   <h1>Church Manager</h1>
+  <p class="today">Chọn Hội Thánh để bắt đầu</p>
 
   <section>
     <h2>Thư mục Hub</h2>
-    <p>{hub ?? 'Chưa chọn thư mục Hub. Hub là thư mục giữ danh sách Hội Thánh và bố cục của bạn.'}</p>
-    <button onclick={pickHub} disabled={busy}>Chọn thư mục Hub</button>
+    <p class="path">{hub ?? 'Chưa chọn thư mục Hub. Hub là thư mục giữ danh sách Hội Thánh và bố cục của bạn.'}</p>
+    <button onclick={pickHub} disabled={busy}><Icon name="folder" size={18} />Chọn thư mục Hub</button>
   </section>
 
   {#if error}
@@ -59,7 +62,7 @@
       {#if churches.length}
         <ul class="list">
           {#each churches as c (c.id)}
-            <li><button onclick={() => run(() => open(c.id))} disabled={busy}>{c.name}</button></li>
+            <li><button class="church" onclick={() => run(() => open(c.id))} disabled={busy}><span class="avatar" aria-hidden="true">{c.name.charAt(0)}</span>{c.name}</button></li>
           {/each}
         </ul>
       {:else}
@@ -71,7 +74,7 @@
       <h2>Tạo Hội Thánh mới</h2>
       <form onsubmit={e => { e.preventDefault(); create() }}>
         <label>Tên Hội Thánh mới <input bind:value={name} placeholder="Ví dụ: Thử Nghiệm" /></label>
-        <button type="submit" disabled={busy || !name.trim()}>Tạo Hội Thánh mới</button>
+        <button class="primary" type="submit" disabled={busy || !name.trim()}><Icon name="plus" size={18} />Tạo Hội Thánh mới</button>
       </form>
       <p class="hint">Sau đó chọn nơi đặt thư mục (ngoài OneDrive).</p>
     </section>
