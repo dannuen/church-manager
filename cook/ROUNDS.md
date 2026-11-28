@@ -68,3 +68,14 @@ Scores, eyeballed: critic medians (3 critics per round, sonnet; r04 one opus)
 | r04 dashboard | 6 | 5 | 6 | 5 | 5 |
 
 Top recurring gap: density. The references are full of data; three of four app tiles have no data yet, so critics keep asking for real charts and numbers. Decision 17:27: do not invent data; the bar of 9 cannot be met on composition and detail until real modules exist. Log, tell the user.
+
+## Rounds 06 to 08
+
+- r06: edit mode and leave question styled (dark "Ở lại", glass control bars on the hero). E2E in real Electron: 8 passed (49.3s).
+- r07: deeper shell shadow, coloured glow under the hero, rail icons 24px.
+- r08: sketches take their tile hue, muted text darker (#5b6070), stronger active rail shadow, larger start mark.
+
+Scores, eyeballed: r07 panel (3 critics: 2 sonnet, 1 opus; one sheet of all three shots): comp 7 | light 6 | color 6.5 | materials 6 | detail 6.5 (medians).
+Measured: vitest 151 passed, build ok, e2e 8 passed (r04 code; r05 to r08 are CSS plus Placeholder markup, e2e not rerun).
+Stop check: bar 9 not met. Stopped at about 6.5 median: critics' remaining gaps are mostly "empty tiles, add real data", which needs the care, roster and money modules. Waiting on user approval of stills.
+Best so far: r08, cook/stills/r08/.

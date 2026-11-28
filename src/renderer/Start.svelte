@@ -41,7 +41,7 @@
 <div class="bg" aria-hidden="true"></div>
 <main class="start">
   <header class="start-head">
-    <span class="mark" aria-hidden="true"><Icon name="church" size={26} /></span>
+    <span class="mark" aria-hidden="true"><Icon name="church" size={30} /></span>
     <div>
       <h1>Church Manager</h1>
       <p class="today">Chọn Hội Thánh để bắt đầu</p>
