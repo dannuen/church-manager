@@ -449,3 +449,18 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .pv-month:not(.now) span { opacity: 0.8; }
 /* Narrow week card: a long job line wraps instead of cutting a name. */
 .tile[data-module='roster-week'][data-w='1'] .pv-what small { white-space: normal; overflow: visible; }
+
+/* Round 21. Arranging: each card rests with only its size chip in the top corner, content untouched.
+   Pointing at a card, or tabbing into its controls, opens the full bar there. */
+.editing .tile { overflow: hidden; padding-bottom: 22px; }
+.editing .controls { top: 12px; right: 12px; bottom: auto; left: auto; transform: none; background: transparent; box-shadow: none;
+  transition: background 0.15s, box-shadow 0.15s; }
+.editing .tile:not(:hover) .controls:not(:focus-within) button:not([aria-pressed='true']) { opacity: 0; }
+.editing .tile:not(:hover) .controls:not(:focus-within) button[aria-label^='Chuyển'] + button[aria-label^='Cỡ'] { box-shadow: none; }
+.editing .tile:hover .controls, .editing .controls:focus-within { background: #fffdf9; box-shadow: 0 6px 18px rgba(20, 40, 60, 0.14), inset 0 0 0 1px #e3d8ca; }
+.editing .tile:hover { border-color: rgba(181, 84, 51, 0.75); }
+@media (prefers-reduced-motion: reduce) { .editing .controls { transition: none; } }
+.editing .tile:not(:hover) .controls:not(:focus-within) button[aria-pressed='true'] { position: absolute; right: 4px; top: 4px; }
+/* Leave question: the short terracotta rule that marks headings elsewhere; more air above the actions. */
+.ask h2::before { content: ''; display: block; width: 32px; height: 2px; margin-bottom: 18px; background: var(--accent); }
+.ask p { margin-bottom: 32px; }

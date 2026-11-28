@@ -13,6 +13,8 @@ const shot = async (url, name) => { await p.goto(base + url); await p.waitForTim
 await shot('', 'S01')
 await p.getByRole('button', { name: 'Sửa bố cục' }).click()
 await p.waitForTimeout(300)
+await p.hover('.tile[data-module="money"]')
+await p.waitForTimeout(250)
 await p.screenshot({ path: `${out}/S02.png` })
 await p.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
 await p.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
