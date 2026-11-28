@@ -6,7 +6,7 @@ You need Node 26.
 
 - First time: `npm install`
 - Start the app: `npm start`
-- Tests: `npm test` (unit), `npm run build; npm run e2e` (click-through of the real window, `tests/e2e/*.spec.ts`: smoke, nav, lists, people; fake church in a temp folder)
+- Tests: `npm test` (unit), `npm run build; npm run e2e` (click-through of the real window, `tests/e2e/*.spec.ts`: smoke, nav, lists, people, person; fake church in a temp folder)
 - Developer mode with live reload: `npm run dev` (its reload server listens on `127.0.0.1` only)
 
 See `QUICKSTART.md` for how to use it, and `PLAN.md` for the design.

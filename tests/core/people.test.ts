@@ -49,6 +49,29 @@ test('believe adds Tin Chúa, makes the person Tân tín hữu and hands the car
   expect('nguoi_cham_soc' in believe({ ho_ten: 'X' }, '2026-11-28')).toBe(false)
 })
 
+test('believe changes nothing on a person who is not a Thân hữu (T-74 finding 1)', () => {
+  const member = { ho_ten: 'Lê Văn Bình', trang_thai: [{ ten: 'Tín hữu', tu: '2015' }], nguoi_phu_trach: '[[Trần Văn Hùng]]', nguoi_cham_soc: '[[Phạm Thị Lan]]' }
+  expect(believe(member, '2026-11-28', today)).toEqual(member)
+  expect(believe({ ho_ten: 'X' }, '2026-11-28', today)).toEqual({ ho_ten: 'X' })
+  const ended = { trang_thai: [{ ten: 'Thân hữu', tu: '2019', den: '2020' }, { ten: 'Nghỉ nhóm', tu: '2020' }] }
+  expect(believe(ended, '2026-11-28', today)).toEqual(ended)
+})
+
+test('believe twice adds only one Tin Chúa milestone (T-74 finding 2)', () => {
+  const friend = { trang_thai: [{ ten: 'Thân hữu', tu: '2024' }] }
+  const once = believe(friend, '2026-11-28', today)
+  expect(believe(once, '2026-11-29', today)).toEqual(once)
+  // A Thân hữu who already has a Tin Chúa milestone (written by hand) does not get a second one.
+  const marked = { trang_thai: [{ ten: 'Thân hữu', tu: '2024' }], moc: [{ loai: 'Tin Chúa', ngay: '2020' }] }
+  expect(believe(marked, '2026-11-28', today)).toEqual(marked)
+})
+
+test('believe with a blank date uses today, never writes ngay: "" (T-74 finding 3)', () => {
+  const next = believe({ trang_thai: [{ ten: 'Thân hữu', tu: '2024' }] }, '  ', today)
+  expect(next.moc).toEqual([{ loai: 'Tin Chúa', ngay: '2026-11-28' }])
+  expect(parsePerson(rec(next), lists).statusSince).toBe('2026-11-28')
+})
+
 test('ageAndGrade: grade only under 18, with the lop override', () => {
   const at = (data: Record<string, unknown>) => ageAndGrade(parsePerson(rec(data), lists), today)
   expect(at({ ngay_sinh: '2015' })).toEqual({ age: 11, grade: 'Lớp 6' })
