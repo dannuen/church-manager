@@ -100,3 +100,7 @@ Note: r09 and r10 critics mostly ask for things already in place (backdrop blur,
 ## Shipped
 
 User approved r10 stills. Deliverable: commits on branch design/glass-theme (theme.css, Icon.svelte, Frame, Grid, Start, PeopleTile, Placeholder). Not merged, not pushed.
+
+## Reopened
+
+- after ship "can we keep refining?" | open. Decision: critics now get full-size stills (one shot per critic) instead of the downscaled sheet, since r09/r10 critics could not see the detail.
