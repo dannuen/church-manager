@@ -50,7 +50,7 @@
       {/each}
     {:else if scene === 'bay'}
       <rect x="-10" y="-10" width="420" height="180" fill="url(#{id}-sky)" />
-      <circle cx="286" cy="44" r="21" fill="#efe4cc" opacity="0.92" />
+      <circle cx="286" cy="56" r="19" fill="#efe4cc" opacity="0.92" />
       <path d="M-10 78 C30 64 60 50 96 56 C126 61 136 80 166 82 C200 84 226 70 262 76 C300 82 340 70 410 74 V170 H-10Z" fill="#2a4256" />
       <path d="M300 104 C326 78 352 60 378 52 C394 48 410 54 410 58 V150 H292Z" fill="#c0643f" />
       <path d="M-10 98 C60 94 130 104 200 100 C270 96 340 104 410 102 V170 H-10Z" fill="#1d3447" />

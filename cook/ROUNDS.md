@@ -100,3 +100,9 @@ Not checked: critic score for r09.
 - Fixes: header `.today` class collided with the calendar's today cell (renamed is-today); `.big` margin-top auto pushed the count down.
 - Tests: build ok, e2e 8/8, unit 151/151. Critic: not run this round.
 - Stills: cook/stills/r10/M-*.png (all 6 sizes per card), S01..S08.
+
+## Round 11 (user: "Keep polishing til score=8")
+Critics on r10 (2 fresh sonnet, side by side): S01 7/7, S02 6/5.5, S03 7.5/7.5, S05 6.5/6.5, S06 6/6.
+Changes: 22px gap under the Thăm band; week days share the height evenly; empty-day text #8a8378; dialog 500px, navy scrim, ghost-pill secondary; edit fade 0.5 with a soft mask under the bar; start section heads as tracked caps with dividers, 14px support text, disabled primary as sand; people count centred; sun lower in the bay band.
+Critics on r11 (2 fresh sonnet): S01 7/7, S02 5.5/5.5, S03 6.5/6.5, S05 6/6.5, S06 5.5/6. Flat: edit fade still reads disabled, scrim muddy, empty days too tall, start art floats.
+Measured: build ok, e2e 8/8, unit 151/151.
