@@ -136,3 +136,7 @@ Critics (Sonnet O, Opus P): S01 8/7, S02 7/6, S03 8/6.5, S05 8/7, S06 7/7. Media
 ## Round 18
 Changes: empty grid slot in edit mode is a clear dashed slot with a faint plus (was a blank card under the blur); empty days shorter and dimmer; dialog leave button neutral outline, light warm veil; start create button waits as a sand pill; start art larger; grain lighter still.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r18 (Sonnet Q, Opus R): S01 7.5/7.5, S02 6.5/7, S03 7.8/8, S05 7.3/7.5, S06 7.4/8. Median S01 7.5, S02 6.75, S03 7.9, S05 7.4, S06 7.7.
+
+## Round 19
+Changes: only the current size chip is marked (others plain weight); small people tile leads with caption and rule as an eyebrow; rail 104px with one-line labels on wide windows; tall week list as seven equal steps, content centred, date level with title; start hub button outlined so the waiting create pill reads as waiting.
