@@ -5,8 +5,8 @@ Time: floor none | cap about 5h (to about 22:10)
 Bar: composition 9 | light 9 | color 9 | materials 9 | detail 9 (out of 10)
 Calibration offset: none yet
 Usage: 5h window, about 20% per hour, never 100%
-Gate: stills approved no | final: commit on branch
-Best so far: none
+Gate: stills approved yes (r10, user: "Approve round 10") | final: commits on design/glass-theme
+Best so far: r10, cook/stills/r10/ (approved)
 
 ## Decisions
 
@@ -16,8 +16,8 @@ Best so far: none
 
 ## User feedback inbox
 
-- 17:10 "Defaults with 5 hours run time" | open
-- after r08 "Keep refining" (stills not approved) | open
+- 17:10 "Defaults with 5 hours run time" | done
+- after r08 "Keep refining" (stills not approved) | done, r09 to r10
 
 ---
 
@@ -96,3 +96,7 @@ Scores, eyeballed: medians of 3 critics (2 sonnet, 1 opus), same sheet format as
 
 Measured: vitest 151 passed, build ok, e2e 8 passed (16.8s) on r10 code.
 Note: r09 and r10 critics mostly ask for things already in place (backdrop blur, inset rim, layered shadow); they judge a downscaled sheet. Scores have been flat within noise (about 0.5) since r07. Next gains need user direction or real tile data.
+
+## Shipped
+
+User approved r10 stills. Deliverable: commits on branch design/glass-theme (theme.css, Icon.svelte, Frame, Grid, Start, PeopleTile, Placeholder). Not merged, not pushed.
