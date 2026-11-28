@@ -464,3 +464,12 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 /* Leave question: the short terracotta rule that marks headings elsewhere; more air above the actions. */
 .ask h2::before { content: ''; display: block; width: 32px; height: 2px; margin-bottom: 18px; background: var(--accent); }
 .ask p { margin-bottom: 32px; }
+
+/* Round 22. Tall week list: empty days fold to a short line, days with events share the height. */
+.tile[data-module='roster-week'][data-h='2'] .pv-days li.free { flex: 0 0 auto; padding: 9px 0 !important; }
+.tile[data-module='roster-week'][data-h='2'] .pv-days li.free .pv-day small { font-size: 14px !important; }
+.pv-what small { text-wrap: pretty; }
+/* Tracked caps closer to the reference's open spacing. */
+.pv-kpi span, .tile[data-module='people'] .big-note { letter-spacing: 0.2em; }
+/* Small windows: rail labels stay on one line. */
+@media (max-width: 1199px) { .rail-label { white-space: nowrap; font-size: 10.5px; letter-spacing: -0.01em; } }
