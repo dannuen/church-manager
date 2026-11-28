@@ -201,21 +201,29 @@ input::placeholder { color: var(--faint); }
 /* Header chip in front of each tile title. */
 .chip { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: #3a3a40; background: linear-gradient(#ffffff, #efeff1); box-shadow: var(--lift); }
 
-/* The people tile: a light card holding one warm orb, like a lit sphere on paper. */
+/* The people tile is the coloured hero: one big warm orb fills the card, white type on top. */
 .tile[data-module='people'] {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92), rgba(250, 244, 244, 0.8));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 24px 50px -22px rgba(200, 80, 70, 0.4), 0 2px 6px rgba(20, 20, 30, 0.06);
+  color: #fff; background: #f4eff1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 24px 50px -18px rgba(200, 70, 60, 0.45), 0 10px 30px -20px rgba(110, 40, 150, 0.4), 0 2px 6px rgba(20, 20, 30, 0.08);
 }
+/* Orange to red to violet, a violet pocket at the left edge, a magenta rim. */
 .tile[data-module='people']::before {
-  width: min(60%, 236px); right: 22px; top: 62px;
+  width: 120%; left: -14%; top: -26%; filter: blur(12px);
   background:
-    radial-gradient(20% 30% at 7% 46%, #8a2fd0, rgba(138, 47, 208, 0) 100%),
-    radial-gradient(50% 50% at 30% 72%, #ffa64a, rgba(255, 166, 74, 0) 75%),
-    radial-gradient(48% 48% at 80% 74%, #4a1a80, rgba(74, 26, 128, 0) 85%),
-    linear-gradient(150deg, #ffb066 12%, #f46a2c 40%, #d83848 64%, #6a2488 92%);
-  box-shadow: inset 0 0 22px 4px rgba(255, 80, 210, 0.5), 0 0 0 2px rgba(255, 120, 220, 0.3), 0 0 46px 14px rgba(255, 140, 170, 0.42), 0 0 110px 40px rgba(255, 214, 176, 0.38);
+    radial-gradient(18% 26% at 9% 52%, #8a2fd0, rgba(138, 47, 208, 0) 100%),
+    radial-gradient(55% 55% at 28% 72%, #ffa64a, rgba(255, 166, 74, 0) 75%),
+    radial-gradient(50% 50% at 78% 72%, #5a1e8a, rgba(90, 30, 138, 0) 80%),
+    linear-gradient(150deg, #ff9d5c 15%, #f0582a 45%, #cf3048 68%, #6a2488 92%);
+  box-shadow: 0 0 0 9px rgba(255, 90, 210, 0.45), 0 0 90px 30px rgba(255, 150, 120, 0.4);
 }
-.tile[data-module='people'] .big-note { color: var(--muted); }
+/* A light shade top and bottom so the white type holds. */
+.tile[data-module='people']::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(90, 20, 80, 0.18), rgba(90, 20, 80, 0) 30%, rgba(90, 20, 80, 0) 55%, rgba(80, 20, 90, 0.3)); }
+.tile[data-module='people'] .tile-title { color: #fff; text-shadow: 0 1px 8px rgba(90, 20, 60, 0.3); }
+.tile[data-module='people'] .chip { color: #fff; background: rgba(255, 255, 255, 0.22); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55) inset; backdrop-filter: blur(8px); }
+.tile[data-module='people'] .big { text-shadow: 0 2px 18px rgba(90, 20, 60, 0.25); }
+.tile[data-module='people'] .big-note { color: rgba(255, 255, 255, 0.9); }
+.tile[data-module='people'] .controls { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); backdrop-filter: blur(10px); }
 
 /* Start screen colour. */
 .list li:nth-child(4n + 2) .avatar { background: linear-gradient(140deg, #8fb3f5, #3f72d6); }
@@ -270,7 +278,6 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 
 /* Short windows: smaller orbs, so they stay clear of the sketches and the number. */
 @media (max-height: 800px) {
-  .tile[data-module='people']::before { width: min(44%, 170px); top: 56px; }
   .tile[data-module='care-week']::before { width: min(26%, 96px); right: 20px; bottom: 18px; }
   .tile[data-module='roster-week']::before { width: min(46%, 130px); bottom: 18px; }
   .tile[data-module='money']::before { width: min(20%, 120px); right: 32px; bottom: 22px; }
