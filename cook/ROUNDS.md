@@ -47,3 +47,24 @@ Not checked: e2e (needs Electron run), Electron itself.
 Top gaps: 1 color: everything grey-white, no chromatic accent (R01 gradient hero card, R02 coral-blue). 2 materials: tiles read as paper, no pearly backdrop for glass. 3 detail: empty voids in tiles, no header icon chips.
 Stop check: bar no -> next round
 Next focus: color and glass (hero gradient people tile, tinted backdrop, icon chips).
+
+## Rounds 02 to 05
+
+Time: 17:20 to 17:27
+Changes:
+- r02: tinted page backdrop (peach top left, sky bottom right), translucent shell with backdrop blur, people tile as the coloured hero card (orange light top right, deep blue below), header icon chips, varied avatar hues.
+- r03: stronger layered tile shadow (--lift), white tile fill, skeleton contrast up, start sections as white cards, chevrons on church rows.
+- r04: soft layered hills at the foot of empty tiles (peach for visits, sage for roster), rail in a recessed well, icon stroke 1.75, start brand mark and airy backdrop.
+- r05: sketches aligned to the top, bordered "Sắp có" pill, money sketch gets 3 KPI blocks and a capped chart, hero glare softened, title weight 500.
+
+Scores, eyeballed: critic medians (3 critics per round, sonnet; r04 one opus)
+
+| Round | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| r02 dashboard | 6 | 4.5 | 5.5 | 4.5 | 5 |
+| r02 start | 5 | 4 | 5 | 5 | 5 |
+| r03 dashboard | 6 | 5 | 6 | 5 | 5 |
+| r03 start | 5 | 5 | 4 | 5 | 5 |
+| r04 dashboard | 6 | 5 | 6 | 5 | 5 |
+
+Top recurring gap: density. The references are full of data; three of four app tiles have no data yet, so critics keep asking for real charts and numbers. Decision 17:27: do not invent data; the bar of 9 cannot be met on composition and detail until real modules exist. Log, tell the user.

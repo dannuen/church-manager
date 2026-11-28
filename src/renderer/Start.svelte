@@ -40,8 +40,13 @@
 
 <div class="bg" aria-hidden="true"></div>
 <main class="start">
-  <h1>Church Manager</h1>
-  <p class="today">Chọn Hội Thánh để bắt đầu</p>
+  <header class="start-head">
+    <span class="mark" aria-hidden="true"><Icon name="church" size={26} /></span>
+    <div>
+      <h1>Church Manager</h1>
+      <p class="today">Chọn Hội Thánh để bắt đầu</p>
+    </div>
+  </header>
 
   <section>
     <h2>Thư mục Hub</h2>
