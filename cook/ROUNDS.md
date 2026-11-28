@@ -150,3 +150,7 @@ Critics on r20 (Sonnet U, Opus V): S01 7/7.5, S02 6/6.5, S03 8/8.5, S05 7/7, S06
 ## Round 21
 Changes: arranging now rests calm: each card shows only its size chip in the top-right corner and keeps its content exactly as in normal mode; pointing at a card (or tabbing into its controls) opens the full bar there and darkens that card's dashed edge. Hidden buttons stay in place at opacity 0, so keyboard and tests reach them. Harness: S02 now hovers the Tài chính card before the shot. Dialog title gets the short terracotta rule.
 Measured: build ok, e2e 8/8, unit 151/151.
+Critics on r21 (Sonnet W, Opus X): S01 7.5/7.5, S02 7/7, S03 8/7.5, S05 6.5/7, S06 8/7.5. Median S01 7.5, S02 7, S03 7.75, S05 6.75, S06 7.75.
+
+## Round 22
+Changes: tall week list folds empty days to short lines while event days share the height; job lines wrap with text-wrap: pretty (no orphan word); tracked caps at 0.2em; rail labels on one line in small windows (10.5px); start art grain now dark and soft like the thumbnails (was light speckle that read as hatching).
