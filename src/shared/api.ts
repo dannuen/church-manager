@@ -3,8 +3,11 @@ import type { Layout } from '../core/layout'
 import type { Settings, HubChurch } from '../main/settings'
 import type { ChurchInfo } from '../main/package'
 import type { VaultDiff } from '../main/watch'
+import type { NoteRec } from '../core/records'
 
-export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff }
+export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec }
+
+export type NoteItem = { rel: string; data: Record<string, unknown>; body: string }
 
 export interface ChurchApi {
   settings(): Promise<Settings>
@@ -22,6 +25,22 @@ export interface ChurchApi {
   /** Number of notes (.md) in a vault folder, and the names of the broken or unreadable ones (never written). */
   count(folder: string): Promise<{ n: number; broken: string[] }>
   onVaultChange(cb: (diff: VaultDiff) => void): () => void
+  /** The .md notes under a vault folder, sorted by name the Vietnamese way. */
+  notes(folder: string): Promise<NoteRec[]>
+  /** Writes one note (keeps key order and unknown keys) with one log line. Error bad_path outside the notes. */
+  saveNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<'written' | 'unchanged'>
+  /** A new note. Error `exists` when the file is there; nothing changes then. */
+  createNote(rel: string, data: Record<string, unknown>, body: string, logText: string): Promise<void>
+  /** Many notes, one log line; returns how many were written. Checks every target before writing any. */
+  saveMany(items: NoteItem[], logText: string): Promise<number>
+  /** Renames a note; every [[link]] and its private note follow. Returns the notes whose links changed. */
+  renameNote(oldRel: string, newRel: string): Promise<string[]>
+  backlinks(name: string): Promise<string[]>
+  /** The pastor's private text for a note, from the Hub; '' when there is none. */
+  readPrivate(rel: string): Promise<string>
+  savePrivate(rel: string, text: string): Promise<void>
+  /** The open church's media folder. */
+  mediaDir(): Promise<string>
 }
 
 declare global {

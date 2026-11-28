@@ -14,6 +14,15 @@ const api: ChurchApi = {
   saveLayout: call('saveLayout') as ChurchApi['saveLayout'],
   resetLayout: call('resetLayout') as ChurchApi['resetLayout'],
   count: call('count') as ChurchApi['count'],
+  notes: call('notes') as ChurchApi['notes'],
+  saveNote: call('saveNote') as ChurchApi['saveNote'],
+  createNote: call('createNote') as ChurchApi['createNote'],
+  saveMany: call('saveMany') as ChurchApi['saveMany'],
+  renameNote: call('renameNote') as ChurchApi['renameNote'],
+  backlinks: call('backlinks') as ChurchApi['backlinks'],
+  readPrivate: call('readPrivate') as ChurchApi['readPrivate'],
+  savePrivate: call('savePrivate') as ChurchApi['savePrivate'],
+  mediaDir: call('mediaDir') as ChurchApi['mediaDir'],
   onVaultChange(cb) {
     const listener = (_e: unknown, diff: VaultDiff) => cb(diff)
     ipcRenderer.on('church:vault-change', listener)

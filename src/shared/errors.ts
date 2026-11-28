@@ -23,6 +23,11 @@ const NOTE: Record<string, Plain> = {
   bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^. Hãy sửa tên rồi thử lại.', retry: false }
 }
 
+// A new note from createNote (PLAN decision 2).
+const CREATE: Record<string, Plain> = {
+  exists: { text: 'Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.', retry: false }
+}
+
 const WITH_NOTES: Record<string, (n: string | null) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
@@ -40,10 +45,10 @@ export function encodeError(e: unknown): Error {
 }
 
 /** Screens: the plain sentence for any error. `kind` picks the note wording for codes shared with church actions. */
-export function plainError(e: unknown, kind: 'church' | 'note' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'church'): Plain {
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'note' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }

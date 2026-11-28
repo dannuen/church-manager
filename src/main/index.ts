@@ -7,6 +7,8 @@ import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSa
 import { openPackage, createPackage, type ChurchPackage } from './package'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
+import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath } from './writer'
+import { readPrivate, savePrivate, movePrivate } from './private'
 import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
@@ -91,7 +93,33 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   count: async (folder: string) => {
     const notes = needChurch().store.list(String(folder)).filter(f => f.note)
     return { n: notes.length, broken: notes.filter(f => f.note!.error).map(f => noteName(f.rel)).sort((a, b) => a.localeCompare(b, 'vi')) }
-  }
+  },
+  notes: async (folder: string) => listNotes(needChurch().store, String(folder)),
+  saveNote: (rel: string, data: Record<string, unknown>, body: string, logText: string) => saveNote(needChurch().store, rel, data, String(body), String(logText)),
+  createNote: (rel: string, data: Record<string, unknown>, body: string, logText: string) => createNote(needChurch().store, rel, data, String(body), String(logText)),
+  saveMany: async (items: { rel: string; data: Record<string, unknown>; body: string }[], logText: string) => {
+    if (!Array.isArray(items)) throw new Error('bad_path')
+    return writeMany(needChurch().store, items.map(it => ({ rel: it?.rel, data: it?.data ?? {}, body: String(it?.body ?? '') })), String(logText))
+  },
+  renameNote: async (oldRel: string, newRel: string) => {
+    const { store, pkg } = needChurch()
+    const hub = needHub()
+    const from = checkNotePath(oldRel), to = checkNotePath(newRel)
+    // The private note follows even when some links could not be fixed: the vault file has moved either way.
+    const follow = () => movePrivate(hub, pkg.info.id, from, to).catch(e => console.error('movePrivate', e))
+    try {
+      const changed = await renameNote(store, from, to)
+      await follow()
+      return changed
+    } catch (e: any) {
+      if (e?.message === 'links_not_fixed') await follow()
+      throw e
+    }
+  },
+  backlinks: async (name: string) => needChurch().store.backlinks(String(name)),
+  readPrivate: async (rel: string) => readPrivate(needHub(), needChurch().pkg.info.id, rel),
+  savePrivate: async (rel: string, text: string) => savePrivate(needHub(), needChurch().pkg.info.id, rel, String(text)),
+  mediaDir: async () => needChurch().pkg.mediaDir
 }
 
 for (const [name, fn] of Object.entries(handlers))

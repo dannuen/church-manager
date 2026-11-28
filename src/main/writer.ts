@@ -1,9 +1,10 @@
 import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat, open } from 'node:fs/promises'
-import { dirname, basename, join } from 'node:path'
+import { dirname, basename, join, posix } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parseNote, serializeNote, type Note } from '../core/note'
 import { nfc, noteName, renameLinks } from '../core/links'
 import { readText, SKIP, type VaultStore } from './vault'
+import type { NoteRec } from '../core/records'
 
 // The file's mtime and size right after the app wrote it (null while the write runs), so markOutsideEdits
 // can tell our writes from outside ones: an outside edit changes them, however soon it comes.
@@ -35,7 +36,13 @@ async function readDisk(abs: string): Promise<string | null> {
 }
 
 export async function writeNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<'written' | 'unchanged'> {
-  rel = nfc(rel)
+  const r = await writeOne(store, rel, data, body, now)
+  if (r === 'written') await log(store, [logText], now)
+  return r
+}
+
+// Checks the note on disk against the cache: throws note_has_error (broken) or note_changed (edited outside).
+async function checkOne(store: VaultStore, rel: string, now: Date): Promise<{ abs: string; raw: string | null; old: Note | null }> {
   checkName(rel)
   const abs = await store.realAbs(rel)
   // Read the file again: the cache may be stale, and its note may have been edited in place (T-14 finding 4).
@@ -53,6 +60,12 @@ export async function writeNote(store: VaultStore, rel: string, data: Record<str
     await markOutsideEdits(store, [rel], now) // refresh will not see this edit any more, so log it now
     throw new Error('note_changed')
   }
+  return { abs, raw, old }
+}
+
+async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date): Promise<'written' | 'unchanged'> {
+  rel = nfc(rel)
+  const { abs, raw, old } = await checkOne(store, rel, now)
   const out = serializeNote(old, data, body)
   if (out === raw) return 'unchanged'
   await mkdir(dirname(abs), { recursive: true })
@@ -70,7 +83,6 @@ export async function writeNote(store: VaultStore, rel: string, data: Record<str
   }
   await store.put(rel, out)
   mark(store, rel)
-  await log(store, [logText], now)
   return 'written'
 }
 
@@ -175,4 +187,52 @@ export async function markOutsideEdits(store: VaultStore, changed: string[], now
     })
     .map(rel => `Sửa ngoài ứng dụng: [[${noteName(rel)}]]`)
   await log(store, lines, now)
+}
+
+/** The note-path check for the screens' note calls (PLAN decision 1): NFC, normalized, inside the vault, a `.md` outside `_log/` and `_app/`. */
+export function checkNotePath(rel: string): string {
+  const p = posix.normalize(nfc(String(rel)))
+  if (p.includes('\\') ||p.startsWith('..') || p.startsWith('/') || /^[a-z]:/i.test(p) || /^_(log|app)\//i.test(p) || !/\.md$/i.test(p)) throw new Error('bad_path')
+  return p
+}
+
+export const saveNote = async (store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()) =>
+  writeNote(store, checkNotePath(rel), data, body, logText, now)
+
+/** A new note; `exists` when a file is already there (any letter case), and then nothing changes. */
+export async function createNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date()): Promise<void> {
+  rel = checkNotePath(rel)
+  if (store.get(rel) || await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
+  await writeNote(store, rel, data, body, logText, now)
+}
+
+/** The `.md` notes under a folder, sorted by name the Vietnamese way. */
+export function listNotes(store: VaultStore, folder: string): NoteRec[] {
+  return store.list(String(folder))
+    .filter(f => f.note)
+    .map(f => ({ rel: f.rel, name: noteName(f.rel), data: f.note!.data, body: f.note!.body, mtimeMs: f.mtimeMs, ...(f.note!.error ? { error: f.note!.error } : {}) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'))
+}
+
+/**
+ * Writes many notes with ONE log line; returns how many were written. Every target is checked first:
+ * a bad path, a broken note or one changed outside the app stops it with 0 files written.
+ * A write that fails part-way (a file held by another program) keeps what was written, still logs,
+ * and throws note_locked naming the rest; the same call again finishes it (PLAN decision 6).
+ */
+export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string }[], logText: string, now = new Date()): Promise<number> {
+  const todo = items.map(it => ({ ...it, rel: checkNotePath(it.rel) }))
+  for (const it of todo) await checkOne(store, it.rel, now)
+  let n = 0
+  for (let i = 0; i < todo.length; i++) {
+    try {
+      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now) === 'written') n++
+    } catch (e: any) {
+      if (n) await log(store, [logText], now).catch(() => {}) // the error below still names what is left
+      if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e
+      throw Object.assign(new Error('note_locked'), { notes: todo.slice(i).map(t => t.rel) })
+    }
+  }
+  if (n) await log(store, [logText], now)
+  return n
 }
