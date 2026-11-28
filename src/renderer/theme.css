@@ -473,3 +473,11 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .pv-kpi span, .tile[data-module='people'] .big-note { letter-spacing: 0.2em; }
 /* Small windows: rail labels stay on one line. */
 @media (max-width: 1199px) { .rail-label { white-space: nowrap; font-size: 10.5px; letter-spacing: -0.01em; } }
+
+/* Round 23. Resting size chips are quiet outlined pills; terracotta fill only inside the open bar. */
+.editing .tile:not(:hover) .controls:not(:focus-within) button[aria-pressed='true'] { background: var(--paper); color: var(--accent-deep); box-shadow: inset 0 0 0 1px #dcc0ae; font-weight: 500; }
+/* Rail labels a step darker. */
+.rail-item { color: #575550; }
+/* Leave question: a larger title; the leaving choice in plain ink with a readable edge. */
+.ask h2 { font-size: 30px; }
+.ask-actions button.drop { box-shadow: inset 0 0 0 1px #b9ab99; }
