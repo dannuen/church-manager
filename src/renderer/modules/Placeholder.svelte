@@ -29,7 +29,7 @@
       <path d="M0 120 C60 112 90 116 140 104 S230 86 270 92 330 100 360 84 440 62 480 64 560 58 600 54" fill="none" stroke="url(#gl)" stroke-width="3" vector-effect="non-scaling-stroke" />
     </svg>
   {:else if id === 'roster-week'}
-    {#each DAYS as d}<div class="ghost-row"><span class="ghost-day">{d}</span><span class="bar" style="width: {40 + ((d.charCodeAt(1) * 7) % 45)}%"></span></div>{/each}
+    {#each DAYS as d}<div class="ghost-row"><span class="ghost-day">{d}</span><span class="lines"><span class="bar" style="width: {40 + ((d.charCodeAt(1) * 7) % 45)}%"></span><span class="bar thin" style="width: {22 + ((d.charCodeAt(1) * 5) % 30)}%"></span></span></div>{/each}
   {:else}
     {#each [62, 48, 55] as w}<div class="ghost-row"><span class="dot"></span><span class="lines"><span class="bar" style="width: {w}%"></span><span class="bar thin" style="width: {w - 20}%"></span></span></div>{/each}
   {/if}
