@@ -69,13 +69,14 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .menu button { height: 30px; padding: 0 14px; background: transparent; }
 
 /* Question shown before leaving with unsaved layout edits: a note card. */
-.ask { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(420px, calc(100vw - 48px));
+.ask { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10; width: min(460px, calc(100vw - 48px));
   padding: 30px 32px 26px; border-radius: 24px; background: var(--paper);
-  box-shadow: 0 0 0 100vmax rgba(52, 38, 26, 0.32), 0 24px 60px -12px rgba(23, 43, 59, 0.35); }
+  box-shadow: 0 0 0 100vmax rgba(52, 38, 26, 0.18), 0 24px 60px -12px rgba(23, 43, 59, 0.35); }
 .ask h2 { margin: 0 0 10px; font-size: 26px; }
 .ask p { margin: 0 0 18px; color: var(--ink-soft); line-height: 1.55; }
 .ask-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .ask-actions button { height: 42px; }
+.ask-actions button:not(.safe) { background: transparent; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
 .ask .safe { background: var(--accent); color: #fff8f1; }
 .ask .safe:hover { background: var(--accent-deep); color: #fff; }
 
@@ -94,7 +95,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .editing .tile { padding-bottom: 62px; }
 .controls { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; display: flex; flex-wrap: nowrap; gap: 0; padding: 4px;
   border-radius: 18px; background: rgba(251, 248, 243, 0.94); box-shadow: 0 6px 20px -8px rgba(23, 43, 59, 0.3), inset 0 0 0 1px var(--line); backdrop-filter: blur(6px); }
-.controls button { flex: 0 1 auto; height: 32px; min-width: 0; padding: 0 8px; justify-content: center; font-size: 13px; background: transparent; }
+.controls button { flex: 0 1 auto; height: 32px; min-width: 0; padding: 0 6px; justify-content: center; font-size: 13px; background: transparent; color: var(--ink); }
 .controls button[aria-pressed='true'] { background: var(--accent); color: #fff8f1; }
 .controls button:disabled { opacity: 0.35; }
 .controls button[aria-label^='Bỏ ô'] { margin-left: auto; color: var(--accent); }
@@ -148,6 +149,7 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .pv-track span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
 .pv-days { flex: 1; }
 .pv-days li { flex: 1 1 auto; }
+.pv-days li.free { flex: 0 0 auto; padding: 5px 0; }
 .pv-list, .pv-days { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .pv-list li, .pv-days li { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
 .pv-list li:first-child, .pv-days li:first-child { border-top: 0; }
@@ -214,6 +216,8 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
   .pv-list li { padding: 7px 0; gap: 12px; }
   .pv-avatar { width: 32px; height: 32px; border-radius: 10px; font-size: 13px; }
   :root { --rail: 80px; }
+  .controls { flex-wrap: wrap; }
+  .editing .tile { padding-bottom: 92px; }
   .rail-item { width: 68px; }
   .rail-label { font-size: 11px; }
   .tile[data-module='people'] .big-note { letter-spacing: 0.16em; }
