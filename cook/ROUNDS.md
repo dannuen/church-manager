@@ -220,3 +220,15 @@ Decision (user, after r31): "Keep it filling the window". The frame stays full-w
 
 Measured: build ok and e2e 8 passed on r32.
 Both critics agree on next focus: uneven gaps in Tuần này (rows should size to content, empty days compact), and the slate chart that reads dull next to the hero.
+
+## Rounds 33 to 34 (user: "Try this design for the cards", design/glass-card)
+
+- r33: the white cards take the glass card from design/glass-card. They are clear glass with a faint white wash, a bright 1.25px inner rim, a hairline outline, a soft shadow and a 36px corner. The stat wells, day chips, avatars and "Sắp có" tag are smaller glass chips. Header icons and the Sunday chip sit in copper discs. A faint scene is painted behind the grid so the glass has something to blur.
+- r34: both critics found the scene too flat, so the cards read as grey paper. The scene is now warm (peach and beige light, a soft orange glow under the money card, a light shaft). The cards get a crisper rim, a warm hairline, a warm lift and a top-left sheen. The chips get a white edge and a backdrop blur.
+
+| Shot | r32 | r33 |
+|---|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 6/5/6/5/6 | 6/5/5/5/5 |
+| Cards vs design/glass-card (light/mat/detail/overall) | not run | 4/4/5/4 |
+
+Measured: vitest 151, build ok and e2e 8 passed on r33; build and e2e rerun on r34. r34 has not been scored by critics.

@@ -418,3 +418,55 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 }
 .pv-days li.free .pv-day, .ghost-day { background: rgba(30, 40, 70, 0.035); box-shadow: inset 0 1px 2px rgba(30, 40, 70, 0.07), inset 0 -1px 0 #fff; }
 .pv-avg { opacity: 0.45; }
+
+/* r33: the glass card from design/glass-card. Clear glass that blurs what is behind it: a faint white
+   wash, a bright 1.25px inner rim, a hairline dark outline and a soft shadow. Inner pieces (stat wells,
+   day chips, avatars, the "Sắp có" tag) are smaller glass chips; header icons sit in copper discs. */
+.grid { --glass-rim: inset 0 0 0 1.25px rgba(255, 255, 255, 0.78), inset 0 2px 5px rgba(255, 255, 255, 0.3); }
+/* Something behind the glass to blur: a pale sphere low left, a warm glow under the money card, a cool one right. */
+.frame::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; border-radius: inherit;
+  background:
+    radial-gradient(22% 30% at 20% 88%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(18% 22% at 48% 96%, rgba(255, 150, 80, 0.35), rgba(255, 150, 80, 0) 70%),
+    radial-gradient(30% 40% at 62% 30%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(24% 34% at 92% 70%, rgba(150, 170, 210, 0.35), rgba(150, 170, 210, 0) 70%),
+    radial-gradient(26% 30% at 40% 50%, rgba(200, 190, 210, 0.3), rgba(200, 190, 210, 0) 70%); }
+.frame > * { position: relative; z-index: 1; }
+.rail { z-index: 3; }
+.tile:not([data-module='people']) {
+  border-radius: 36px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.24) 45%, rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(22px) saturate(1.15);
+  box-shadow: var(--glass-rim), 0 0 0 0.5px rgba(40, 50, 80, 0.22), 0 18px 34px -6px rgba(40, 50, 80, 0.16);
+}
+.tile:not([data-module='people'])::after { display: none; }
+.tile[data-module='people'] { border-radius: 36px; }
+/* Glass chips inside the cards. */
+.pv-kpi, .pv-day, .pv-avatar, .soon, .pv-days li.free .pv-day {
+  background: rgba(255, 255, 255, 0.32); box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.6), 0 1px 2px rgba(40, 50, 80, 0.06); }
+.pv-kpi { border-radius: 14px; }
+.pv-day { border-radius: 14px; }
+.pv-days li:last-child .pv-day { background: linear-gradient(135deg, #e0a476, #b46d3a); box-shadow: inset 0 0.75px 0.5px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(120, 70, 30, 0.25); }
+.pv-days li, .pv-list li { border-top-color: rgba(255, 255, 255, 0.6); }
+.pv-track { background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.55); }
+/* Header icons in copper discs, as in the design. */
+.tile:not([data-module='people']) .chip { color: #fde6d6; background: linear-gradient(135deg, #e0a476, #b46d3a); box-shadow: inset 0 0.75px 0.5px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(120, 70, 30, 0.25); }
+
+/* r34: warm light behind the glass so it has something to show, crisper rim and hairline, warm lift, a sheen. */
+.frame::before { background:
+    radial-gradient(28% 36% at 24% 92%, rgba(255, 255, 255, 1), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(20% 26% at 50% 98%, rgba(255, 145, 70, 0.45), rgba(255, 145, 70, 0) 70%),
+    radial-gradient(34% 44% at 64% 26%, rgba(250, 236, 222, 0.95), rgba(250, 236, 222, 0) 72%),
+    radial-gradient(30% 40% at 90% 78%, rgba(234, 214, 196, 0.85), rgba(234, 214, 196, 0) 72%),
+    radial-gradient(26% 34% at 42% 52%, rgba(243, 230, 218, 0.8), rgba(243, 230, 218, 0) 72%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0) 60%); }
+.tile:not([data-module='people']) {
+  background: linear-gradient(140deg, rgba(255, 252, 248, 0.5), rgba(255, 250, 245, 0.22) 45%, rgba(255, 250, 245, 0.12));
+  backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1.25px rgba(255, 255, 255, 0.7), inset 0 2px 5px rgba(255, 255, 255, 0.3),
+    0 0 0 1px rgba(110, 80, 55, 0.14), 0 6px 18px rgba(90, 55, 30, 0.07), 0 30px 60px -24px rgba(90, 55, 30, 0.26);
+}
+.tile:not([data-module='people'])::after { display: block; background: linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.06) 55%, rgba(255, 255, 255, 0)); }
+.pv-kpi, .pv-day, .pv-avatar, .soon, .pv-days li.free .pv-day {
+  background: rgba(255, 255, 255, 0.32); backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.75), 0 0 0 0.5px rgba(110, 80, 55, 0.12), 0 2px 8px rgba(90, 55, 30, 0.06); }
