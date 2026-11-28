@@ -12,12 +12,12 @@
   import PersonName from '../components/PersonName.svelte'
   import Timeline from '../components/Timeline.svelte'
   import PrivateNote from '../components/PrivateNote.svelte'
-  import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, MILESTONES } from '../../core/people'
+  import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
   import { arr, str, linkName } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, plainRenameError, type Plain } from '../../shared/errors'
+  import { plainError, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -78,7 +78,8 @@
     let file = r.name
     if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag || pend) {
       // Characters a file name or a [[link]] cannot hold: refused before anything is saved, so no rename stops part-way.
-      if (/[:\[\]#|^<>"?*\x00-\x1f]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có các ký tự : [ ] # | ^ < > " ? *. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
+      const bad = personNameError(name) ?? (askTag && t ? personNameError(`${name} (${t})`) : null)
+      if (bad) { error = PERSON_NAME[bad]; return }
       const taken = new Set(notes.list.filter(x => x.rel !== r.rel).map(x => x.name))
       if (askTag) {
         if (!t) { error = { text: 'Hãy gõ một chữ ngắn để phân biệt, ví dụ tên chi phái hoặc nơi ở.', retry: false }; return }

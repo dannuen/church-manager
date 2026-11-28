@@ -23,9 +23,16 @@ const NOTE: Record<string, Plain> = {
   bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^ < > " ? * \\, dấu Tab hay ký tự ẩn khác. Hãy sửa tên rồi thử lại.', retry: false }
 }
 
+/** A person's name that cannot be a file name (core `personNameError`; T-81 findings 1-3). */
+export const PERSON_NAME: Record<'bad_name' | 'too_long', Plain> = {
+  bad_name: { text: 'Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.', retry: false },
+  too_long: { text: 'Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
+}
+
 // A new note from createNote (PLAN decision 2).
 const CREATE: Record<string, Plain> = {
-  exists: { text: 'Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.', retry: false }
+  exists: { text: 'Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.', retry: false },
+  ...PERSON_NAME
 }
 
 const WITH_NOTES: Record<string, (n: string | null) => Plain> = {
@@ -34,7 +41,7 @@ const WITH_NOTES: Record<string, (n: string | null) => Plain> = {
   links_not_fixed: n => ({ text: `Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: ${n ?? ''}. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.`, retry: true })
 }
 
-const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(WITH_NOTES)])
+const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(CREATE), ...Object.keys(WITH_NOTES)])
 
 /** Main process: an Error whose message carries only a known code (and note paths), never raw text. */
 export function encodeError(e: unknown): Error {

@@ -3,12 +3,13 @@
   import { useNotes, createNote } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
   import PersonForm from '../components/PersonForm.svelte'
-  import { parsePerson, ageAndGrade, personFileName } from '../../core/people'
+  import { tick } from 'svelte'
+  import { parsePerson, ageAndGrade, personFileName, personNameError } from '../../core/people'
   import { GROUP_LABEL, LISTS, readStatusLists, type StatusGroup } from '../../core/lists'
   import { parsePartialDate } from '../../core/dates'
   import { arr, str } from '../../core/records'
   import { matches } from '../../core/text'
-  import { plainError, type Plain } from '../../shared/errors'
+  import { plainError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Người')
   const lists = useNotes('Danh sách')
@@ -35,7 +36,11 @@
   let busy = $state(false)
   let error = $state<Plain | null>(null)
 
+  let addBtn = $state<HTMLButtonElement>()
   const open = () => { adding = true; askTag = false; tag = ''; error = null }
+  // Keyboard (T-81 finding 5): the name box gets focus on open; Escape or Huỷ closes and gives focus back to Thêm người.
+  async function close() { adding = false; await tick(); addBtn?.focus() }
+  const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }
 
   async function add(data: Record<string, unknown>, body: string) {
     const name = str(data, 'ho_ten')
@@ -43,6 +48,9 @@
     const t = tag.normalize('NFC').trim()
     // A name is a file name, never a path: `../x` or `a/b` would save outside Người/ (T-80 finding 2). Core refuses it too.
     if (/[/\\]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
+    // Characters, names and lengths a Windows file name cannot have (T-81 findings 1-3). Core and the bridge refuse them too.
+    const bad = personNameError(name) ?? (askTag && t ? personNameError(`${name} (${t})`) : null)
+    if (bad) { error = PERSON_NAME[bad]; return }
     let file: string | null
     if (askTag) {
       if (!t) { error = { text: 'Hãy gõ một chữ ngắn để phân biệt, ví dụ tên chi phái hoặc nơi ở.', retry: false }; return }
@@ -59,7 +67,7 @@
     busy = true; error = null
     try {
       await createNote(`Người/${file}.md`, data, body, `Thêm người ${file}`)
-      adding = false
+      await close()
     } catch (e) {
       error = plainError(e, 'create')
       // The file appeared meanwhile (outside the app): ask for a tag instead of overwriting.
@@ -76,15 +84,16 @@
     {#each FILTERS as g (g)}<button aria-pressed={group === g} onclick={() => (group = g)}>{GROUP_LABEL[g]}</button>{/each}
     <button aria-pressed={group === 'all'} onclick={() => (group = 'all')}>Tất cả</button>
   </div>
-  {#if !adding}<button class="primary" onclick={open}>Thêm người</button>{/if}
+  {#if !adding}<button class="primary" bind:this={addBtn} onclick={open}>Thêm người</button>{/if}
 </div>
 
 {#if adding}
-  <section class="people-add" aria-label="Thêm người">
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
+  <section class="people-add" aria-label="Thêm người" use:focusFirst onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
     <h3>Thêm người</h3>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    <PersonForm data={{}} body="" onSave={add} onCancel={() => (adding = false)}>
+    <PersonForm data={{}} body="" onSave={add} onCancel={close}>
       {#if askTag}
         <label class="wide">
           <span>Chữ ngắn để phân biệt</span>
@@ -96,6 +105,9 @@
 {/if}
 
 <p class="people-count" aria-live="polite">{notes.loading && !notes.list.length ? 'Đang đọc…' : `${shown.length} người`}</p>
+{#if !shown.length && !(notes.loading && !notes.list.length)}
+  <p class="people-none">{query.trim() ? `Không tìm thấy ai với “${query.trim()}”${group === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
+{/if}
 <table class="people-table">
   <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi / Lớp</th><th scope="col">Trạng thái</th><th scope="col">Điện thoại</th></tr></thead>
   <tbody>

@@ -231,3 +231,21 @@ test('a new note that already exists shows the new-note sentence', () => {
   expect(plainError(e, 'create').text).toBe('Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.')
   expect(plainError(e, 'note').text).toBe('Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.')
 })
+
+// T-81 findings 2-3 (T-87): the bridge create refuses odd person names too, with the codes the Thêm người page explains.
+test('createNote refuses dot names, Windows names, a dot at the end and over-long person names, and leaves nothing', async () => {
+  const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
+  const before = await tree()
+  for (const rel of ['Người/..md', 'Người/...md', 'Người/CON.md', 'Người/nul.md', 'Người/COM1.md', 'Người/Lê Thị Mai..md', 'Người/Lê Thị Mai .md'])
+    await expect(createNote(store, rel, { ho_ten: 'x' }, '', 'Thêm', now), rel).rejects.toThrow('bad_name')
+  await expect(createNote(store, `Người/${'x'.repeat(430)}.md`, { ho_ten: 'x' }, '', 'Thêm', now)).rejects.toThrow('too_long')
+  expect(await tree()).toEqual(before)
+  expect(await logLines()).toBe(0)
+})
+
+test('the create sentences say which characters a name cannot hold, and that a name is too long', () => {
+  const bad = plainError(encodeError(new Error('bad_name')), 'create').text
+  for (const c of [':', '*', '?', 'CON', 'dấu chấm']) expect(bad).toContain(c)
+  expect(bad).not.toContain('thư mục')
+  expect(plainError(encodeError(new Error('too_long')), 'create').text).toContain('quá dài')
+})

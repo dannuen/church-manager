@@ -1,4 +1,4 @@
-import { parsePerson, isInside, ageAndGrade, timeline, setStatus, believe, personFileName, MILESTONES } from '../../src/core/people'
+import { parsePerson, isInside, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
 import type { NoteRec } from '../../src/core/records'
 
@@ -115,4 +115,19 @@ test('MILESTONES lists the fixed kinds', () => {
 test('personFileName refuses a name with / or \\ with bad_name', () => {
   for (const n of ['Lê Thị Mai/Hoa', '../Lê Thị Mai', '../Danh sách/Lê Thị Mai', 'A\\B', '..\\A'])
     expect(() => personFileName(n, { y: 1990 }, new Set()), n).toThrow('bad_name')
+})
+
+// T-81 findings 1-3 (T-87): a name Windows cannot hold as a file name, or a very long one, is refused with a code the page can explain.
+test('personNameError: forbidden characters, dot names, Windows names, a dot or space at the end, more than 120 characters', () => {
+  for (const n of ['a:b', 'a*b', 'a?b', 'a"b', 'a<b', 'a>b', 'a|b', 'a[b', 'a]b', 'a#b', 'a^b', 'a/b', 'a\b', 'a\tb', '.', '..', '...', 'CON', 'con', 'Prn', 'AUX', 'NUL', 'COM1', 'lpt9', 'CON.txt', 'Lê Thị Mai.', 'Lê Thị Mai '])
+    expect(personNameError(n), JSON.stringify(n)).toBe('bad_name')
+  expect(personNameError('a'.repeat(121))).toBe('too_long')
+  for (const n of ['Nguyễn Văn An', 'Lê Thị Mai (Q7)', 'Cô Ba', 'Conan', 'Lê Văn A.B', 'ạ'.repeat(120)])
+    expect(personNameError(n), n).toBeNull()
+})
+
+test('personFileName throws the personNameError code', () => {
+  expect(() => personFileName('CON', { y: 1990 }, new Set())).toThrow('bad_name')
+  expect(() => personFileName('a:b', 'unknown', new Set())).toThrow('bad_name')
+  expect(() => personFileName('x'.repeat(430), 'unknown', new Set())).toThrow('too_long')
 })

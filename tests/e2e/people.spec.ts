@@ -151,3 +151,47 @@ test('Thêm người refuses a name with / or \\ and writes nothing', async () =
   expect(await tree()).toEqual(before)
   expect(await logLines()).toBe(log0)
 })
+
+// T-81 findings 1-3, 5, 6 (T-87).
+test('Thêm người explains a colon, dot or Windows names and a too-long name, and writes nothing', async () => {
+  const tree = async () => (await readdir(vault, { recursive: true })).map(String).sort()
+  const before = await tree(), log0 = await logLines()
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.getByRole('button', { name: 'Thêm người' }).click()
+  const BAD = 'Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.'
+  for (const name of ['a:b', '.', '..', 'CON', 'lpt1', 'Lê Thị Mai.']) {
+    await win.getByLabel('Họ tên').fill(name)
+    await win.getByRole('button', { name: 'Lưu' }).click()
+    await expect(win.getByRole('alert'), name).toHaveText(BAD)
+  }
+  await win.getByLabel('Họ tên').fill('Nguyễn '.repeat(61).trim())
+  await win.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByRole('alert')).toHaveText('Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.')
+  await win.waitForTimeout(500)
+  expect(await tree()).toEqual(before)
+  expect(await logLines()).toBe(log0)
+})
+
+test('a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it', async () => {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill('zzzzqq')
+  await expect(win.locator('.people-count')).toHaveText('0 người')
+  await expect(win.locator('.people-none')).toHaveText('Không tìm thấy ai với “zzzzqq” trong nhóm này. Hãy gõ chữ khác hoặc bấm Tất cả.')
+  await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click()
+  await expect(win.locator('.people-none')).toHaveText('Không tìm thấy ai với “zzzzqq”. Hãy gõ chữ khác hoặc bấm Tất cả.')
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill('')
+  await expect(win.locator('.people-none')).toHaveCount(0)
+
+  const add = win.getByRole('button', { name: 'Thêm người' })
+  await add.focus()
+  await win.keyboard.press('Enter')
+  await expect(win.getByLabel('Họ tên')).toBeFocused()
+  await win.keyboard.type('Lê Văn Phím')
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('region', { name: 'Thêm người' })).toHaveCount(0)
+  await expect(add).toBeFocused()
+})

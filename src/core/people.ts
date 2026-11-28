@@ -112,11 +112,25 @@ export function believe(data: Record<string, unknown>, date: string, today = new
   return next
 }
 
+export const NAME_MAX = 120
+
+/**
+ * Why a person's file name (name, or `name (tag)`) cannot be used, or null. A name is a file name, never a path (T-80 finding 2);
+ * Windows refuses `: * ? " < > |`, a name ending in `.` or a space, and device names like CON (T-81 findings 1-3).
+ */
+export function personNameError(name: string): 'bad_name' | 'too_long' | null {
+  name = nfc(name)
+  if (/[/\\:*?"<>|\[\]#^\x00-\x1f\x7f]/.test(name) || /[. ]$/.test(name)) return 'bad_name'
+  if (/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])$/i.test(name.split('.')[0].trim())) return 'bad_name'
+  return [...name].length > NAME_MAX ? 'too_long' : null
+}
+
 /** `Họ tên`, else `Họ tên (YYYY)`, else null (the caller asks for a short tag). Never a taken name (NFC, any letter case). */
 export function personFileName(fullName: string, birth: PartialDate, taken: Set<string>): string | null {
   const used = new Set([...taken].map(t => nfc(t).toLowerCase()))
   const name = nfc(fullName.trim())
-  if (/[/\\]/.test(name)) throw new Error('bad_name') // a name is a file name, never a path (T-80 finding 2)
+  const bad = personNameError(name)
+  if (bad) throw new Error(bad)
   if (!used.has(name.toLowerCase())) return name
   if (birth === 'unknown') return null
   const withYear = `${name} (${birth.y})`

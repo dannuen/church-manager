@@ -45,15 +45,20 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 2. On the People page, look at the buttons next to the search box: `Trong` (chosen at the start), `Ngoài`, `Đang đến`, `Đã kết thúc`, `Tất cả`.
 - You should see: a table with `Họ tên`, `Tuổi / Lớp` (the school grade for children under 18), `Trạng thái`, `Điện thoại` (the first number), and above it how many people are shown. Each filter button changes the table at once.
 3. Click `Tất cả`, then type `nguyen van` (no accents) in the search box.
-- You should see: only people whose name has both `Nguyễn` and `Văn` (or `Vân`) in it. Searching also looks in the nickname and phone number.
+- You should see: only people whose name has both `Nguyễn` and `Văn` (or `Vân`) in it. Searching also looks in the nickname and phone number. Type `zzzz`: the table is empty and a sentence says `Không tìm thấy ai với “zzzz”. Hãy gõ chữ khác hoặc bấm Tất cả.`
 4. Click `Thêm người`. Type `Lê Thị Mai` in `Họ tên`, choose `nữ` in `Giới tính`, type `1990` in `Ngày sinh`, and click `Lưu`. (`Trạng thái` starts at `Khách`; you can pick another status.)
 - You should see: the form closes and a new file `Người\Lê Thị Mai.md` with status `Khách` since this month; click `Đang đến` to see her in the table. The change log has a line `Thêm người Lê Thị Mai`.
 5. Add `Lê Thị Mai`, born `1990`, again.
 - You should see: a second file `Người\Lê Thị Mai (1990).md`; the first one is not touched.
 6. Add `Lê Thị Mai`, born `1990`, a third time.
 - You should see: a yellow box `Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt.` and a box `Chữ ngắn để phân biệt`. Nothing is saved yet. Type `Q7` and click `Lưu`: the file `Người\Lê Thị Mai (Q7).md` is made. `Huỷ` closes the form without saving.
+   By keyboard: Tab to `Thêm người` and press Enter; the cursor is in `Họ tên` at once. Escape closes the form without saving (like `Huỷ`) and the focus goes back to `Thêm người`.
 7. Add a person named `../Lê Thị Mai` (or with a `\` in the name).
 - You should see: the box `Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.` and nothing is saved anywhere.
+8. Add a person named `a:b`, `.`, `..`, `CON` (or `PRN`, `NUL`, `COM1`, `LPT1`), or `Lê Thị Mai.` (a dot at the end).
+- You should see: the box `Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, …` and nothing is saved.
+9. Add a person with a name longer than 120 letters.
+- You should see: `Họ tên quá dài. … tối đa 120 chữ cái. …` and nothing is saved.
 
 ### Plan 3: A person's page
 1. On the People page click `Tất cả`, then click a person's name (or a name on the `Người` tile).
@@ -63,7 +68,7 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 3. Click `Sửa`, type something, then press `Alt+←` (or `Quay lại`, or a rail item) without saving.
 - You should see: `Bỏ chữ chưa lưu?`. `Ở lại` (or Escape) keeps your typed text; `Bỏ và rời đi` leaves and drops it. The same question comes for a private note typed but not saved.
 4. Change the name (for example `Lê Thị Mai` to `Lê Thị Mai Anh`) and click `Lưu`.
-- You should see: the file is renamed to `Người\Lê Thị Mai Anh.md`, every note that had `[[Lê Thị Mai]]` now has `[[Lê Thị Mai Anh]]`, and the private note moves with it. If the new name is taken, the app adds the birth year, or asks for a short tag; nothing is overwritten. A name with `: [ ] # | ^ < > " ? *` is refused before anything is saved. If a note that links here is open in another program, the page says `Đã lưu một phần…`: the name is saved but the file keeps its old name. Close that program and click `Thử lại` (or `Lưu` again) to finish. If a broken note still uses the old name, the page names it; repair it in Obsidian and click `Thử lại`. A private note you typed but did not save stays in its box after the rename.
+- You should see: the file is renamed to `Người\Lê Thị Mai Anh.md`, every note that had `[[Lê Thị Mai]]` now has `[[Lê Thị Mai Anh]]`, and the private note moves with it. If the new name is taken, the app adds the birth year, or asks for a short tag; nothing is overwritten. A name with `: [ ] # | ^ < > " ? *`, a name like `CON` or `..`, a name ending with a dot, or one longer than 120 letters is refused before anything is saved, with the same sentences as in `Thêm người`. If a note that links here is open in another program, the page says `Đã lưu một phần…`: the name is saved but the file keeps its old name. Close that program and click `Thử lại` (or `Lưu` again) to finish. If a broken note still uses the old name, the page names it; repair it in Obsidian and click `Thử lại`. A private note you typed but did not save stays in its box after the rename.
 5. Click `Đổi trạng thái`, pick `Nghỉ nhóm`, type `2026-11` in `Từ ngày` (empty means this month), click `Lưu`.
 - You should see: the status changes; `Dòng thời gian` shows the new status and the old one with its end date. Nothing is deleted from the file. A date that does not exist (`2026-13`, `2026-02-45`) is refused with `Ngày chưa đúng…`, here and in `Thêm mốc`.
 6. Open a person whose status is `Thân hữu` (the fake church has many). Click `Tin Chúa`, keep or change the date, click `Lưu`.
