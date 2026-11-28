@@ -24,6 +24,7 @@
     <div class="pv-kpi"><span>Chi tháng {m.month}</span><strong>{dong(now.chi)} ₫</strong></div>
     <div class="pv-kpi"><span>Số dư</span><strong>{dong(now.thu - now.chi)} ₫</strong></div>
   </div>
+  <p class="pv-legend"><span class="thu">Thu</span><span class="chi">Chi</span><span class="avg">Trung bình</span></p>
   <svg class="pv-chart" viewBox="0 0 {W} {H + 18}" preserveAspectRatio="none" aria-label="Thu và chi theo tháng">
     <defs><linearGradient id="pv-thu-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d5f" /><stop offset="1" stop-color="#9a6440" /></linearGradient></defs>
     {#each m.months as x, i}
