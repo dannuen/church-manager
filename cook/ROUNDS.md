@@ -238,3 +238,18 @@ Decision (user, after r34): "Keep warm light, match the top button with the card
 
 Decision (user, after r35): "The sidebar look out of place with this design, change it to fit." The black capsule is replaced by a glass capsule in the card material.
 - r36: the rail is now a floating glass capsule in the card material, with no black and no edge fillets. Buttons are glass discs with dark ink icons. The current page sits in the copper disc. Module hues stay only as a small dot under each disc. The hover label is a light glass pill.
+
+## Rounds 36 to 39 (user: "keep refining")
+
+- r36: the rail becomes a glass capsule (logged above).
+- r37: the chart and the progress bar take the card's copper. Chi bars are pale glass. Week rows share the spare height.
+- r38: the ground turns warm cream-to-sand. Greys turn ink-brown. Số dư is copper, not green. The chart gets a Thu/Chi/Trung bình legend. Free days fold small.
+- r39: stronger warm light behind clearer glass, with a deeper rim and a warm lift. Week rows sit at their own height with a fixed gap. The stat wells are see-through. Bars are 14px wide. A finished visit shows a copper check instead of a strikethrough.
+
+| Shot | r37 | r38 |
+|---|---|---|
+| S01 vs R01 + card (comp/light/color/mat/detail) | 7/4/6/5/6 | 6/5/7/5/6 |
+| S01 vs R04 + card | 6/4/7/4/6 | 6/5/7/4/6 |
+
+Measured: vitest 151, build ok and e2e 8 passed on r39. r39 has not been scored by critics.
+Still open: the hero's empty middle (critics say leave it rather than invent data), and the y-axis labels on the chart.
