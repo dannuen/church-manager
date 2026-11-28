@@ -182,19 +182,33 @@ export function boxValue(v: unknown, kind: BoxKind, text: string): unknown {
     const m = (kind === 'dates' ? /^(.*):\s*(.+)$/ : /^(.*?):\s*(.+)$/).exec(l)
     return m ? [m[1].trim(), m[2].trim()] : kind === 'dates' ? [l, ''] : ['', l]
   }
+  // Every way a line splits at a colon, the usual cut first: an old label or name may hold a colon (`Nhà: cũ: 0902`).
+  const cuts = (l: string): [string, string][] => [cut(l), ...[...l.matchAll(/:/g)].map(m => [l.slice(0, m.index).trim(), l.slice(m.index! + 1).trim()] as [string, string])]
+  // Change only the keys of the pair that differ, so the item keeps the type and text of the other one and its other keys.
+  const change = (i: number, parts: [string, string]) => {
+    const e: Entry = { ...(all[i] as Entry) }
+    for (const s of [0, 1]) if (clean(cell(e[ab![s]])) !== parts[s]) { if (parts[s]) e[ab![s]] = parts[s]; else delete e[ab![s]] }
+    return e
+  }
   for (const side of ab ? [1, 0] : []) {
     ls.forEach((l, n) => {
       if (out[n] !== undefined) return
-      const parts = cut(l)
-      if (!parts[side]) return
-      const i = take(x => isObj(x) && clean(cell(x[ab![side]])) === parts[side])
-      if (i === undefined) return
-      const e: Entry = { ...(all[i] as Entry) }
-      const other = 1 - side
-      if (clean(cell(e[ab![other]])) !== parts[other]) { if (parts[other]) e[ab![other]] = parts[other]; else delete e[ab![other]] }
-      out[n] = e
+      for (const parts of cuts(l)) {
+        if (!parts[side]) continue
+        const i = take(x => isObj(x) && clean(cell(x[ab![side]])) === parts[side])
+        if (i !== undefined) { out[n] = change(i, parts); return }
+      }
     })
   }
+  // Same number of lines as before: a line that matched nothing is the old item in its place, changed (T-89 finding 2:
+  // a phone with no label whose number changed, a date with no name whose date changed). A line with no colon on an
+  // old date with no name is its date.
+  if (ab && ls.length === known.length) ls.forEach((l, n) => {
+    const i = known[n]
+    if (out[n] !== undefined || used.has(i)) return
+    used.add(i)
+    out[n] = change(i, !l.includes(':') && !cell((all[i] as Entry)[ab[0]]) ? ['', l] : cut(l))
+  })
   const box: unknown[] = out.map((x, n) => {
     if (x !== undefined || !ab) return x ?? ls[n]
     const [a, b] = cut(ls[n]), e: Entry = {}
