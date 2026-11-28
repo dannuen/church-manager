@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§5 Week, §6.7). Builds on plans 3–4: `NoteRec`, `useNotes`, `createNote`, `saveNote`, `PrivateNote`, `PersonName`, `parsePerson`, `isInside`, `groupOf`, `parseFamily`, `familiesOf`, `readList` (`Loại thăm`), `registerModule`, `registerPage`.
 
-**Style:** plan 2 not finished; plain markup with `theme.css` variables only. The tile must fill whatever box it gets.
+**Style:** coding only, styled later by design step D3 (`docs/plans/2026-11-28-design-steps.md`); plain markup with `theme.css` variables only. The tile must fill whatever box it gets.
 
 ## Global Constraints
 

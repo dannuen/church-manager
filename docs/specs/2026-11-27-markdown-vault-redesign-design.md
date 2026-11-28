@@ -351,6 +351,10 @@ Vault map.md    what each folder holds and what each file looks like
    fonts, colors, dark and light, the tile look) from the pastor's 6 reference images and the style
    vault `F:\Dannuen Discovery`, and ends in `design/STYLE.md` plus the finished `theme.css`.
    Plans 3–11 are built in that style. The Calendar gets its own extra style pass in step 2.
+   **Changed 2026-11-28 (pastor):** design and coding never share a plan. The style step became
+   design steps D1–D5, each a separate `/cook` session after the coding plans it styles (D1 done,
+   D2 after plan 3, D3 after plan 7, D4 after plan 9, D5 after plan 11, then a coding plan for
+   themes + the Appearance page). See `docs/plans/2026-11-28-design-steps.md`.
 2. Calendar + the full Roster engine.
 3. The Obsidian setup (buttons, templates).
 4. AI skills; the Obsidian phone dashboard plugin; the Hub's personal features.

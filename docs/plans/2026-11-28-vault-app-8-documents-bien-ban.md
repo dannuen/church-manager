@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§6.9). Builds on plans 3, 5 and 6: `NoteRec`, `useNotes`, `createNote`, `saveNote`, `registerModule`, `registerPage`, `go`, `settingsStore`.
 
-**Style:** plan 2 not finished; plain markup and `theme.css` variables only.
+**Style:** coding only, styled later by design step D4 (`docs/plans/2026-11-28-design-steps.md`); plain markup and `theme.css` variables only.
 
 ## Global Constraints
 

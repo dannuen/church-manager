@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§6.5, §6.6). Builds on plans 3–4: `NoteRec`, `useNotes`, `saveNote`, `saveMany`, `createNote`, `parsePerson`, `ageAndGrade`, `isInside`, `PersonName`, `go`, `registerModule`.
 
-**Style:** plan 2 not finished; plain markup with `theme.css` variables only.
+**Style:** coding only, styled later by design step D3 (`docs/plans/2026-11-28-design-steps.md`); plain markup with `theme.css` variables only.
 
 ## Global Constraints
 
@@ -112,6 +112,6 @@
 
 - [ ] **Step 1: Write the failing e2e test:** a current deacon's name has class `deacon` in the People table, a family member table and the Chi phái person view; a former deacon's page shows "Từng là Chấp sự" and their name has no `deacon` class in lists; filtering the 1,000-person People table still takes under 200 ms.
 - [ ] **Step 2:** Run it. Expected: FAIL.
-- [ ] **Step 3:** Implement. The mark's look is a CSS hook only (`.deacon` with a `theme.css` variable); plan 2 styles it.
+- [ ] **Step 3:** Implement. The mark's look is a CSS hook only (`.deacon` with a `theme.css` variable); design step D3 styles it.
 - [ ] **Step 4:** Run it and `npm test`. Expected: PASS.
 - [ ] **Step 5:** Commit `feat(renderer): current deacons marked everywhere`.

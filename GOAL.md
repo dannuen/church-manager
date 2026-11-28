@@ -99,13 +99,13 @@ Earlier Goal (plan 1, foundation, reached 2026-11-28): `goals/2026-11-27-plan-1-
 ## Assumptions
 
 - The app lives in `F:\Church Manager App\` (this folder).
-- Styling stays plain in this Goal: plan 2 (the style step) runs separately. Use only the CSS variables in `src/renderer/theme.css`; hard-code no colors or fonts in components.
+- Styling stays plain in this Goal: design step D2 (`docs/plans/2026-11-28-design-steps.md`) styles these screens later in its own cook session. Use only the CSS variables in `src/renderer/theme.css`; hard-code no colors or fonts in components.
 - The plan 1 Goal's rule still holds: no "Vault" word on any screen (say Hub and Hội Thánh; the disk folder stays `Vault`).
 
 ## Out of scope
 
 - Families, Chi phái, ministries, Ban Chấp sự, care, money, documents, history, photos, roster, handover (plans 4–11, each its own Goal later).
-- The dashboard's final look and arrangement (plan 2).
+- The dashboard's final look and arrangement (design steps D2-D5).
 - Importing data from the old SQLite app.
 
 ## Constraints

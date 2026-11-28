@@ -10,7 +10,7 @@
 
 **Spec:** `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§4.1, §4.3, §5 Handover, §7 AI). Builds on plans 1, 3–10 (file shapes), plan 1 `HubChurch`, `hubChurches`, `hubAddChurch`, `openPackage`, `refuseOneDrive`; plan 3 private notes; plan 6 Settings page.
 
-**Style:** plan 2 not finished; plain markup and `theme.css` variables.
+**Style:** coding only, styled later by design step D5 (`docs/plans/2026-11-28-design-steps.md`); plain markup and `theme.css` variables.
 
 ## Global Constraints
 
