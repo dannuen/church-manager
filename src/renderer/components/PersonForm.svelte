@@ -2,62 +2,118 @@
   // A person's fields (plan 3 Task 5; Task 6 reuses it on the person page). Keys the form does not show
   // stay as they are and in their place: the form edits a copy of `data` and hands it back.
   import { useNotes } from '../data.svelte'
-  import { str, arr } from '../../core/records'
+  import { str, arr, linkName, linkTo } from '../../core/records'
   import { setStatus, parsePerson } from '../../core/people'
-  import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
+  import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
 
-  let { data, body, onSave, onCancel, readOnly = false, children }: {
+  let { data, body, onSave, onCancel, onDirty, readOnly = false, children }: {
     data: Record<string, unknown>; body: string
     onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
+    /** Told whether the form holds typed text not yet saved (the person page asks before dropping it). */
+    onDirty?(dirty: boolean): void
     readOnly?: boolean; children?: Snippet
   } = $props()
 
   const lists = useNotes('Danh sách')
+  const people = useNotes('Người')
   const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
+  const roles = $derived(readList(lists.list.find(r => r.rel.normalize('NFC') === LISTS.chuc_vu.rel), LISTS.chuc_vu.defaults))
 
-  type Phone = { nhan?: string; so?: string }
-  // Text fields in the order a new file gets them (PLAN: person keys).
-  const FIELDS: [key: string, label: string][] = [
-    ['ho_ten', 'Họ tên'], ['danh_xung', 'Danh xưng'], ['ten_goi', 'Tên gọi'], ['gioi_tinh', 'Giới tính'], ['ngay_sinh', 'Ngày sinh'],
-    ['dien_thoai', 'Điện thoại'], ['dia_chi', 'Địa chỉ'],
+  type Entry = Record<string, unknown>
+  type Kind = 'text' | 'gender' | 'link' | 'phones' | 'emails' | 'dates'
+  // Every spec §6.2 field, in the order a new file gets them (PLAN: person keys). Lists are one item per line.
+  const FIELDS: [key: string, label: string, kind: Kind][] = [
+    ['ho_ten', 'Họ tên', 'text'], ['danh_xung', 'Danh xưng', 'text'], ['ten_goi', 'Tên gọi', 'text'], ['gioi_tinh', 'Giới tính', 'gender'],
+    ['ngay_sinh', 'Ngày sinh', 'text'], ['anh', 'Ảnh (tệp trong thư mục ảnh)', 'text'],
+    ['dien_thoai', 'Điện thoại', 'phones'], ['email', 'Email', 'emails'], ['dia_chi', 'Địa chỉ', 'text'], ['zalo', 'Zalo', 'text'], ['facebook', 'Facebook', 'text'],
+    ['cong_ty', 'Công ty', 'text'], ['chuc_danh', 'Chức danh', 'text'], ['phong_ban', 'Phòng ban', 'text'],
+    ['ngay_rieng', 'Ngày đáng nhớ khác', 'dates'],
+    ['chuc_vu', 'Chức vụ', 'text'], ['nguoi_phu_trach', 'Người phụ trách', 'link'], ['nguoi_cham_soc', 'Người chăm sóc', 'link'], ['cach_gap', 'Cách gặp', 'text'],
   ]
-  const start = Object.fromEntries(FIELDS.map(([k]) => [k, k === 'dien_thoai' ? String(arr<Phone>(data, k)[0]?.so ?? '').trim() : str(data, k)]))
+  const HINT: Record<string, string> = {
+    ngay_sinh: 'Năm, năm-tháng hoặc năm-tháng-ngày',
+    anh: 'Ví dụ: Người/Nguyễn Văn An.jpg',
+    dien_thoai: 'Mỗi dòng một số, ví dụ: Nhà: 0901 234 567',
+    email: 'Mỗi dòng một địa chỉ',
+    ngay_rieng: 'Mỗi dòng một ngày, ví dụ: Ngày cưới: 2010-05-20',
+  }
+  const isObj = (x: unknown): x is Entry => typeof x === 'object' && x !== null && !Array.isArray(x)
+  const t = (x: unknown) => (x == null || typeof x === 'object' ? '' : String(x).trim())
+  const pair = (a: unknown, b: unknown) => (t(a) ? `${t(a)}: ${t(b)}` : t(b))
+  const split = (val: string) => val.split('\n').map(l => l.trim()).filter(Boolean)
+
+  function show(k: string, kind: Kind): string {
+    const items = arr<unknown>(data, k)
+    if (kind === 'phones') return items.filter(isObj).map(p => pair(p.nhan, p.so)).join('\n')
+    if (kind === 'dates') return items.filter(isObj).map(p => pair(p.ten, p.ngay)).join('\n')
+    if (kind === 'emails') return items.map(t).filter(Boolean).join('\n')
+    if (kind === 'link') return linkName(data[k]) ?? str(data, k)
+    return str(data, k)
+  }
+
+  // Phones `nhãn: số` (or just the number), dates `tên: ngày`. Each old entry keeps its other keys (matched by line).
+  function lines(val: string, k: string, a: string, b: string): Entry[] {
+    const old = arr<unknown>(data, k)
+    return split(val).map((l, i) => {
+      const m = /^(.*?):\s*(.+)$/.exec(l)
+      const [x, y] = m ? [m[1].trim(), m[2].trim()] : k === 'ngay_rieng' ? [l, ''] : ['', l]
+      const o: Entry = isObj(old[i]) ? { ...old[i] } : {}
+      if (x) o[a] = x; else delete o[a]
+      if (y) o[b] = y; else delete o[b]
+      return o
+    })
+  }
+
+  function value(val: string, k: string, kind: Kind): unknown {
+    if (kind === 'phones') return lines(val, k, 'nhan', 'so')
+    if (kind === 'dates') return lines(val, k, 'ten', 'ngay')
+    if (kind === 'emails') return split(val)
+    if (kind === 'link') { const n = val.replace(/^\[\[|\]\]$/g, '').trim(); return n ? linkTo(n) : '' }
+    return val // a cleared field keeps its key and place
+  }
+
+  const start = Object.fromEntries(FIELDS.map(([k, , kind]) => [k, show(k, kind)]))
   let v = $state({ ...start })
   let note = $state(body)
+  const startNote = body
   // A new person starts as Khách (PLAN decision 11).
   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
   let st = $state(was || 'Khách')
+  const clean = (s: string) => s.normalize('NFC').split('\n').map(l => l.trim()).join('\n').trim()
+  $effect(() => { onDirty?.(FIELDS.some(([k]) => clean(v[k] ?? '') !== start[k]) || note !== startNote || st !== (was || 'Khách')) })
 
   function save(e: SubmitEvent) {
     e.preventDefault()
     let out: Record<string, unknown> = { ...data }
-    for (const [k] of FIELDS) {
-      const val = (v[k] ?? '').normalize('NFC').trim()
+    for (const [k, , kind] of FIELDS) {
+      const val = clean(v[k] ?? '')
       if (val === start[k]) continue // untouched: keep the value exactly as the file has it (rule 12)
-      if (k === 'dien_thoai') {
-        const old = arr<Phone>(data, k)
-        out[k] = val ? [{ ...old[0], so: val }, ...old.slice(1)] : old.slice(1)
-      } else out[k] = val // a cleared field keeps its key and place
+      out[k] = value(val, k, kind)
     }
     if (st !== was) out = setStatus(out, st, '', new Date())
-    onSave(out, note)
+    onSave(out, note === startNote ? body : note) // untouched notes: the current body, which may hold an outside edit
   }
 </script>
 
 <form class="person-form" onsubmit={save}>
-  {#each FIELDS as [k, label] (k)}
+  {#each FIELDS as [k, label, kind] (k)}
     <label>
       <span>{label}</span>
-      {#if k === 'gioi_tinh'}
+      {#if kind === 'gender'}
         <select bind:value={v[k]} disabled={readOnly}>
           <option value="">Chưa rõ</option><option value="nam">nam</option><option value="nữ">nữ</option>
         </select>
+      {:else if kind === 'phones' || kind === 'emails' || kind === 'dates'}
+        <textarea bind:value={v[k]} readonly={readOnly} rows="2" placeholder={HINT[k]}></textarea>
       {:else}
-        <input bind:value={v[k]} readonly={readOnly} placeholder={k === 'ngay_sinh' ? 'Năm, năm-tháng hoặc năm-tháng-ngày' : ''} />
+        <input bind:value={v[k]} readonly={readOnly} placeholder={HINT[k] ?? ''}
+          list={kind === 'link' ? 'person-form-people' : k === 'chuc_vu' ? 'person-form-roles' : undefined} />
       {/if}
     </label>
   {/each}
+  <datalist id="person-form-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+  <datalist id="person-form-roles">{#each roles.items.filter(x => !roles.hidden.includes(x)) as x (x)}<option value={x}></option>{/each}</datalist>
   <label>
     <span>Trạng thái</span>
     <select bind:value={st} disabled={readOnly}>

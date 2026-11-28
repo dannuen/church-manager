@@ -86,6 +86,25 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .person-form label { display: flex; flex-direction: column; gap: 4px; color: var(--ink-soft); }
 .person-form .wide, .person-form .form-actions { grid-column: 1 / -1; }
 .form-actions { display: flex; gap: 8px; }
+/* Person page (plan 3 Task 6): structure only, design step D2 styles it. */
+.muted { color: var(--muted); }
+.person-head { display: flex; align-items: center; gap: 16px; margin: 8px 0 12px; }
+.person-head h3 { margin: 0; font-family: var(--serif); font-size: 26px; font-weight: 420; }
+.person-sub { margin: 4px 0 0; color: var(--ink-soft); }
+.person-initials { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-deep); font-weight: 600; }
+.person-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.person-sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--gap); }
+.person-sections .wide { grid-column: 1 / -1; }
+.person-sections h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); font-weight: 500; }
+.person-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+.person-facts dt { color: var(--muted); }
+.person-facts dd { margin: 0; }
+.person-body, .private-newer { white-space: pre-wrap; margin: 0; font-family: var(--sans); }
+.timeline, .person-links { margin: 0; padding-left: 18px; }
+.timeline-date { color: var(--muted); }
+.private-note { display: flex; flex-direction: column; gap: 6px; }
+.private-note label { font-size: 14px; color: var(--muted); font-weight: 500; }
+.private-note .muted { margin: 0; }
 .people-friends { margin: 6px 0 0; color: var(--ink-soft); }
 .people-week h3 { margin: 10px 0 4px; font-size: 14px; }
 .people-week { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }

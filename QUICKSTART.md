@@ -41,7 +41,7 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 
 ### Plan 3: Find and add people (People page and tile)
 1. Open the fake church and look at the `Người` tile on the dashboard.
-- You should see: the big number counts only the people in the `Trong` group (`Tân tín hữu`, `Tín hữu`). Under it, `Thân hữu: N`. If someone in the `Trong` group has a birthday (day and month known) this week, Monday to Sunday, their names show under `Sinh nhật tuần này`; click a name to open that person (the person page comes in a later step). A broken person file still shows the yellow warning line. Click `Xem tất cả` to open the People page.
+- You should see: the big number counts only the people in the `Trong` group (`Tân tín hữu`, `Tín hữu`). Under it, `Thân hữu: N`. If someone in the `Trong` group has a birthday (day and month known) this week, Monday to Sunday, their names show under `Sinh nhật tuần này`; click a name to open that person's page. A broken person file still shows the yellow warning line. Click `Xem tất cả` to open the People page.
 2. On the People page, look at the buttons next to the search box: `Trong` (chosen at the start), `Ngoài`, `Đang đến`, `Đã kết thúc`, `Tất cả`.
 - You should see: a table with `Họ tên`, `Tuổi / Lớp` (the school grade for children under 18), `Trạng thái`, `Điện thoại` (the first number), and above it how many people are shown. Each filter button changes the table at once.
 3. Click `Tất cả`, then type `nguyen van` (no accents) in the search box.
@@ -54,6 +54,27 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 - You should see: a yellow box `Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt.` and a box `Chữ ngắn để phân biệt`. Nothing is saved yet. Type `Q7` and click `Lưu`: the file `Người\Lê Thị Mai (Q7).md` is made. `Huỷ` closes the form without saving.
 7. Add a person named `../Lê Thị Mai` (or with a `\` in the name).
 - You should see: the box `Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.` and nothing is saved anywhere.
+
+### Plan 3: A person's page
+1. On the People page click `Tất cả`, then click a person's name (or a name on the `Người` tile).
+- You should see: the person's name, age (or school grade), status and since when; sections `Liên hệ`, `Công việc`, `Hội Thánh`, `Ngày đáng nhớ`, `Dòng thời gian` (statuses and milestones, newest first), `Ghi chú`, `Ghi chú riêng` and `Liên kết đến đây` (the notes that link to this person). `Người` stays marked in the rail; the person page itself is not in the rail.
+2. Click `Sửa`. Every field can be changed: Họ tên, Danh xưng, Tên gọi, Giới tính, Ngày sinh, Ảnh, Điện thoại (one per line, `Nhà: 0901 234 567`), Email (one per line), Địa chỉ, Zalo, Facebook, Công ty, Chức danh, Phòng ban, Ngày đáng nhớ khác (one per line, `Ngày cưới: 2010-05-20`), Chức vụ, Người phụ trách, Người chăm sóc, Cách gặp, Trạng thái, Ghi chú chung. Change one and click `Lưu`.
+- You should see: the page shows the change. In the file only the changed fields change; fields the app does not know stay where they were. The change log gets `Sửa người <tên>`.
+3. Click `Sửa`, type something, then press `Alt+←` (or `Quay lại`, or a rail item) without saving.
+- You should see: `Bỏ chữ chưa lưu?`. `Ở lại` (or Escape) keeps your typed text; `Bỏ và rời đi` leaves and drops it. The same question comes for a private note typed but not saved.
+4. Change the name (for example `Lê Thị Mai` to `Lê Thị Mai Anh`) and click `Lưu`.
+- You should see: the file is renamed to `Người\Lê Thị Mai Anh.md`, every note that had `[[Lê Thị Mai]]` now has `[[Lê Thị Mai Anh]]`, and the private note moves with it. If the new name is taken, the app adds the birth year, or asks for a short tag; nothing is overwritten.
+5. Click `Đổi trạng thái`, pick `Nghỉ nhóm`, type `2026-11` in `Từ ngày` (empty means this month), click `Lưu`.
+- You should see: the status changes; `Dòng thời gian` shows the new status and the old one with its end date. Nothing is deleted from the file.
+6. Open a person whose status is `Thân hữu` (the fake church has many). Click `Tin Chúa`, keep or change the date, click `Lưu`.
+- You should see: the status becomes `Tân tín hữu`, the top line of `Dòng thời gian` is `Tin Chúa` with that date, and the `Người phụ trách` becomes the `Người chăm sóc`. The `Tin Chúa` button shows only for a `Thân hữu`, so it cannot be done twice.
+7. Click `Thêm mốc`, choose `Báp-têm` (or type your own kind), a date, and click `Lưu`. For `Kỷ luật` the app asks only the start and end dates; write the reason in `Ghi chú riêng`.
+8. Type in `Ghi chú riêng` and click `Lưu ghi chú riêng`.
+- You should see: `Đã lưu.` The text is saved only in the Hub folder, `private\<church id>\Người\<tên>.md`, never in the church folder; the Hub's `_log` line names the note, not the text.
+9. Edit a person's file in Notepad while the app shows it in `Sửa`, then click `Lưu` at once.
+- You should see: `Ghi chú vừa được sửa bên ngoài ứng dụng. …`; your typed text stays in the form. Click `Lưu` again: your change is saved and the outside edit is kept.
+10. Break the top of a person file in Notepad (for example `ho_ten: [...`) and open that person.
+- You should see: `Ghi chú này có lỗi, hãy sửa trong Obsidian`, and no `Sửa` or `Lưu` button (the private note still works, it is not in that file).
 
 ### Plan 3: Edit the lists (Danh sách)
 A new church (and the fake church) starts with 4 list files in its `Danh sách\` folder: `Trạng thái`, `Chức vụ`, `Vai trò gia đình`, `Loại thăm`. In the fake church every person has a status (most are `Tín hữu`).

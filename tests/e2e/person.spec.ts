@@ -1,0 +1,229 @@
+// Person page (plan 3 Task 6). Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13).
+import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, stat } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { parseNote } from '../../src/core/note'
+
+const MAIN = resolve('out/main/index.js')
+let root: string, hub: string, pkg: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
+
+const person = (rel: string, text: string) => writeFile(join(vault, 'Người', rel), text)
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  pkg = await makeFakeChurch(hub, { people: 20, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+  await person('Phan Văn Bạn.md', '---\nho_ten: Phan Văn Bạn\nghi_chu_khac: giữ chỗ này\ntrang_thai:\n  - ten: Thân hữu\n    tu: "2024"\nnguoi_phu_trach: "[[Trần Văn Hùng]]"\n---\n')
+  await person('Lê Thị Mai.md', '---\nho_ten: Lê Thị Mai\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2015"\n---\nGhi chú chung của Mai.\n')
+  await person('Đỗ Văn Liên.md', '---\nho_ten: Đỗ Văn Liên\nnguoi_cham_soc: "[[Lê Thị Mai]]"\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2010"\n---\nBạn của [[Lê Thị Mai]].\n')
+  await person('Hỏng Tệp.md', '---\nho_ten: [Hỏng Tệp\n---\n')
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+async function launch(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  return app.firstWindow()
+}
+async function openPerson(win: Page, name: string, search: string) {
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click()
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill(search)
+  await win.locator('.people-table').getByRole('button', { name, exact: true }).click()
+  await expect(win.getByRole('heading', { name, exact: true })).toBeVisible()
+}
+const data = async (file: string) => parseNote(await readFile(join(vault, 'Người', file), 'utf8')).data
+const exists = (p: string) => stat(p).then(() => true, () => false)
+async function allText(dir: string): Promise<string> {
+  let out = ''
+  for (const f of await readdir(dir, { recursive: true, withFileTypes: true })) if (f.isFile()) out += await readFile(join(f.parentPath, f.name), 'utf8').catch(() => '')
+  return out
+}
+
+test('Tin Chúa on a Thân hữu, only for a Thân hữu; Đổi trạng thái keeps the old entry; the unknown field keeps its place', async () => {
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await expect(win.getByRole('button', { name: 'Đổi trạng thái' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Tin Chúa', exact: true })).toHaveCount(0) // a Tín hữu never sees it
+  await expect(win.locator('.people-table')).toHaveCount(0)
+
+  await openPerson(win, 'Phan Văn Bạn', 'phan van ban')
+  await expect(win.locator('.rail-item[data-module="person"]')).toHaveCount(0) // the person page is not in the rail
+  await expect(win.locator('.rail-item[data-module="people"]')).toHaveAttribute('aria-current', 'page')
+  await win.getByRole('button', { name: 'Tin Chúa', exact: true }).click()
+  await win.getByLabel('Ngày tin Chúa').fill('2026-11-20')
+  await win.getByRole('form', { name: 'Tin Chúa' }).getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.locator('.person-status')).toHaveText('Tân tín hữu')
+  await expect(win.locator('.timeline li').first()).toHaveText('2026-11-20 Tin Chúa')
+  await expect(win.getByRole('button', { name: 'Tin Chúa', exact: true })).toHaveCount(0)
+  let d = await data('Phan Văn Bạn.md')
+  expect(d.moc).toEqual([{ loai: 'Tin Chúa', ngay: '2026-11-20' }])
+  expect(d.nguoi_cham_soc).toBe('[[Trần Văn Hùng]]')
+  expect(Object.keys(d).indexOf('ghi_chu_khac')).toBe(1)
+  expect(d.ghi_chu_khac).toBe('giữ chỗ này')
+
+  await win.getByRole('button', { name: 'Đổi trạng thái' }).click()
+  await win.getByLabel('Trạng thái mới').selectOption('Nghỉ nhóm')
+  await win.getByLabel('Từ ngày').fill('2026-11')
+  await win.getByRole('form', { name: 'Đổi trạng thái' }).getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.locator('.person-status')).toHaveText('Nghỉ nhóm')
+  await expect(win.locator('.timeline')).toContainText('Nghỉ nhóm từ 2026-11')
+  await expect(win.locator('.timeline')).toContainText('Tân tín hữu từ 2026-11-20 đến 2026-11')
+  await expect(win.locator('.timeline')).toContainText('Thân hữu từ 2024 đến 2026-11-20')
+  d = await data('Phan Văn Bạn.md')
+  expect(d.trang_thai).toEqual([
+    { ten: 'Thân hữu', tu: '2024', den: '2026-11-20' },
+    { ten: 'Tân tín hữu', tu: '2026-11-20', den: '2026-11' },
+    { ten: 'Nghỉ nhóm', tu: '2026-11' }
+  ])
+  expect(Object.keys(d).indexOf('ghi_chu_khac')).toBe(1)
+})
+
+test('private note stays in the Hub; renaming a person moves it and every [[link]] follows', async () => {
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await expect(win.getByText('Chỉ lưu trong Hub của Mục sư, không đi theo bàn giao.')).toBeVisible()
+  const secret = 'Bí mật riêng XYZ-731 chỉ Mục sư biết'
+  await win.getByLabel('Ghi chú riêng').fill(secret)
+  await win.getByRole('button', { name: 'Lưu ghi chú riêng' }).click()
+  await expect(win.getByText('Đã lưu.')).toBeVisible()
+  const priv = join(hub, 'private', id, 'Người', 'Lê Thị Mai.md')
+  expect(await readFile(priv, 'utf8')).toBe(secret)
+  expect(await allText(pkg)).not.toContain('XYZ-731') // the whole church package
+  const hubLog = await allText(join(hub, '_log'))
+  expect(hubLog).toContain('Sửa ghi chú riêng: Người/Lê Thị Mai.md')
+  expect(hubLog).not.toContain('XYZ-731')
+
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Họ tên').fill('Lê Thị Mai Anh')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('heading', { name: 'Lê Thị Mai Anh', exact: true })).toBeVisible()
+  await expect.poll(() => readFile(join(vault, 'Người', 'Đỗ Văn Liên.md'), 'utf8')).toContain('Bạn của [[Lê Thị Mai Anh]].') // the rename has finished
+  expect(await exists(join(vault, 'Người', 'Lê Thị Mai Anh.md'))).toBe(true)
+  expect(await exists(join(vault, 'Người', 'Lê Thị Mai.md'))).toBe(false)
+  expect((await data('Lê Thị Mai Anh.md')).ho_ten).toBe('Lê Thị Mai Anh')
+  const linker = await readFile(join(vault, 'Người', 'Đỗ Văn Liên.md'), 'utf8')
+  expect(linker).toContain('nguoi_cham_soc: "[[Lê Thị Mai Anh]]"')
+  expect(linker).toContain('Bạn của [[Lê Thị Mai Anh]].')
+  expect(linker).not.toContain('[[Lê Thị Mai]]')
+  // The private note followed the rename, and shows on the renamed page.
+  expect(await readFile(join(hub, 'private', id, 'Người', 'Lê Thị Mai Anh.md'), 'utf8')).toBe(secret)
+  expect(await exists(priv)).toBe(false)
+  await expect(win.getByLabel('Ghi chú riêng')).toHaveValue(secret)
+  await expect(win.locator('.person-links')).toContainText('Đỗ Văn Liên')
+  expect(await allText(pkg)).not.toContain('XYZ-731')
+})
+
+test('a broken person file shows the warning, read-only, with no Lưu or Sửa', async () => {
+  const win = await launch()
+  await openPerson(win, 'Hỏng Tệp', 'hong tep')
+  await expect(win.getByRole('alert')).toHaveText('Ghi chú này có lỗi, hãy sửa trong Obsidian')
+  await expect(win.getByRole('button', { name: 'Lưu', exact: true })).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Đổi trạng thái' })).toHaveCount(0)
+})
+
+test('unsaved typed text: Alt+← and Quay lại ask first; Ở lại keeps it, Bỏ và rời đi leaves', async () => {
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  const before = await readFile(join(vault, 'Người', 'Lê Thị Mai.md'), 'utf8')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Địa chỉ').fill('12 Lý Thường Kiệt')
+  await win.keyboard.press('Alt+ArrowLeft')
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ chữ chưa lưu?' })
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.getByLabel('Địa chỉ')).toHaveValue('12 Lý Thường Kiệt')
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(ask).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  await expect(win.getByLabel('Địa chỉ')).toHaveValue('12 Lý Thường Kiệt')
+  // The rail asks too.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.locator('.page')).toHaveCount(0) // the dashboard
+  expect(await readFile(join(vault, 'Người', 'Lê Thị Mai.md'), 'utf8')).toBe(before)
+
+  // An unsaved private note asks too; with nothing typed, leaving is immediate.
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(win.getByRole('searchbox', { name: 'Tìm người' })).toBeVisible()
+  await win.locator('.people-table').getByRole('button', { name: 'Lê Thị Mai', exact: true }).click()
+  await win.getByLabel('Ghi chú riêng').fill('chưa lưu')
+  await win.keyboard.press('Alt+ArrowLeft')
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(win.getByLabel('Ghi chú riêng')).toHaveValue('chưa lưu')
+})
+
+test('every spec §6.2 field is editable; untouched and unknown keys stay', async () => {
+  const win = await launch()
+  await openPerson(win, 'Phan Văn Bạn', 'phan van ban')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const fill: [string, string][] = [
+    ['Danh xưng', 'Anh'], ['Tên gọi', 'Bạn'], ['Ngày sinh', '1990-05-04'], ['Ảnh', 'Người/Phan Văn Bạn.jpg'],
+    ['Điện thoại', 'Nhà: 0901 234 567\n0912 000 111'], ['Email', 'ban@example.com\nban2@example.com'], ['Địa chỉ', '12 Lý Thường Kiệt'],
+    ['Zalo', '0901234567'], ['Facebook', 'fb.com/ban'], ['Công ty', 'Công ty Sao'], ['Chức danh', 'Kế toán'], ['Phòng ban', 'Tài vụ'],
+    ['Ngày đáng nhớ khác', 'Ngày cưới: 2015-06-01'], ['Chức vụ', 'Trưởng lão'], ['Người chăm sóc', 'Lê Thị Mai'], ['Cách gặp', 'Bạn đồng nghiệp'],
+    ['Ghi chú chung', 'Thích hát.']
+  ]
+  for (const [label, v] of fill) await win.getByLabel(label).fill(v)
+  await win.getByLabel('Giới tính').selectOption('nam')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('heading', { name: 'Anh Phan Văn Bạn' })).toBeVisible()
+  const raw = await readFile(join(vault, 'Người', 'Phan Văn Bạn.md'), 'utf8')
+  const n = parseNote(raw)
+  expect(n.data).toMatchObject({
+    ho_ten: 'Phan Văn Bạn', ghi_chu_khac: 'giữ chỗ này', danh_xung: 'Anh', ten_goi: 'Bạn', gioi_tinh: 'nam', ngay_sinh: '1990-05-04',
+    anh: 'Người/Phan Văn Bạn.jpg', dien_thoai: [{ nhan: 'Nhà', so: '0901 234 567' }, { so: '0912 000 111' }], email: ['ban@example.com', 'ban2@example.com'],
+    dia_chi: '12 Lý Thường Kiệt', zalo: '0901234567', facebook: 'fb.com/ban', cong_ty: 'Công ty Sao', chuc_danh: 'Kế toán', phong_ban: 'Tài vụ',
+    ngay_rieng: [{ ten: 'Ngày cưới', ngay: '2015-06-01' }], chuc_vu: 'Trưởng lão', nguoi_phu_trach: '[[Trần Văn Hùng]]', nguoi_cham_soc: '[[Lê Thị Mai]]', cach_gap: 'Bạn đồng nghiệp',
+    trang_thai: [{ ten: 'Thân hữu', tu: '2024' }]
+  })
+  expect(Object.keys(n.data).slice(0, 4)).toEqual(['ho_ten', 'ghi_chu_khac', 'trang_thai', 'nguoi_phu_trach'])
+  expect(n.body.trim()).toBe('Thích hát.')
+  await expect(win.locator('.person-facts')).toContainText(['Nhà: 0901 234 567'])
+  await expect(win.locator('.person-sections')).toContainText('Ngày cưới: 2015-06-01')
+})
+
+test('an Obsidian edit just before Lưu: plain sentence, typed text kept, the edit kept, a second Lưu keeps both', async () => {
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Địa chỉ').fill('12 Lý Thường Kiệt')
+  const file = join(vault, 'Người', 'Lê Thị Mai.md')
+  await writeFile(file, (await readFile(file, 'utf8')).replace('Ghi chú chung của Mai.', 'Sửa trong Obsidian.'))
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click() // before the watcher (300 ms) has read the edit
+  await expect(win.getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng.')
+  await expect(win.getByLabel('Địa chỉ')).toHaveValue('12 Lý Thường Kiệt')
+  expect(await readFile(file, 'utf8')).toContain('Sửa trong Obsidian.')
+  await win.waitForTimeout(800) // the screen reads the new copy
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  const after = parseNote(await readFile(file, 'utf8'))
+  expect(after.data.dia_chi).toBe('12 Lý Thường Kiệt')
+  expect(after.body).toContain('Sửa trong Obsidian.')
+
+  // The private note: an edit in the Hub after the page read it is refused, the typed text stays.
+  const priv = join(hub, 'private', id, 'Người', 'Lê Thị Mai.md')
+  await win.getByLabel('Ghi chú riêng').fill('chữ của tôi')
+  await mkdir(join(hub, 'private', id, 'Người'), { recursive: true })
+  await writeFile(priv, 'sửa bên ngoài')
+  await win.getByRole('button', { name: 'Lưu ghi chú riêng' }).click()
+  await expect(win.locator('.private-note').getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng.')
+  await expect(win.getByLabel('Ghi chú riêng')).toHaveValue('chữ của tôi')
+  await expect(win.locator('.private-newer')).toHaveText('sửa bên ngoài')
+  expect(await readFile(priv, 'utf8')).toBe('sửa bên ngoài')
+})

@@ -1,0 +1,281 @@
+<script lang="ts">
+  // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
+  // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
+  import { useNotes, saveNote, renameNote } from '../data.svelte'
+  import { holdLeave, replaceArg } from '../nav.svelte'
+  import PersonForm from '../components/PersonForm.svelte'
+  import PersonName from '../components/PersonName.svelte'
+  import Timeline from '../components/Timeline.svelte'
+  import PrivateNote from '../components/PrivateNote.svelte'
+  import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, MILESTONES } from '../../core/people'
+  import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
+  import { arr, str, linkName } from '../../core/records'
+  import { parsePartialDate } from '../../core/dates'
+  import { nfc, noteName } from '../../core/links'
+  import { plainError, type Plain } from '../../shared/errors'
+
+  let { arg = '' }: { arg?: string } = $props()
+
+  const notes = useNotes('Người')
+  const lists = useNotes('Danh sách')
+  const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
+  const rec = $derived(notes.list.find(r => nfc(r.name) === nfc(arg)))
+  const p = $derived(rec ? parsePerson(rec, status) : null)
+  const ag = $derived(p ? ageAndGrade(p, new Date()) : null)
+  const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
+
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const now = new Date()
+  const isoToday = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/ // what the timeline sorts correctly
+
+  type Mode = '' | 'edit' | 'status' | 'moc' | 'believe'
+  let mode = $state<Mode>('')
+  let error = $state<Plain | null>(null)
+  let busy = $state(false)
+  const open = (m: Mode) => { mode = m; error = null; askTag = false; tag = '' }
+
+  // Unsaved typed text: Quay lại, Alt+← and the rail ask before dropping it (T-71 finding 3).
+  let formDirty = $state(false)
+  let privDirty = $state(false)
+  const dirty = $derived((mode === 'edit' && formDirty) || privDirty)
+  let asking = $state<(() => void) | null>(null)
+  $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))
+  const stay = () => { asking = null }
+  const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; privDirty = false; go?.() }
+  const focus = (el: HTMLElement) => el.focus()
+
+  async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
+    if (!rec) return false
+    busy = true; error = null
+    try { await saveNote(rec.rel, data, body, logText, rec.mtimeMs); return true }
+    catch (e) { error = plainError(e, 'note'); return false }
+    finally { busy = false }
+  }
+
+  // Sửa. A new name renames the file too (PLAN decision 8): save first, then rename; every [[link]] and the private note follow.
+  let askTag = $state(false)
+  let tag = $state('')
+  async function saveEdit(data: Record<string, unknown>, body: string) {
+    const r = rec
+    if (!r) return
+    const name = str(data, 'ho_ten')
+    if (!name) { error = { text: 'Hãy gõ họ tên.', retry: false }; return }
+    const t = tag.normalize('NFC').trim()
+    if (/[/\\]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
+    let file = r.name
+    if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag) {
+      const taken = new Set(notes.list.filter(x => x.rel !== r.rel).map(x => x.name))
+      if (askTag) {
+        if (!t) { error = { text: 'Hãy gõ một chữ ngắn để phân biệt, ví dụ tên chi phái hoặc nơi ở.', retry: false }; return }
+        file = personFileName(`${name} (${t})`, 'unknown', taken) ?? ''
+      } else {
+        const birth = parsePartialDate(str(data, 'ngay_sinh'))
+        file = personFileName(name, typeof birth === 'object' && 'error' in birth ? 'unknown' : birth, taken) ?? ''
+      }
+      if (!file) {
+        error = { text: askTag ? `Đã có “${name} (${t})”. Hãy chọn chữ khác.` : `Đã có người tên “${name}”. Hãy thêm một chữ ngắn để phân biệt.`, retry: false }
+        askTag = true
+        return
+      }
+    }
+    if (!await write(data, body, `Sửa người ${r.name}`)) return
+    if (file !== r.name) {
+      busy = true
+      try { await renameNote(r.rel, `Người/${file}.md`) }
+      catch (e) {
+        error = plainError(e, 'note')
+        // links_not_fixed: the file DID move; follow it so Thử lại (the same rename) is not needed for the page itself.
+        if (!/cm:links_not_fixed/.test(e instanceof Error ? e.message : '')) return
+      } finally { busy = false }
+      mode = ''; formDirty = false
+      replaceArg(file)
+      return
+    }
+    mode = ''; formDirty = false
+  }
+
+  // Đổi trạng thái: the old entry gets an end date, nothing is deleted.
+  let newStatus = $state('')
+  let since = $state('')
+  async function changeStatus(e: SubmitEvent) {
+    e.preventDefault()
+    if (!rec) return
+    if (!newStatus) { error = { text: 'Hãy chọn một trạng thái.', retry: false }; return }
+    if (since.trim() && !DATE.test(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
+    if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) { mode = ''; newStatus = ''; since = '' }
+  }
+
+  // Thêm mốc. Kỷ luật has only from/to dates; its reason goes in the private note.
+  let mLoai = $state('')
+  let mNgay = $state('')
+  let mTu = $state('')
+  let mDen = $state('')
+  let mNoi = $state('')
+  let mBoi = $state('')
+  async function addMilestone(e: SubmitEvent) {
+    e.preventDefault()
+    if (!rec) return
+    const loai = mLoai.normalize('NFC').trim()
+    if (!loai) { error = { text: 'Hãy chọn hoặc gõ loại mốc.', retry: false }; return }
+    const discipline = loai === 'Kỷ luật'
+    const dates = discipline ? [mTu, mDen] : [mNgay]
+    if (dates.some(d => d.trim() && !DATE.test(d.trim()))) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11-28.', retry: false }; return }
+    const m: Record<string, string> = { loai }
+    const put = (k: string, v: string) => { if (v.trim()) m[k] = v.normalize('NFC').trim() }
+    if (discipline) { put('tu', mTu); put('den', mDen) } else { put('ngay', mNgay); put('noi', mNoi); put('boi', mBoi) }
+    if (await write({ ...rec.data, moc: [...arr(rec.data, 'moc'), m] }, rec.body, `Thêm mốc ${loai}: ${rec.name}`)) {
+      mode = ''; mLoai = ''; mNgay = ''; mTu = ''; mDen = ''; mNoi = ''; mBoi = ''
+    }
+  }
+
+  // Tin Chúa: only offered for a Thân hữu; core refuses anyone else too.
+  let bDate = $state(isoToday)
+  async function doBelieve(e: SubmitEvent) {
+    e.preventDefault()
+    if (!rec) return
+    if (!DATE.test(bDate.trim())) { error = { text: 'Hãy chọn ngày tin Chúa.', retry: false }; return }
+    const next = believe(rec.data, bDate, new Date())
+    if (next === rec.data) { mode = ''; return }
+    if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) mode = ''
+  }
+
+  // Liên kết đến đây: every note that links to this person; read again whenever the people list changes.
+  let links = $state<string[]>([])
+  $effect(() => {
+    const r = rec
+    if (!r) return
+    void notes.list
+    window.church.backlinks(r.name).then(l => { links = l.filter(x => x !== r.rel) }, () => { links = [] })
+  })
+
+  const t = (x: unknown) => (x == null || typeof x === 'object' ? '' : String(x).trim())
+  const phones = $derived(rec ? arr<unknown>(rec.data, 'dien_thoai').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => (t(x.nhan) ? `${t(x.nhan)}: ${t(x.so)}` : t(x.so))).filter(Boolean) : [])
+  const days = $derived(rec ? arr<unknown>(rec.data, 'ngay_rieng').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => `${t(x.ten)}${t(x.ngay) ? `: ${t(x.ngay)}` : ''}`).filter(Boolean) : [])
+  const link = (k: string) => (rec ? linkName(rec.data[k]) : null)
+</script>
+
+<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />
+
+{#snippet rows(items: [string, string | string[]][])}
+  <dl class="person-facts">
+    {#each items.filter(([, v]) => (Array.isArray(v) ? v.length : v)) as [label, v] (label)}
+      <dt>{label}</dt><dd>{#if Array.isArray(v)}{#each v as x, i (i)}<div>{x}</div>{/each}{:else}{v}{/if}</dd>
+    {/each}
+  </dl>
+{/snippet}
+
+{#if !rec}
+  <p>{notes.loading ? 'Đang đọc…' : 'Không tìm thấy người này. Có thể ghi chú đã được đổi tên hoặc xoá bên ngoài ứng dụng.'}</p>
+{:else if rec.error}
+  <section class="person" aria-label={rec.name}>
+    <h3>{rec.name}</h3>
+    <div role="alert" class="alert">Ghi chú này có lỗi, hãy sửa trong Obsidian</div>
+    <PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} />
+  </section>
+{:else if p}
+  <section class="person" aria-label={p.name}>
+    <header class="person-head">
+      <div class="person-initials" aria-hidden="true">{initials}</div>
+      <div>
+        <h3>{p.prefix ? `${p.prefix} ` : ''}{p.name}</h3>
+        <p class="person-sub">
+          {#if ag?.grade}{ag.grade} · {/if}{#if ag?.age !== null && ag?.age !== undefined}{ag.age} tuổi · {/if}<span class="person-status">{p.status ?? 'Chưa có trạng thái'}</span>{#if p.statusSince} từ {p.statusSince}{/if}
+        </p>
+      </div>
+    </header>
+
+    {#if mode === ''}
+      <div class="person-actions">
+        <button onclick={() => open('edit')}>Sửa</button>
+        <button onclick={() => open('status')}>Đổi trạng thái</button>
+        <button onclick={() => open('moc')}>Thêm mốc</button>
+        {#if p.status === 'Thân hữu'}<button class="primary" onclick={() => { bDate = isoToday; open('believe') }}>Tin Chúa</button>{/if}
+      </div>
+    {/if}
+    {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
+    {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
+
+    {#if mode === 'edit'}
+      <section class="people-add" aria-label="Sửa thông tin">
+        <PersonForm data={rec.data} body={rec.body} onSave={saveEdit} onCancel={() => { mode = ''; formDirty = false; error = null }} onDirty={d => (formDirty = d)}>
+          {#if askTag}
+            <label class="wide">
+              <span>Chữ ngắn để phân biệt</span>
+              <input bind:value={tag} use:focus placeholder="Ví dụ: Q7, chi phái Bình Thạnh" />
+            </label>
+          {/if}
+        </PersonForm>
+      </section>
+    {:else if mode === 'status'}
+      <form class="person-form people-add" onsubmit={changeStatus} aria-label="Đổi trạng thái">
+        <label><span>Trạng thái mới</span>
+          <select bind:value={newStatus} use:focus>
+            <option value="">Chọn trạng thái</option>
+            {#each GROUPS as g (g)}
+              <optgroup label={GROUP_LABEL[g]}>
+                {#each status.groups[g].filter(s => s !== p.status && !status.hidden.includes(s)) as s (s)}<option value={s}>{s}</option>{/each}
+              </optgroup>
+            {/each}
+          </select>
+        </label>
+        <label><span>Từ ngày</span><input bind:value={since} placeholder="Để trống là tháng này" /></label>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+      </form>
+    {:else if mode === 'moc'}
+      <form class="person-form people-add" onsubmit={addMilestone} aria-label="Thêm mốc">
+        <label><span>Loại mốc</span><input bind:value={mLoai} list="person-milestones" use:focus placeholder="Chọn hoặc gõ" /></label>
+        <datalist id="person-milestones">{#each MILESTONES as m (m)}<option value={m}></option>{/each}</datalist>
+        {#if mLoai.trim() === 'Kỷ luật'}
+          <label><span>Từ ngày</span><input bind:value={mTu} /></label>
+          <label><span>Đến ngày</span><input bind:value={mDen} placeholder="Để trống nếu chưa hết" /></label>
+          <p class="wide muted">Lý do kỷ luật không ghi ở đây. Hãy ghi trong Ghi chú riêng bên dưới (chỉ lưu trong Hub).</p>
+        {:else}
+          <label><span>Ngày</span><input bind:value={mNgay} placeholder="Năm, năm-tháng hoặc năm-tháng-ngày" /></label>
+          <label><span>Nơi</span><input bind:value={mNoi} /></label>
+          <label><span>Bởi</span><input bind:value={mBoi} /></label>
+        {/if}
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+      </form>
+    {:else if mode === 'believe'}
+      <form class="person-form people-add" onsubmit={doBelieve} aria-label="Tin Chúa">
+        <label><span>Ngày tin Chúa</span><input type="date" bind:value={bDate} use:focus /></label>
+        <p class="wide muted">Trạng thái sẽ thành Tân tín hữu{#if p.responsible}, và {p.responsible} (người phụ trách) sẽ là người chăm sóc{/if}.</p>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+      </form>
+    {/if}
+
+    <div class="person-sections">
+      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
+      <section><h4>Công việc</h4>{@render rows([['Công ty', str(rec.data, 'cong_ty')], ['Chức danh', str(rec.data, 'chuc_danh')], ['Phòng ban', str(rec.data, 'phong_ban')]])}</section>
+      <section>
+        <h4>Hội Thánh</h4>
+        {@render rows([['Chức vụ', str(rec.data, 'chuc_vu')], ['Cách gặp', str(rec.data, 'cach_gap')], ['Tên gọi', p.nickname], ['Giới tính', p.gender]])}
+        {#if link('nguoi_phu_trach')}<p>Người phụ trách: <PersonName name={link('nguoi_phu_trach')!} /></p>{/if}
+        {#if link('nguoi_cham_soc')}<p>Người chăm sóc: <PersonName name={link('nguoi_cham_soc')!} /></p>{/if}
+      </section>
+      <section><h4>Ngày đáng nhớ</h4>{@render rows([['Ngày sinh', str(rec.data, 'ngay_sinh')], ['Ngày khác', days]])}</section>
+      <section class="wide"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>
+      <section class="wide"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="person-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
+      <section class="wide"><PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} /></section>
+      <section class="wide">
+        <h4>Liên kết đến đây</h4>
+        {#if links.length}
+          <ul class="person-links">{#each links as l (l)}<li>{#if l.normalize('NFC').startsWith('Người/')}<PersonName name={noteName(l)} />{:else}{noteName(l)}{/if}</li>{/each}</ul>
+        {:else}<p class="muted">Chưa có ghi chú nào liên kết đến người này.</p>{/if}
+      </section>
+    </div>
+  </section>
+{/if}
+
+{#if asking}
+  <div class="ask-scrim" aria-hidden="true"></div>
+  <div class="ask" role="alertdialog" aria-labelledby="person-ask-title" aria-describedby="person-ask-text" tabindex="-1">
+    <h2 id="person-ask-title">Bỏ chữ chưa lưu?</h2>
+    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời trang này, chữ vừa gõ sẽ mất.</p>
+    <div class="ask-actions">
+      <button class="safe" use:focus onclick={stay}>Ở lại</button>
+      <button class="drop" onclick={drop}>Bỏ và rời đi</button>
+    </div>
+  </div>
+{/if}

@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
   import Icon from './Icon.svelte'
-  import { nav, go, back } from './nav.svelte'
+  import { nav, go, back, leave } from './nav.svelte'
 
   let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
 
@@ -38,7 +38,7 @@
       <p class="today">{today}</p>
     </div>
     <!-- Only goes back to the start screen: nothing on disk changes. Unsaved layout edits ask first. -->
-    <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}><Icon name="swap" size={18} />Đổi Hội Thánh</button>
+    <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : leave(onLeave))}><Icon name="swap" size={18} />Đổi Hội Thánh</button>
     {#if asking}
       <div class="ask-scrim" aria-hidden="true"></div>
       <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1">
@@ -46,7 +46,7 @@
         <p id="ask-text">Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước.</p>
         <div class="ask-actions">
           <button class="safe" use:focus onclick={stay}>Ở lại</button>
-          <button class="drop" onclick={() => { asking = false; onLeave() }}>Bỏ và rời đi</button>
+          <button class="drop" onclick={() => { asking = false; leave(onLeave) }}>Bỏ và rời đi</button>
         </div>
       </div>
     {/if}

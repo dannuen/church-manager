@@ -4,6 +4,7 @@ import PeopleTile from './PeopleTile.svelte'
 import Placeholder from './Placeholder.svelte'
 import ListsPage from '../pages/ListsPage.svelte'
 import PeoplePage from '../pages/PeoplePage.svelte'
+import PersonPage from '../pages/PersonPage.svelte'
 
 export type Module = {
   id: string
@@ -22,9 +23,9 @@ export function registerModule(m: Module): void {
   modules.push(m)
 }
 
-/** A page with no tile (Danh sách, Cài đặt later). */
-export function registerPage(id: string, title: string, icon: string, page: Component<{ arg?: string }>): void {
-  registerModule({ id, title, icon, page })
+/** A page with no tile (Danh sách, Cài đặt later). `rail: false` keeps it out of the rail (the person page). */
+export function registerPage(id: string, title: string, icon: string, page: Component<{ arg?: string }>, rail = true): void {
+  registerModule({ id, title, icon, page, rail })
 }
 
 export const moduleById = (id: string): Module => modules.find(m => m.id === id) ?? { id, title: id, icon: '·', tile: Placeholder }
@@ -34,3 +35,5 @@ registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: P
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
+// One person; the heading stays Người (the person's name is on the page), the rail marks Người.
+registerPage('person', 'Người', 'people', PersonPage, false)

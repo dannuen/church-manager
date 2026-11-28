@@ -98,9 +98,16 @@ export function setStatus(data: Record<string, unknown>, name: string, since: st
   return { ...data, trang_thai: [...next, { ten: nfc(name.trim()), tu }] }
 }
 
-/** Tin Chúa: the milestone, status Tân tín hữu since that date, and the responsible person becomes the carer. */
-export function believe(data: Record<string, unknown>, date: string): Record<string, unknown> {
-  const next = setStatus({ ...data, moc: [...arr(data, 'moc'), { loai: 'Tin Chúa', ngay: date }] }, 'Tân tín hữu', date, new Date())
+/**
+ * Tin Chúa: the milestone, status Tân tín hữu since that date, and the responsible person becomes the carer.
+ * Only for a current Thân hữu without a Tin Chúa milestone; anyone else gets `data` back unchanged. A blank date is today.
+ */
+export function believe(data: Record<string, unknown>, date: string, today = new Date()): Record<string, unknown> {
+  const open = openEntry(arr<unknown>(data, 'trang_thai').filter(isObj))
+  if (!open || nfc(txt(open.ten)) !== 'Thân hữu') return data
+  if (arr<unknown>(data, 'moc').some(m => isObj(m) && nfc(txt(m.loai)) === 'Tin Chúa')) return data
+  const day = date.trim() || `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`
+  const next = setStatus({ ...data, moc: [...arr(data, 'moc'), { loai: 'Tin Chúa', ngay: day }] }, 'Tân tín hữu', day, today)
   if (linkName(data.nguoi_phu_trach)) next.nguoi_cham_soc = data.nguoi_phu_trach
   return next
 }
