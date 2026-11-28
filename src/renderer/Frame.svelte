@@ -9,7 +9,12 @@
   const stay = () => { asking = false; leaveBtn.focus() }
   // The safe choice gets the focus.
   const focus = (el: HTMLElement) => { el.focus() }
+  // Saved (Xong) or undone to the start: nothing unsaved, so the question would say something false.
+  $effect(() => { if (!dirty) asking = false })
 </script>
+
+<!-- Escape = stay wherever the focus is, while the question is open. -->
+<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />
 
 <div class="bg" aria-hidden="true"></div>
 <div class="frame">
@@ -23,12 +28,11 @@
     <!-- Only goes back to the start screen: nothing on disk changes. Unsaved layout edits ask first. -->
     <button class="leave" bind:this={leaveBtn} aria-expanded={asking} onclick={() => (dirty ? (asking = true) : onLeave())}>Đổi Hội Thánh</button>
     {#if asking}
-      <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1"
-        onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); stay() } }}>
+      <div class="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-text" tabindex="-1">
         <h2 id="ask-title">Bỏ thay đổi bố cục?</h2>
         <p id="ask-text">Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước.</p>
         <div class="ask-actions">
-          <button use:focus onclick={stay}>Ở lại</button>
+          <button class="safe" use:focus onclick={stay}>Ở lại</button>
           <button onclick={() => { asking = false; onLeave() }}>Bỏ và rời đi</button>
         </div>
       </div>
