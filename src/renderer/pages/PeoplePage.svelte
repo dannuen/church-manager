@@ -39,8 +39,14 @@
   let addBtn = $state<HTMLButtonElement>()
   const open = () => { adding = true; askTag = false; tag = ''; error = null }
   // Keyboard (T-81 finding 5): the name box gets focus on open; Escape or Huỷ closes and gives focus back to Thêm người.
-  async function close() { adding = false; await tick(); addBtn?.focus() }
+  async function close() { adding = false; asking = false; formDirty = false; await tick(); addBtn?.focus() }
   const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }
+  // Escape with typed text asks first, as Quay lại does on the person page (T-86 finding 6).
+  let formDirty = $state(false)
+  let asking = $state(false)
+  let addBox = $state<HTMLElement>()
+  const escape = () => { if (formDirty) asking = true; else close() }
+  async function stay() { asking = false; await tick(); addBox && focusFirst(addBox) }
 
   async function add(data: Record<string, unknown>, body: string) {
     const name = str(data, 'ho_ten')
@@ -75,7 +81,7 @@
     } finally { busy = false }
   }
 
-  const focus = (el: HTMLInputElement) => el.focus()
+  const focus = (el: HTMLElement) => el.focus()
 </script>
 
 <div class="people-bar">
@@ -89,11 +95,11 @@
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-  <section class="people-add" aria-label="Thêm người" use:focusFirst onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+  <section class="people-add" aria-label="Thêm người" bind:this={addBox} use:focusFirst onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); escape() } }}>
     <h3>Thêm người</h3>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    <PersonForm data={{}} body="" onSave={add} onCancel={close}>
+    <PersonForm data={{}} body="" onSave={add} onCancel={close} onDirty={d => (formDirty = d)}>
       {#if askTag}
         <label class="wide">
           <span>Chữ ngắn để phân biệt</span>
@@ -102,6 +108,20 @@
       {/if}
     </PersonForm>
   </section>
+{/if}
+
+{#if asking}
+  <div class="ask-scrim" aria-hidden="true"></div>
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape in the question means Ở lại) -->
+  <div class="ask" role="alertdialog" aria-labelledby="people-ask-title" aria-describedby="people-ask-text" tabindex="-1"
+    onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); stay() } }}>
+    <h2 id="people-ask-title">Bỏ chữ chưa lưu?</h2>
+    <p id="people-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu đóng ô Thêm người, chữ vừa gõ sẽ mất.</p>
+    <div class="ask-actions">
+      <button class="safe" use:focus onclick={stay}>Ở lại</button>
+      <button class="drop" onclick={close}>Bỏ chữ đã gõ</button>
+    </div>
+  </div>
 {/if}
 
 <p class="people-count" aria-live="polite">{notes.loading && !notes.list.length ? 'Đang đọc…' : `${shown.length} người`}</p>

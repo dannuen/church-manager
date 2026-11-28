@@ -110,8 +110,10 @@
       delete pendingRenames[cur]; delete pendingRenames[nfc(to)]
     } catch (e) {
       moved = /cm:links_not_fixed/.test(e instanceof Error ? e.message : '')
+      // A refused Thử lại after "links not fixed": the file already has the new name, so the entry and its sentence stay there (T-86 finding 3).
+      const was = pendingRenames[cur], there = !moved && cur === nfc(to) && was
       delete pendingRenames[cur]
-      pendingRenames[nfc(moved ? to : from)] = { from, to, error: plainRenameError(e) } // ho_ten is saved either way
+      pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e) } // ho_ten is saved either way
     } finally { busy = false }
     if (!moved) return // the form stays open; Lưu or Thử lại tries again
     mode = ''; formDirty = false

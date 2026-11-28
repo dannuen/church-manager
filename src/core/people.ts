@@ -136,3 +136,73 @@ export function personFileName(fullName: string, birth: PartialDate, taken: Set<
   const withYear = `${name} (${birth.y})`
   return used.has(withYear.toLowerCase()) ? null : withYear
 }
+
+// The phone, email and custom-date boxes of the person form: one line per item (T-83 finding 4, T-86 findings 1, 2, 5).
+// An item the box can show as one line is "known"; anything else (a plain-text phone, a value on two lines, a nested
+// value, an email that is a number) is "other": shown as text under the box and written back as it was, in its place.
+export type BoxKind = 'phones' | 'emails' | 'dates'
+const PAIR: Record<BoxKind, [a: string, b: string] | null> = { phones: ['nhan', 'so'], emails: null, dates: ['ten', 'ngay'] }
+const one = (x: unknown) => x == null || typeof x === 'string' || typeof x === 'number'
+const cell = (x: unknown) => (x == null || typeof x === 'object' ? '' : String(x).trim())
+const clean = (s: string) => s.normalize('NFC').split('\n').map(l => l.trim()).join('\n').trim()
+const allOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null ? [] : [v])
+
+function lineOf(x: unknown, kind: BoxKind): string | null {
+  const ab = PAIR[kind]
+  const s = !ab ? (typeof x === 'string' ? x.trim() : '')
+    : isObj(x) && one(x[ab[0]]) && one(x[ab[1]]) ? (cell(x[ab[0]]) ? `${cell(x[ab[0]])}: ${cell(x[ab[1]])}` : cell(x[ab[1]])) : ''
+  return s && !s.includes('\n') ? s : null
+}
+
+/** The box text: one line per known item, in the file's order. */
+export const boxText = (v: unknown, kind: BoxKind): string =>
+  (Array.isArray(v) ? v : []).map(x => lineOf(x, kind)).filter(x => x !== null).join('\n')
+
+/** The items the box cannot show (a value that is not a list is one of them). */
+export const boxOthers = (v: unknown, kind: BoxKind): unknown[] =>
+  Array.isArray(v) ? v.filter(x => x != null && lineOf(x, kind) === null) : v == null ? [] : [v]
+
+/**
+ * The new value from the box text, diffed per item: a line that reads as an old item is that item, exactly; a line that
+ * keeps an old item's number (or date) or its label changes only the other key, so the item keeps its number's type and
+ * text and its other keys; any other line is a new item. Items the box cannot show stay in their place.
+ * One value that is not a list stays as it is unless a line is added.
+ */
+export function boxValue(v: unknown, kind: BoxKind, text: string): unknown {
+  const all = allOf(v)
+  const known = !Array.isArray(v) ? [] : all.flatMap((x, i) => (lineOf(x, kind) === null ? [] : [i]))
+  const ls = text.split('\n').map(l => clean(l)).filter(Boolean)
+  const out: unknown[] = ls.map(() => undefined)
+  const used = new Set<number>()
+  const take = (match: (x: unknown) => boolean) => { const i = known.find(i => !used.has(i) && match(all[i])); if (i !== undefined) used.add(i); return i }
+  ls.forEach((l, n) => { const i = take(x => clean(lineOf(x, kind)!) === l); if (i !== undefined) out[n] = all[i] })
+  const ab = PAIR[kind]
+  // Phones split at the first colon, dates at the last (a date's name may hold one).
+  const cut = (l: string): [string, string] => {
+    const m = (kind === 'dates' ? /^(.*):\s*(.+)$/ : /^(.*?):\s*(.+)$/).exec(l)
+    return m ? [m[1].trim(), m[2].trim()] : kind === 'dates' ? [l, ''] : ['', l]
+  }
+  for (const side of ab ? [1, 0] : []) {
+    ls.forEach((l, n) => {
+      if (out[n] !== undefined) return
+      const parts = cut(l)
+      if (!parts[side]) return
+      const i = take(x => isObj(x) && clean(cell(x[ab![side]])) === parts[side])
+      if (i === undefined) return
+      const e: Entry = { ...(all[i] as Entry) }
+      const other = 1 - side
+      if (clean(cell(e[ab![other]])) !== parts[other]) { if (parts[other]) e[ab![other]] = parts[other]; else delete e[ab![other]] }
+      out[n] = e
+    })
+  }
+  const box: unknown[] = out.map((x, n) => {
+    if (x !== undefined || !ab) return x ?? ls[n]
+    const [a, b] = cut(ls[n]), e: Entry = {}
+    if (a) e[ab[0]] = a
+    if (b) e[ab[1]] = b
+    return e
+  })
+  // Items the box does not show go back where they were (T-86 finding 5).
+  all.forEach((x, i) => { if (!known.includes(i)) box.splice(Math.min(i, box.length), 0, x) })
+  return !Array.isArray(v) && box.length === all.length && box.every((x, i) => x === all[i]) ? v : box
+}

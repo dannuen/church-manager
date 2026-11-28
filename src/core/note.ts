@@ -1,4 +1,4 @@
-import { parseDocument, Document, isMap, isSeq } from 'yaml'
+import { parseDocument, Document, isMap, isSeq, isScalar } from 'yaml'
 import type { Tags } from 'yaml'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
@@ -65,17 +65,47 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   for (const k of Object.keys(old?.data ?? {})) if (!(k in data)) doc.delete(k)
   for (const [k, v] of Object.entries(data)) {
     if (old && same(old.data[k], v)) continue
-    const node = doc.get(k, true), was = old?.data[k]
-    // A changed list keeps each untouched item's own node, so `so: 0901234567` keeps its leading 0 (T-83 finding 4).
-    // With no item kept it is printed afresh, as before (an empty `[]` becomes a block list).
-    const used = new Set<number>()
-    const keep = isSeq(node) && Array.isArray(v) && Array.isArray(was) && node.items.length === was.length
-      ? v.map(x => { const j = was.findIndex((o, i) => !used.has(i) && same(o, x)); if (j >= 0) used.add(j); return j })
-      : null
-    if (keep && used.size && isSeq(node)) node.items = keep.map((j, i) => (j < 0 ? doc.createNode((v as unknown[])[i]) : node.items[j])) as typeof node.items
-    else doc.set(k, v)
+    const node = doc.get(k, true)
+    doc.set(k, old && k in old.data && node !== undefined ? patch(doc, node, old.data[k], v) : v)
   }
   if (!Object.keys(data).length && !prev?.has) return bom + body
-  const yaml = doc.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\r?\n/g, eol)
-  return `${bom}---${eol}${yaml}---${eol}${body}`
+  const print = (d: Document) => `${bom}---${eol}${d.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\r?\n/g, eol)}---${eol}${body}`
+  // An anchor (`&x`) shared with another key can make an in-place edit wrong or unprintable: then print the data afresh.
+  try { const text = print(doc), back = parseNote(text); if (!back.error && same(back.data, plain(data))) return text } catch { /* printed afresh below */ }
+  return print(new Document(data))
+}
+
+const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
+const plain = (x: unknown) => JSON.parse(JSON.stringify(x)) // what YAML keeps: no undefined keys
+
+// Change the old node in place, so every part that did not change keeps its own text: a number's leading 0, quotes,
+// comments, keys the app does not know (T-86 findings 1, 2). Old items that were not kept as they were are paired, in order,
+// with the new items that are not old ones, so a phone whose label alone changed keeps its number's text.
+function patch(doc: Document, node: unknown, was: unknown, v: unknown): unknown {
+  if (same(was, v)) return node
+  if (isMap(node) && isPlain(was) && isPlain(v)) {
+    for (const k of Object.keys(was)) if (!(k in v)) node.delete(k)
+    for (const [k, x] of Object.entries(v)) {
+      const n = k in was ? node.get(k, true) : undefined
+      node.set(k, n !== undefined ? patch(doc, n, was[k], x) : x)
+    }
+    return node
+  }
+  // A list, or one value that becomes the first item of a list (`dien_thoai: 0901234567`).
+  const nodes: unknown[] | null = isSeq(node) ? node.items : isScalar(node) || isMap(node) ? [node] : null
+  const olds = isSeq(node) ? was : [was]
+  if (!nodes || !Array.isArray(v) || !Array.isArray(olds) || nodes.length !== olds.length) return doc.createNode(v)
+  const used = new Set<number>()
+  const pick = v.map(x => { const j = olds.findIndex((o, i) => !used.has(i) && same(o, x)); if (j >= 0) used.add(j); return j })
+  const rest = olds.map((_, i) => i).filter(i => !used.has(i))
+  const items = v.map((x, n) => {
+    if (pick[n] >= 0) return nodes[pick[n]]
+    const i = rest.shift()
+    return i === undefined ? doc.createNode(x) : patch(doc, nodes[i], olds[i], x)
+  })
+  // With no old node kept the list is printed afresh, as before (an empty `[]` becomes a block list).
+  if (!items.some(x => nodes.includes(x))) return doc.createNode(v)
+  const seq = isSeq(node) ? node : doc.createNode([]) as any
+  seq.items = items
+  return seq
 }
