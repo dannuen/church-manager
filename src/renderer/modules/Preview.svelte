@@ -25,6 +25,7 @@
     <div class="pv-kpi"><span>Số dư</span><strong>{dong(now.thu - now.chi)} ₫</strong></div>
   </div>
   <svg class="pv-chart" viewBox="0 0 {W} {H + 18}" preserveAspectRatio="none" aria-label="Thu và chi theo tháng">
+    <defs><linearGradient id="pv-thu-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d5f" /><stop offset="1" stop-color="#9a6440" /></linearGradient></defs>
     {#each m.months as x, i}
       {@const cx = (i + 0.5) * (W / m.months.length)}
       <rect class="pv-thu" x={cx - 11} y={y(x.thu)} width="10" height={H - y(x.thu)} rx="5" />

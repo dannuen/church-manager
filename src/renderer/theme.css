@@ -512,3 +512,16 @@ button.primary:disabled { opacity: 1; background: linear-gradient(#f4f5f8, #e6e8
 .rail-item.active::after { display: none; }
 .rail-label { color: #2e2a27; background: rgba(255, 252, 248, 0.85); border: 0; backdrop-filter: blur(16px);
   box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(110, 80, 55, 0.18), 0 10px 22px -10px rgba(90, 55, 30, 0.3); }
+
+/* r37: the chart and progress take the card's copper; Chi bars are pale glass. Week rows keep one rhythm. */
+.pv-thu { fill: url(#pv-thu-fill); }
+.pv-chi { fill: rgba(255, 255, 255, 0.75); stroke: rgba(150, 110, 80, 0.25); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pv-avg.thu { stroke: #b07a52; opacity: 0.55; }
+.pv-avg.chi { stroke: #b9a899; opacity: 0.6; }
+.pv-axis { fill: #8f7f72; }
+.pv-track span { background: linear-gradient(90deg, #c98d5f, #9a6440); }
+.pv-days { justify-content: flex-start; }
+.pv-days li { padding: 13px 0; }
+.pv-days li.free { padding: 8px 0; }
+.pv-days li:first-child { padding-top: 0; }
+.pv-days li, .pv-days li.free, .pv-days li:first-child { flex: 1 1 auto; align-items: center; padding: 6px 0; }
