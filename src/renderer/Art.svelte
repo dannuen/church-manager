@@ -23,6 +23,13 @@
       <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9" />
       <feColorMatrix values="0 0 0 0 0.09  0 0 0 0 0.12  0 0 0 0 0.16  0 0 0 -1.6 1.05" />
     </filter>
+    <!-- Paper grain kept inside the painted shapes, for the wide scene that has no background of its own. -->
+    <filter id="{id}-tex" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="9" result="n" />
+      <feColorMatrix in="n" values="0 0 0 0 0.95  0 0 0 0 0.92  0 0 0 0 0.86  0 0 0 -0.7 0.42" result="g" />
+      <feComposite in="g" in2="SourceAlpha" operator="in" result="gi" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="gi" /></feMerge>
+    </filter>
     <linearGradient id="{id}-sky" x1="0" y1="0" x2="0.3" y2="1">
       <stop offset="0" stop-color="#7f97a3" /><stop offset="0.55" stop-color="#cdd2cc" /><stop offset="1" stop-color="#e9e2d4" />
     </linearGradient>
@@ -37,7 +44,7 @@
     </linearGradient>
   </defs>
 
-  <g filter="url(#{id}-rough)"><g transform={wide || band ? '' : 'translate(-7 -9) scale(1.07)'}>
+  <g filter={wide ? `url(#${id}-tex)` : ''}><g filter="url(#{id}-rough)"><g transform={wide || band ? '' : 'translate(-7 -9) scale(1.07)'}>
     {#if scene === 'shore'}
       <circle cx="250" cy="58" r="40" fill="#c0643f" />
       <path d="M120 186 L150 178 L162 170 L178 168 L190 156 L204 152 L214 140 L230 136 L238 124 L252 120 L262 106 L276 102 L284 90 L298 86 L306 74 L320 70 L330 60 L344 58 L356 66 L364 62 L374 74 L380 92 L388 98 L392 120 L394 134 L397 156 L393 196 C340 198 280 196 220 192 C180 190 150 190 120 186Z" fill="#1c3245" />
@@ -87,6 +94,6 @@
       <path d="M0 200 C40 186 80 194 120 204 C150 210 176 200 200 196 V260 H0Z" fill="#8a4a33" />
       <path d="M0 232 C50 220 110 236 200 226 V260 H0Z" fill="#22394d" />
     {/if}
-  </g></g>
+  </g></g></g>
   {#if band}<rect width="400" height="150" fill="url(#{id}-shade)" /><rect width="400" height="150" filter="url(#{id}-grain)" opacity="0.3" />{:else if !wide}<rect width="200" height="260" filter="url(#{id}-grain)" opacity="0.32" />{/if}
 </svg>

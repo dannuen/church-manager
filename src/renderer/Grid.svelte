@@ -16,7 +16,8 @@
   let retry: (() => void) | null = null
 
   const SIZES: [Tile['w'], Tile['h']][] = [[1, 1], [2, 1], [3, 1], [1, 2], [2, 2], [3, 2]]
-  const MOVES: [string, -1 | 0 | 1, -1 | 0 | 1, string][] = [['◀', -1, 0, 'sang trái'], ['▶', 1, 0, 'sang phải'], ['▲', 0, -1, 'lên trên'], ['▼', 0, 1, 'xuống dưới']]
+  // First number turns the chevron icon to point the way the tile moves.
+  const MOVES: [number, -1 | 0 | 1, -1 | 0 | 1, string][] = [[180, -1, 0, 'sang trái'], [0, 1, 0, 'sang phải'], [-90, 0, -1, 'lên trên'], [90, 0, 1, 'xuống dưới']]
 
   async function guard(fn: () => Promise<void>) {
     error = null
@@ -81,8 +82,8 @@
           <m.tile title={m.title} w={t.w} h={t.h} />
           {#if editing}
             <div class="controls">
-              {#each MOVES as [sign, dc, dr, word]}
-                <button aria-label="Chuyển ô {m.title} {word}" disabled={!moveTile(layout, i, dc, dr)} onclick={() => change(moveTile(layout!, i, dc, dr))}>{sign}</button>
+              {#each MOVES as [turn, dc, dr, word]}
+                <button aria-label="Chuyển ô {m.title} {word}" disabled={!moveTile(layout, i, dc, dr)} onclick={() => change(moveTile(layout!, i, dc, dr))}><span class="turn" style="transform: rotate({turn}deg)"><Icon name="chevron" size={16} /></span></button>
               {/each}
               {#each SIZES as [w, h]}
                 <button aria-label="Cỡ {w}×{h} cho ô {m.title}" aria-pressed={t.w === w && t.h === h}

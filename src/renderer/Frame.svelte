@@ -39,7 +39,7 @@
         <p id="ask-text">Bạn chưa bấm Xong, nên bố cục mới chưa được lưu. Nếu rời đi, bố cục trở lại như lần lưu trước.</p>
         <div class="ask-actions">
           <button class="safe" use:focus onclick={stay}>Ở lại</button>
-          <button onclick={() => { asking = false; onLeave() }}>Bỏ và rời đi</button>
+          <button class="drop" onclick={() => { asking = false; onLeave() }}>Bỏ và rời đi</button>
         </div>
       </div>
     {/if}
