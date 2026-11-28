@@ -76,9 +76,9 @@
     {#if layout}
       {#each layout.tiles as t, i (i)}
         {@const m = moduleById(t.module)}
-        <section class="tile" data-module={t.module} aria-label={m.title}
+        <section class="tile" data-module={t.module} data-w={t.w} data-h={t.h} aria-label={m.title}
           style="grid-column: {t.col + 1} / span {t.w}; grid-row: {t.row + 1} / span {t.h}">
-          <m.tile title={m.title} />
+          <m.tile title={m.title} w={t.w} h={t.h} />
           {#if editing}
             <div class="controls">
               {#each MOVES as [sign, dc, dr, word]}

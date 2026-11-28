@@ -1,0 +1,102 @@
+# Cook ledger: Church Manager restyle
+
+Started: 2026-11-28 12:40 UTC
+Time: floor none | cap 6h
+Bar: palette/type/spacing match ~95% | every screen 9/10 by critic median
+Calibration offset: none yet
+Usage: 5h window, about 20% per hour, never 100%
+Gate: stills approved yes (direction, 13:01) | final: code commit, no render
+Best so far: none
+
+## Decisions
+
+- 12:45 Restored the old harness (shoot.mjs, mock.js, px.mjs) from git 305f3a5~1, because it already shoots every screen with mock data.
+- 12:45 Fonts Newsreader (variable, opsz) + Be Vietnam Pro via @fontsource, because both are OFL, bundle locally and cover Vietnamese.
+- 12:45 People page does not exist yet (plan 3); the People tile carries the library look instead of building a page, because the brief says styling and markup only.
+
+## User feedback inbox
+
+- 12:40 "Use this reference to design my app." | all rounds | direction approved r04
+- 13:01 "Yes keep polishig" | r05+ | open (stills approved as direction)
+
+---
+
+## Round 01-02
+
+Time: 12:45 to 12:58 UTC
+Focus: whole theme from scratch, because nothing existed.
+Changes: theme.css rewrite (paper #f6f0e7, navy #172b3b, terracotta #b55433, pills, 22px cards), Art.svelte (sea, leaf, night, dunes, shore scenes in SVG with rough and grain filters), People tile cover, Start two columns with shore scene and painted church thumbnails, fonts Newsreader + Be Vietnam Pro.
+Stills: cook/stills/r02/ | Side by side: cook/compare/r02/
+Scores, eyeballed (1 critic, sonnet, judged on downscaled cells): S01 5.5, S02 4.8, S03 6.2, S06 4.5 (mean of 6 dims).
+Measured: unit 151/151 pass, e2e smoke 8/8 pass, build ok.
+Top gaps: edit controls look like debug UI; leave dialog collides with cards; week card half empty; type looks small (partly from downscaling).
+Commit: 44c5344
+
+## Round 03
+
+Focus: S02 and S06, because lowest scores.
+Changes: edit controls as one floating pill bar per tile with the active size in terracotta; leave dialog centred with a navy scrim; week rows fill the card.
+Stills: cook/stills/r03/
+Scores, eyeballed (1 critic, sonnet, full-size stills): S01 6.5, S02 5.5, S03 7.5, S05 5.5, S06 6.
+
+## Round 04
+
+Focus: critic gaps from round 03.
+Changes: warm scrim, tracked caps KPI labels, terracotta rule after the date, edit bar 32px buttons with footer room, disabled buttons more legible.
+Stills: cook/stills/r04/
+Measured: unit 151/151, e2e smoke 8/8, build ok.
+Not checked: critic score for r04 (gate first).
+Skipped critic asks: painted art in every card, wordmark above the title, event-type pills (decoration not in the brief, or copies the reference wordmark).
+Stop check: bar no (critic median ~6.5 vs 9) | stills approved no -> waiting at gate, keep refining after feedback.
+
+## Round 05
+
+Focus: user said "Yes keep polishig"; People tile dead space, small window rail.
+Changes: tracked caps caption with terracotta rule under the people count, count 76px, rail 80px under 1100px.
+Scores, eyeballed (1 critic, sonnet, full-size): S01 7.5, S02 6, S03 7.5, S05 6.5, S06 6.
+Commit: 016a174
+
+## Round 06
+
+Focus: S02 and S06 (lowest).
+Changes: lighter warm scrim, dialog 460px, "Bỏ và rời đi" as quiet underlined text, edit pills in full ink, empty days compact, edit bar wraps under 1100px (new still S07-edit-small via cook/harness/edit-small.mjs).
+Skipped: 2-column reflow at small widths (the grid is the user's saved layout).
+Measured: unit 151/151, e2e smoke 8/8, build ok.
+Not checked: critic score for r06.
+Known leftover: money chart axis numbers squeeze under the bars when the tile is short (pre-existing, chart scales its text).
+
+## Round 07
+
+Focus: user feedback 13:05 "Maybe the người card shouldnt be the hero, let the Thăm tuần này card be the hero".
+Changes: new wide 'bay' scene in Art.svelte with a shaded foot; Thăm tuần này gets it as a full-bleed header with the title in cream serif on it (also in the "Sắp có" sketch state, so the real app shows it too); Người drops its cover and keeps the count with a tracked caption.
+Stills: cook/stills/r07/ | Side by side: cook/compare/r07/S01.jpg
+Measured: unit 151/151, e2e smoke 8/8, build ok.
+Not checked: critic score for r07.
+Scores r07, eyeballed (1 critic, sonnet): S01 7, S02 6, S03 8, S05 6.5, S06 6.5, S07 4.5.
+
+## Round 08
+
+Focus: user said "Keep exploring"; lowest score S07 (edit mode, small window).
+Changes: in a tile 620px or wider, Thăm tuần này shows the portrait sea painting as a cover column with the title on it and the list beside it (new still S08-hero-wide, mock ?hero); edit mode fades tile content to 22% so the controls lead; money figures shrink in narrow tiles and never wrap.
+Bug found and fixed: class "band" on the art collided with the header's `.band { display: contents }`, hiding the painting; renamed hero-band and hero-cover.
+Measured: unit 151/151, e2e smoke 8/8, build ok.
+Not checked: critic score for r08.
+
+## Round 09
+
+Focus: user feedback 14:02 "All of those cards can be span up to 3 tiles wide and 2 height depends on the user setting".
+Harness: cook/harness/matrix.mjs shoots each card alone at 1x1, 2x1, 3x1, 1x2, 2x2, 3x2 (mock ?mod=&w=&h=) into cook/stills/r09/M-<card>.png.
+Found: Sunday cut off in 1-tall week cards; money SVG chart stretched bars and labels; people and visits did not grow in big tiles.
+Changes: every tile is a size container. Week: short tiles show only days with something on and cap jobs at 2 lines, wide short tiles lay the 7 days out as columns. Money: chart is HTML bars with % heights (no stretching), figures scale with the tile. People: count scales with the tile. Visits: band up to 320px, bigger rows in tall tiles. Big tiles: larger titles and caption.
+Measured: unit 151/151, e2e smoke 8/8, build ok.
+Not checked: critic score for r09.
+
+## Round 10 (user: "for the tuần này card, if its go up to 3x2 then display a whole month view with arrows to change month" / "all of them should display more info if it changes size")
+- Tile size (w, h) now passed to each card as props and as data-w/data-h on the tile.
+- Tuần này at 3x2: month grid, Monday first, events per day (max 2 then +n), today in a terracotta circle, Tháng trước / Tháng sau arrows plus Tháng này to return. Checked in the browser: Nov to Dec to Oct.
+- Tài chính tall: recent ledger (4 rows at 1x2, 6 otherwise); 2x2 and 3x2 add spending by category.
+- Thăm tuần này tall and wide: two columns, Cần thăm and Đã thăm; 1x2 lists up to 12.
+- Người wide: status bars beside the count; tall adds newcomers. Count sits top-left in tall wide tiles.
+- Fixes: header `.today` class collided with the calendar's today cell (renamed is-today); `.big` margin-top auto pushed the count down.
+- Tests: build ok, e2e 8/8, unit 151/151. Critic: not run this round.
+- Stills: cook/stills/r10/M-*.png (all 6 sizes per card), S01..S08.

@@ -3,7 +3,7 @@ import type { Component } from 'svelte'
 import PeopleTile from './PeopleTile.svelte'
 import Placeholder from './Placeholder.svelte'
 
-export type Module = { id: string; title: string; icon: string; tile: Component<{ title: string }> }
+export type Module = { id: string; title: string; icon: string; tile: Component<{ title: string; w?: number; h?: number }> }
 
 export const modules: Module[] = []
 
