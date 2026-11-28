@@ -39,9 +39,10 @@ button:disabled { opacity: 1; cursor: default; background: transparent; color: #
 button.primary:disabled { opacity: 1; background: transparent; color: #7d756c; box-shadow: inset 0 0 0 1px #d9cfc0; }
 button.primary, button[aria-pressed='true'] { background: var(--accent); color: #fff8f1; }
 button.primary:hover:not(:disabled), button[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-deep); color: #fff; }
-input { font: inherit; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; color: var(--ink); }
+input, select, textarea { font: inherit; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: #fffdf9; color: var(--ink); }
 input::placeholder { color: #aaa197; }
-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+textarea { height: auto; padding: 10px 16px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .icon { flex-shrink: 0; }
 .art { display: block; }
 
@@ -72,6 +73,24 @@ input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 
 .list-row.hidden .list-name { color: var(--muted); }
 .list-name { flex: 1; }
 .list-tag { font-size: 13px; color: var(--muted); }
+.people-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.people-bar input[type='search'] { flex: 1 1 260px; }
+.people-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.people-count { color: var(--muted); margin: 0 0 8px; }
+.people-table { width: 100%; border-collapse: collapse; }
+.people-table th, .people-table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.people-table th { color: var(--muted); font-weight: 500; }
+.people-broken { color: var(--accent-deep); }
+.people-add { margin-bottom: var(--gap); padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.person-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.person-form label { display: flex; flex-direction: column; gap: 4px; color: var(--ink-soft); }
+.person-form .wide, .person-form .form-actions { grid-column: 1 / -1; }
+.form-actions { display: flex; gap: 8px; }
+.people-friends { margin: 6px 0 0; color: var(--ink-soft); }
+.people-week h3 { margin: 10px 0 4px; font-size: 14px; }
+.people-week { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+.people-week ul { margin: 0; padding: 0; list-style: none; min-height: 0; overflow: auto; }
+.tile[data-module='people'] .people-main { overflow: hidden; } /* the birthday list scrolls instead of running under Xem tất cả */
 
 .titles { grid-column: 2; grid-row: 1; align-self: end; min-width: 0; padding: 0 0 14px var(--inset); }
 .band h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 420; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -509,3 +528,5 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .ask { width: min(540px, calc(100vw - 48px)); box-shadow: 0 2px 8px rgba(23, 38, 56, 0.1), 0 32px 80px rgba(23, 38, 56, 0.26); }
 .ask p { font-size: 16px; color: #3b4652; }
 .ask p { text-wrap: pretty; }
+/* Plan 3 Task 5: a smaller number when birthday names need the room (beats the size rules above). */
+.tile[data-module='people'][data-w][data-h] .people-main.has-week .big { font-size: clamp(40px, min(22cqh, 20cqw), 160px); }

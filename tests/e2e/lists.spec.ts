@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { insideCount } from './inside'
 
 const MAIN = resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
@@ -39,10 +40,11 @@ test('rename Tín hữu on a 1,000-person church: one log line, untouched files 
   expect(users.length).toBeGreaterThan(600)
   expect(others.length).toBeGreaterThan(50)
   const log0 = await logLines()
+  const inside = await insideCount(vault) // the people tile counts Inside people (plan 3 Task 5)
 
   app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
   const win = await app.firstWindow()
-  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('1000')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText(String(inside))
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Danh sách' }).click()
   await expect(win.getByRole('heading', { name: 'Danh sách', exact: true })).toBeVisible()
   for (const h of ['Trạng thái', 'Chức vụ', 'Vai trò gia đình', 'Loại thăm']) await expect(win.getByRole('heading', { name: h, exact: true })).toBeVisible()
@@ -76,7 +78,7 @@ test('rename Tín hữu on a 1,000-person church: one log line, untouched files 
   await expect(win.getByRole('button', { name: 'Ẩn Khách', exact: true })).toBeDisabled()
 
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
-  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('1000')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText(String(inside))
 })
 
 test('add, hide and show an item; each is one log line in the list file only', async () => {

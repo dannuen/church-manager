@@ -31,13 +31,27 @@ The steps below are from plan 1 (the foundation). This Goal (plan 3) adds the Pe
 
 ### Plan 3: Move between pages with the rail
 1. Open a church. Click `Người` in the rail on the left.
-- You should see: the dashboard goes away and a page titled `Người` shows, with `Người` marked in the rail. The People list itself comes in a later step.
+- You should see: the dashboard goes away and the People page titled `Người` shows, with `Người` marked in the rail.
 2. Press `Alt+←` (or click `Quay lại`).
 - You should see: the dashboard again, as you left it (an unsaved `Sửa bố cục` edit is still there).
 3. Click a rail item that has no page yet, for example `Tài chính`.
 - You should see: `Chưa có trang này.` and a `Về trang chủ` button that takes you back to the dashboard.
 4. Press Tab from the top of the window.
 - You should see: each rail item gets a visible outline in turn; Enter opens it.
+
+### Plan 3: Find and add people (People page and tile)
+1. Open the fake church and look at the `Người` tile on the dashboard.
+- You should see: the big number counts only the people in the `Trong` group (`Tân tín hữu`, `Tín hữu`). Under it, `Thân hữu: N`. If someone in the `Trong` group has a birthday (day and month known) this week, Monday to Sunday, their names show under `Sinh nhật tuần này`; click a name to open that person (the person page comes in a later step). A broken person file still shows the yellow warning line. Click `Xem tất cả` to open the People page.
+2. On the People page, look at the buttons next to the search box: `Trong` (chosen at the start), `Ngoài`, `Đang đến`, `Đã kết thúc`, `Tất cả`.
+- You should see: a table with `Họ tên`, `Tuổi / Lớp` (the school grade for children under 18), `Trạng thái`, `Điện thoại` (the first number), and above it how many people are shown. Each filter button changes the table at once.
+3. Click `Tất cả`, then type `nguyen van` (no accents) in the search box.
+- You should see: only people whose name has both `Nguyễn` and `Văn` (or `Vân`) in it. Searching also looks in the nickname and phone number.
+4. Click `Thêm người`. Type `Lê Thị Mai` in `Họ tên`, choose `nữ` in `Giới tính`, type `1990` in `Ngày sinh`, and click `Lưu`. (`Trạng thái` starts at `Khách`; you can pick another status.)
+- You should see: the form closes and a new file `Người\Lê Thị Mai.md` with status `Khách` since this month; click `Đang đến` to see her in the table. The change log has a line `Thêm người Lê Thị Mai`.
+5. Add `Lê Thị Mai`, born `1990`, again.
+- You should see: a second file `Người\Lê Thị Mai (1990).md`; the first one is not touched.
+6. Add `Lê Thị Mai`, born `1990`, a third time.
+- You should see: a yellow box `Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt.` and a box `Chữ ngắn để phân biệt`. Nothing is saved yet. Type `Q7` and click `Lưu`: the file `Người\Lê Thị Mai (Q7).md` is made. `Huỷ` closes the form without saving.
 
 ### Plan 3: Edit the lists (Danh sách)
 A new church (and the fake church) starts with 4 list files in its `Danh sách\` folder: `Trạng thái`, `Chức vụ`, `Vai trò gia đình`, `Loại thăm`. In the fake church every person has a status (most are `Tín hữu`).
@@ -58,7 +72,7 @@ A new church (and the fake church) starts with 4 list files in its `Danh sách\`
 1. Start the app.
 2. Click `Chọn thư mục Hub` and pick `$env:TEMP\cm-fake`.
 3. Click the fake church in the list.
-- You should see: the church name in the band at the top, a grid of 3 × 2 cells, and the `Người` tile showing `1000`.
+- You should see: the church name in the band at the top, a grid of 3 × 2 cells, and the `Người` tile showing the number of people in the `Trong` status group (`Tân tín hữu` and `Tín hữu`; about 750 of the 1,000 fake people).
 
 The next time you start the app, the last church opens straight away.
 
@@ -79,8 +93,8 @@ To make a new church instead:
 - You should see: a size that would cover another tile cannot be clicked; after the restart the layout is the same as when you clicked `Xong`.
 
 ### Plan 1, US3: Files stay safe and git-friendly
-1. With the fake church open, open `Hội Thánh <tên>\`, then its notes folder, then `Người\`; copy any file there and give the copy a new name.
-- You should see: the `Người` tile goes from `1000` to `1001` within 2 seconds, and the change log `_log\YYYY-MM.md` in the same notes folder has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
+1. With the fake church open, open `Hội Thánh <tên>\`, then its notes folder, then `Người\`; copy a file of someone whose status is `Tín hữu` and give the copy a new name.
+- You should see: the number on the `Người` tile goes up by one within 2 seconds, and the change log `_log\YYYY-MM.md` in the same notes folder has a new line `Sửa ngoài ứng dụng: [[<tên>]]`.
 2. Run `git init`, `git add -A`, `git commit -m start` inside the notes folder, then open and close the app and run `git status`.
 - You should see: nothing changed.
 3. In the `Người\` folder, make a copy of a person file and break the top of the copy in Notepad (for example change `ho_ten: ...` to `ho_ten: [...`), then save.

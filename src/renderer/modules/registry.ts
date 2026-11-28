@@ -3,6 +3,7 @@ import type { Component } from 'svelte'
 import PeopleTile from './PeopleTile.svelte'
 import Placeholder from './Placeholder.svelte'
 import ListsPage from '../pages/ListsPage.svelte'
+import PeoplePage from '../pages/PeoplePage.svelte'
 
 export type Module = {
   id: string
@@ -28,7 +29,7 @@ export function registerPage(id: string, title: string, icon: string, page: Comp
 
 export const moduleById = (id: string): Module => modules.find(m => m.id === id) ?? { id, title: id, icon: '·', tile: Placeholder }
 
-registerModule({ id: 'people', title: 'Người', icon: 'N', tile: PeopleTile })
+registerModule({ id: 'people', title: 'Người', icon: 'N', tile: PeopleTile, page: PeoplePage })
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { insideCount } from './inside'
 
 const MAIN = resolve('out/main/index.js')
 let root: string, hub: string, userData: string, pkg: string, churchId: string
@@ -38,10 +39,12 @@ test('open a church, live people tile, edit with undo, layout kept after restart
   await expect(win.locator('.band')).toContainText('Hội Thánh')
   await expect(win.locator('.cell')).toHaveCount(6)
   const people = win.locator('.tile[data-module="people"] .big')
-  await expect(people).toHaveText('100')
+  // The tile counts Inside people (plan 3 Task 5): a new Tín hữu adds one.
+  const inside = await insideCount(join(pkg, 'Vault'))
+  await expect(people).toHaveText(String(inside))
 
-  await writeFile(join(pkg, 'Vault', 'Người', 'Đỗ Thị Mới.md'), '---\nho_ten: Đỗ Thị Mới\n---\n')
-  await expect(people).toHaveText('101', { timeout: 2000 })
+  await writeFile(join(pkg, 'Vault', 'Người', 'Đỗ Thị Mới.md'), '---\nho_ten: Đỗ Thị Mới\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2020"\n---\n')
+  await expect(people).toHaveText(String(inside + 1), { timeout: 2000 })
 
   await win.getByRole('button', { name: 'Sửa bố cục' }).click()
   await win.getByRole('button', { name: 'Bỏ ô Tài chính' }).click()
@@ -58,7 +61,7 @@ test('open a church, live people tile, edit with undo, layout kept after restart
 
   app = await launch() // reopens the last church straight away
   win = await app.firstWindow()
-  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('101')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText(String(inside + 1))
   await expect(win.locator('.tile')).toHaveCount(3)
   await expect(win.locator('.tile[data-module="care-week"]')).toHaveCount(0)
 })
@@ -114,14 +117,15 @@ test('a broken note on the people tile: a warning with its name, never written, 
   const win = await app.firstWindow()
   await win.getByRole('button', { name: 'Tam Dân' }).click()
   const tile = win.locator('.tile[data-module="people"]')
-  await expect(tile.locator('.big')).toHaveText('100')
+  const inside = await insideCount(join(pkg, 'Vault')) // a broken or status-less note is not Inside
+  await expect(tile.locator('.big')).toHaveText(String(inside))
   await expect(tile.locator('.warn')).toHaveCount(0)
 
   const file = join(pkg, 'Vault', 'Người', 'Lê Văn Hỏng.md')
   const bad = '---\r\nho_ten: [Lê Văn Hỏng\r\nngay_sinh: : :\r\n---\r\nChữ của mục sư.\r\n'
   await writeFile(file, bad)
   await expect(tile.locator('.warn')).toContainText('1 ghi chú đang bị lỗi, ứng dụng không ghi vào chúng', { timeout: 2000 })
-  await expect(tile.locator('.big')).toHaveText('101')
+  await expect(tile.locator('.big')).toHaveText(String(inside))
   await tile.locator('.warn summary').click()
   await expect(tile.locator('.warn li')).toHaveText(['Lê Văn Hỏng'])
   await expect(tile.locator('.warn')).not.toContainText('error')
@@ -130,7 +134,7 @@ test('a broken note on the people tile: a warning with its name, never written, 
 
   await writeFile(file, '---\nho_ten: Lê Văn Hỏng\n---\n')
   await expect(tile.locator('.warn')).toHaveCount(0, { timeout: 2000 })
-  await expect(tile.locator('.big')).toHaveText('101')
+  await expect(tile.locator('.big')).toHaveText(String(inside))
 })
 
 test('Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50)', async () => {
@@ -151,7 +155,7 @@ test('Đổi Hội Thánh goes back to the start screen and changes nothing on d
 
   await win.getByRole('button', { name: 'Tam Dân' }).click()
   await expect(win.locator('.band')).toContainText('Hội Thánh Tam Dân')
-  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText('100')
+  await expect(win.locator('.tile[data-module="people"] .big')).toHaveText(String(await insideCount(join(pkg, 'Vault'))))
 })
 
 test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53)', async () => {
