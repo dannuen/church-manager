@@ -209,3 +209,14 @@ Measured: vitest 151 passed, build ok and e2e 8 passed on r30. svelte-check show
 Open asks from r29: a frame floating on a darker backdrop, inset rather than full-window; recessed money stat wells; a lighter material on the cards.
 
 - r31: user: "this button looks too popped out, change it design to something more subtle" (the orange Xong pill, with R08 smoked-glass toggle as the look). Xong is now dark smoked glass: graphite body, a thin rim brightest at the foot, a soft inner shade on top, no glow or halo. R08 saved to cook/refs.
+
+Decision (user, after r31): "Keep it filling the window". The frame stays full-window; critics are told not to ask for a floating inset frame.
+- r32: money figures sit in sunken wells; white cards get a softer glass face and a wide faint shadow; empty-day chips sunken too.
+
+| Shot | r29 | r32 |
+|---|---|---|
+| S01 vs R01 (comp/light/color/mat/detail) | 6/5/6/5/5 | 6/5/6/5/6 |
+| S01 vs R04 | 6/5/7/4/5 | 6/5/7/4/6 |
+
+Measured: build ok and e2e 8 passed on r32.
+Both critics agree on next focus: uneven gaps in Tuần này (rows should size to content, empty days compact), and the slate chart that reads dull next to the hero.
