@@ -41,6 +41,21 @@ test('a colon anywhere in the path gives bad_path and adds nothing to the vault'
   expect(await tree()).toEqual(before)
 })
 
+// Windows refuses these in any file or folder name: refuse them first with bad_name, never a raw error (T-70 findings 1, 2).
+const WINDOWS_BAD = ['<', '>', '"', '?', '*', '|', '\t', '\u0001', '\u001f']
+test('a character Windows forbids gives bad_name before any folder is made', async () => {
+  const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
+  const before = await tree()
+  for (const c of WINDOWS_BAD)
+    for (const rel of [`Người/a${c}b.md`, `Nhóm mới/a${c}b.md`, `Nhóm${c}mới/a.md`]) {
+      await expect(createNote(store, rel, { ho_ten: 'x' }, '', 'Thêm', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
+      await expect(saveNote(store, rel, { ho_ten: 'x' }, '', 'Sửa', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
+      await expect(writeMany(store, [{ rel, data: { ho_ten: 'x' }, body: '' }], 'Đổi', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
+    }
+  expect(await tree()).toEqual(before)
+  expect(await logLines()).toBe(0)
+})
+
 test('checkNotePath gives the NFC, normalized path', () => {
   expect(checkNotePath('Người/./Nguyễn Văn An.md')).toBe('Người/Nguyễn Văn An.md')
 })
@@ -94,7 +109,7 @@ describe('writeMany', () => {
     expect(await logLines()).toBe(before + 1)
     expect(await read(rels[123])).toContain('Tín hữu chính thức')
     expect(await read('Người/Nguyễn Văn An.md')).toBe(AN) // not a target: untouched
-  })
+  }, 30_000) // 300 real files (GOAL: 300 people): ~1.5 s alone, over 5 s when other test files share the disk (T-70 finding 4)
 
   test('one broken target: note_has_error and no file changed', async () => {
     const items = [...rels, 'Người/Hỏng.md'].map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))

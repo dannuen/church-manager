@@ -50,6 +50,16 @@ test('privatePath refuses paths that leave the private folder, and bad church id
   expect(privatePath(hub, ID, 'Người/Nguye\u0302\u0303n Văn An.md')).toBe(join(hub, 'private', ID, 'Người', 'Nguyễn Văn An.md'))
 })
 
+// The same names the vault refuses (T-70 finding 3): no raw error, no Hub folder named `Người ` or `Người.`.
+test('savePrivate refuses Windows-forbidden characters and a folder ending in a space or dot, and makes no folder', async () => {
+  for (const c of ['<', '>', '"', '?', '*', '|', '\t', '\u0001'])
+    for (const rel of [`Người/a${c}b.md`, `Người${c}x/a.md`])
+      await expect(savePrivate(hub, ID, rel, 'x', now), JSON.stringify(rel)).rejects.toThrow('bad_name')
+  for (const rel of ['Người /a.md', 'Người./a.md'])
+    await expect(savePrivate(hub, ID, rel, 'x', now), rel).rejects.toThrow('bad_path')
+  expect(await readdir(hub)).toEqual([])
+})
+
 test('movePrivate follows a rename, logs it, and never overwrites', async () => {
   await savePrivate(hub, ID, 'Người/Lê Thị Mai.md', 'riêng', now)
   expect(await movePrivate(hub, ID, 'Người/Lê Thị Mai.md', 'Người/Lê Thị Mai Anh.md', now)).toBe(true)

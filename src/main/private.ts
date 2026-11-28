@@ -2,14 +2,16 @@
 import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat } from 'node:fs/promises'
 import { dirname, join, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { checkNotePath } from './writer'
+import { checkNotePath, checkName } from './writer'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** Refuses `..`, absolute paths and a church id that is not plain letters, digits, `_` or `-` (bad_path). */
+/** Refuses `..`, absolute paths, the names the vault refuses, and a church id that is not plain letters, digits, `_` or `-`. */
 export function privatePath(hubDir: string, churchId: string, rel: string): string {
   if (!/^[\w-]+$/.test(churchId)) throw new Error('bad_path')
-  return join(hubDir, 'private', churchId, ...checkNotePath(rel).split('/'))
+  const p = checkNotePath(rel)
+  checkName(p) // the same bad_name / bad_path as vault paths (T-70 finding 3)
+  return join(hubDir, 'private', churchId, ...p.split('/'))
 }
 
 // The Hub log line names the note only, never its text.
