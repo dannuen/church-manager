@@ -1,4 +1,4 @@
-import { parseDocument, Document, isMap, isSeq, isScalar } from 'yaml'
+import { parseDocument, Document, isMap, isSeq, isScalar, visit } from 'yaml'
 import type { Tags } from 'yaml'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
@@ -33,7 +33,7 @@ export function parseNote(raw: string): Note {
 }
 
 function same(a: unknown, b: unknown): boolean {
-  if (a === b) return true
+  if (Object.is(a, b)) return true // `.nan` reads as NaN, and NaN === NaN is false
   if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false
   if (Array.isArray(a) !== Array.isArray(b)) return false
   const ka = Object.keys(a), kb = Object.keys(b)
@@ -59,30 +59,49 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   const eol = old?.eol ?? '\n'
   const prev = old ? split(old.raw) : null
   const bom = prev?.bom ?? ''
-  // Edit the old document in place so untouched keys keep their text, comments and order.
-  const doc = prev?.has ? parseDocument(prev.yaml, { customTags: keepNumbers }) : new Document({})
-  if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as any
-  for (const k of Object.keys(old?.data ?? {})) if (!(k in data)) doc.delete(k)
-  for (const [k, v] of Object.entries(data)) {
-    if (old && same(old.data[k], v)) continue
-    const node = doc.get(k, true)
-    doc.set(k, old && k in old.data && node !== undefined ? patch(doc, node, old.data[k], v) : v)
-  }
   if (!Object.keys(data).length && !prev?.has) return bom + body
   const print = (d: Document) => `${bom}---${eol}${d.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\r?\n/g, eol)}---${eol}${body}`
-  // An anchor (`&x`) shared with another key can make an in-place edit wrong or unprintable: then print the data afresh.
-  try { const text = print(doc), back = parseNote(text); if (!back.error && same(back.data, plain(data))) return text } catch { /* printed afresh below */ }
-  return print(new Document(data))
+  const load = () => (prev?.has ? parseDocument(prev.yaml, { customTags: keepNumbers }) : new Document({}))
+  // Edit the old document in place so untouched keys keep their text, comments and order. Null if it does not read back.
+  const edit = (doc: Document) => {
+    if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as any
+    for (const k of Object.keys(old?.data ?? {})) if (!(k in data)) doc.delete(k)
+    for (const [k, v] of Object.entries(data)) {
+      if (old && same(old.data[k], v)) continue
+      const node = doc.get(k, true)
+      doc.set(k, old && k in old.data && node !== undefined ? patch(doc, node, old.data[k], v) : v)
+    }
+    const text = print(doc), back = parseNote(text)
+    return !back.error && same(back.data, plain(data)) ? text : null
+  }
+  try { const text = edit(load()); if (text !== null) return text } catch { /* tried again below */ }
+  // An anchor (`&x`) shared with another key can make an in-place edit wrong or unprintable (editing the anchored value
+  // also changes its alias; a deleted anchor leaves its alias dangling). Then edit again with every alias (`*x`) replaced
+  // by a copy of its value's own nodes, so every untouched value still keeps its text, quotes, leading 0s, comments and
+  // key order. What this still cannot keep: the sharing itself (each alias is written out as a copy and every `&x` goes)
+  // and comments inside an aliased value, which the copy repeats. Anything that still does not read back is refused, never printed from values.
+  try {
+    const doc = load()
+    visit(doc, { Alias(_, a) { const c = (a.resolve(doc) as any).clone(); c.anchor = undefined; c.comment = a.comment; c.commentBefore = a.commentBefore; return c } })
+    visit(doc, { Node(_, n) { if ('anchor' in n) n.anchor = undefined } }) // no alias is left to use them
+    const text = edit(doc)
+    if (text !== null) return text
+  } catch { /* refused below */ }
+  throw new Error('note_has_error')
 }
 
 const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
-const plain = (x: unknown) => JSON.parse(JSON.stringify(x)) // what YAML keeps: no undefined keys
+// What YAML keeps: no undefined keys, an undefined list item is null. Numbers stay as they are (JSON makes NaN null).
+const plain = (x: unknown): unknown => Array.isArray(x) ? x.map(v => (v === undefined ? null : plain(v)))
+  : isPlain(x) ? Object.fromEntries(Object.entries(x).filter(([, v]) => v !== undefined).map(([k, v]) => [k, plain(v)])) : x
 
 // Change the old node in place, so every part that did not change keeps its own text: a number's leading 0, quotes,
 // comments, keys the app does not know (T-86 findings 1, 2). Old items that were not kept as they were are paired, in order,
 // with the new items that are not old ones, so a phone whose label alone changed keeps its number's text.
 function patch(doc: Document, node: unknown, was: unknown, v: unknown): unknown {
   if (same(was, v)) return node
+  // Text that stays text keeps its node, so its quotes stay (`so: "0901 111 111"`).
+  if (isScalar(node) && typeof was === 'string' && typeof v === 'string') { node.value = v; return node }
   if (isMap(node) && isPlain(was) && isPlain(v)) {
     for (const k of Object.keys(was)) if (!(k in v)) node.delete(k)
     for (const [k, x] of Object.entries(v)) {
