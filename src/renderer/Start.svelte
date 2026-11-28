@@ -2,6 +2,9 @@
   import type { ChurchInfo, HubChurch } from '../shared/api'
   import { plainError, type Plain } from '../shared/errors'
   import Icon from './Icon.svelte'
+  import Art from './Art.svelte'
+
+  const SCENES = ['sea', 'leaf', 'night', 'dunes'] as const
 
   let { onOpen }: { onOpen: (c: ChurchInfo) => void } = $props()
 
@@ -41,12 +44,13 @@
 <div class="bg" aria-hidden="true"></div>
 <main class="start">
   <header class="start-head">
-    <span class="mark" aria-hidden="true"><Icon name="church" size={30} /></span>
-    <div>
-      <h1>Church Manager</h1>
-      <p class="today">Chọn Hội Thánh để bắt đầu</p>
-    </div>
+    <span class="mark" aria-hidden="true"><Icon name="church" size={22} /></span>
+    <h1>Church Manager</h1>
+    <p class="today">Chọn Hội Thánh để bắt đầu</p>
+    <Art scene="shore" class="start-art" />
   </header>
+
+  <div class="start-panel">
 
   <section>
     <h2>Thư mục Hub</h2>
@@ -67,7 +71,7 @@
       {#if churches.length}
         <ul class="list">
           {#each churches as c (c.id)}
-            <li><button class="church" onclick={() => run(() => open(c.id))} disabled={busy}><span class="avatar" aria-hidden="true">{c.name.charAt(0)}</span>{c.name}</button></li>
+            <li><button class="church" onclick={() => run(() => open(c.id))} disabled={busy}><Art scene={SCENES[churches.indexOf(c) % 4]} class="thumb" /><span class="church-name">{c.name}</span><Icon name="chevron" size={18} /></button></li>
           {/each}
         </ul>
       {:else}
@@ -84,4 +88,5 @@
       <p class="hint">Sau đó chọn nơi đặt thư mục (ngoài OneDrive).</p>
     </section>
   {/if}
+  </div>
 </main>
