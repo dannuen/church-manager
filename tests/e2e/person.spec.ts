@@ -274,3 +274,62 @@ test('T-85: no Tin Chúa button once the milestone is there; impossible dates ar
   await expect(win.getByRole('button', { name: 'Thêm mốc' })).toBeVisible()
   expect((await data('Đã Tin.md')).moc).toEqual([{ loai: 'Tin Chúa', ngay: '2025' }, { loai: 'Báp-têm', ngay: '2026-02-28' }])
 })
+
+const aged = async () => {
+  await person('Có Tuổi.md', '---\nho_ten: Có Tuổi\nngay_sinh: "1990"\ntrang_thai:\n  - ten: Tín hữu\n    tu: "1996"\n---\n')
+  const win = await launch()
+  await openPerson(win, 'Có Tuổi', 'co tuoi')
+  return win
+}
+test('T-92 (T-84 finding 1): the person header keeps its spaces', async () => {
+  const win = await aged()
+  await expect(win.locator('.person-sub')).toHaveText(/^\d+ tuổi · Tín hữu từ 1996$/)
+})
+
+test('T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error', async () => {
+  const win = await aged()
+  const now = new Date(), log = join(vault, '_log', `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}.md`)
+  const lines = async () => (await readFile(log, 'utf8').catch(() => '')).split('\n').filter(l => l.includes('Sửa người Có Tuổi')).length
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Địa chỉ').fill('12 Lý Thường Kiệt')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).dblclick()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  await win.waitForTimeout(500) // a second save, if any, has time to land
+  expect(await lines()).toBe(1)
+  await expect(win.getByRole('alert')).toHaveCount(0)
+  expect((await data('Có Tuổi.md')).dia_chi).toBe('12 Lý Thường Kiệt')
+})
+
+test('T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes', async () => {
+  const win = await aged()
+  const before = await readFile(join(vault, 'Người', 'Có Tuổi.md'), 'utf8')
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ chữ chưa lưu?' })
+  const form = win.getByRole('region', { name: 'Sửa thông tin' })
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Zalo').fill('0911')
+  await form.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(ask).toBeVisible()
+  await expect(ask).toContainText('Nếu đóng ô Sửa')
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(win.getByLabel('Zalo')).toHaveValue('0911')
+  await win.getByLabel('Zalo').focus()
+  await win.keyboard.press('Escape')
+  await expect(ask).toBeVisible()
+  await win.keyboard.press('Escape') // Escape in the question = Ở lại
+  await expect(ask).toHaveCount(0)
+  await expect(win.getByLabel('Zalo')).toHaveValue('0911')
+  await win.getByLabel('Zalo').focus()
+  await win.keyboard.press('Escape')
+  await ask.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await expect(form).toHaveCount(0)
+  expect(await readFile(join(vault, 'Người', 'Có Tuổi.md'), 'utf8')).toBe(before)
+  // Nothing typed: Huỷ and Escape close at once.
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await form.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(form).toHaveCount(0)
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Zalo').focus()
+  await win.keyboard.press('Escape')
+  await expect(form).toHaveCount(0)
+  await expect(ask).toHaveCount(0)
+})

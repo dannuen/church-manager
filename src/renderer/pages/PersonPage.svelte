@@ -52,7 +52,11 @@
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
   const dirty = $derived((mode === 'edit' && formDirty) || privDirty)
   let asking = $state<(() => void) | null>(null)
-  $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))
+  let askClose = $state(false) // the question is for Huỷ or Escape in Sửa, not for leaving the page
+  $effect(() => holdLeave(proceed => { if (!dirty) return false; askClose = false; asking = proceed; return true }))
+  // Huỷ and Escape in Sửa ask first when text was typed, as Quay lại does (T-84 findings 3, 4).
+  const closeEdit = () => { mode = ''; formDirty = false; error = null }
+  const cancelEdit = () => { if (formDirty) { askClose = true; asking = closeEdit } else closeEdit() }
   const stay = () => { asking = null }
   const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; privDirty = false; go?.() }
   const focus = (el: HTMLElement) => el.focus()
@@ -209,7 +213,8 @@
       <div>
         <h3>{p.prefix ? `${p.prefix} ` : ''}{p.name}</h3>
         <p class="person-sub">
-          {#if ag?.grade}{ag.grade} · {/if}{#if ag?.age !== null && ag?.age !== undefined}{ag.age} tuổi · {/if}<span class="person-status">{p.status ?? 'Chưa có trạng thái'}</span>{#if p.statusSince} từ {p.statusSince}{/if}
+          <!-- Spaces at the edge of a block are dropped by Svelte, so they are written as text (T-84 finding 1). -->
+          {#if ag?.grade}{`${ag.grade} · `}{/if}{#if ag?.age !== null && ag?.age !== undefined}{`${ag.age} tuổi · `}{/if}<span class="person-status">{p.status ?? 'Chưa có trạng thái'}</span>{#if p.statusSince}{` từ ${p.statusSince}`}{/if}
         </p>
       </div>
     </header>
@@ -227,8 +232,9 @@
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     {#if mode === 'edit'}
-      <section class="people-add" aria-label="Sửa thông tin">
-        <PersonForm data={rec.data} body={rec.body} onSave={saveEdit} onCancel={() => { mode = ''; formDirty = false; error = null }} onDirty={d => (formDirty = d)}>
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
+      <section class="people-add" aria-label="Sửa thông tin" onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
+        <PersonForm data={rec.data} body={rec.body} {busy} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)}>
           {#if askTag}
             <label class="wide">
               <span>Chữ ngắn để phân biệt</span>
@@ -302,10 +308,10 @@
   <div class="ask-scrim" aria-hidden="true"></div>
   <div class="ask" role="alertdialog" aria-labelledby="person-ask-title" aria-describedby="person-ask-text" tabindex="-1">
     <h2 id="person-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời trang này, chữ vừa gõ sẽ mất.</p>
+    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? 'Nếu đóng ô Sửa, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
     <div class="ask-actions">
       <button class="safe" use:focus onclick={stay}>Ở lại</button>
-      <button class="drop" onclick={drop}>Bỏ và rời đi</button>
+      <button class="drop" onclick={drop}>{askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'}</button>
     </div>
   </div>
 {/if}

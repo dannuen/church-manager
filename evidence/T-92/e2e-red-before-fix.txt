@@ -1,0 +1,25 @@
+[1/4] tests\e2e\people.spec.ts:177:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it
+  1) tests\e2e\people.spec.ts:177:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it 
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Error: element(s) not found
+[2/4] tests\e2e\person.spec.ts:284:1 › T-92 (T-84 finding 1): the person header keeps its spaces
+  2) tests\e2e\person.spec.ts:284:1 › T-92 (T-84 finding 1): the person header keeps its spaces ────
+    Error: expect(locator).toHaveText(expected) failed
+    Expected pattern: /^\d+ tuổi · Tín hữu từ 1996$/
+    Received string:  "36 tuổi ·Tín hữutừ 1996"
+[3/4] tests\e2e\person.spec.ts:289:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error
+  3) tests\e2e\person.spec.ts:289:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: 1
+    Received: 2
+[4/4] tests\e2e\person.spec.ts:303:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes
+  4) tests\e2e\person.spec.ts:303:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes 
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Error: element(s) not found
+  4 failed
+    tests\e2e\people.spec.ts:177:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it 
+    tests\e2e\person.spec.ts:284:1 › T-92 (T-84 finding 1): the person header keeps its spaces ─────
+    tests\e2e\person.spec.ts:289:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error 
+    tests\e2e\person.spec.ts:303:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes 
