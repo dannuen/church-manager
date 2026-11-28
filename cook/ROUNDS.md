@@ -147,3 +147,5 @@ Measured: vitest 151 passed, build ok, e2e 8 passed (16.6s) on r17 code. Critics
 Measured: see commit; critics not run on r18 yet.
 
 - r19: user "Bring back the colour": people card back to the full orange-red-violet orb fill with white type; it keeps that size on short windows. vitest 151 passed, build ok, e2e 8 passed.
+
+r19 critics (full size): S01 vs R01 6/6/6/6/5; orbs vs R07 light 6, color 6, materials 4, detail 4 (up from 4/6/3/3 on r17); rail and pills light 5, materials 4, detail 5. Main asks: wide soft chromatic halo per orb, remove the hard white streak on the blue orb, a deep dark core per orb, thicker bright rim and inner glow on the pills, subtle rim light on the black rail.
