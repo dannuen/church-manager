@@ -10,10 +10,8 @@
   const initials = (name: string) => name.split(' ').slice(-2).map(w => w[0]).join('')
 
   // Money graph: Thu and Chi bars per month, plus the two averages as lines.
-  const W = 600, H = 150
   const m = $derived(id === 'money' ? (data as Money) : null)
   const top = $derived(m ? Math.max(...m.months.flatMap(x => [x.thu, x.chi])) * 1.1 : 1)
-  const y = (v: number) => H - (v / top) * H
   const avg = (k: 'thu' | 'chi') => (m ? m.months.reduce((s, x) => s + x[k], 0) / m.months.length : 0)
 </script>
 
@@ -25,17 +23,17 @@
     <div class="pv-kpi"><span>Số dư</span><strong>{dong(now.thu - now.chi)} ₫</strong></div>
   </div>
   <p class="pv-legend"><span class="thu">Thu</span><span class="chi">Chi</span><span class="avg">Trung bình</span></p>
-  <svg class="pv-chart" viewBox="0 0 {W} {H + 18}" preserveAspectRatio="none" aria-label="Thu và chi theo tháng">
-    <defs><linearGradient id="pv-thu-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98d5f" /><stop offset="1" stop-color="#9a6440" /></linearGradient></defs>
-    {#each m.months as x, i}
-      {@const cx = (i + 0.5) * (W / m.months.length)}
-      <rect class="pv-thu" x={cx - 15} y={y(x.thu)} width="14" height={H - y(x.thu)} rx="6" />
-      <rect class="pv-chi" x={cx + 1} y={y(x.chi)} width="14" height={H - y(x.chi)} rx="6" />
-      <text class="pv-axis" x={cx} y={H + 14}>{i + 1}</text>
-    {/each}
-    <line class="pv-avg thu" x1="0" x2={W} y1={y(avg('thu'))} y2={y(avg('thu'))} />
-    <line class="pv-avg chi" x1="0" x2={W} y1={y(avg('chi'))} y2={y(avg('chi'))} />
-  </svg>
+  <!-- HTML bars, so they keep their shape at every tile size. Heights are % of the tallest month. -->
+  <div class="pv-chart" role="img" aria-label="Thu và chi theo tháng">
+    <div class="pv-plot">
+      {#each m.months as x}
+        <div class="pv-month"><span class="pv-thu" style="height: {(x.thu / top) * 100}%"></span><span class="pv-chi" style="height: {(x.chi / top) * 100}%"></span></div>
+      {/each}
+      <span class="pv-avg thu" style="bottom: {(avg('thu') / top) * 100}%"></span>
+      <span class="pv-avg chi" style="bottom: {(avg('chi') / top) * 100}%"></span>
+    </div>
+    <div class="pv-axis">{#each m.months as _, i}<span>{i + 1}</span>{/each}</div>
+  </div>
 {:else if id === 'care-week'}
   {@const c = data as Care}
   <div class="pv-progress"><span class="pv-count">{c.done}/{c.total}</span><span class="pv-track"><span style="width: {(c.done / c.total) * 100}%"></span></span></div>
