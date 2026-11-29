@@ -817,3 +817,13 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .person-actions button.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px -8px var(--accent); }
 .person-actions button.primary:hover:not(:disabled) { background: var(--accent-deep); }
 .people-add input, .people-add select, .people-add textarea { border-color: var(--line); }
+
+/* D2 r7: one section-heading style in the add form (tracked caps), plain field fills with a hairline, group labels in lists a step larger. */
+.form-group { font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-soft); }
+.people-add input, .people-add select, .people-add textarea { background-color: var(--field); border-color: var(--line); }
+.list-section h4 { font-size: var(--fs-sm); letter-spacing: 0.14em; }
+/* r7b: cards in one row share a height (both critics), the warning note stays on-palette (terracotta tint), the list tools step aside while a person is being added. */
+.person-sections { align-items: stretch; }
+.person-sections > section:nth-child(-n+4) { align-self: stretch; }
+:root { --warn: var(--accent-deep); --warn-soft: #f5e4da; }
+.people-bar:has(~ .people-add) > input[type='search'], .people-bar:has(~ .people-add) > .people-filters { display: none; }

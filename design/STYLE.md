@@ -34,11 +34,11 @@ The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a
 | `--accent-soft` | `#f1ddd2` | Initials background, focus ring. |
 | `--on-accent` | `#fff8f1` | Text on the accent. |
 | `--focus` | `var(--accent)` | Focus outline. |
-| `--sea` | `#2a4256` | Navy art and the Ngoài group. |
+| `--sea` / `--sea-soft` | `#2a4256` / `#e2e7eb` | Navy art; the Trong group dot. |
 | `--warn` / `--warn-soft` | `#9a6a1c` / `#f7ecd6` | Warning note (broken file, refused save). |
 | `--error` / `--error-soft` | `#9b3324` / `#f6e0da` | Errors that stop work (reserved). |
-| `--success` / `--success-soft` | `#4d6b4f` / `#e4eadf` | Done states; the Trong group. |
-| `--g-trong`, `--g-ngoai`, `--g-dang-den`, `--g-ket-thuc` | success, sea, accent, `#a59d92` | Status group dot and avatar tint. |
+| `--success` / `--success-soft` | `#4d6b4f` / `#e4eadf` | Done states (reserved). |
+| `--g-trong`, `--g-ngoai`, `--g-dang-den`, `--g-ket-thuc` | sea, `#c77151`, accent, `#a59d92` | Status group dot. |
 
 ### Type
 
@@ -79,19 +79,20 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 | Part | Class hooks | Notes |
 |---|---|---|
 | Button | `button`, `button.primary` | Sand pill; primary is terracotta. Disabled is an outline. |
-| Toggle pill | `button[aria-pressed]` | Inside a filter track it is a lifted paper pill (state), never the terracotta action. |
+| Toggle pill | `button[aria-pressed]` | Inside a filter track the pressed pill is filled terracotta, as in the reference board; the page's own action (Thêm người) is navy ink so the two never compete. |
 | Filter pills | `.people-filters` | Sand track holding pills. |
 | Search field | `input[type=search]` | Pill-shaped field. |
 | Field | `input`, `select`, `textarea` | `--field` on `--line`, radius `--r-md`; select has a drawn chevron. |
-| Form layout | `.person-form`, `.wide`, `.form-actions` | Labels above fields, up to three columns, `.wide` spans all. |
+| Form layout | `.person-form`, `.form-group`, `.wide`, `.form-actions` | Labels above fields, up to three columns with no gaps, `.wide` spans all; `.form-group` is a tracked-caps heading per group (Cơ bản, Liên hệ, Công việc, Hội Thánh). Fields inside a form card are soft ground fills with a hairline. |
 | Form card | `.people-add` | Card with a tracked-caps title. |
 | Card | `.people-table`, `.person-sections > section`, `.list-section` | `--card`, `--r-lg`, `--shadow`. |
 | Section label | `h4` in cards, `.private-note label` | `--fs-xs` tracked caps, 24px terracotta rule under it. |
+| Scroll shade | `.page::before` | Sticky ground-colour band at the top of a scrolling page so text never ghosts under the title band; spans every grid column. |
 | Page head | `.page-head` | Outlined back pill with chevron, serif title; on the person page the title is a small breadcrumb. |
-| List rows | `.people-table`, `tr[data-group]`, `.row-initials` | 56px rows, initials avatar tinted by group, serif name, status dot, tabular numbers, `—` for empty. |
-| Edit rows | `.list-row`, `.list-actions`, `.list-tag`, `.list-add` | 52px rows; actions show on hover or focus; add field is a pill with an outlined button. |
+| List rows | `.people-table`, `tr[data-group]`, `.row-initials` | 56px rows, warm initials avatar (accent-soft for Trong, sand otherwise), serif name, status dot by group, tabular numbers, `—` for empty, chevron on hover. |
+| Edit rows | `.list-row`, `.list-actions`, `.list-tag`, `.list-add` | 52px rows; actions show on hover or focus (disabled ones hidden); add field is a pill with an outlined button. On wide windows Trạng thái fills the left column and the other lists stack right. |
 | Person head | `.person-head`, `.person-initials`, `.person-sub`, `.person-status` | 84px initials, 40px serif name. |
-| Facts | `.person-facts` | Two-column `dl`. |
+| Facts | `.person-facts`, `.person-sections` | Label in tracked caps above the value; fact cards keep their own height; wide cards span two columns. |
 | Timeline | `.timeline`, `.timeline-date`, `.timeline-text` | Thin line, terracotta dots (newest filled), date in small caps above. |
 | Note card | `.private-note`, `.person-body` | Sand textarea in the serif. |
 | Link chips | `.person-links` | Sand pills. |
@@ -104,4 +105,4 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 
 - No raw colour, font, size or shadow in a component: add a variable here first.
 - Tracked caps only for short labels, never for sentences or buttons.
-- One terracotta action per view; states (filters, the current page) use paper or tint.
+- One filled action per view (terracotta, or navy ink beside a terracotta filter); other actions are sand pills.

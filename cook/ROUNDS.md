@@ -43,3 +43,10 @@ Sonnet I / Opus J on r05: A1 6.5/7, A2 6.5/6.5, A3 5.5/6, B1 4/4, B2 5.5/5.5, B3
 ## Round 6
 Changes: the shade spans the lists grid, Trạng thái sits left and the other lists right; the four fact cards keep their own height (no blank stretch); row initials use warm accent-soft and sand (no cool grey); Tin Chúa is the one filled terracotta action; add-form fields keep a hairline border; note textareas no resize grip.
 Skipped (needs logic or risks e2e): hide filters while adding, sticky save bar, recovery action on the broken-file note, Vietnamese date format.
+
+## Round 6 critics
+Sonnet K / Opus L on r06: A1 7.5/8, A2 6.5/7, A3 6/6.5, B1 7/7.5, B2 6/6.5, B3 6/7, B4 8/8. Medians 7.75, 6.75, 6.25, 7.25, 6.25, 6.5, 8. B4 meets the bar.
+
+## Round 7
+Changes: add-form group heads in tracked caps (one heading style), plain field fill with hairline; list group labels a step larger; cards in one row share a height (both critics asked; reverses r6); the warning note is a terracotta tint (--warn now accent-deep, --warn-soft #f5e4da); search and filters hide while the add form is open (CSS :has, look only; e2e will confirm).
+Decision: critics flip between own-height and equal-height cards; both r6 critics asked equal, so equal wins.
