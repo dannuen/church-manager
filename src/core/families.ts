@@ -84,3 +84,14 @@ export function moveEntry(data: Data, key: string, add: Entry, since: string): D
 }
 
 export const moveChiPhai = (data: Data, chiPhai: string, since: string): Data => moveEntry(data, 'chi_phai', { ten: linkTo(chiPhai) }, since)
+
+/** `tu` of the open entry `moveEntry` would close; '' when there is none. */
+export const openSince = (data: Data, key: string): string => txt(openEntry(arr<unknown>(data, key).filter(isObj))?.tu)
+
+const DAY = /^\d{4}(-\d{2}(-\d{2})?)?$/
+/** True when `until` is before `since` at the precision both have (2020 does not end 2020-05 early). Other text is not compared (T-121 finding 3). */
+export function endsBefore(until: string, since: string): boolean {
+  if (!DAY.test(until) || !DAY.test(since)) return false
+  const n = Math.min(until.length, since.length)
+  return until.slice(0, n) < since.slice(0, n)
+}

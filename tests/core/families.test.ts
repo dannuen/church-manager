@@ -107,3 +107,23 @@ test('GOAL check 9: a save through serializeNote changes only the touched lines;
   expect(back.members.map(m => m.person)).toEqual(['D'])
   expect(back.past).toEqual([{ person: 'A', role: 'Chủ hộ', since: '2019', until: '2026-11' }, { person: 'C', role: 'Con', since: '2019', until: '2025' }])
 })
+
+// T-125 (T-121 finding 3): an end date earlier than the start of the entry it closes is refused on the pages.
+import { endsBefore, openSince } from '../../src/core/families'
+test('endsBefore compares at the precision both dates have; odd text is never compared', () => {
+  expect(endsBefore('2019', '2020')).toBe(true)
+  expect(endsBefore('2020-04', '2020-05')).toBe(true)
+  expect(endsBefore('2020-05-01', '2020-05-02')).toBe(true)
+  expect(endsBefore('2020', '2020-05')).toBe(false) // the same year: not before
+  expect(endsBefore('2020-05', '2020')).toBe(false)
+  expect(endsBefore('2020-05', '2020-05')).toBe(false)
+  expect(endsBefore('2021', '2020-12-31')).toBe(false)
+  expect(endsBefore('2019', '')).toBe(false)
+  expect(endsBefore('2019', '?')).toBe(false)
+  expect(endsBefore('2019', '31/12/2020')).toBe(false)
+})
+test('openSince is the tu of the entry moveEntry closes (a bare YAML year too)', () => {
+  expect(openSince({ chi_phai: [{ ten: 'a', tu: 2010, den: 2015 }, { ten: 'b', tu: 2015 }] }, 'chi_phai')).toBe('2015')
+  expect(openSince({ truong: [] }, 'truong')).toBe('')
+  expect(openSince({}, 'chi_phai')).toBe('')
+})

@@ -33,14 +33,15 @@
   import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseFamily } from '../../core/families'
+  import { parseFamily, endsBefore, openSince } from '../../core/families'
   import { gatherChiPhai, setLeader } from '../../core/chiphai'
-  import { parsePerson, ageAndGrade, personNameError } from '../../core/people'
+  import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { linkTo, str } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, plainRenameError, GROUP_NAME, type Plain } from '../../shared/errors'
+  import { plainError, EARLY_END, type Plain } from '../../shared/errors'
+  import { renameGroup, moveGroupFile } from '../rename-group'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -95,6 +96,8 @@
     if (p === g.cp.leader) { error = { text: `${p} đang là Trưởng Chi phái này. Hãy chọn người khác.`, retry: false }; return }
     const d = date.normalize('NFC').trim()
     if (d && !realDate(d)) { error = BAD_DATE; return }
+    const from = openSince(rec.data, 'truong')
+    if (endsBefore(d || month, from)) { error = EARLY_END(from); return }
     // A blank date never reaches the core: this month (T-111).
     write(setLeader(rec.data, p, d || month), rec.body, `Đổi Trưởng Chi phái ${linkTo(g.cp.name)} → ${linkTo(p)}`)
   }
@@ -112,40 +115,28 @@
     finally { busy = false }
   }
 
-  // Đổi tên (PLAN decision 7), as on the family page: checked first, then `ten`, then the file and every [[link]].
-  async function rename(e: SubmitEvent) {
-    e.preventDefault()
-    const r = rec
-    if (!r || !g) return
-    const name = newName.normalize('NFC').trim()
-    if (name === nfc(r.name)) { close(); return }
-    const bad = /[/\\]/.test(name) ? 'bad_name' : personNameError(name)
-    if (bad) { error = GROUP_NAME[bad]; return }
-    const low = name.toLowerCase()
-    const others = [...fams.list, ...cps.list, ...people.list].filter(x => x.rel !== r.rel).map(x => x.name)
-    if ([...others, ...groups.map(x => x.cp.name).filter(n => n !== g.cp.name)].some(n => nfc(n).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'note'); return }
-    if (nfc(String(r.data.ten ?? '')) !== name && !await write({ ...r.data, ten: name }, r.body, `Sửa Chi phái ${linkTo(r.name)}`)) return
-    await moveFile(r.rel, `${r.rel.slice(0, r.rel.lastIndexOf('/') + 1)}${name}.md`)
-  }
-
-  // The file rename, from Lưu or Thử lại; run again, it finishes (the FamilyPage and PersonPage rules).
-  async function moveFile(from: string, to: string) {
-    const cur = rec ? nfc(rec.rel) : nfc(from)
-    busy = true; error = null
-    let moved = true
-    try {
-      await renameNote(from, to)
-      delete pendingRenames[cur]; delete pendingRenames[nfc(to)]
-    } catch (e) {
-      moved = /cm:links_not_fixed/.test(e instanceof Error ? e.message : '')
-      const was = pendingRenames[cur], there = !moved && cur === nfc(to) && was
-      delete pendingRenames[cur]
-      pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e, 'Tên') }
-    } finally { busy = false }
-    if (!moved) return
+  // Đổi tên (PLAN decision 7), shared with FamilyPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
+  const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
+  function done(to?: string) {
+    if (!to) return
     mode = ''
     const name = noteName(to)
     if (nfc(name) !== nfc(arg)) replaceArg(name)
+  }
+  async function rename(e: SubmitEvent) {
+    e.preventDefault()
+    const r = rec
+    if (!r || !g || busy) return
+    busy = true; error = null
+    try {
+      const res = await renameGroup(api, pendingRenames, r, newName, `Sửa Chi phái ${linkTo(r.name)}`, groups.filter(x => !x.cp.rec).map(x => x.cp.name))
+      error = res.error ?? null; done(res.to)
+    } finally { busy = false }
+  }
+  async function retry(from: string, to: string) {
+    busy = true; error = null
+    try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(to) }
+    finally { busy = false }
   }
 </script>
 
@@ -180,7 +171,7 @@
       {/if}
       {#if pend && !error}
         <div role="alert" class="alert">{pend.error.text}</div>
-        {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && moveFile(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
+        {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && retry(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
       {/if}
       {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 

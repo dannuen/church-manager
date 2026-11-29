@@ -292,7 +292,7 @@
     {/if}
 
     <div class="person-sections">
-      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0] ? current[0].address : str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
+      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
       <section><h4>Công việc</h4>{@render rows([['Công ty', str(rec.data, 'cong_ty')], ['Chức danh', str(rec.data, 'chuc_danh')], ['Phòng ban', str(rec.data, 'phong_ban')]])}</section>
       <section>
         <h4>Hội Thánh</h4>

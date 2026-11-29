@@ -50,7 +50,7 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 - You should see: the family page with `Gia đình` marked in the rail: `Chi phái: <tên>` (with "(Chi phái chưa có ghi chú)" when that Chi phái has no note yet), the address, the members table (Họ tên, Vai trò, Tuổi, Lớp, Trạng thái), "Chưa tin Chúa: …" when a current member is not yet a believer, `Thành viên cũ`, the shared notes and `Ghi chú riêng`.
 2. Click `Thêm thành viên`, type a person who is already in the table, click `Lưu`.
 - You should see: "<tên> đang là thành viên của gia đình này…" and nothing saved. Pick another person and a role, leave `Từ ngày` empty, click `Lưu`: the person is in the table, the file gets the member since this month, and the log line `Thêm thành viên [[<người>]] vào [[<gia đình>]]`.
-3. Click `Rời gia đình` on a row, leave `Đến ngày` empty, click `Lưu`.
+3. Click `Rời gia đình` on a row, leave `Đến ngày` empty, click `Lưu`. (A date before the member's `tu`, here or in `Đổi Chi phái` and `Đổi Trưởng Chi phái`, shows "Ngày này sớm hơn ngày bắt đầu (từ …)" and saves nothing.)
 - You should see: the row moves to `Thành viên cũ` with "đến <this month>"; the old entry stays in the file with `den`; log line `[[<người>]] rời [[<gia đình>]]`.
 4. Click `Đổi Chi phái`, pick another one, click `Lưu`.
 - You should see: the new Chi phái at the top; in the file the old entry keeps its dates and gets `den`, and a new entry is added; log line `Đổi Chi phái [[<gia đình>]] → [[<chi phái>]]`.
@@ -58,8 +58,8 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 - You should see: the new address and notes; log line `Sửa gia đình [[<gia đình>]]`.
 6. Type something in `Ghi chú riêng` and click `Lưu ghi chú riêng`.
 - You should see: "Đã lưu."; the text is only in `<Hub>\private\<id>\Gia đình\<tên>.md`, never in the church folder or its log.
-7. Click `Đổi tên`. Type `Chi phái 1`, or a person's name, and click `Lưu`.
-- You should see: "Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi." and nothing changed. Type a free name and click `Lưu`: the page shows the new name, the file and every `[[link]]` to the family follow, the private note follows, and the log has `Đổi tên <cũ> → <mới>`.
+7. Click `Đổi tên`. Type `Chi phái 1`, a person's name, or `Chức vụ` (a note in `Danh sách`), and click `Lưu`.
+- You should see: "Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi." and nothing changed. An empty name shows "Tên không được có các ký tự…" and nothing changes. If the file's `ten` differs from its file name (edited by hand), typing the file name and clicking `Lưu` puts `ten` right. Type a free name and click `Lưu`: the page shows the new name, the file and every `[[link]]` to the family follow, the private note follows, and the log has `Đổi tên <cũ> → <mới>`.
 8. On `Danh sách`, rename the `Vai trò gia đình` item `Con`.
 - You should see: every family file with that role (old members too) uses the new name, with one log line `Đổi tên vai trò gia đình Con → <mới>`.
 
