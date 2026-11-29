@@ -121,10 +121,11 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   })
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {
-    const now = `[[${files[Math.floor(r3() * people)][0]}]]`
-    const truong = k % 3 === 0 && people > 0
-      ? [{ nguoi: `[[${files[Math.floor(r3() * people)][0]}]]`, tu: '2015', den: '2022' }, { nguoi: now, tu: '2022' }]
-      : people > 0 ? [{ nguoi: now, tu: year3(2015, 2024) }] : []
+    const someone = () => `[[${files[Math.floor(r3() * people)][0]}]]`
+    const now = people > 0 ? someone() : ''
+    const truong = people === 0 ? []
+      : k % 3 === 0 ? [{ nguoi: someone(), tu: '2015', den: '2022' }, { nguoi: now, tu: '2022' }]
+      : [{ nguoi: now, tu: year3(2015, 2024) }]
     await writeFile(join(vault, 'Chi phái', `${ten}.md`), serializeNote(null, { ten, truong }, ''), 'utf8')
   }
   return pkg
