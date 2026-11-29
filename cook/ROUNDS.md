@@ -62,3 +62,10 @@ Sonnet O / Opus P on r08: A1 7/8, A2 7.5/7.5, A3 6.5/7, B1 7.5/7, B2 6/6.5, B3 5
 
 ## Round 9
 Changes: broken-file person laid out like a person page (84px round mark with a serif "!", 40px serif name, full-width warning banner, private note in its own card); back pill on its own line above page titles (person page keeps its breadcrumb row); search capped at 380px and Thêm người pushed right; wide lower cards size to content.
+
+## Round 9 critics
+Sonnet Q / Opus R on r09: A1 7.5/8, A2 7/7, A3 7/7.5, B1 7/7, B2 6/6.5, B3 6.5/7.5, B4 6.5/7. Medians 7.75, 7, 7.25, 7, 6.25, 7, 6.75. B3 up (person-page layout), B4 down (Thêm người wrapped at 1024).
+
+## Round 10
+Changes (r9b + r10): search flexes 200 to 380px so the 1024 toolbar keeps one row; broken-file banner fully round with no second "!"; tall fact cards hug content; form labels in tracked-caps micro style; list boxes use field-sizing: content so a row of fields shares one height.
+Skipped again: removing Quay lại on top-level pages and making Thêm người terracotta (would break the one-filled-action rule next to the terracotta filter).
