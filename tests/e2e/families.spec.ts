@@ -180,3 +180,39 @@ test('Chưa có gia đình lists an Inside person with no family; Lập gia đì
   await expect(win.locator('.page[data-page="family"]')).toBeVisible()
   await expect(win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Gia đình' })).toHaveAttribute('aria-current', 'page')
 })
+
+test('T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia đình cũ, and nobody is offered a one-person family; a family named like a Chi phái is refused', async () => {
+  await writeFile(join(vault, 'Người', 'Phạm Thị Một Mình.md'), ALONE)
+  const all = await families()
+  const target = all.find(f => !f.ended && !f.rec.error)!
+  const file = join(vault, 'Gia đình', `${target.name}.md`)
+  const text = await readFile(file, 'utf8')
+  const broken = text.replace(/^dia_chi:.*$/m, 'dia_chi: "12 Lê Lợi') // a quote left open in Obsidian
+  expect(broken).not.toBe(text)
+  await writeFile(file, broken)
+  const win = await openFamilies()
+  await expect(win.locator('.families-count')).toHaveText(`${all.filter(f => !f.ended).length - 1} gia đình`)
+  const bad = win.getByRole('region', { name: 'Ghi chú có lỗi' })
+  await expect(bad.getByText(target.name)).toBeVisible()
+  await expect(bad.locator('.families-broken')).toHaveText('Ghi chú có lỗi')
+  await expect(bad.getByRole('button')).toHaveCount(0) // no save button, nothing to write
+  await expect(win.getByRole('region', { name: 'Gia đình cũ' }).getByText(target.name)).toHaveCount(0)
+  await expect(win.locator('.families-table').getByText(target.name, { exact: true })).toHaveCount(0)
+  const none = win.getByRole('region', { name: 'Chưa có gia đình' })
+  await expect(none).toContainText('Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi')
+  await expect(none.getByRole('button', { name: /Lập gia đình một người/ })).toHaveCount(0)
+  expect(await readFile(file, 'utf8')).toBe(broken)
+
+  // A new family named like an existing Chi phái note: the plan 4 `exists` sentence, nothing written.
+  const before = (await readdir(join(vault, 'Gia đình'))).sort(), log0 = await logText()
+  await win.getByRole('button', { name: 'Lập gia đình mới' }).click()
+  const form = win.getByRole('region', { name: 'Lập gia đình mới' })
+  await form.getByLabel('Tên gia đình').fill('chi phái 1')
+  await form.getByLabel('Chi phái').selectOption('Chi phái 1')
+  await form.getByLabel('Thành viên đầu tiên').fill('Phạm Thị Một Mình')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.')
+  await win.waitForTimeout(300)
+  expect((await readdir(join(vault, 'Gia đình'))).sort()).toEqual(before)
+  expect(await logText()).toBe(log0)
+})

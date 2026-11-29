@@ -6,7 +6,7 @@
   import { tick } from 'svelte'
   import PersonName from '../components/PersonName.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
-  import { parseFamily, withoutFamily } from '../../core/families'
+  import { familyGroups, type Family } from '../../core/families'
   import { parsePerson } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { linkTo, str } from '../../core/records'
@@ -14,16 +14,15 @@
   import { plainError, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Gia đình'), people = useNotes('Người'), lists = useNotes('Danh sách')
-  const all = $derived(notes.list.map(parseFamily))
-  const current = $derived(all.filter(f => !f.ended))
-  const old = $derived(all.filter(f => f.ended))
-  const alone = $derived.by(() => {
+  // A broken family note is in none of the lists; while one is broken, nobody is offered a one-person family (T-119).
+  const groups = $derived.by(() => {
     const l = readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel))
-    return withoutFamily(people.list.map(r => parsePerson(r, l)), all)
+    return familyGroups(notes.list, people.list.map(r => parsePerson(r, l)))
   })
+  const current = $derived(groups.current), old = $derived(groups.old), broken = $derived(groups.broken), alone = $derived(groups.alone)
 
   let query = $state('')
-  const hit = (f: (typeof all)[number]) => !query.trim() || matches(query, f.name, f.address, ...f.members.map(m => m.person))
+  const hit = (f: Family) => !query.trim() || matches(query, f.name, f.address, ...f.members.map(m => m.person))
   const shown = $derived(current.filter(hit))
   const shownOld = $derived(old.filter(hit))
 
@@ -82,9 +81,19 @@
   </tbody>
 </table>
 
+{#if broken.length}
+  <section class="families-broken-section" aria-label="Ghi chú có lỗi">
+    <h3>Ghi chú có lỗi</h3>
+    <p>Các ghi chú gia đình này có lỗi nên ứng dụng chưa đọc được và không ghi vào. Hãy mở và sửa chúng trong Obsidian.</p>
+    <ul>{#each broken as r (r.rel)}<li>{r.name} <span class="families-broken">Ghi chú có lỗi</span></li>{/each}</ul>
+  </section>
+{/if}
+
 <section class="families-none-section" aria-label="Chưa có gia đình">
   <h3>Chưa có gia đình</h3>
-  {#if alone.length}
+  {#if broken.length}
+    <p class="muted">Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi (xem phần Ghi chú có lỗi). Hãy sửa các ghi chú đó trong Obsidian trước.</p>
+  {:else if alone.length}
     <ul class="families-alone">
       {#each alone as p (p.rec.rel)}
         <li>

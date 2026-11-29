@@ -39,9 +39,11 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 4. Click `Lập gia đình mới`. Type a name, pick a `Chi phái`, then type a person's name in `Thành viên đầu tiên` (pick from the list) and choose a `Vai trò`. Leave `Từ ngày` empty.
 - You should see: `Lưu` stays grey until the name, a Chi phái and the first member are filled in. After `Lưu`, a new file `Gia đình\<tên>.md` with the Chi phái and the member since this month, the count goes up by 1, and a log line `Lập gia đình: [[<tên>]]`.
 5. Do step 4 again with the same name.
-- You should see: "Đã có một gia đình hoặc Chi phái tên này…" and the first file is not changed.
+- You should see: "Đã có một gia đình hoặc Chi phái tên này…" and the first file is not changed. The same sentence shows for a name another note already uses, for example `Chi phái 1` or a person's name, and no file is made.
 6. Look at `Chưa có gia đình`. (On the fake church everyone in the church has a family; add a person with status `Tín hữu` on the People page to see one here.) Click `Lập gia đình một người` next to the person.
 - You should see: the form filled in with `Gia đình <họ tên>`, the person's address and the person as `Chủ hộ`; `Lưu` stays grey until you pick a Chi phái. After `Lưu`, the person leaves the `Chưa có gia đình` list; the person's own file is not changed.
+6b. Close the app. In Obsidian (or Notepad), open a family file in `Gia đình\` and change `dia_chi: …` to `dia_chi: "12 Lê Lợi` (an open quote). Start the app and open `Gia đình` again.
+- You should see: the family under `Ghi chú có lỗi` with the words "Ghi chú có lỗi" and no button; it is not counted, not in the list and not under `Gia đình cũ`. `Chưa có gia đình` says "Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi…" and offers no `Lập gia đình một người`.
 7. Click a family's name.
 - You should see: the family page (for now only its name; the rest comes in the next build Task), with `Gia đình` marked in the rail.
 

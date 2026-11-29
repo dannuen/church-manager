@@ -42,7 +42,7 @@ export const GROUP_NAME: Record<'bad_name' | 'too_long', Plain> = {
 }
 
 // A new family or Chi phái from createNote (PLAN decision 9).
-const GROUP: Record<string, Plain> = {
+export const GROUP: Record<string, Plain> = {
   exists: { text: 'Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.', retry: false },
   ...GROUP_NAME
 }

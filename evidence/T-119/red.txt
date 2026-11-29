@@ -1,0 +1,64 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/main/families-t119.test.ts (3 tests | 2 failed) 68ms
+   × a family note with broken YAML is not an ended family, and nobody is offered as having no family 32ms
+   × a new family or Chi phái named like a note in another folder gives exists and writes nothing 20ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/families-t119.test.ts > a family note with broken YAML is not an ended family, and nobody is offered as having no family
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+-   "alone": [],
++   "alone": [
++     "Trần Văn Hùng",
++   ],
+    "current": [
+      "Gia đình Lê Văn Bình",
++   ],
++   "old": [
++     "Gia đình Trần Văn Hùng",
+    ],
+-   "old": [],
+  }
+
+ ❯ tests/main/families-t119.test.ts:42:6
+     40|   const g = groups()
+     41|   expect({ current: g.current.map(f => f.name), old: g.old.map(f => f.…
+     42|     .toEqual({ current: ['Gia đình Lê Văn Bình'], old: [], alone: [] })
+       |      ^
+     43|   expect(g.broken.map(r => r.name)).toEqual(['Gia đình Trần Văn Hùng'])
+     44| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/main/families-t119.test.ts > a new family or Chi phái named like a note in another folder gives exists and writes nothing
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ tests/main/families-t119.test.ts:58:68
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  15:24:32
+   Duration  271ms (tests 44%, transform 27%, import 25%, worker 4%)
+

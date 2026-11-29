@@ -51,7 +51,17 @@ export function withoutFamily(people: Person[], families: Family[]): Person[] {
   return people.filter(p => isInside(p) && !inFamily.has(nfc(p.rec.name)))
 }
 
-const entryWith = (since: string) => (since.trim() ? { tu: since.trim() } : {})
+/**
+ * The Families page lists (T-119). A note with `error` (broken YAML, not UTF-8, unreadable) is only in `broken`:
+ * its members cannot be read, so while one is broken nobody is offered as having no family (it could make a second family).
+ */
+export function familyGroups(recs: NoteRec[], people: Person[]) {
+  const broken = recs.filter(r => r.error)
+  const all = recs.filter(r => !r.error).map(parseFamily)
+  return { current: all.filter(f => !f.ended), old: all.filter(f => f.ended), broken, alone: broken.length ? [] : withoutFamily(people, all) }
+}
+
+const entryWith =(since: string) => (since.trim() ? { tu: since.trim() } : {})
 
 /** Appends `{ nguoi, vai, tu }`; every old entry stays as it is. */
 export const addMember = (data: Data, person: string, role: string, since: string): Data =>

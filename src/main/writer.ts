@@ -241,7 +241,10 @@ export async function createNote(store: VaultStore, rel: string, data: Record<st
   // A family or Chi phái directly in its folder follows the same rules (PLAN decision 9).
   const bad = /^người\//i.test(rel) || (/^(gia đình|chi phái)\//i.test(rel) && rel.split('/').length === 2) ? personNameError(noteName(rel)) : null
   if (bad) throw new Error(bad)
-  if (store.get(rel) || await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
+  // A family or Chi phái must not share its name with any other note: a later rename would move every bare [[link]] to it (T-117 finding 2).
+  const group = /^(gia đình|chi phái)\//i.test(rel), low = noteName(rel).toLowerCase()
+  if (group && store.list('').some(f => f.note && noteName(f.rel).toLowerCase() === low)) throw new Error('exists')
+  if (store.get(rel)|| await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
   await writeNote(store, rel, data, body, logText, now)
 }
 

@@ -1,0 +1,109 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-117/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-117/probe.test.ts (10 tests | 4 failed) 117ms
+   × PLAN decision 9: a colon in a family name gives bad_name (PLAN says "not bad_path") 10ms
+   × a family file in a subfolder skips the name check (device name, over-long) 14ms
+   × a family note with broken YAML must not be shown as an ended family, and its members must not be listed as having no family 8ms
+   × a family named like a Chi phái: renaming the family must not move other families out of that Chi phái 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-117/probe.test.ts > PLAN decision 9: a colon in a family name gives bad_name (PLAN says "not bad_path")
+AssertionError: expected [Function] to throw error including 'bad_name' but got 'bad_path'
+
+Expected: "bad_name"
+Received: "bad_path"
+
+ ❯ evidence/T-117/probe.test.ts:79:47
+     77|
+     78| test('PLAN decision 9: a colon in a family name gives bad_name (PLAN s…
+     79|   await expect(mk('Gia đình/Gia đình: An.md')).rejects.toThrow('bad_na…
+       |                                               ^
+     80| })
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-117/probe.test.ts > a family file in a subfolder skips the name check (device name, over-long)
+AssertionError: expected { got: [ 'created', 'created' ], …(1) } to deeply equal { …(2) }
+
+- Expected
++ Received
+
+  {
+-   "added": [],
++   "added": [
++     "Gia đình\\Cũ",
++     "Gia đình\\Cũ\\CON.md",
++     "Gia đình\\Cũ\\aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.md",
++     "_log",
++     "_log\\2026-11.md",
++   ],
+    "got": [
+-     "bad_name",
+-     "too_long",
++     "created",
++     "created",
+    ],
+  }
+
+ ❯ evidence/T-117/probe.test.ts:89:66
+     87|   const after = await tree()
+     88|   // What a Reviewer wants: both refused and nothing left.
+     89|   expect({ got, added: after.filter(f => !before.includes(f)) }).toEqu…
+       |                                                                  ^
+     90| })
+     91|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-117/probe.test.ts > a family note with broken YAML must not be shown as an ended family, and its members must not be listed as having no family
+AssertionError: expected { …(2) } to deeply equal { old: [], alone: [] }
+
+- Expected
++ Received
+
+  {
+-   "alone": [],
+-   "old": [],
++   "alone": [
++     "Trần Văn Hùng",
++   ],
++   "old": [
++     "Gia đình Trần Văn Hùng",
++   ],
+  }
+
+ ❯ evidence/T-117/probe.test.ts:111:76
+    109|   const old = all.filter(f => f.ended)
+    110|   const alone = withoutFamily(listNotes(store, 'Người').map(r => parse…
+    111|   expect({ old: old.map(f => f.name), alone: alone.map(p => p.rec.name…
+       |                                                                            ^
+    112| })
+    113|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-117/probe.test.ts > a family named like a Chi phái: renaming the family must not move other families out of that Chi phái
+Error: exists
+ ❯ createNote src/main/writer.ts:246:97
+    244|   // A family or Chi phái must not share its name with any other note:…
+    245|   const group = /^(gia đình|chi phái)\//i.test(rel), low = noteName(re…
+    246|   if (group && store.list('').some(f => f.note && noteName(f.rel).toLo…
+       |                                                                                                 ^
+    247|   if (store.get(rel)|| await stat(await store.realAbs(rel)).then(() =>…
+    248|   await writeNote(store, rel, data, body, logText, now)
+ ❯ evidence/T-117/probe.test.ts:115:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 6 passed (10)
+   Start at  15:27:59
+   Duration  356ms (tests 50%, transform 29%, import 18%, worker 3%)
+
