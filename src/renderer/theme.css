@@ -759,3 +759,14 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .person-form > label:nth-child(7)::before, .person-form > label:nth-child(12)::before, .person-form > label:nth-child(16)::before { top: calc(-0.5 * var(--sp-4) - 1px); }
 .person-form { row-gap: var(--sp-5); }
 .person-form > label:nth-child(7)::before, .person-form > label:nth-child(12)::before, .person-form > label:nth-child(16)::before { top: calc(-0.5 * var(--sp-5) - 1px); }
+
+/* D2 r4: on a page the church name steps back so the page title leads; a hairline marks where pages scroll under the band. */
+.frame:has(.page) .band h1 { font-size: var(--fs-lg); }
+.frame:has(.page) .titles { padding-bottom: 22px; }
+.page-head h2 { font-size: var(--fs-2xl); }
+.page { border-top: 1px solid var(--line); }
+.person:has(> .alert) { margin: 0; }
+.person-sections h4, .list-section h4, .people-add h3, .private-note label, .people-table th { color: var(--ink-soft); }
+.page { border-top: 0; mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) var(--sp-5), black 72px); padding-top: var(--sp-6); }
+.person:has(> .alert) { max-width: none; }
+.person:has(> .alert) textarea { min-height: 96px; height: 96px; }

@@ -22,3 +22,11 @@ Sonnet C / Opus D on r02: A1 6/6.5, A2 6/6.5, A3 5/5.5, B1 5/6, B2 4/4.5, B3 5/5
 
 ## Round 3
 Changes: group tints in the palette (Trong navy, Ngoài warm sand) instead of green; chevron at the end of each row; 48px fade where the page scrolls under the band; add form grouped by hairlines (basics, contact, work, church) with Họ tên wide in the serif; lists in two columns with Trạng thái on the left; broken person card centred; active filter filled terracotta again (reference), the create action is the navy pill. design/STYLE.md written.
+
+## Round 3 critics
+Measured on r03: build ok, e2e 32/32, unit 355/355.
+Sonnet E / Opus F: A1 6.5/6.5, A2 6/6, A3 5/5.5, B1 5/6, B2 4/5, B3 4.5/5, B4 7/6.5. Medians 6.5, 6, 5.25, 5.5, 4.5, 4.75, 6.75.
+For the next coding Goal (logic, not design): dates shown as ISO (1987-06-14) should read as Vietnamese dates; gender "nữ" capitalised; form fields grouped under headings needs PersonForm markup per group; broken-file warning could offer "Mở trong Obsidian".
+
+## Round 4
+Changes: on a page the church name drops to 22px so the page title (40px serif) leads; softer 72px fade where pages scroll under the band; broken person card full width with a shorter note.
