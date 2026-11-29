@@ -90,3 +90,9 @@ Sonnet W / Opus X on r12: A1 7.5/8, A2 7/7.5, A3 7/7, B1 6.5/7, B2 7/7.5, B3 6.5
 ## Round 13
 Changes: scroll fade 56px (solid 18px, soft to 56px) so text dissolves under the title band (probe confirmed the shade is sticky at z 2 over the page; the old 12px fade read as a cut); row chevrons in --muted at rest.
 Bug found by e2e (person.spec.ts:126): the r9 "!" in h3::before joined the heading name ("! Hỏng Tệp"). Fixed with `content: "!" / ""` (empty alt text); person e2e 15/15 pass.
+
+## Round 13 critics
+Sonnet Y / Opus Z on r13: A1 8/8.5, A2 7/8, A3 6.5/7, B1 7.5/7.5, B2 7/7, B3 6.5/7.5, B4 7.5/8. Medians 8.25, 7.5, 6.75, 7.5, 7, 7, 7.75. Best round (sum 51.75). A1 meets the bar of 8.
+
+## Round 14
+Changes: space between the filter track and Thêm người; lighter focus ring in the add form; lists intro capped at 62ch in ink-soft.
