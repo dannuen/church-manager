@@ -38,10 +38,29 @@
   let since = $state('')
   let note = $state(body)
   let own = $state<Plain | null>(null)
-  const shown = $derived(own ?? error)
 
   const nfc = (s: string) => s.normalize('NFC').trim()
-  const ready = $derived(isNew ? !!(nfc(ten) && cp && nfc(member)) : hasCp || !!cp)
+
+  // A first member whose only family note is broken may already have a family the app cannot read (T-120 risk): main's
+  // backlinks still sees the broken note's [[links]], so the pick is refused while any family note is broken.
+  let inBroken = $state<string | null>(null), checking = $state(false)
+  $effect(() => {
+    const who = nfc(member), bad = fams.list.filter(r => r.error)
+    inBroken = null
+    if (!isNew || !bad.length || !people.list.some(r => r.name === who)) { checking = false; return }
+    if (fams.list.some(r => !r.error && parseFamily(r).members.some(m => m.person === who))) { checking = false; return }
+    checking = true
+    let stale = false
+    window.church.backlinks(who).then(rels => {
+      if (stale) return
+      const hit = bad.find(r => rels.some(x => x.normalize('NFC') === r.rel.normalize('NFC')))
+      inBroken = hit ? hit.name : null; checking = false
+    }, () => { if (!stale) checking = false })
+    return () => { stale = true }
+  })
+  const brokenMsg = $derived<Plain | null>(inBroken ? { text: `${nfc(member)} có trong ghi chú ${inBroken} đang bị lỗi, nên chưa biết người này đã có gia đình hay chưa. Hãy sửa ghi chú đó trong Obsidian trước, hoặc chọn người khác.`, retry: false } : null)
+  const shown = $derived(own ?? error ?? brokenMsg)
+  const ready = $derived(isNew ? !!(nfc(ten) && cp && nfc(member)) && !inBroken && !checking : hasCp || !!cp)
 
   const pad = (n: number) => String(n).padStart(2, '0')
   const now = new Date(), month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`

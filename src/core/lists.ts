@@ -74,7 +74,7 @@ type Item = { rel: string; data: Record<string, unknown>; body: string; mtimeMs:
 const same = (v: unknown, name: string) => typeof v === 'string' && nfc(v.trim()) === name
 const swap = (a: string[], from: string, to: string) => a.map(x => (x === from ? to : x))
 
-/** A person's frontmatter with the old name replaced, or null when the person does not use it. Families and visits (plans 4, 6) add their files here. */
+/** A person's (or family's) frontmatter with the old name replaced, or null when it does not use it. Visits (plan 6) add their files here. */
 function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: string, to: string): Record<string, unknown> | null {
   if (kind === 'trang_thai') {
     const tt = data.trang_thai
@@ -82,6 +82,10 @@ function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: stri
     return { ...data, trang_thai: tt.map(e => (same(obj(e).ten, from) ? { ...e, ten: to } : e)) }
   }
   if (kind === 'chuc_vu' && same(data.chuc_vu, from)) return { ...data, chuc_vu: to }
+  // A family file (PLAN decision 6): every thanh_vien entry with the old role, past ones too.
+  const tv = data.thanh_vien
+  if (kind === 'vai_tro' && Array.isArray(tv) && tv.some(e => same(obj(e).vai, from)))
+    return { ...data, thanh_vien: tv.map(e => (same(obj(e).vai, from) ? { ...e, vai: to } : e)) }
   return null
 }
 

@@ -1,9 +1,244 @@
-<script lang="ts">
-  // One family (plan 4 Task 3). Stub until T-107 fills it: the name and a way back to the list.
-  import { go } from '../nav.svelte'
-  let { arg = '' }: { arg?: string } = $props()
+<script module lang="ts">
+  // Typed private text carried to the page drawn again after a rename (Page.svelte redraws on a new arg), as on PersonPage.
+  let carry: { arg: string; privText: string | null } | null = null
 </script>
 
-<h3 class="family-title">{arg}</h3>
-<p class="muted">Trang gia đình đang được làm.</p>
+<script lang="ts">
+  // One family (plan 4 Task 3, PLAN "Bridge and pages (plan 4)", decisions 6 and 7): address, Chi phái, members with
+  // Tuổi, Lớp, Trạng thái, Chưa tin Chúa, Thành viên cũ, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa, Đổi tên,
+  // shared notes and the Hub private note. Every change is one saveNote with the mtimeMs of the copy on screen; a rename
+  // saves `ten`, then renameNote. History only grows: entries get `den`, nothing is deleted.
+  import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { go, replaceArg } from '../nav.svelte'
+  import PersonName from '../components/PersonName.svelte'
+  import FamilyForm from '../components/FamilyForm.svelte'
+  import PrivateNote from '../components/PrivateNote.svelte'
+  import { parseFamily, notYetBelievers, addMember, endMember, moveChiPhai, type Member } from '../../core/families'
+  import { gatherChiPhai } from '../../core/chiphai'
+  import { parsePerson, ageAndGrade, personNameError } from '../../core/people'
+  import { LISTS, readList, readStatusLists } from '../../core/lists'
+  import { linkTo } from '../../core/records'
+  import { parsePartialDate } from '../../core/dates'
+  import { nfc, noteName } from '../../core/links'
+  import { plainError, plainRenameError, GROUP_NAME, type Plain } from '../../shared/errors'
+
+  let { arg = '' }: { arg?: string } = $props()
+
+  const fams = useNotes('Gia đình'), cps = useNotes('Chi phái'), people = useNotes('Người'), lists = useNotes('Danh sách')
+  const rec = $derived(fams.list.find(r => nfc(r.name) === nfc(arg)))
+  const f = $derived(rec && !rec.error ? parseFamily(rec) : null)
+  const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
+  const persons = $derived(new Map(people.list.filter(r => !r.error).map(r => [nfc(r.name), parsePerson(r, status)])))
+  const roles = $derived.by(() => {
+    const l = readList(lists.list.find(r => r.rel.normalize('NFC') === LISTS.vai_tro.rel), LISTS.vai_tro.defaults)
+    return l.items.filter(x => !l.hidden.includes(x))
+  })
+  const cpNames = $derived(gatherChiPhai(cps.list, fams.list.filter(r => !r.error).map(parseFamily)).map(g => g.cp.name))
+  const cpHasNote = $derived(!!f?.chiPhai && cps.list.some(r => nfc(r.name) === f!.chiPhai))
+  const unbelievers = $derived(f ? notYetBelievers(f, persons) : [])
+  const today = new Date()
+  const row = (m: Member) => { const p = persons.get(m.person); const ag = p ? ageAndGrade(p, today) : null; return { age: ag?.age ?? null, grade: ag?.grade ?? '', status: p?.status ?? '' } }
+
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
+  const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
+
+  type Mode = '' | 'add' | 'leave' | 'move' | 'edit' | 'rename'
+  let mode = $state<Mode>('')
+  let error = $state<Plain | null>(null)
+  let busy = $state(false)
+  let who = $state(''), role = $state('Con'), date = $state(''), cp = $state(''), newName = $state('')
+  // A rename that stopped after `ten` was saved: its sentence and Thử lại stay until it is done (shared with PersonPage).
+  const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
+  const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+  carry = null
+  let privText = $state<string | null>(carried?.privText ?? null)
+
+  function open(m: Mode, person = '') {
+    mode = m; error = null; who = person; date = ''; cp = ''; role = roles.includes('Con') ? 'Con' : roles[0] ?? ''
+    newName = m === 'rename' ? rec?.name ?? '' : ''
+  }
+  const close = () => { mode = ''; error = null }
+  const focus = (el: HTMLElement) => el.focus()
+
+  /** A typed date, or this month when blank (a blank date never reaches the core, T-111); null after showing the error. */
+  function since(): string | null {
+    const d = date.normalize('NFC').trim()
+    if (d && !realDate(d)) { error = BAD_DATE; return null }
+    return d || month
+  }
+
+  async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
+    if (!rec) return false
+    busy = true; error = null
+    try { await saveNote(rec.rel, data, body, logText, rec.mtimeMs); mode = ''; return true }
+    catch (e) { error = plainError(e, 'note'); return false }
+    finally { busy = false }
+  }
+
+  function add(e: SubmitEvent) {
+    e.preventDefault()
+    if (!rec || !f) return
+    const p = who.normalize('NFC').trim()
+    if (!persons.has(p)) { error = { text: 'Hãy chọn một người có trong danh sách Người.', retry: false }; return }
+    // The same person twice would make two current entries (T-111 note).
+    if (f.members.some(m => m.person === p)) { error = { text: `${p} đang là thành viên của gia đình này. Hãy chọn người khác.`, retry: false }; return }
+    const d = since()
+    if (d) write(addMember(rec.data, p, role, d), rec.body, `Thêm thành viên ${linkTo(p)} vào ${linkTo(rec.name)}`)
+  }
+  function leave(e: SubmitEvent) {
+    e.preventDefault()
+    const d = since()
+    if (rec && d) write(endMember(rec.data, who, d), rec.body, `${linkTo(who)} rời ${linkTo(rec.name)}`)
+  }
+  function move(e: SubmitEvent) {
+    e.preventDefault()
+    if (!rec) return
+    if (!cp) { error = { text: 'Hãy chọn Chi phái mới.', retry: false }; return }
+    const d = since()
+    if (d) write(moveChiPhai(rec.data, cp, d), rec.body, `Đổi Chi phái ${linkTo(rec.name)} → ${linkTo(cp)}`)
+  }
+
+  // Đổi tên (PLAN decision 7): checked first, so a refused name saves nothing; then `ten`, then the file and every [[link]].
+  async function rename(e: SubmitEvent) {
+    e.preventDefault()
+    const r = rec
+    if (!r) return
+    const name = newName.normalize('NFC').trim()
+    if (name === nfc(r.name)) { close(); return }
+    const bad = /[/\\]/.test(name) ? 'bad_name' : personNameError(name)
+    if (bad) { error = GROUP_NAME[bad]; return }
+    // Any other note, or a Chi phái known from links, with this name (letter case ignored): their links would merge (T-120). Main checks it too.
+    const low = name.toLowerCase()
+    const others = [...fams.list, ...cps.list, ...people.list].filter(x => x.rel !== r.rel).map(x => x.name)
+    if ([...others, ...cpNames].some(n => nfc(n).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'note'); return }
+    if (nfc(String(r.data.ten ?? '')) !== name && !await write({ ...r.data, ten: name }, r.body, `Sửa gia đình ${linkTo(r.name)}`)) return
+    await moveFile(r.rel, `${r.rel.slice(0, r.rel.lastIndexOf('/') + 1)}${name}.md`)
+  }
+
+  // The file rename, from Lưu or Thử lại; run again, it finishes (the PersonPage rules, T-83, T-86).
+  async function moveFile(from: string, to: string) {
+    const cur = rec ? nfc(rec.rel) : nfc(from)
+    busy = true; error = null
+    let moved = true
+    try {
+      await renameNote(from, to)
+      delete pendingRenames[cur]; delete pendingRenames[nfc(to)]
+    } catch (e) {
+      moved = /cm:links_not_fixed/.test(e instanceof Error ? e.message : '')
+      const was = pendingRenames[cur], there = !moved && cur === nfc(to) && was
+      delete pendingRenames[cur]
+      pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e, 'Tên') }
+    } finally { busy = false }
+    if (!moved) return
+    mode = ''
+    const name = noteName(to)
+    if (nfc(name) !== nfc(arg)) { carry = { arg: name, privText }; replaceArg(name) }
+  }
+</script>
+
+{#snippet actions()}
+  {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
+  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+{/snippet}
+
+{#if !rec}
+  <p>{fams.loading ? 'Đang đọc…' : 'Không tìm thấy gia đình này. Có thể ghi chú đã được đổi tên hoặc xoá bên ngoài ứng dụng.'}</p>
+{:else if rec.error || !f}
+  <section class="family" aria-label={rec.name}>
+    <h3 class="family-title">{rec.name}</h3>
+    <!-- A broken note is read-only (T-117, T-119): no form, no save button. -->
+    <div role="alert" class="alert">Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.</div>
+  </section>
+{:else}
+  <section class="family" aria-label={f.name}>
+    <h3 class="family-title">{f.name}</h3>
+    <p class="family-chiphai">{#if f.chiPhai}{`Chi phái: ${f.chiPhai}${cpHasNote ? '' : ' (Chi phái chưa có ghi chú)'}`}{:else}Chưa có Chi phái{/if}</p>
+    <p class="family-address">{`Địa chỉ: ${f.address || 'chưa có'}`}</p>
+
+    {#if mode === ''}
+      <div class="family-actions">
+        <button onclick={() => open('add')}>Thêm thành viên</button>
+        <button onclick={() => open('move')}>Đổi Chi phái</button>
+        <button onclick={() => open('edit')}>Sửa</button>
+        <button onclick={() => open('rename')}>Đổi tên</button>
+      </div>
+      {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
+    {/if}
+    {#if pend && !error}
+      <div role="alert" class="alert">{pend.error.text}</div>
+      {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && moveFile(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
+    {/if}
+    {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
+
+    <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes inside the forms) -->
+    <div class="family-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); close() } }}>
+      {#if mode === 'add'}
+        <form class="family-form" aria-label="Thêm thành viên" onsubmit={add}>
+          <label><span>Người</span><input bind:value={who} list="family-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
+          <datalist id="family-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+          <label><span>Vai trò</span><select bind:value={role}>{#each roles as x (x)}<option value={x}>{x}</option>{/each}</select></label>
+          <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
+          {@render actions()}
+        </form>
+      {:else if mode === 'leave'}
+        <form class="family-form" aria-label="Rời gia đình" onsubmit={leave}>
+          <p>{who} rời gia đình này. Tên vẫn được giữ trong Thành viên cũ.</p>
+          <label><span>Đến ngày</span><input bind:value={date} use:focus placeholder={`Để trống là tháng này (${month})`} /></label>
+          {@render actions()}
+        </form>
+      {:else if mode === 'move'}
+        <form class="family-form" aria-label="Đổi Chi phái" onsubmit={move}>
+          <label><span>Chi phái mới</span>
+            <select bind:value={cp} use:focus>
+              <option value="" disabled>Chọn Chi phái</option>
+              {#each cpNames.filter(n => n !== f.chiPhai) as n (n)}<option value={n}>{n}</option>{/each}
+            </select>
+          </label>
+          <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
+          {@render actions()}
+        </form>
+      {:else if mode === 'rename'}
+        <form class="family-form" aria-label="Đổi tên gia đình" onsubmit={rename}>
+          <label><span>Tên mới</span><input bind:value={newName} use:focus /></label>
+          <p class="muted">Mọi liên kết đến gia đình này và ghi chú riêng sẽ theo tên mới.</p>
+          {@render actions()}
+        </form>
+      {:else if mode === 'edit'}
+        <section aria-label="Sửa gia đình">
+          <FamilyForm data={rec.data} body={rec.body} {busy} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} />
+        </section>
+      {/if}
+    </div>
+
+    <table class="family-members">
+      <thead><tr><th scope="col">Họ tên</th><th scope="col">Vai trò</th><th scope="col">Tuổi</th><th scope="col">Lớp</th><th scope="col">Trạng thái</th><th scope="col"></th></tr></thead>
+      <tbody>
+        {#each f.members as m, i (`${m.person}|${i}`)}
+          {@const x = row(m)}
+          <tr>
+            <td><PersonName name={m.person} /></td>
+            <td>{m.role}</td>
+            <td>{x.age ?? ''}</td>
+            <td>{x.grade}</td>
+            <td>{x.status}</td>
+            <td><button aria-label={`Rời gia đình: ${m.person}`} disabled={busy} onclick={() => open('leave', m.person)}>Rời gia đình</button></td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    {#if unbelievers.length}<p class="family-unbelievers">{`Chưa tin Chúa: ${unbelievers.join(', ')}`}</p>{/if}
+
+    <section class="family-past" aria-label="Thành viên cũ">
+      <h4>Thành viên cũ</h4>
+      {#if f.past.length}
+        <ul>{#each f.past as m, i (`${m.person}|${i}`)}<li><PersonName name={m.person} />{` · ${m.role}${m.since ? ` · từ ${m.since}` : ''} · đến ${m.until}`}</li>{/each}</ul>
+      {:else}<p class="muted">Chưa có ai rời gia đình này.</p>{/if}
+    </section>
+
+    <section class="family-notes"><h4>Ghi chú chung</h4>{#if rec.body.trim()}<p class="family-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
+    <PrivateNote rel={rec.rel} bind:text={privText} />
+  </section>
+{/if}
 <button onclick={() => go('families')}>Xem tất cả gia đình</button>

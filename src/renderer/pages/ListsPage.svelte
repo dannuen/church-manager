@@ -1,12 +1,13 @@
 <script lang="ts">
   // The 4 lists in Danh sách/ (plan 3 Task 4). Add, rename, hide/show; statuses also move up/down within their group.
-  // A rename rewrites the list file and every person who uses the old name in one saveMany (one log line).
+  // A rename rewrites the list file and every person (and family, for Vai trò gia đình) who uses the old name in one saveMany (one log line).
   import { useNotes, saveNote, saveMany } from '../data.svelte'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList, statusData, listData, renameItem, type ListKind, type StatusGroup, type StatusLists, type List } from '../../core/lists'
   import { plainError, plainManyError, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Danh sách')
   const people = useNotes('Người')
+  const fams = useNotes('Gia đình') // a Vai trò gia đình rename rewrites family files too (PLAN decision 6)
   const KINDS = Object.keys(LISTS) as ListKind[]
   const recOf = (k: ListKind) => notes.list.find(r => r.rel.normalize('NFC') === LISTS[k].rel)
   const status = $derived(readStatusLists(recOf('trang_thai')))
@@ -19,7 +20,7 @@
   let editing = $state<string | null>(null) // `${kind}|${name}` being renamed
   let newName = $state('')
   let adding = $state<Record<string, string>>({})
-  const ready = $derived(!notes.loading && !people.loading && !busy)
+  const ready = $derived(!notes.loading && !people.loading && !fams.loading && !busy)
 
   async function run(work: () => Promise<unknown>, again: () => void, total = 0) {
     busy = true; error = null
@@ -70,7 +71,7 @@
     if (refuse(k, to, from)) return
     // Built fresh on each try: after a part-way stop the people already renamed are left out, the list file (last) is not.
     let plan: ReturnType<typeof renameItem>
-    try { plan = renameItem(k, recOf(k), people.list, from, to) } catch (e) { error = plainError(e, 'note'); return } // refuse() above already catches these
+    try { plan = renameItem(k, recOf(k), [...people.list, ...fams.list], from, to) } catch (e) { error = plainError(e, 'note'); return } // refuse() above already catches these
     run(() => saveMany(plan.items, plan.logText).then(() => { editing = null }), () => rename(k, from), plan.items.length)
   }
 
