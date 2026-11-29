@@ -34,6 +34,8 @@
     ['ngay_rieng', 'Ngày đáng nhớ khác', 'dates'],
     ['chuc_vu', 'Chức vụ', 'text'], ['nguoi_phu_trach', 'Người phụ trách', 'link'], ['nguoi_cham_soc', 'Người chăm sóc', 'link'], ['cach_gap', 'Cách gặp', 'text'],
   ]
+  // Look only (design step D2): a small heading before the first field of each group.
+  const GROUP_HEADS: Record<string, string> = { ho_ten: 'Cơ bản', dien_thoai: 'Liên hệ', cong_ty: 'Công việc', chuc_vu: 'Hội Thánh' }
   const HINT: Record<string, string> = {
     ngay_sinh: 'Năm, năm-tháng hoặc năm-tháng-ngày',
     anh: 'Ví dụ: Người/Nguyễn Văn An.jpg',
@@ -92,6 +94,7 @@
 
 <form class="person-form" onsubmit={save}>
   {#each FIELDS as [k, label, kind] (k)}
+    {#if GROUP_HEADS[k]}<h4 class="form-group">{GROUP_HEADS[k]}</h4>{/if}
     <label>
       <span>{label}</span>
       {#if kind === 'gender'}

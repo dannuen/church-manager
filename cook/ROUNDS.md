@@ -30,3 +30,9 @@ For the next coding Goal (logic, not design): dates shown as ISO (1987-06-14) sh
 
 ## Round 4
 Changes: on a page the church name drops to 22px so the page title (40px serif) leads; softer 72px fade where pages scroll under the band; broken person card full width with a shorter note.
+
+## Round 4 critics
+Sonnet G / Opus H on r04: A1 6.5/6.5, A2 7/6, A3 5/5.5, B1 6/5.5, B2 5/4.5, B3 4.5/5, B4 7/6.5. Medians 6.5, 6.5, 5.25, 5.75, 4.75, 4.75, 6.75.
+
+## Round 5
+Changes: form group headings (Cơ bản, Liên hệ, Công việc, Hội Thánh) in PersonForm markup, look only; fields inside cards are soft sand fills; grid fills every row at full width; person facts stack label over value; page title weight 500; the scroll edge is a solid shade (no fading text ghost); harness moves the mouse off controls before shots.
