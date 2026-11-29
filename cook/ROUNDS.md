@@ -50,3 +50,9 @@ Sonnet K / Opus L on r06: A1 7.5/8, A2 6.5/7, A3 6/6.5, B1 7/7.5, B2 6/6.5, B3 6
 ## Round 7
 Changes: add-form group heads in tracked caps (one heading style), plain field fill with hairline; list group labels a step larger; cards in one row share a height (both critics asked; reverses r6); the warning note is a terracotta tint (--warn now accent-deep, --warn-soft #f5e4da); search and filters hide while the add form is open (CSS :has, look only; e2e will confirm).
 Decision: critics flip between own-height and equal-height cards; both r6 critics asked equal, so equal wins.
+
+## Round 7 critics
+Sonnet M / Opus N on r07: A1 7.5/8, A2 7/7, A3 6/6, B1 6.5/7.5, B2 6/6.5, B3 5.5/6, B4 8/8. Medians 7.75, 7, 6, 7, 6.25, 5.75, 8. Equal-height cards left blank boxes (both critics), so r7 stretch was wrong.
+
+## Round 8
+Changes: at 1280px and up the four fact cards tile in a 4-column grid with no holes (Liên hệ and Hội Thánh tall on the left, Công việc and Ngày đáng nhớ stacked across the right half); broken-file card capped at 760px; list add inputs fill their row; the scroll shade is solid with a hairline under the title band; form labels in ink.
