@@ -15,7 +15,8 @@ const CHURCH: Record<string, Plain> = {
   bad_list: { text: 'Không đọc được danh sách Hội Thánh trong thư mục Hub, nên ứng dụng không ghi đè lên nó. Hãy mở tệp _app\\churches.json trong thư mục Hub để sửa, hoặc chọn thư mục Hub khác.', retry: true },
   note_has_error: { text: 'Ghi chú này đang bị lỗi nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy mở và sửa nó trong Obsidian, rồi thử lại.', retry: true },
   note_changed: { text: 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.', retry: true },
-  not_found: { text: 'Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false }
+  not_found: { text: 'Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
+  photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
 const NOTE: Record<string, Plain> = {

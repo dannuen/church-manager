@@ -380,3 +380,45 @@ test('T-100 (T-99 finding 2): a body typed into a CRLF note is saved with CRLF',
   await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
   expect(await readFile(join(vault, 'Người', 'Tay Ba CRLF.md'), 'utf8')).toBe('---\r\nho_ten: Tay Ba CRLF\r\ntrang_thai:\r\n  - ten: Tín hữu\r\n    tu: "2015"\r\n---\r\nDòng cũ\r\nDòng mới một\r\nDòng mới hai\r\n')
 })
+
+test('T-110: Chọn ảnh… opens the photo folder for images only, fills the path, refuses a file outside, never touches the file', async () => {
+  const media = join(pkg, 'Ảnh & Video'), photo = join(media, 'Người', 'Phan Văn Bạn.jpg'), outside = join(root, 'ngoài.jpg')
+  await mkdir(join(media, 'Người'), { recursive: true })
+  await writeFile(photo, 'ảnh thật'); await writeFile(outside, 'x')
+  const win = await launch()
+  // The dialog is stubbed in the main process: each call answers the next path (null = cancel) and keeps the options it was given.
+  const answer = (file: string | null) => app!.evaluate(({ dialog }, file) => {
+    dialog.showOpenDialog = (async (_w: unknown, o: unknown) => { (globalThis as any).photoAsked = o; return file ? { canceled: false, filePaths: [file] } : { canceled: true, filePaths: [] } }) as any
+  }, file)
+  await openPerson(win, 'Phan Văn Bạn', 'phan van ban')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const box = win.getByLabel('Ảnh (tệp trong thư mục ảnh)'), pick = win.getByRole('button', { name: 'Chọn ảnh…' })
+
+  await answer(photo)
+  await pick.click()
+  await expect(box).toHaveValue('Người/Phan Văn Bạn.jpg')
+  const asked = await app!.evaluate(() => (globalThis as any).photoAsked)
+  expect(asked.defaultPath).toBe(media)
+  expect(asked.filters).toEqual([{ name: 'Ảnh', extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic'] }])
+
+  await answer(null)
+  await pick.click()
+  await expect(box).toHaveValue('Người/Phan Văn Bạn.jpg') // cancel changes nothing
+  await expect(win.getByRole('alert')).toHaveCount(0)
+
+  await answer(outside)
+  await pick.click()
+  await expect(win.getByRole('alert')).toHaveText('Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.')
+  await expect(box).toHaveValue('Người/Phan Văn Bạn.jpg')
+
+  await answer(photo)
+  await pick.click()
+  await expect(win.getByRole('alert')).toHaveCount(0) // a good pick clears the sentence
+  await box.fill('Người/Bạn tự gõ.jpg') // typing by hand still works
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  expect((await data('Phan Văn Bạn.md')).anh).toBe('Người/Bạn tự gõ.jpg')
+  expect(await readFile(photo, 'utf8')).toBe('ảnh thật') // never copied, moved or deleted
+  expect(await readFile(outside, 'utf8')).toBe('x')
+  expect((await readdir(media, { recursive: true })).map(String).sort()).toEqual(['Người', join('Người', 'Phan Văn Bạn.jpg')])
+})

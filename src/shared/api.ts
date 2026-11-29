@@ -43,6 +43,8 @@ export interface ChurchApi {
   savePrivate(rel: string, text: string, before: string): Promise<void>
   /** The open church's media folder. */
   mediaDir(): Promise<string>
+  /** Chọn ảnh…: the picked photo's path from the media folder (`/`, NFC); null on cancel; photo_outside when outside it. */
+  pickPhoto(): Promise<string | null>
 }
 
 declare global {

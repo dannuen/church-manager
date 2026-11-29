@@ -9,6 +9,7 @@ import { VaultStore } from './vault'
 import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
+import { pickPhoto } from './photo'
 import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
@@ -120,7 +121,8 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   backlinks: async (name: string) => needChurch().store.backlinks(String(name)),
   readPrivate: async (rel: string) => readPrivate(needHub(), needChurch().pkg.info.id, rel),
   savePrivate: async (rel: string, text: string, before: string) => savePrivate(needHub(), needChurch().pkg.info.id, rel, String(text), new Date(), String(before ?? '')),
-  mediaDir: async () => needChurch().pkg.mediaDir
+  mediaDir: async () => needChurch().pkg.mediaDir,
+  pickPhoto: () => pickPhoto(needChurch().pkg.mediaDir, o => dialog.showOpenDialog(win!, o))
 }
 
 for (const [name, fn] of Object.entries(handlers))

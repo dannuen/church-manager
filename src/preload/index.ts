@@ -23,6 +23,7 @@ const api: ChurchApi = {
   readPrivate: call('readPrivate') as ChurchApi['readPrivate'],
   savePrivate: call('savePrivate') as ChurchApi['savePrivate'],
   mediaDir: call('mediaDir') as ChurchApi['mediaDir'],
+  pickPhoto: call('pickPhoto') as ChurchApi['pickPhoto'],
   onVaultChange(cb) {
     const listener = (_e: unknown, diff: VaultDiff) => cb(diff)
     ipcRenderer.on('church:vault-change', listener)
