@@ -249,3 +249,18 @@ test('the create sentences say which characters a name cannot hold, and that a n
   expect(bad).not.toContain('thư mục')
   expect(plainError(encodeError(new Error('too_long')), 'create').text).toContain('quá dài')
 })
+
+// PLAN decision 9 (T-106): a family or Chi phái directly in its folder follows the person-name rules.
+test('createNote checks a family or Chi phái name like a person name and leaves nothing', async () => {
+  const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
+  const before = await tree()
+  for (const rel of ['Gia đình/CON.md', 'Chi phái/lpt1.md', 'Gia đình/Gia đình An..md'])
+    await expect(createNote(store, rel, { ten: 'x' }, '', 'Lập', now), rel).rejects.toThrow('bad_name')
+  await expect(createNote(store, `Gia đình/${'Nguyễn '.repeat(20).trim()}.md`, { ten: 'x' }, '', 'Lập', now)).rejects.toThrow('too_long')
+  expect(await tree()).toEqual(before)
+  await createNote(store, 'Gia đình/Gia đình Lê Thị Mai.md', { ten: 'Gia đình Lê Thị Mai' }, '', 'Lập gia đình: [[Gia đình Lê Thị Mai]]', now)
+  await expect(createNote(store, 'Gia đình/Gia đình Lê Thị Mai.md', { ten: 'Khác' }, '', 'Lập', now)).rejects.toThrow('exists')
+  expect(plainError(encodeError(new Error('exists')), 'group').text).toBe('Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.')
+  expect(plainError(encodeError(new Error('too_long')), 'group').text).toBe('Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.')
+  expect(await logLines()).toBe(1)
+})

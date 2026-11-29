@@ -35,6 +35,18 @@ const CREATE: Record<string, Plain> = {
   ...PERSON_NAME
 }
 
+/** A family or Chi phái name (core `personNameError`, PLAN decision 9): says Tên, not Họ tên. */
+export const GROUP_NAME: Record<'bad_name' | 'too_long', Plain> = {
+  bad_name: { text: 'Tên không được có các ký tự / \\ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.', retry: false },
+  too_long: { text: 'Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
+}
+
+// A new family or Chi phái from createNote (PLAN decision 9).
+const GROUP: Record<string, Plain> = {
+  exists: { text: 'Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.', retry: false },
+  ...GROUP_NAME
+}
+
 const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
@@ -67,7 +79,7 @@ export function encodeError(e: unknown): Error {
 }
 
 /** Screens: the plain sentence for any error. `kind` picks the note wording for codes shared with church actions. */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' = 'church'): Plain {
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
@@ -75,7 +87,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'chu
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */

@@ -238,7 +238,8 @@ export async function createNote(store: VaultStore, rel: string, data: Record<st
   // A `.`/`..` step never builds a create path, and a person file sits directly in Người/ (T-80 finding 2).
   if (rel !== raw || (/^người\//i.test(rel) && rel.split('/').length !== 2)) throw new Error('bad_path')
   // A person's file name follows the Thêm người rules: no dot-only, Windows device or over-long name (T-81 findings 2-3).
-  const bad = /^người\//i.test(rel) ? personNameError(noteName(rel)) : null
+  // A family or Chi phái directly in its folder follows the same rules (PLAN decision 9).
+  const bad = /^người\//i.test(rel) || (/^(gia đình|chi phái)\//i.test(rel) && rel.split('/').length === 2) ? personNameError(noteName(rel)) : null
   if (bad) throw new Error(bad)
   if (store.get(rel) || await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
   await writeNote(store, rel, data, body, logText, now)
