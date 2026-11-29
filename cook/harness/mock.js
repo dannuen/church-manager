@@ -71,3 +71,49 @@ window.church = {
   onVaultChange: () => () => {},
   tilePreview: q.has('sketch') ? undefined : id => PREVIEW[id]
 }
+
+// D2: people, lists and one full person. ?page=people|lists, ?person=<name>, ?brokenperson.
+import { defaultListFiles } from '/src/core/lists.ts'
+import { go } from '/src/renderer/nav.svelte.ts'
+const P = (ho_ten, gioi_tinh, ngay_sinh, ten, tu, more = {}) => ({ ho_ten, gioi_tinh, ngay_sinh, trang_thai: [{ ten, tu }], ...more })
+const PEOPLE = [
+  P('Nguyễn Văn An', 'nam', '1968-04-12', 'Tín hữu', '1990', { dien_thoai: [{ nhan: 'Di động', so: '0903 112 458' }] }),
+  P('Trần Thị Bích', 'nữ', '1975-09-03', 'Tín hữu', '1998', { dien_thoai: [{ so: '0918 330 271' }] }),
+  P('Lê Minh Châu', 'nữ', '2014-02-20', 'Tín hữu', '2022', { dien_thoai: [{ so: '0907 554 120' }] }),
+  P('Phạm Quang Huy', 'nam', '1996-11-30', 'Tín hữu', '2012', { dien_thoai: [{ so: '0938 202 919' }] }),
+  P('Hoàng Thị Lan', 'nữ', '1952-07-08', 'Tín hữu', '1971', { dien_thoai: [{ so: '0283 845 1120' }] }),
+  P('Võ Thành Nhân', 'nam', '1961-01-15', 'Tín hữu', '1983', { dien_thoai: [{ so: '0909 771 304' }] }),
+  P('Đặng Thu Trang', 'nữ', '1999-05-27', 'Tín hữu', '2015', { dien_thoai: [{ so: '0976 118 562' }] }),
+  P('Bùi Văn Hải', 'nam', '1983-08-19', 'Tín hữu', '2004', { dien_thoai: [{ so: '0912 640 077' }] }),
+  P('Đỗ Thị Ngọc', 'nữ', '1979', 'Tín hữu', '2001', {}),
+  P('Hồ Văn Tâm', 'nam', '1958-12-02', 'Tín hữu', '1980', { dien_thoai: [{ so: '0903 905 218' }] }),
+  P('Ngô Kim Oanh', 'nữ', '1988-03-11', 'Tín hữu', '2009', { dien_thoai: [{ so: '0985 300 417' }] }),
+  P('Dương Hữu Phúc', 'nam', '2009-10-05', 'Tín hữu', '2021', {}),
+  P('Lý Văn Sáu', 'nam', '1947-06-21', 'Tín hữu', '1966', { dien_thoai: [{ so: '0283 912 6604' }] }),
+  P('Huỳnh Mỹ Linh', 'nữ', '1992-01-09', 'Tín hữu', '2010', { dien_thoai: [{ so: '0934 812 690' }] }),
+  P('Võ Minh Khang', 'nam', '2001-04-16', 'Tân tín hữu', '2026-03', { dien_thoai: [{ so: '0961 245 833' }] }),
+  P('Phan Thanh Hà', 'nữ', '1990-09-23', 'Tín hữu', '2008', { dien_thoai: [{ so: '0908 441 526' }] }),
+]
+const ANH = { ho_ten: 'Trịnh Thu Hà', danh_xung: 'Chị', ten_goi: 'Hà', gioi_tinh: 'nữ', ngay_sinh: '1987-06-14',
+  dien_thoai: [{ nhan: 'Di động', so: '0903 482 117' }, { nhan: 'Nhà', so: '0283 822 4410' }], email: ['thuha.trinh@gmail.com'],
+  dia_chi: '42/7 Nguyễn Trãi, Phường 7, Quận 5', zalo: '0903 482 117', cong_ty: 'Trường Tiểu học Lê Văn Tám', chuc_danh: 'Giáo viên',
+  cach_gap: 'Đi cùng bạn đến buổi Giáng Sinh 2023', nguoi_phu_trach: '[[Đặng Thu Trang]]',
+  ngay_rieng: [{ ten: 'Ngày cưới', ngay: '2012-10-20' }],
+  trang_thai: [{ ten: 'Khách', tu: '2023-12', den: '2024-05' }, { ten: 'Thân hữu', tu: '2024-05' }],
+  moc: [{ loai: 'Dự lớp Tân tín hữu', ngay: '2025-09', noi: 'Phòng nhóm lầu 1' }] }
+const BODY = 'Thích hát trong ban hát Chúa nhật. Chồng làm xa, về nhà cuối tháng. Hai con nhỏ học lớp Thiếu nhi.'
+const recs = [...PEOPLE.map(d => ({ name: d.ho_ten, data: d })), { name: ANH.ho_ten, data: ANH, body: BODY },
+  ...[['Mai Thị Thảo', 'Khách', '2026-10'], ['Lâm Ngọc Yến', 'Khách', '2026-11'], ['Đặng Quốc Việt', 'Thân hữu', '2025-02'], ['Phạm Văn Đức', 'Khách', '2026-11']]
+    .map(([n, s, t]) => ({ name: n, data: P(n, 'nam', '1985', s, t) }))]
+  .map(({ name, data, body = '' }) => ({ rel: `Người/${name}.md`, name, data, body, mtimeMs: 1 }))
+if (q.has('brokenlist')) recs.splice(3, 0, { rel: 'Người/Trương Văn Bảo.md', name: 'Trương Văn Bảo', data: {}, body: '', error: 'yaml', mtimeMs: 1 })
+if (q.has('brokenperson')) recs.push({ rel: 'Người/Trương Văn Bảo.md', name: 'Trương Văn Bảo', data: {}, body: '', error: 'yaml', mtimeMs: 1 })
+const LISTREC = defaultListFiles().map(f => ({ rel: f.rel, name: f.rel.split('/').pop().replace(/\.md$/, ''), data: f.data, body: '', mtimeMs: 1 }))
+Object.assign(window.church, {
+  notes: async f => (f === 'Người' ? recs : f === 'Danh sách' ? LISTREC : []),
+  backlinks: async n => (n === ANH.ho_ten ? ['Gia đình/Gia đình Trịnh Văn Long.md', 'Thăm viếng/2026-10-18 Trịnh Thu Hà.md'] : []),
+  readPrivate: async rel => (rel.includes('Trịnh') ? 'Đang cầu nguyện cho chồng chị. Hỏi thăm việc nhà vào tháng 12.' : ''),
+  savePrivate: async () => {}, saveNote: async () => 'written', createNote: async () => {}, saveMany: async () => 0, renameNote: async () => [], mediaDir: async () => ''
+})
+if (q.get('page')) go(q.get('page'))
+if (q.get('person')) go('person', q.get('person'))

@@ -132,7 +132,7 @@
   <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi / Lớp</th><th scope="col">Trạng thái</th><th scope="col">Điện thoại</th></tr></thead>
   <tbody>
     {#each shown as { p, age, phone } (p.rec.rel)}
-      <tr>
+      <tr data-group={p.group}>
         <td class="name"><PersonName name={p.rec.name} /></td>
         <td>{age}</td>
         <td class="status">{#if p.rec.error}<span class="people-broken">Ghi chú có lỗi</span>{:else}{p.status ?? ''}{/if}</td>
