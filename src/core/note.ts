@@ -5,15 +5,16 @@ export type Note = { data: Record<string, unknown>; body: string; raw: string; e
 
 const BROKEN = 'Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó.'
 // Optional BOM, `---` line, optional YAML, closing `---` line (trailing spaces allowed). Group 2 = YAML text.
-const FRONT = /^(﻿?)---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
+const FRONT = /^(﻿?)---[ \t]*\r?\n(?:([\s\S]*?)(\r?\n))?---[ \t]*(?:\r?\n|$)/
 // A file that opens with a `---` line but has no closing line is broken (decided in T-18).
 const OPENS = /^﻿?---[ \t]*(?:\r?\n|$)/
 
 function split(raw: string) {
   const bom = raw.startsWith('﻿') ? '﻿' : ''
   const m = FRONT.exec(raw)
-  if (m) return { bom, yaml: m[2] ?? '', body: raw.slice(m[0].length), has: true, open: false }
-  return { bom, yaml: '', body: raw.slice(bom.length), has: false, open: OPENS.test(raw) }
+  // sep: the line ending after the YAML's last line, so `yaml + sep` is whole lines; head: from the BOM to the end of the opening `---` line.
+  if (m) return { bom, yaml: m[2] ?? '', sep: m[3] ?? '', head: m[0].slice(0, m[0].indexOf('\n') + 1), front: m[0], body: raw.slice(m[0].length), has: true, open: false }
+  return { bom, yaml: '', sep: '', head: '', front: '', body: raw.slice(bom.length), has: false, open: OPENS.test(raw) }
 }
 
 export function parseNote(raw: string): Note {
@@ -60,15 +61,26 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   const prev = old ? split(old.raw) : null
   const bom = prev?.bom ?? ''
   if (!Object.keys(data).length && !prev?.has) return bom + body
-  const print = (d: Document) => `${bom}---${eol}${d.toString({ lineWidth: 0, flowCollectionPadding: false }).replace(/\r?\n/g, eol)}---${eol}${body}`
+  const print = (y: string) => `${bom}---${eol}${y.replace(/\r?\n/g, eol)}---${eol}${body}`
+  // T-96: the old file's own lines for everything the save did not change (untouched keys, untouched list items,
+  // comment and blank lines, the `---` lines); the YAML library's text only for what changed. Null when it cannot.
+  const keep = (y: string) => {
+    if (!prev?.has) return null
+    const kept = keepOld(prev.yaml + prev.sep, y, prev.sep || eol)
+    if (kept === null) return null
+    let close = prev.front.slice(prev.head.length + prev.yaml.length + prev.sep.length)
+    if (body && !close.endsWith('\n')) close += eol
+    return prev.head + kept + close + body
+  }
   const load = () => (prev?.has ? parseDocument(prev.yaml, { customTags: keepNumbers }) : new Document({}))
   // Edit the old document in place so untouched keys keep their text, comments and order. Null if the write guard refuses the text.
   const edit = (doc: Document) => {
     if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as any
     // An anchor whose only alias was replaced by a copy stays: its line is untouched, so it keeps its text (T-94 guard (a)).
     setKeys(doc, doc.contents as YAMLMap, old?.data ?? {}, data, !!old)
-    const text = print(doc)
-    return writeGuard(old, data, body, text) ? text : null
+    const y = doc.toString({ lineWidth: 0, flowCollectionPadding: false })
+    for (const text of [keep(y), print(y)]) if (text !== null && writeGuard(old, data, body, text)) return text
+    return null
   }
   try { const text = edit(load()); if (text !== null) return text } catch { /* tried again below */ }
   // An anchor (`&x`) shared with another key can make an in-place edit wrong or unprintable (editing the anchored value
@@ -83,7 +95,8 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
     const text = edit(doc)
     if (text !== null) return text
   } catch { /* refused below */ }
-  throw new Error('note_has_error')
+  // The note is fine; it just cannot be saved without changing parts the pastor did not touch (T-96 must-fix 2).
+  throw new Error('note_unsafe')
 }
 
 const isPlain = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
@@ -158,42 +171,151 @@ function patch(doc: Document, node: unknown, was: unknown, v: unknown): unknown 
   return seq
 }
 
-// The lines of each top-level key, in the file's own text: from the line after the previous value ends (so comment
-// lines before a key are its own) to the line its value ends on. Blank lines and `\r` are left out: a reprint may
-// merge blank lines, and line endings are checked on their own.
-function keyLines(yaml: string): { name: string; text: string }[] {
+// --- T-96: keep the old file's own lines for every part a save did not change ---
+
+type Side = { doc: Document; lines: string[]; at: (o: number) => number }
+// One item of a block map or list: its own lines are `line` up to `end`; the comment and blank lines before it
+// (starting at `gap`) are kept apart, so they stay when the item is changed or deleted.
+type Item = { name: string; pair: any; node: unknown; gap: number; line: number; end: number }
+
+function side(yaml: string): Side | null {
   const doc = parseDocument(yaml)
-  if (!isMap(doc.contents)) return []
-  const lines = yaml.split('\n'), lineAt = (o: number) => yaml.slice(0, o).split('\n').length - 1
-  const range = (x: unknown) => (isNode(x) && x.range ? x.range : null)
-  const items = doc.contents.items as Pair[]
-  let from = 0
-  return items.map((p, i) => {
-    const start = (range(p.key) ?? range(p.value) ?? [0])[0], end = range(p.value)?.[1] ?? range(p.key)?.[1] ?? start
-    const to = i + 1 < items.length ? lineAt(Math.max(end - 1, start)) + 1 : lines.length
-    const text = lines.slice(from, to).map(l => l.replace(/\r$/, '')).filter(l => l.trim()).join('\n')
-    from = to
-    return { name: nameOf(doc, p), text }
-  })
+  if (doc.errors.length || !isMap(doc.contents) || doc.contents.flow) return null
+  const starts = [0]
+  for (let i = 0; i < yaml.length; i++) if (yaml[i] === '\n') starts.push(i + 1)
+  const at = (o: number) => { let lo = 0, hi = starts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= o) lo = m; else hi = m - 1 } return lo }
+  return { doc, lines: yaml.split(/(?<=\n)/), at }
+}
+
+function itemsOf(s: Side, list: unknown[], pairs: boolean, from: number): Item[] | null {
+  const r = (x: unknown) => (isNode(x) && x.range ? x.range : null)
+  const out: Item[] = []
+  for (const it of list as any[]) {
+    const a = pairs ? r(it?.key) ?? r(it?.value) : r(it), b = pairs ? r(it?.value) ?? r(it?.key) : r(it)
+    if (!a || !b) return null
+    const line = s.at(a[0]), end = s.at(Math.max(b[1] - 1, a[0])) + 1
+    if (line < from) return null // two items on one line: not a block layout
+    out.push({ name: pairs ? nameOf(s.doc, it) : '', pair: it, node: pairs ? it.value : it, gap: from, line, end })
+    from = end
+  }
+  return out
+}
+
+const valueOf = (s: Side, n: unknown) => (isNode(n) ? (n as any).toJS(s.doc) : n ?? null)
+const endingOf = (l: string | undefined, d: string) => (l?.endsWith('\r\n') ? '\r\n' : l?.endsWith('\n') ? '\n' : d)
+const indentOf = (l: string) => l.length - l.trimStart().length
+
+// The library's lines for a changed or new item, moved to the old items' indent and given the old line ending.
+function printed(lines: string[], shift: number, eol: string): string[] | null {
+  const out: string[] = []
+  for (const l of lines) {
+    let c = l.replace(/\r?\n$/, '')
+    if (c.trim() && shift > 0) c = ' '.repeat(shift) + c
+    else if (c.trim() && shift < 0) { if (indentOf(c) < -shift) return null; c = c.slice(-shift) }
+    out.push(c + eol)
+  }
+  return out
+}
+
+// A changed item: its old lines when its value is the same, else its changed parts only (a block map or list in both
+// texts), else the library's lines.
+function ownLines(o: Side, n: Side, x: Item, y: Item, shift: number): string[] | null {
+  if (same(valueOf(o, x.node), valueOf(n, y.node))) return o.lines.slice(x.line, x.end)
+  return inner(o, n, x, y) ?? printed(n.lines.slice(y.line, y.end), shift, endingOf(o.lines[x.line], '\n'))
+}
+
+function inner(o: Side, n: Side, x: Item, y: Item): string[] | null {
+  const ov = x.node as any, nv = y.node as any
+  const kind = isMap(ov) && isMap(nv) ? 'map' : isSeq(ov) && isSeq(nv) ? 'seq' : null
+  if (!kind || ov.flow || nv.flow || !ov.items.length || !nv.items.length || !isNode(x.pair.key) || !isNode(y.pair.key)) return null
+  // Only a value that starts on the line after a one-line key.
+  if (o.at(x.pair.key.range![1]) !== x.line || n.at(y.pair.key.range![1]) !== y.line) return null
+  const oi = itemsOf(o, ov.items, kind === 'map', x.line + 1), ni = itemsOf(n, nv.items, kind === 'map', y.line + 1)
+  if (!oi || !ni || oi[oi.length - 1].end > x.end || ni[ni.length - 1].end > y.end) return null
+  const shift = indentOf(o.lines[oi[0].line]) - indentOf(n.lines[ni[0].line]), eol = endingOf(o.lines[x.line], '\n')
+  const mid = kind === 'map' ? mapLines(o, n, oi, ni, shift, eol) : seqLines(o, n, oi, ni, shift, eol)
+  return mid && [o.lines[x.line], ...mid, ...o.lines.slice(oi[oi.length - 1].end, x.end)]
+}
+
+// Keys keep their order (the old ones minus the deleted ones, then the new ones); each old gap stays in its place.
+function mapLines(o: Side, n: Side, oi: Item[], ni: Item[], shift: number, eol: string): string[] | null {
+  const fresh = ni.filter(y => !oi.some(x => x.name === y.name))
+  const order = [...oi.filter(x => ni.some(y => y.name === x.name)), ...fresh].map(x => x.name)
+  if (JSON.stringify(ni.map(y => y.name)) !== JSON.stringify(order)) return null
+  const out: string[] = []
+  for (const x of oi) {
+    out.push(...o.lines.slice(x.gap, x.line))
+    const y = ni.find(y => y.name === x.name)
+    if (!y) continue
+    const l = ownLines(o, n, x, y, shift)
+    if (!l) return null
+    out.push(...l)
+  }
+  for (const y of fresh) { const l = printed(n.lines.slice(y.line, y.end), shift, eol); if (!l) return null; out.push(...l) }
+  return out
+}
+
+// A list: an item equal to an old one keeps that item's lines; other items are the library's. Gaps stay by place.
+function seqLines(o: Side, n: Side, oi: Item[], ni: Item[], shift: number, eol: string): string[] | null {
+  const used = new Set<number>(), out: string[] = []
+  for (let k = 0; k < Math.max(oi.length, ni.length); k++) {
+    if (k < oi.length) out.push(...o.lines.slice(oi[k].gap, oi[k].line))
+    if (k >= ni.length) continue
+    const y = ni[k], v = valueOf(n, y.node)
+    const j = oi.findIndex((x, i) => !used.has(i) && same(valueOf(o, x.node), v))
+    if (j >= 0) { used.add(j); out.push(...o.lines.slice(oi[j].line, oi[j].end)); continue }
+    const l = printed(n.lines.slice(y.line, y.end), shift, eol)
+    if (!l) return null
+    out.push(...l)
+  }
+  return out
+}
+
+/** The new YAML built from the old one's own lines wherever nothing changed (whole lines in, whole lines out); null when it cannot. */
+function keepOld(oldYaml: string, newYaml: string, eol: string): string | null {
+  try {
+    const o = side(oldYaml), n = side(newYaml)
+    if (!o || !n) return null
+    const oi = itemsOf(o, (o.doc.contents as YAMLMap).items as unknown[], true, 0), ni = itemsOf(n, (n.doc.contents as YAMLMap).items as unknown[], true, 0)
+    if (!oi || !ni || !oi.length) return null
+    const mid = mapLines(o, n, oi, ni, 0, eol)
+    return mid && [...mid, ...o.lines.slice(oi[oi.length - 1].end)].join('')
+  } catch { return null }
+}
+
+// The guard's view of a top part (`yaml + sep`, whole lines): each top-level key's own lines, and every other line
+// (comments, blank lines) in order. A flow `{...}` top part has no own lines per key, so each key gets the whole text.
+function keyLines(yaml: string): { keys: { name: string; text: string }[]; gaps: string } {
+  const s = side(yaml), items = s && itemsOf(s, (s.doc.contents as YAMLMap).items as unknown[], true, 0)
+  if (!s || !items) {
+    const doc = parseDocument(yaml)
+    return { keys: isMap(doc.contents) ? doc.contents.items.map(p => ({ name: nameOf(doc, p as Pair), text: yaml })) : [], gaps: '' }
+  }
+  const gaps = items.map(x => s.lines.slice(x.gap, x.line).join('')).join('') + s.lines.slice(items.length ? items[items.length - 1].end : 0).join('')
+  return { keys: items.map(x => ({ name: x.name, text: s.lines.slice(x.line, x.end).join('') })), gaps }
 }
 
 /**
- * The write guard (T-94): the last check on a note's new text before it is written. False means "do not write".
- * (a) every key whose value did not change keeps its own lines byte for byte (quotes, leading 0s, comments, anchors,
- * aliases); (b) the keys and their order are exactly the old ones minus the deleted ones, then the new ones, with no
- * stray or doubled key; (c) the text reads back as exactly the saved data; (d) the body is the one asked for, and the
- * BOM and the line ending (LF or CRLF) of the top part are the old file's.
+ * The write guard (T-94, made exact in T-96): the last check on a note's new text before it is written. False means "do not write".
+ * (a) every key whose value did not change keeps its own lines byte for byte, line endings included (quotes, leading 0s,
+ * comments, anchors, aliases), and every comment and blank line outside the keys stays, in order; (b) the keys and
+ * their order are exactly the old ones minus the deleted ones, then the new ones, with no stray or doubled key; (c) the
+ * text reads back as exactly the saved data; (d) the body is the one asked for, the BOM is the old file's, and the top
+ * part keeps the old line ending (LF or CRLF; a file that mixes both may keep either).
  */
 export function writeGuard(old: Note | null, data: Record<string, unknown>, body: string, text: string): boolean {
   const want = plain(data) as Record<string, unknown>, back = parseNote(text)
   if (back.error || back.body !== body || !same(back.data, want)) return false
   const now = split(text), was = old ? split(old.raw) : null
   if (now.bom !== (was?.bom ?? '')) return false
-  const front = text.slice(0, text.length - now.body.length)
-  if ((old?.eol ?? '\n') === '\n' ? front.includes('\r') : /(^|[^\r])\n/.test(front)) return false
-  const a = was?.has ? keyLines(was.yaml) : [], b = now.has ? keyLines(now.yaml) : []
-  const names = [...a.map(x => x.name).filter(k => k in want), ...Object.keys(want).filter(k => !a.some(x => x.name === k))]
-  if (JSON.stringify(b.map(x => x.name)) !== JSON.stringify(names)) return false
-  const lines = (l: typeof a, k: string) => JSON.stringify(l.filter(x => x.name === k).map(x => x.text))
-  return a.every(x => !(x.name in want) || !same(old!.data[x.name], want[x.name]) || lines(a, x.name) === lines(b, x.name))
+  const front = text.slice(0, text.length - now.body.length), oldFront = was?.front ?? ''
+  const mixed = oldFront.includes('\r\n') && /(^|[^\r])\n/.test(oldFront)
+  if (!mixed && ((old?.eol ?? '\n') === '\n' ? front.includes('\r') : /(^|[^\r])\n/.test(front))) return false
+  const empty = { keys: [], gaps: '' }
+  const a = was?.has ? keyLines(was.yaml + was.sep) : empty, b = now.has ? keyLines(now.yaml + now.sep) : empty
+  const names = [...a.keys.map(x => x.name).filter(k => k in want), ...Object.keys(want).filter(k => !a.keys.some(x => x.name === k))]
+  if (JSON.stringify(b.keys.map(x => x.name)) !== JSON.stringify(names)) return false
+  if (was?.has && now.has && a.gaps !== b.gaps) return false
+  const lines = (l: typeof a, k: string) => JSON.stringify(l.keys.filter(x => x.name === k).map(x => x.text))
+  return a.keys.every(x => !(x.name in want) || !same(old!.data[x.name], want[x.name]) || lines(a, x.name) === lines(b, x.name))
 }

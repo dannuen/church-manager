@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
-import { renameNote, writeMany } from '../../src/main/writer'
+import { renameNote, writeMany, writeNote } from '../../src/main/writer'
 import { parseNote, serializeNote, writeGuard } from '../../src/core/note'
 import { makeFakeChurch } from '../../scripts/fake-church'
 
@@ -45,7 +45,10 @@ test('saveMany: a file the guard refuses stops the batch before the first file i
   await writeFile(join(dir, 'Người/A.md'), A); await writeFile(join(dir, 'Người/B.md'), B)
   const store = new VaultStore(dir); await store.load()
   const items = [{ rel: 'Người/A.md', data: { ho_ten: 'A', chuc_vu: 'Mục sư mới' }, body: '' }, { rel: 'Người/B.md', data: { muc: ['b', 'c'], chinh: 'Mục sư' }, body: '' }]
-  await expect(writeMany(store, items, 'Đổi tên')).rejects.toThrow('note_has_error')
+  const err = await writeMany(store, items, 'Đổi tên').catch(e => e)
+  expect(err.message).toBe('note_unsafe')
+  expect(err.notes).toEqual(['Người/B.md']) // T-96: the refused note is named
+  await expect(writeNote(store, 'Người/B.md', items[1].data, '', 'Sửa')).rejects.toMatchObject({ message: 'note_unsafe', notes: ['Người/B.md'] })
   expect(await readFile(join(dir, 'Người/A.md'), 'utf8')).toBe(A)
   expect(await readFile(join(dir, 'Người/B.md'), 'utf8')).toBe(B)
   expect(await readdir(dir)).not.toContain('_log')
