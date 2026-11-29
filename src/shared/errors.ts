@@ -100,6 +100,9 @@ export function plainManyError(e: unknown, total: number): Plain {
   return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
 }
 
+/** An end date before the start of the entry it closes (T-121 finding 3): Rời gia đình, Đổi Chi phái, Đổi Trưởng Chi phái. */
+export const EARLY_END = (since: string): Plain => ({ text: `Ngày này sớm hơn ngày bắt đầu (từ ${since}). Hãy gõ một ngày từ ${since} trở về sau.`, retry: false })
+
 /** A name change whose file rename stopped after `ho_ten` was saved (T-83 finding 1): say what was saved and that Thử lại finishes it. */
 /** `label`: what was saved, `Tên` for a family or Chi phái (T-107). */
 export function plainRenameError(e: unknown, label = 'Họ tên'): Plain {

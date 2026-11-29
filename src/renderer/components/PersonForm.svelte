@@ -73,7 +73,9 @@
   let st = $state(st0)
   // Cleaned text on both sides: an untouched NFD value is not typed text (T-83 finding 6).
   // Text that is in the file now (saved, e.g. before a rename stopped part-way) is not unsaved text either, so Huỷ does not ask.
-  const differs = (from: Record<string, string>, b: string, s: string) => FIELDS.some(([k]) => clean(v[k] ?? '') !== clean(from[k])) || note !== b || st !== s
+  // While a family is set the own `dia_chi` box is hidden: its typed text is neither unsaved text nor saved (T-123 finding 1).
+  const hidden = (k: string) => k === 'dia_chi' && !!family
+  const differs = (from: Record<string, string>, b: string, s: string) => FIELDS.some(([k]) => !hidden(k) && clean(v[k] ?? '') !== clean(from[k])) || note !== b || st !== s
   $effect(() => {
     const now = Object.fromEntries(FIELDS.map(([k, , kind]) => [k, show(k, kind)]))
     const stNow = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status || 'Khách'
@@ -86,7 +88,7 @@
     let out: Record<string, unknown> = { ...data }
     for (const [k, , kind] of FIELDS) {
       const val = clean(v[k] ?? '')
-      if (val === clean(start[k])) continue // untouched: keep the value exactly as the file has it (rule 12)
+      if (hidden(k) || val === clean(start[k])) continue // untouched: keep the value exactly as the file has it (rule 12)
       out[k] = value(val, k, kind)
     }
     if (st !== st0 || (isNew && !was)) out = setStatus(out, st, '', new Date())
