@@ -8,7 +8,7 @@
   import { gatherChiPhai } from '../../core/chiphai'
   import { LISTS, readList } from '../../core/lists'
   import { parsePartialDate } from '../../core/dates'
-  import { GROUP_NAME, type Plain } from '../../shared/errors'
+  import { GROUP, GROUP_NAME, type Plain } from '../../shared/errors'
 
   let { data, body, onSave, onCancel, isNew = false, busy = false, error = null }: {
     data: Record<string, unknown>; body: string
@@ -57,6 +57,9 @@
       const name = nfc(ten)
       const bad = personNameError(name)
       if (bad) { own = GROUP_NAME[bad]; return }
+      // A name another note (or a Chi phái link) already uses would be moved by a later rename (T-117 finding 2); main checks it too.
+      const low = name.toLowerCase()
+      if ([...fams.list, ...cps.list, ...people.list].some(r => r.name.toLowerCase() === low) || cpNames.some(n => n.toLowerCase() === low)) { own = GROUP.exists; return }
       const who = nfc(member)
       if (!people.list.some(r => r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
       const d = nfc(since)

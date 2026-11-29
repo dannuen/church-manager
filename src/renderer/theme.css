@@ -601,7 +601,7 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .people-table tr[data-group='ngoai'] { --g: var(--g-ngoai); }
 .people-table tr[data-group='dang_den'] { --g: var(--g-dang-den); }
 .people-table tr[data-group='ket_thuc'] { --g: var(--g-ket-thuc); }
-.people-broken { color: var(--warn); font-weight: 500; }
+.people-broken, .families-broken { color: var(--warn); font-weight: 500; }
 .people-table td.status:has(.people-broken)::before { background: var(--warn); }
 
 /* Form layout: a card, labels above fields, actions at the end. */
