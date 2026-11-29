@@ -1,15 +1,12 @@
-# Brief: Church Manager restyle
+# Brief: D2, design system + list, detail and form pages
 
-Target: restyle the Church Manager desktop app in the visual language of the reference board. Stack: Electron + Svelte 5 + plain CSS (`src/renderer`).
-References: cook/refs/R01-board.png (original file: 10.webp, the "Chapter One" reading-app board), crops R02 hero, R03 continue reading, R04 library, R05 notes. Take the visual language (cream paper, navy high-contrast serif headings, terracotta accent, pill filters and buttons, soft rounded cards, list rows with painted thumbnails, thin progress bars, sparse wide-tracked small caps, painted sea and cliff art) and lay it out for a desktop window. Do not copy the mobile layout or the "CHAPTER / ONE" wordmark.
-Bar: about 95% match to the reference palette, type and spacing; every screen at 9/10 by fresh critics on side-by-side images.
-Calibration offset: none yet.
-Rules: zero external images; art is code-made SVG. Fonts: one serif for headings (Newsreader) and one sans for body text (Be Vietnam Pro), bundled locally from OFL @fontsource packages, both with Vietnamese diacritics. Initials stay as person avatars. The reference's cream ground, serif and tracked caps are allowed because the references win over the default ban list; the rest of the ban list holds (no purple gradients, no glowing orbs, no decorative particles, no 01/02/03 counters, no monospace uppercase, no em dashes in copy).
-Must keep: all Vietnamese copy and all behaviour. Styling and markup only. Unit and e2e tests still pass.
-Screens: Start screen, dashboard (rail plus tiles, normal and editing), and a People list. The People page does not exist yet (plan 3), so the People tile carries the library look.
-Time: hard cap 6h. Started: 2026-11-28 12:40 UTC.
-Usage: 5h window, about 20% per hour, never 100%.
-Hardware: Windows laptop; realtime UI, keep it cheap (no heavy filters animating).
-Deliverable: restyled `src/renderer`, approved stills, tests passing. No video.
-Permissions: download OFL fonts only; one local git commit per round on the current branch; no push, no publish.
-User's words: "Use this reference to design my app."
+Target: give the plan 3 pages (People list, Person page with timeline, private note and broken-file warning, Lists page, add and edit forms) the D1 look, and turn the D1 theme into a documented system: tokens (type scale, radius, spacing, warning / error / success colours), raw colours moved into variables, shared parts (list rows, search, filter pills, select, textarea, tabs, timeline, warning note, empty state, form layout), `design/STYLE.md` as the theme contract.
+Step source: docs/plans/2026-11-28-design-steps.md, section D2.
+References: the D1 board (cook/refs/R01-board.png, crops R02 to R05). The glass set in design/references/ is not used (clashes with D1, glowing orbs are banned).
+Bar: 8/10 critic median per shot. Calibration offset: none.
+Rules: design-step rules from the plan (theme.css, Art.svelte, design/, cook/, markup and classes only; no logic, no src/core, src/main, src/shared, tests). D1 ban list holds. All Vietnamese copy stays.
+D1 leftovers: touched only where the shared parts need it.
+Time: hard cap 2h. Started 2026-11-29 06:45 UTC, cap 08:45 UTC.
+Usage: keep under the window; two critics per round.
+Deliverable: restyled renderer, design/STYLE.md, stills. npm test and npm run e2e pass. One local commit per round, no push.
+User's words: "Default 2 hours".
