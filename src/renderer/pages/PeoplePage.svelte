@@ -133,7 +133,7 @@
   <tbody>
     {#each shown as { p, age, phone } (p.rec.rel)}
       <tr data-group={p.group}>
-        <td class="name"><PersonName name={p.rec.name} /></td>
+        <td class="name"><span class="row-initials" aria-hidden="true">{p.rec.name.split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase()}</span><PersonName name={p.rec.name} /></td>
         <td>{age}</td>
         <td class="status">{#if p.rec.error}<span class="people-broken">Ghi chú có lỗi</span>{:else}{p.status ?? ''}{/if}</td>
         <td>{phone}</td>

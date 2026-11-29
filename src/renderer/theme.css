@@ -32,6 +32,7 @@
   --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
   --caps: 0.2em;
+  --lift: 0 1px 3px rgba(23, 43, 59, 0.12);
   --card: var(--paper);
   --field: #fffdf9;
   --placeholder: #aaa197;
@@ -47,6 +48,34 @@
   font-size: 15px;
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+:root {
+  /* Painted art (Art.svelte): every colour of the code-drawn scenes. */
+  --art-sky-high: #7f97a3;
+  --art-sky-mid: #cdd2cc;
+  --art-sky-low: #e9e2d4;
+  --art-deep: #14263a;
+  --art-night-low: #2c4257;
+  --art-warm-high: #f1dcc4;
+  --art-warm-low: #e8c3a0;
+  --art-sun: #c0643f;
+  --art-light: #f3ece1;
+  --art-wave: #5f7386;
+  --art-moon: #efe4cc;
+  --art-sea: #2a4256;
+  --art-sea-deep: #1d3447;
+  --art-cliff: #b95b37;
+  --art-foam: #d9dcd6;
+  --art-rock: #1a2f42;
+  --art-leaf-ground: #f1e6d6;
+  --art-leaf-sun: #c76a45;
+  --art-stem: #22394d;
+  --art-hill-far: #5d7183;
+  --art-hill-warm: #c98a6a;
+  --art-hill-near: #243a4f;
+  --art-dune-high: #d99a74;
+  --art-dune-deep: #8a4a33;
+  --art-shore-rock: #1c3245;
 }
 html, body, #app { margin: 0; height: 100%; overflow: hidden; background: var(--ground); }
 * { box-sizing: border-box; }
@@ -665,3 +694,41 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .page[data-page='lists'] { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); column-gap: var(--gap); align-content: start; grid-auto-flow: row dense; }
 .page[data-page='lists'] > :not(.list-section) { grid-column: 1 / -1; }
 .page[data-page='lists'] > .list-section:first-of-type { grid-row: span 4; }
+
+/* D2 r2: row avatars, empty cells, page edge fade, quiet list actions, broken person card. */
+.row-initials { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: 14px; vertical-align: middle; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent-deep); font-family: var(--serif); font-size: var(--fs-sm); font-weight: 500; }
+.people-table tr[data-group='trong'] .row-initials { background: var(--success-soft); color: var(--success); }
+.people-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--sea); }
+.people-table td:empty::after { content: '—'; color: var(--quiet-line); }
+.people-table td.name { width: 36%; }
+.page { mask-image: linear-gradient(to bottom, transparent 0, black var(--sp-5)); }
+.list-actions button { opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
+.list-row:hover .list-actions button, .list-row:focus-within .list-actions button { opacity: 1; }
+.list-actions button:disabled { opacity: 0 !important; }
+.list-add button { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.list-add button:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.person:has(> .alert) { max-width: 880px; padding: var(--sp-6); border-radius: var(--r-xl); background: var(--card); box-shadow: var(--shadow); }
+.person:has(> .alert) > h3 { display: flex; align-items: center; gap: var(--sp-4); }
+.person:has(> .alert) > h3::before { content: ''; width: 56px; height: 56px; border-radius: 50%; background: var(--warn-soft); box-shadow: inset 0 0 0 2px var(--warn); flex: none; }
+.person:has(> .alert) > .private-note { padding: 0; box-shadow: none; background: transparent; }
+.person:has(> .alert) textarea { min-height: 120px; }
+.person-actions button.primary { box-shadow: 0 6px 16px -8px var(--accent); }
+
+/* D2 r2b: state reads apart from action; quieter page head on the person page; calmer form; dates never break. */
+.people-filters button[aria-pressed='true'] { background: var(--card); color: var(--accent-deep); box-shadow: var(--lift); }
+.people-filters button[aria-pressed='true']:hover:not(:disabled) { background: var(--card); color: var(--accent-deep); }
+.page[data-page='person'] .page-head h2 { font-family: var(--sans); font-size: var(--fs-sm); font-weight: 500; color: var(--muted); letter-spacing: 0; }
+.page[data-page='person'] .page-head { margin-bottom: var(--sp-4); }
+.person-facts dd, .timeline-date, .person-sub { font-variant-numeric: tabular-nums; }
+.person-facts dd { overflow-wrap: normal; }
+.person-sections > section:nth-child(-n+4) { align-self: stretch; }
+.person-form { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); max-width: 1080px; }
+.person-form textarea[rows='2'] { min-height: 46px; height: 46px; }
+.page[data-page='people'] > * { max-width: 1240px; }
+.person-actions button.primary { box-shadow: none; background: transparent; color: var(--accent-deep); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.person-actions button.primary:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
+.person-form { max-width: none; }
+.page[data-page='people'] .people-add { max-width: 1240px; }
+.person:has(> .alert) > h3::before { content: none; }
+.person-form textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
