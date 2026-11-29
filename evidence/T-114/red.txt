@@ -1,0 +1,15 @@
+    123|   for (const [k, ten] of CP.entries()) {
+    124|     const now = `[[${files[Math.floor(r3() * people)][0]}]]`
+       |                                                      ^
+    125|     const truong = k % 3 === 0 && people > 0
+    126|       ? [{ nguoi: `[[${files[Math.floor(r3() * people)][0]}]]`, tu: '2…
+ ❯ tests/main/people-zero.test.ts:10:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:19:41
+   Duration  252ms (tests 35%, import 32%, transform 27%, worker 6%)
+
