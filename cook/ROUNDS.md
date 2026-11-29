@@ -89,3 +89,4 @@ Sonnet W / Opus X on r12: A1 7.5/8, A2 7/7.5, A3 7/7, B1 6.5/7, B2 7/7.5, B3 6.5
 
 ## Round 13
 Changes: scroll fade 56px (solid 18px, soft to 56px) so text dissolves under the title band (probe confirmed the shade is sticky at z 2 over the page; the old 12px fade read as a cut); row chevrons in --muted at rest.
+Bug found by e2e (person.spec.ts:126): the r9 "!" in h3::before joined the heading name ("! Hỏng Tệp"). Fixed with `content: "!" / ""` (empty alt text); person e2e 15/15 pass.
