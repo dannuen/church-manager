@@ -84,6 +84,49 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     if (k < 0.78 && r2() < 0.3) data.moc = [{ loai: 'Báp-têm', ngay: (data.trang_thai as { tu: string }[]).at(-1)!.tu.slice(0, 4) }]
   }
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
+
+  // Families and Chi phái (plan 4) from a third stream, so people and statuses stay the same as before.
+  // Everyone is in exactly one household of 1-6; some households list a member who left to head another one.
+  const r3 = mulberry32(20261129)
+  const pick3 = <T>(a: T[]) => a[Math.floor(r3() * a.length)]
+  const order = files.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(r3() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+  const homes: number[][] = []
+  for (let i = 0; i < order.length;) { const n = 1 + Math.floor(r3() * 6); homes.push(order.slice(i, i + n)); i += n }
+  const CP = Array.from({ length: 8 }, (_, i) => `Chi phái ${i + 1}`)
+  const year3 = (from: number, to: number) => String(from + Math.floor(r3() * (to - from + 1)))
+  const month3 = (from: number, to: number) => `${year3(from, to)}-${String(1 + Math.floor(r3() * 12)).padStart(2, '0')}`
+  const fams: [string, Record<string, unknown>][] = []
+  homes.forEach((home, h) => {
+    const [head] = home
+    const headName = files[head][0]
+    const female = files[head][1].gioi_tinh === 'nữ'
+    const tu = year3(1990, 2020)
+    const thanh_vien: Record<string, unknown>[] = home.map((p, k) => ({
+      nguoi: `[[${files[p][0]}]]`,
+      vai: k === 0 ? 'Chủ hộ' : k === 1 ? (female ? 'Chồng' : 'Vợ') : r3() < 0.85 ? 'Con' : pick3(['Cha', 'Mẹ', 'Cháu', 'Khác']),
+      tu
+    }))
+    if (homes.length > 1 && r3() < 0.15) { // the head of the next household grew up here and left
+      const left = files[homes[(h + 1) % homes.length][0]][0]
+      thanh_vien.push({ nguoi: `[[${left}]]`, vai: 'Con', tu, den: month3(Math.max(Number(tu) + 1, 2010), 2025) })
+    }
+    const now = pick3(CP)
+    const chi_phai: Record<string, unknown>[] = r3() < 0.1
+      ? (() => { const m = month3(2021, 2025); return [{ ten: `[[${pick3(CP.filter(c => c !== now))}]]`, tu, den: m }, { ten: `[[${now}]]`, tu: m }] })()
+      : [{ ten: `[[${now}]]`, tu }]
+    const ten = `Gia đình ${headName}`
+    const dia_chi = `${1 + Math.floor(r3() * 300)} đường ${pick3(['Lê Lợi', 'Trần Hưng Đạo', 'Nguyễn Huệ', 'Hai Bà Trưng', 'Lý Thường Kiệt', 'Phan Đình Phùng'])}, Phường ${1 + Math.floor(r3() * 15)}`
+    fams.push([ten, { ten, dia_chi, chi_phai, thanh_vien }])
+  })
+  for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
+  for (const [k, ten] of CP.entries()) {
+    const now = `[[${files[Math.floor(r3() * people)][0]}]]`
+    const truong = k % 3 === 0 && people > 0
+      ? [{ nguoi: `[[${files[Math.floor(r3() * people)][0]}]]`, tu: '2015', den: '2022' }, { nguoi: now, tu: '2022' }]
+      : people > 0 ? [{ nguoi: now, tu: year3(2015, 2024) }] : []
+    await writeFile(join(vault, 'Chi phái', `${ten}.md`), serializeNote(null, { ten, truong }, ''), 'utf8')
+  }
   return pkg
 }
 
