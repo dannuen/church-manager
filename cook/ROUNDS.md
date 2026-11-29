@@ -56,3 +56,9 @@ Sonnet M / Opus N on r07: A1 7.5/8, A2 7/7, A3 6/6, B1 6.5/7.5, B2 6/6.5, B3 5.5
 
 ## Round 8
 Changes: at 1280px and up the four fact cards tile in a 4-column grid with no holes (Liên hệ and Hội Thánh tall on the left, Công việc and Ngày đáng nhớ stacked across the right half); broken-file card capped at 760px; list add inputs fill their row; the scroll shade is solid with a hairline under the title band; form labels in ink.
+
+## Round 8 critics
+Sonnet O / Opus P on r08: A1 7/8, A2 7.5/7.5, A3 6.5/7, B1 7.5/7, B2 6/6.5, B3 5.5/6, B4 7.5/8. Medians 7.5, 7.5, 6.75, 7.25, 6.25, 5.75, 7.75. Tiled fact cards helped A2/A3; capping the broken card hurt B3.
+
+## Round 9
+Changes: broken-file person laid out like a person page (84px round mark with a serif "!", 40px serif name, full-width warning banner, private note in its own card); back pill on its own line above page titles (person page keeps its breadcrumb row); search capped at 380px and Thêm người pushed right; wide lower cards size to content.
