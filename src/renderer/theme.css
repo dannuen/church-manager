@@ -883,3 +883,9 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .people-add > h3 { margin: 0 0 var(--sp-4); font-family: var(--serif); font-size: var(--fs-xl); font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .people-add > h3::after { display: none; }
 .page::before { height: var(--sp-6); background: linear-gradient(to bottom, var(--ground) 0 calc(100% - 12px), transparent); box-shadow: none; }
+
+/* D2 r13: a longer, softer scroll fade so text passing under the title band dissolves instead of reading as a cut. The page pulls up by the extra height. */
+.page::before { height: 56px; margin-bottom: -24px; background: linear-gradient(to bottom, var(--ground) 0 18px, color-mix(in srgb, var(--ground) 70%, transparent) 34px, transparent); }
+/* r13b: row chevrons readable at rest (muted, not quiet-line). */
+.people-table tbody td:last-child::before { border-color: var(--muted); }
+.people-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
