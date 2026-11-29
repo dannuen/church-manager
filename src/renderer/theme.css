@@ -827,3 +827,17 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .person-sections > section:nth-child(-n+4) { align-self: stretch; }
 :root { --warn: var(--accent-deep); --warn-soft: #f5e4da; }
 .people-bar:has(~ .people-add) > input[type='search'], .people-bar:has(~ .people-add) > .people-filters { display: none; }
+
+/* D2 r8: on wide windows the four fact cards tile without holes (Liên hệ and Hội Thánh tall, Công việc and Ngày đáng nhớ stacked wide);
+   the broken-file card keeps a reading width; add rows fill their card; the scroll shade ends on a hairline; form labels in ink. */
+@media (min-width: 1280px) {
+  .person-sections { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .person-sections > section:nth-child(1) { grid-column: 1; grid-row: 1 / span 2; }
+  .person-sections > section:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .person-sections > section:nth-child(2) { grid-column: 3 / span 2; grid-row: 1; }
+  .person-sections > section:nth-child(4) { grid-column: 3 / span 2; grid-row: 2; }
+}
+.person:has(> .alert) { max-width: 760px; }
+.list-add input { flex: 1; width: auto; }
+.page::before { box-shadow: 0 1px 0 var(--line); background: var(--ground); height: var(--sp-5); }
+.person-form label { color: var(--ink); }
