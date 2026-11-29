@@ -27,7 +27,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list, the family page and the families on a person's page are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
+The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list, the family page, the families on a person's page and the Chi phái pages are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
 
 ### Plan 4: The Families list (Gia đình)
 1. Open the fake church and click `Gia đình` in the rail.
@@ -72,6 +72,24 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 - You should see: "Đang ở 2 gia đình: <gia đình 1>, <gia đình 2>" with a link to each; both family pages list the person. The form shows the address of the first family by name.
 4. Break the family file of a person as in step 6b of the Families list, and open that person.
 - You should see: "Gia đình: ghi chú có lỗi <gia đình>" with a link to its page, not "Chưa có gia đình.".
+
+### Plan 4: Chi phái
+1. Click `Chi phái` in the rail.
+- You should see: one row per Chi phái (`Chi phái 1` to `Chi phái 8` in the fake church) with its Trưởng Chi phái, the number of families and the number of people. Only current families and current members count (a person in two families of one Chi phái counts once). A Chi phái that a family links to but that has no note of its own is listed too, with "Chưa có ghi chú".
+2. Click `Thêm Chi phái`, type `Chi phái 9`, click `Lưu`.
+- You should see: `Chi phái 9` in the list with "Chưa có Trưởng" and 0 families; the file `Chi phái/Chi phái 9.md` has `ten` and `truong: []`; the log has `Thêm Chi phái: [[Chi phái 9]]`. Typing `chi phái 1` (a name another note uses) shows "Đã có một gia đình hoặc Chi phái tên này…" and nothing is written.
+3. Click a Chi phái's name.
+- You should see: its page with `Chi phái` marked in the rail, the Trưởng and `Các Trưởng trước`, and `Theo gia đình` (each family with its current members). Click `Theo người`: a table Họ tên, Tuổi, Sinh nhật, Lớp, Trạng thái. Click a column heading to sort by it; click it again to sort the other way. People with no birth date stay at the bottom.
+4. Click `Đổi Trưởng Chi phái`, type a person's name, leave the date empty, click `Lưu`.
+- You should see: the new Trưởng at the top, and the old one under `Các Trưởng trước` with `từ … · đến <this month>`. In the file the old entry gets `den` and a new entry is added; the log has `Đổi Trưởng Chi phái [[<chi phái>]] → [[<người>]]`.
+5. Click `Sửa ghi chú`, type a note, click `Lưu`.
+- You should see: the note under `Ghi chú chung`; the log has `Sửa Chi phái [[<chi phái>]]`.
+6. Click `Đổi tên`, type a new name, click `Lưu`.
+- You should see: the page under the new name; every family that links to it (old `chi_phai` entries too) now uses the new name; the log has `Đổi tên <cũ> → <mới>`. A name another note uses shows "Đã có ghi chú tên này…" and nothing changes.
+7. Close the app. In Obsidian, change one family's open `chi_phai` entry to `"[[Chi phái Mới Lạ]]"`. Start the app and open `Chi phái Mới Lạ` from the list.
+- You should see: "Chi phái này chưa có ghi chú…", the family under `Theo gia đình`, and a `Tạo ghi chú` button (no `Đổi tên`). Click it: the note is made and `Đổi tên` and `Đổi Trưởng Chi phái` appear.
+8. Close the app. In Obsidian, break a Chi phái file (for example, open a quote `ten: "Chi phái 2` and do not close it). Start the app.
+- You should see: in the list, "Ghi chú có lỗi" in its Trưởng column (its families still count). On its page: "Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này." and no button that saves.
 
 ### Plan 3: Move between pages with the rail
 1. Open a church. Click `Người` in the rail on the left.

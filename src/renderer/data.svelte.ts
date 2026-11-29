@@ -68,5 +68,9 @@ export async function saveMany(items: NoteItem[], logText: string): Promise<numb
 
 /** Renames a note (its [[links]] and private note follow in main); both folders are read again before it returns. */
 export async function renameNote(oldRel: string, newRel: string): Promise<string[]> {
-  try { return await window.church.renameNote(oldRel, newRel) } finally { await refresh([oldRel, newRel]) }
+  // The watcher skips the app's own writes, so the notes whose links were fixed are read again here too (a Chi phái
+  // rename rewrites family files, T-109). A part-way stop does not say which: every cached folder is read again.
+  let fixed: string[] | null = null
+  try { return (fixed = await window.church.renameNote(oldRel, newRel)) }
+  finally { await (fixed ? refresh([oldRel, newRel, ...fixed]) : Promise.all([...cache.values()].map(e => e.load()))) }
 }
