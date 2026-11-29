@@ -76,3 +76,10 @@ Sonnet S / Opus T on r10: A1 7.5/8, A2 7/7, A3 6.5/7, B1 6.5/7.5, B2 6/6.5, B3 6
 ## Round 11
 Decision: for flip-flopping asks, keep the variant with the best measured medians (r8 stretch for fact cards).
 Changes: fact cards stretch again; form section heads are serif card titles above caps field labels (two-level hierarchy); add-form fields are ground fill with a quiet-line border; broken-file banner back to card radius, left rule and "!" badge; Thêm người is a navy outline pill so terracotta is the only fill on the people page; the scroll shade gets a soft shadow under its hairline.
+
+## Round 11 critics
+Sonnet U / Opus V on r11: A1 7.5/8, A2 7/7, A3 6.5/6.5, B1 7/7.5, B2 6.5/7, B3 6.5/6.5, B4 7.5/8. Medians 7.75, 7, 6.5, 7.25, 6.75, 6.5, 7.75. Both now ask for content-height cards, the opposite of r10. Card height is treated as critic noise from here; no more changes to it.
+Not done: hide Quay lại on rail pages (tests/e2e/nav.spec.ts:44 clicks it there).
+
+## Round 12
+Changes: one heading system in forms (card title and sections serif, tracked caps only for field labels); scroll shade back to a short solid band that fades in its last 12px.
