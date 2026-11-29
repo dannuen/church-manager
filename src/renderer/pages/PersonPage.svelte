@@ -7,7 +7,7 @@
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
   import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
-  import { holdLeave, replaceArg } from '../nav.svelte'
+  import { holdLeave, replaceArg, go } from '../nav.svelte'
   import PersonForm from '../components/PersonForm.svelte'
   import PersonName from '../components/PersonName.svelte'
   import Timeline from '../components/Timeline.svelte'
@@ -16,6 +16,7 @@
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
   import { arr, str, linkName } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
+  import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
   import { plainError, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
@@ -27,6 +28,10 @@
   const rec = $derived(notes.list.find(r => nfc(r.name) === nfc(arg)))
   const p = $derived(rec ? parsePerson(rec, status) : null)
   const ag = $derived(p ? ageAndGrade(p, new Date()) : null)
+  // Families (PLAN decision 8): the family files point to their members; the person file holds no family.
+  const fams = useNotes('Gia đình')
+  const famOf = $derived(rec && !rec.error ? familiesOf(rec.name, fams.list.filter(r => !r.error).map(parseFamily)) : { current: [], past: [] })
+  const current = $derived([...famOf.current].sort((a, b) => a.name.localeCompare(b.name, 'vi')))
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
 
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -178,13 +183,16 @@
   $effect(() => {
     const r = rec
     if (!r) return
-    void notes.list
+    void notes.list; void fams.list
     window.church.backlinks(r.name).then(l => { links = l.filter(x => x !== r.rel) }, () => { links = [] })
   })
 
   const t = (x: unknown) => (x == null || typeof x === 'object' ? '' : String(x).trim())
   const phones = $derived(rec ? arr<unknown>(rec.data, 'dien_thoai').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => (t(x.nhan) ? `${t(x.nhan)}: ${t(x.so)}` : t(x.so))).filter(Boolean) : [])
   const days = $derived(rec ? arr<unknown>(rec.data, 'ngay_rieng').map(x => (x && typeof x === 'object' ? x as Record<string, unknown> : {})).map(x => `${t(x.ten)}${t(x.ngay) ? `: ${t(x.ngay)}` : ''}`).filter(Boolean) : [])
+  // A broken family note cannot be read, but its raw text still links here: name it instead of saying "no family".
+  const brokenFams = $derived(fams.list.filter(r => r.error && links.some(l => nfc(l) === nfc(r.rel))))
+  const pastRows = $derived(rec ? famOf.past.flatMap(f => f.past.filter(m => m.person === nfc(rec.name)).map(m => ({ f: f.name, text: ` · ${m.role}${m.since ? ` · từ ${m.since}` : ''} · đến ${m.until}` }))) : [])
   const link = (k: string) => (rec ? linkName(rec.data[k]) : null)
   // Tin Chúa is offered once: not when the milestone is already there (T-83 finding 8).
   const believed = $derived(rec ? arr<unknown>(rec.data, 'moc').some(m => !!m && typeof m === 'object' && nfc(String((m as Record<string, unknown>).loai ?? '')).trim() === 'Tin Chúa') : false)
@@ -236,7 +244,7 @@
     {#if mode === 'edit'}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
       <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
-        <PersonForm data={rec.data} body={rec.body} {busy} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)}>
+        <PersonForm data={rec.data} body={rec.body} {busy} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)}>
           {#if askTag}
             <label class="wide">
               <span>Chữ ngắn để phân biệt</span>
@@ -284,13 +292,29 @@
     {/if}
 
     <div class="person-sections">
-      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
+      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0] ? current[0].address : str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
       <section><h4>Công việc</h4>{@render rows([['Công ty', str(rec.data, 'cong_ty')], ['Chức danh', str(rec.data, 'chuc_danh')], ['Phòng ban', str(rec.data, 'phong_ban')]])}</section>
       <section>
         <h4>Hội Thánh</h4>
         {@render rows([['Chức vụ', str(rec.data, 'chuc_vu')], ['Cách gặp', str(rec.data, 'cach_gap')], ['Tên gọi', p.nickname], ['Giới tính', p.gender]])}
         {#if link('nguoi_phu_trach')}<p>Người phụ trách: <PersonName name={link('nguoi_phu_trach')!} /></p>{/if}
         {#if link('nguoi_cham_soc')}<p>Người chăm sóc: <PersonName name={link('nguoi_cham_soc')!} /></p>{/if}
+      </section>
+      <section class="person-families" aria-label="Gia đình">
+        <h4>Gia đình</h4>
+        {#if current.length > 1}
+          <p role="alert" class="alert">{`Đang ở ${current.length} gia đình: `}{#each current as f, i (f.rec.rel)}{i ? ', ' : ''}<button class="family-name" onclick={() => go('family', f.name)}>{f.name}</button>{/each}</p>
+        {:else if current.length}
+          <p><button class="family-name" onclick={() => go('family', current[0].name)}>{current[0].name}</button></p>
+        {/if}
+        {#each brokenFams as r (r.rel)}<p class="person-family-broken">{'Gia đình: ghi chú có lỗi '}<button class="family-name" onclick={() => go('family', r.name)}>{r.name}</button></p>{/each}
+        {#if !current.length && !brokenFams.length}<p class="muted">Chưa có gia đình.</p>{/if}
+      </section>
+      <section class="person-families-past" aria-label="Gia đình trước đây">
+        <h4>Gia đình trước đây</h4>
+        {#if pastRows.length}
+          <ul>{#each pastRows as row, i (i)}<li><button class="family-name" onclick={() => go('family', row.f)}>{row.f}</button>{row.text}</li>{/each}</ul>
+        {:else}<p class="muted">Chưa có.</p>{/if}
       </section>
       <section><h4>Ngày đáng nhớ</h4>{@render rows([['Ngày sinh', str(rec.data, 'ngay_sinh')], ['Ngày khác', days]])}</section>
       <section class="wide"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>

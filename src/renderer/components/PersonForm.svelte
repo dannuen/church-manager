@@ -7,8 +7,10 @@
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
 
-  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, children }: {
+  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, family, children }: {
     data: Record<string, unknown>; body: string
+    /** The first current family: its address shows instead of the person's own box, which stays untouched in the file (PLAN decision 8). */
+    family?: { name: string; address: string }
     /** Thêm người: a new person starts as Khách. A note with an empty top part is not new (T-99 finding 3). */
     isNew?: boolean
     onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
@@ -95,6 +97,9 @@
 <form class="person-form" onsubmit={save}>
   {#each FIELDS as [k, label, kind] (k)}
     {#if GROUP_HEADS[k]}<h4 class="form-group">{GROUP_HEADS[k]}</h4>{/if}
+    {#if k === 'dia_chi' && family}
+      <p class="wide muted person-form-family">{`Địa chỉ của ${family.name}: ${family.address || 'chưa có'}. Hãy sửa địa chỉ ở trang của gia đình.`}</p>
+    {:else}
     <label>
       <span>{label}</span>
       {#if kind === 'gender'}
@@ -111,6 +116,7 @@
           list={kind === 'link' ? 'person-form-people' : k === 'chuc_vu' ? 'person-form-roles' : undefined} />
       {/if}
     </label>
+    {/if}
   {/each}
   <datalist id="person-form-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
   <datalist id="person-form-roles">{#each roles.items.filter(x => !roles.hidden.includes(x)) as x (x)}<option value={x}></option>{/each}</datalist>
