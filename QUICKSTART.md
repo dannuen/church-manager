@@ -27,7 +27,23 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. None of them is built yet; each build Task adds its steps here when it is built.
+The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list is built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
+
+### Plan 4: The Families list (Gia đình)
+1. Open the fake church and click `Gia đình` in the rail.
+- You should see: `<n> gia đình` (families with at least one current member), a search box and the list of families with their Chi phái, members and address.
+2. Type `tran` (no accents) in the search box.
+- You should see: only families whose name, address or a member's name has `Trần` (or `Trang`…); the list changes at once. A word that finds nothing says so.
+3. Scroll down to `Gia đình cũ`.
+- You should see: families where every member has left (on the fake church this is often empty; a family file whose members all have `den` shows here and is not counted).
+4. Click `Lập gia đình mới`. Type a name, pick a `Chi phái`, then type a person's name in `Thành viên đầu tiên` (pick from the list) and choose a `Vai trò`. Leave `Từ ngày` empty.
+- You should see: `Lưu` stays grey until the name, a Chi phái and the first member are filled in. After `Lưu`, a new file `Gia đình\<tên>.md` with the Chi phái and the member since this month, the count goes up by 1, and a log line `Lập gia đình: [[<tên>]]`.
+5. Do step 4 again with the same name.
+- You should see: "Đã có một gia đình hoặc Chi phái tên này…" and the first file is not changed.
+6. Look at `Chưa có gia đình`. (On the fake church everyone in the church has a family; add a person with status `Tín hữu` on the People page to see one here.) Click `Lập gia đình một người` next to the person.
+- You should see: the form filled in with `Gia đình <họ tên>`, the person's address and the person as `Chủ hộ`; `Lưu` stays grey until you pick a Chi phái. After `Lưu`, the person leaves the `Chưa có gia đình` list; the person's own file is not changed.
+7. Click a family's name.
+- You should see: the family page (for now only its name; the rest comes in the next build Task), with `Gia đình` marked in the rail.
 
 ### Plan 3: Move between pages with the rail
 1. Open a church. Click `Người` in the rail on the left.

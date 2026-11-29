@@ -5,6 +5,8 @@ import Placeholder from './Placeholder.svelte'
 import ListsPage from '../pages/ListsPage.svelte'
 import PeoplePage from '../pages/PeoplePage.svelte'
 import PersonPage from '../pages/PersonPage.svelte'
+import FamiliesPage from '../pages/FamiliesPage.svelte'
+import FamilyPage from '../pages/FamilyPage.svelte'
 
 export type Module = {
   id: string
@@ -31,9 +33,12 @@ export function registerPage(id: string, title: string, icon: string, page: Comp
 export const moduleById = (id: string): Module => modules.find(m => m.id === id) ?? { id, title: id, icon: '·', tile: Placeholder }
 
 registerModule({ id: 'people', title: 'Người', icon: 'N', tile: PeopleTile, page: PeoplePage })
+registerPage('families', 'Gia đình', 'families', FamiliesPage)
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
 // One person; the heading stays Người (the person's name is on the page), the rail marks Người.
 registerPage('person', 'Người', 'people', PersonPage, false)
+// One family; the rail marks Gia đình.
+registerPage('family', 'Gia đình', 'families', FamilyPage, false)

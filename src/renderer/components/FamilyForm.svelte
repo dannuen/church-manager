@@ -1,0 +1,110 @@
+<script lang="ts">
+  // A family's fields (plan 4 Task 3; PLAN decision 4). New: name, Chi phái, address, first member with role and date.
+  // Sửa: address and shared notes, plus the Chi phái picker for a hand-written family with none. Keys the form does not show stay as they are.
+  import { useNotes } from '../data.svelte'
+  import { str, arr } from '../../core/records'
+  import { personNameError } from '../../core/people'
+  import { parseFamily, personOf, addMember, moveChiPhai } from '../../core/families'
+  import { gatherChiPhai } from '../../core/chiphai'
+  import { LISTS, readList } from '../../core/lists'
+  import { parsePartialDate } from '../../core/dates'
+  import { GROUP_NAME, type Plain } from '../../shared/errors'
+
+  let { data, body, onSave, onCancel, isNew = false, busy = false, error = null }: {
+    data: Record<string, unknown>; body: string
+    onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
+    /** Lập gia đình mới (or một người, with `data` filled in). */
+    isNew?: boolean
+    /** A save is running: Lưu is off. */
+    busy?: boolean
+    /** The page's save error (shown in the same alert as the form's own checks). */
+    error?: Plain | null
+  } = $props()
+
+  const fams = useNotes('Gia đình'), cps = useNotes('Chi phái'), people = useNotes('Người'), lists = useNotes('Danh sách')
+  const cpNames = $derived(gatherChiPhai(cps.list, fams.list.map(parseFamily)).map(g => g.cp.name))
+  const roles = $derived.by(() => {
+    const l = readList(lists.list.find(r => r.rel.normalize('NFC') === LISTS.vai_tro.rel), LISTS.vai_tro.defaults)
+    return l.items.filter(x => !l.hidden.includes(x))
+  })
+  const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+  const first = arr<Record<string, unknown>>(data, 'thanh_vien')[0]
+
+  let ten = $state(str(data, 'ten'))
+  let address = $state(str(data, 'dia_chi'))
+  let cp = $state('')
+  let member = $state(first ? personOf(first.nguoi) : '')
+  let role = $state(first ? str(first, 'vai') || 'Chủ hộ' : 'Chủ hộ')
+  let since = $state('')
+  let note = $state(body)
+  let own = $state<Plain | null>(null)
+  const shown = $derived(own ?? error)
+
+  const nfc = (s: string) => s.normalize('NFC').trim()
+  const ready = $derived(isNew ? !!(nfc(ten) && cp && nfc(member)) : hasCp || !!cp)
+
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const now = new Date(), month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+  // YYYY, YYYY-MM or YYYY-MM-DD that is a real date (the plan 3 rule on the person page).
+  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
+
+  function save(e: SubmitEvent) {
+    e.preventDefault()
+    if (busy || !ready) return
+    own = null
+    const out: Record<string, unknown> = isNew ? { ten: nfc(ten), dia_chi: nfc(address) } : { ...data }
+    if (isNew) {
+      const name = nfc(ten)
+      const bad = personNameError(name)
+      if (bad) { own = GROUP_NAME[bad]; return }
+      const who = nfc(member)
+      if (!people.list.some(r => r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
+      const d = nfc(since)
+      if (d && !realDate(d)) { own = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
+      // A blank date never reaches the core: it means this month (PLAN: dates typed in plan 4 forms).
+      onSave(addMember(moveChiPhai(out, cp, d || month), who, role, d || month), note)
+      return
+    }
+    if (nfc(address) !== str(data, 'dia_chi')) out.dia_chi = nfc(address)
+    onSave(hasCp ? out : moveChiPhai(out, cp, month), note)
+  }
+
+  const focus = (el: HTMLElement) => el.focus()
+</script>
+
+<form class="family-form" onsubmit={save}>
+  {#if shown}<div role="alert" class="alert">{shown.text}</div>{/if}
+  {#if isNew}
+    <label><span>Tên gia đình</span><input bind:value={ten} use:focus placeholder="Ví dụ: Gia đình Trần Văn Hùng" /></label>
+  {/if}
+  {#if isNew || !hasCp}
+    <label>
+      <span>Chi phái</span>
+      <select bind:value={cp}>
+        <option value="" disabled>Chọn Chi phái</option>
+        {#each cpNames as n (n)}<option value={n}>{n}</option>{/each}
+      </select>
+    </label>
+  {/if}
+  <label><span>Địa chỉ</span><input bind:value={address} /></label>
+  {#if isNew}
+    <label>
+      <span>Thành viên đầu tiên</span>
+      <input bind:value={member} list="family-form-people" placeholder="Gõ tên rồi chọn trong danh sách" />
+    </label>
+    <datalist id="family-form-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+    <label>
+      <span>Vai trò</span>
+      <select bind:value={role}>
+        {#if role && !roles.includes(role)}<option value={role}>{role}</option>{/if}
+        {#each roles as x (x)}<option value={x}>{x}</option>{/each}
+      </select>
+    </label>
+    <label><span>Từ ngày</span><input bind:value={since} placeholder={`Để trống là tháng này (${month})`} /></label>
+  {/if}
+  <label class="wide"><span>Ghi chú chung</span><textarea bind:value={note} rows="3"></textarea></label>
+  <div class="form-actions">
+    <button class="primary" type="submit" disabled={busy || !ready}>Lưu</button>
+    <button type="button" onclick={onCancel}>Huỷ</button>
+  </div>
+</form>
