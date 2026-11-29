@@ -68,3 +68,14 @@ test('a saveMany stopped part-way by an outside edit says some files were saved 
   expect(plainManyError(changed(), 3).text).toMatch(/chưa thay đổi gì/) // nothing written: the old sentence
   expect(plainError(changed(['Người/Bình.md'])).text).toMatch(/chưa thay đổi gì/) // a single save keeps its sentence
 })
+
+test('note_unsafe (T-96): says the truth, that nothing was saved, that the typed text is kept, and names the note', async () => {
+  const { plainManyError } = await import('../../src/shared/errors')
+  const one = plainError(fromMain(Object.assign(new Error('note_unsafe'), { notes: ['Người/Võ Thị Neo.md'] })), 'note')
+  expect(one.text).toBe('Chưa lưu gì. Ứng dụng không lưu được ghi chú Võ Thị Neo một cách an toàn, vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa ghi chú này trong Obsidian.')
+  expect(one.text).not.toMatch(/bị lỗi/)
+  expect(one.retry).toBe(false)
+  const many = plainManyError(fromMain(Object.assign(new Error('note_unsafe'), { notes: ['Người/Võ Thị Neo.md', 'Người/An.md', 'Người/Bình.md'] })), 20)
+  expect(many.text).toBe('Chưa lưu gì. Ứng dụng không lưu được 3 ghi chú một cách an toàn (ghi chú đầu tiên là Võ Thị Neo), vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa các ghi chú này trong Obsidian.')
+  expect(plainError(fromMain(new Error('note_unsafe')), 'note').text).toContain('ghi chú này một cách an toàn')
+})

@@ -35,10 +35,10 @@ test('one value that becomes the first item of a list keeps its own text', () =>
 // T-94 write guard (a): the untouched alias `chinh: *x` / `b: *x` would have to become a copy, so both saves are refused.
 test('an anchor shared with an untouched key: dropping the anchored item is refused', () => {
   const n = parseNote('---\nmuc:\n  - &x Mục sư\n  - b\nchinh: *x\n---\nThân.\n')
-  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_has_error')
+  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_unsafe')
 })
 
 test('an in-place change under an anchor that an untouched key uses is refused', () => {
   const n = parseNote('---\na: &x\n  n: 1\nb: *x\n---\n')
-  expect(() => serializeNote(n, { ...n.data, a: { n: 2 } }, n.body)).toThrow('note_has_error')
+  expect(() => serializeNote(n, { ...n.data, a: { n: 2 } }, n.body)).toThrow('note_unsafe')
 })

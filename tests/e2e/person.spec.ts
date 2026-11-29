@@ -334,7 +334,7 @@ test('T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text w
   await expect(ask).toHaveCount(0)
 })
 
-test('T-94: a save the write guard refuses shows the plain sentence, writes nothing and keeps the typed text', async () => {
+test('T-94/T-96: a save the write guard refuses shows the plain sentence naming the note, writes nothing and keeps the typed text', async () => {
   // An untouched key (`chinh: *p`) shares the phone being edited: keeping it as written is impossible, so the save is refused.
   const raw = '---\nho_ten: Võ Thị Neo\ndien_thoai:\n  - &p\n    nhan: Nhà\n    so: "0901 234 567"\nchinh: *p\n---\n'
   await person('Võ Thị Neo.md', raw)
@@ -343,7 +343,7 @@ test('T-94: a save the write guard refuses shows the plain sentence, writes noth
   await win.getByRole('button', { name: 'Sửa', exact: true }).click()
   await win.getByLabel('Điện thoại').fill('Quê: 0901 234 567')
   await win.getByRole('button', { name: 'Lưu', exact: true }).click()
-  await expect(win.getByRole('alert')).toContainText('Ghi chú này đang bị lỗi nên ứng dụng không ghi vào để khỏi làm mất chữ.')
+  await expect(win.getByRole('alert')).toContainText('Chưa lưu gì. Ứng dụng không lưu được ghi chú Võ Thị Neo một cách an toàn, vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây.') // T-96 sentence
   await expect(win.getByLabel('Điện thoại')).toHaveValue('Quê: 0901 234 567')
   expect(await readFile(join(vault, 'Người', 'Võ Thị Neo.md'), 'utf8')).toBe(raw)
   expect(await allText(join(vault, '_log'))).not.toContain('Võ Thị Neo')

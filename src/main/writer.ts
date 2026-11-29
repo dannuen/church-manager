@@ -73,7 +73,7 @@ async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: num
 async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date, mtimeMs?: number | null): Promise<'written' | 'unchanged'> {
   rel = nfc(rel)
   const { abs, raw, old } = await checkOne(store, rel, now, mtimeMs)
-  const out = serializeNote(old, data, body)
+  const out = named(rel, () => serializeNote(old, data, body))
   if (out === raw) return 'unchanged'
   await mkdir(dirname(abs), { recursive: true })
   // A unique hidden temp name, so a user's own file is never overwritten or removed.
@@ -91,6 +91,11 @@ async function writeOne(store: VaultStore, rel: string, data: Record<string, unk
   await store.put(rel, out)
   mark(store, rel)
   return 'written'
+}
+
+// A guard refusal names its note, so the screen can say which one (T-96 must-fix 2).
+function named<T>(rel: string, f: () => T): T {
+  try { return f() } catch (e: any) { throw e?.message === 'note_unsafe' ? Object.assign(e, { notes: [rel] }) : e }
 }
 
 function mark(store: VaultStore, rel: string) {
@@ -250,7 +255,13 @@ export function listNotes(store: VaultStore, folder: string): NoteRec[] {
 export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string; mtimeMs?: number | null }[], logText: string, now = new Date()): Promise<number> {
   const todo = items.map(it => ({ ...it, rel: checkNotePath(it.rel) }))
   // Every target is checked, and its new text built and passed through the write guard, before the first is written.
-  for (const it of todo) serializeNote((await checkOne(store, it.rel, now, it.mtimeMs)).old, it.data, it.body)
+  // Every refused note is named, the first one first, so the screen can say which and how many (T-96 must-fix 2).
+  const unsafe: string[] = []
+  for (const it of todo) {
+    const { old } = await checkOne(store, it.rel, now, it.mtimeMs)
+    try { serializeNote(old, it.data, it.body) } catch (e: any) { if (e?.message !== 'note_unsafe') throw e; unsafe.push(it.rel) }
+  }
+  if (unsafe.length) throw Object.assign(new Error('note_unsafe'), { notes: unsafe })
   const logged = mapOf(partLogged, store)
   let n = 0
   for (let i = 0; i < todo.length; i++) {

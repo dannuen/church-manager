@@ -35,9 +35,13 @@ const CREATE: Record<string, Plain> = {
   ...PERSON_NAME
 }
 
-const WITH_NOTES: Record<string, (n: string | null) => Plain> = {
+const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
+  // T-96: the guard refused; the note is fine. `n` is the first note refused, `k` how many.
+  note_unsafe: (n, k = 1) => ({ text: k > 1
+    ? `Chưa lưu gì. Ứng dụng không lưu được ${k} ghi chú một cách an toàn (ghi chú đầu tiên là ${n}), vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa các ghi chú này trong Obsidian.`
+    : `Chưa lưu gì. Ứng dụng không lưu được ghi chú ${n ?? 'này'} một cách an toàn, vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa ghi chú này trong Obsidian.`, retry: false }),
   links_not_fixed: n => ({ text: `Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: ${n ?? ''}. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.`, retry: true })
 }
 
@@ -56,6 +60,8 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'chu
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
+  const list = m[2] ? m[2].slice(1).split('|').map(noteName) : []
+  if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
   return (kind === 'create' && CREATE[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }

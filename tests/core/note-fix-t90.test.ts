@@ -20,13 +20,13 @@ test('an edit of an anchored item that an untouched key uses as an alias is refu
   const raw = '---\nma: 007 # giữ\ndien_thoai:\n  - &p\n    nhan: Nhà\n    so: 0901234567\n  - nhan: B\n    so: 0281234567\nchinh: *p\n2020: năm\nla: [a, b] # ngang\n---\n'
   const n = parseNote(raw)
   const ph = n.data.dien_thoai as any[]
-  expect(() => serializeNote(n, { ...n.data, dien_thoai: [{ ...ph[0], nhan: 'Quê' }, ph[1]] }, n.body)).toThrow('note_has_error')
+  expect(() => serializeNote(n, { ...n.data, dien_thoai: [{ ...ph[0], nhan: 'Quê' }, ph[1]] }, n.body)).toThrow('note_unsafe')
 })
 
 test('deleting an anchored item that an untouched key uses as an alias is refused (T-94 guard)', () => {
   const raw = '---\nmuc:\n  - &x Mục sư\n  - b\nchinh: *x\ndien_thoai: 0901234567\n---\n'
   const n = parseNote(raw)
-  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_has_error')
+  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_unsafe')
 })
 
 test('phone with no label: changing only the number keeps its other key and its quotes', () => {

@@ -39,7 +39,7 @@ test('a key spelled another way than its read value (True) is still changed in p
 test('two keys that read as one key (2023 and "2023"): a save is refused, never written with a dead value', () => {
   const raw = '---\n2023: cũ\n"2023": cũ hơn\nx: 1\n---\n'
   const n = parseNote(raw)
-  expect(() => serializeNote(n, { ...n.data, 2023: 'mới' }, n.body)).toThrow('note_has_error')
+  expect(() => serializeNote(n, { ...n.data, 2023: 'mới' }, n.body)).toThrow('note_unsafe')
 })
 
 // ---- must-fix 2: an item reached through an alias keeps its own text (the leading 0) ----

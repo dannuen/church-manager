@@ -56,7 +56,7 @@ test('a number the user changes is written with its new value', () => {
 test('BOM is kept when a note with a BOM is saved', () => {
   const n = parseNote('﻿---\nho_ten: Lê Văn An\n--- \nx\n')
   expect(n.body).toBe('x\n')
-  expect(serializeNote(n, { ho_ten: 'Lê Văn Bình' }, n.body)).toBe('﻿---\nho_ten: Lê Văn Bình\n---\nx\n')
+  expect(serializeNote(n, { ho_ten: 'Lê Văn Bình' }, n.body)).toBe('﻿---\nho_ten: Lê Văn Bình\n--- \nx\n') // T-96: the closing line keeps its own space
 })
 test('text that starts with a --- line and has no closing line is broken and read-only', () => {
   const n = parseNote('---\nChỉ là một đường kẻ.\n')
