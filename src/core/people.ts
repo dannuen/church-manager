@@ -206,15 +206,17 @@ export function boxValue(v: unknown, kind: BoxKind, text: string): unknown {
   }
   // An old item that matched no line is paired with a line that matched nothing, whether or not lines were added or
   // deleted in the same save, so it keeps its other keys (T-89 finding 2, T-91 must-fix 3: a phone with no label whose
-  // number changed, a date with no name whose date changed). Best match: the same shape (no label, or a label), then the
-  // same place; else the first line left. A line that cannot be told from a new one still keeps the old item's keys.
+  // number changed, a date with no name whose date changed). Only an old item with no label pairs, with a line with no
+  // label, nearest place first; any other line left is a new item with no hidden keys (T-94).
   // A line with no colon on an old date with no name is its date.
   const bare = (i: number) => !cell((all[i] as Entry)[ab![0]])
   const score = (at: number, n: number) => (bare(known[at]) === !cut(ls[n])[0] ? 2 : 0) + (n === at ? 1 : 0)
   while (ab) {
     let best: [number, number] | null = null
     known.forEach((i, at) => {
-      if (!used.has(i)) ls.forEach((_, n) => { if (out[n] === undefined && (!best || score(at, n) > score(...best))) best = [at, n] })
+      // Only the same shape with no label (an old bare number or date, a bare line) pairs: a line that shares nothing
+      // else with an old item is a new one, so it never takes that item's hidden keys to another number (T-94).
+      if (!used.has(i) && bare(i)) ls.forEach((_, n) => { if (out[n] === undefined && !cut(ls[n])[0] && (!best || score(at, n) > score(...best))) best = [at, n] })
     })
     if (!best) break
     const [at, n] = best as [number, number], i = known[at]

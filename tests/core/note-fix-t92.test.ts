@@ -46,13 +46,13 @@ test('two keys that read as one key (2023 and "2023"): a save is refused, never 
 test('phones under an alias (dien_thoai: *p): change a label; the number keeps its 0', () => {
   const raw = '---\nso_mau: &p\n  - nhan: Nhà\n    so: 0901234567\n    ghi: mẹ\ndien_thoai: *p\n---\n'
   expect(save(raw, 'dien_thoai', 'phones', b => b.replace('Nhà', 'Quê'))).toBe(
-    '---\nso_mau:\n  - nhan: Nhà\n    so: 0901234567\n    ghi: mẹ\ndien_thoai:\n  - nhan: Quê\n    so: 0901234567\n    ghi: mẹ\n---\n')
+    '---\nso_mau: &p\n  - nhan: Nhà\n    so: 0901234567\n    ghi: mẹ\ndien_thoai:\n  - nhan: Quê\n    so: 0901234567\n    ghi: mẹ\n---\n')
 })
 
 test('a phone item that is an alias (- *p): change its label; the number keeps its 0', () => {
   const raw = '---\ngoc: &p\n  nhan: Nhà\n  so: 0901234567\n  ghi: mẹ\ndien_thoai:\n  - *p\n  - nhan: B\n    so: 0281234567\n---\n'
   expect(save(raw, 'dien_thoai', 'phones', b => b.replace('Nhà', 'Quê'))).toBe(
-    '---\ngoc:\n  nhan: Nhà\n  so: 0901234567\n  ghi: mẹ\ndien_thoai:\n  - nhan: Quê\n    so: 0901234567\n    ghi: mẹ\n  - nhan: B\n    so: 0281234567\n---\n')
+    '---\ngoc: &p\n  nhan: Nhà\n  so: 0901234567\n  ghi: mẹ\ndien_thoai:\n  - nhan: Quê\n    so: 0901234567\n    ghi: mẹ\n  - nhan: B\n    so: 0281234567\n---\n')
 })
 
 test('an anchor that another alias still uses keeps its &p', () => {
@@ -88,9 +88,10 @@ test('a line is added AND the date of a date with no name changes: it stays a da
     '---\nngay_rieng:\n  - ngay: 2010-05-21\n    lap_lai: true\n  - ten: Cưới\n    ngay: 2012-01-01\n---\n')
 })
 
-test('a date with a name: the pastor removes the name and changes the date; it is saved as the date', () => {
+// T-94: the name and the date both changed, so the line shares nothing with the old item and takes none of its hidden keys.
+test('a date with a name: the pastor removes the name and changes the date; it is saved as a new date', () => {
   const raw = '---\nngay_rieng:\n  - ten: Cưới\n    ngay: 2010-05-20\n    lap_lai: true\n---\n'
-  expect(save(raw, 'ngay_rieng', 'dates', () => '2010-05-21')).toBe('---\nngay_rieng:\n  - ngay: 2010-05-21\n    lap_lai: true\n---\n')
+  expect(save(raw, 'ngay_rieng', 'dates', () => '2010-05-21')).toBe('---\nngay_rieng:\n  - ngay: 2010-05-21\n---\n')
 })
 
 test('a new line with only a date is a date; a new line with only words is a name', () => {

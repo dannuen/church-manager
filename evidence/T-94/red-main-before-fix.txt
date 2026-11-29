@@ -1,0 +1,4 @@
+   × saveMany: a file the guard refuses stops the batch before the first file is written 38ms
+   × a rename never says "all fixed" while a note still holds the old link (a link in a comment) 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 1 skipped (3)

@@ -15,18 +15,18 @@ for (const odd of ['.inf', '-.inf', '.nan']) {
   })
 }
 
-test('an edit of an anchored item: the alias becomes a copy, every other key keeps its text and place', () => {
+// T-94 write guard (a): the untouched key `chinh: *p` would become a copy (its text changes), so the save is refused.
+test('an edit of an anchored item that an untouched key uses as an alias is refused (T-94 guard)', () => {
   const raw = '---\nma: 007 # giữ\ndien_thoai:\n  - &p\n    nhan: Nhà\n    so: 0901234567\n  - nhan: B\n    so: 0281234567\nchinh: *p\n2020: năm\nla: [a, b] # ngang\n---\n'
   const n = parseNote(raw)
   const ph = n.data.dien_thoai as any[]
-  const out = serializeNote(n, { ...n.data, dien_thoai: [{ ...ph[0], nhan: 'Quê' }, ph[1]] }, n.body)
-  expect(out).toBe('---\nma: 007 # giữ\ndien_thoai:\n  - nhan: Quê\n    so: 0901234567\n  - nhan: B\n    so: 0281234567\nchinh:\n  nhan: Nhà\n  so: 0901234567\n2020: năm\nla: [a, b] # ngang\n---\n')
+  expect(() => serializeNote(n, { ...n.data, dien_thoai: [{ ...ph[0], nhan: 'Quê' }, ph[1]] }, n.body)).toThrow('note_has_error')
 })
 
-test('deleting an anchored item: its alias keeps the value as a copy', () => {
+test('deleting an anchored item that an untouched key uses as an alias is refused (T-94 guard)', () => {
   const raw = '---\nmuc:\n  - &x Mục sư\n  - b\nchinh: *x\ndien_thoai: 0901234567\n---\n'
   const n = parseNote(raw)
-  expect(serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toBe('---\nmuc:\n  - b\n  - c\nchinh: Mục sư\ndien_thoai: 0901234567\n---\n')
+  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_has_error')
 })
 
 test('phone with no label: changing only the number keeps its other key and its quotes', () => {
