@@ -1,0 +1,8 @@
+  ok 43 tests\e2e\smoke.spec.ts:98:1 › the window stays on the app page and opens no other window (T-46) (2.4s)
+  ok 44 tests\e2e\smoke.spec.ts:115:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (3.0s)
+  ok 45 tests\e2e\smoke.spec.ts:140:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (2.0s)
+  ok 46 tests\e2e\smoke.spec.ts:161:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53) (2.5s)
+  ok 47 tests\e2e\smoke.spec.ts:215:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57) (2.6s)
+  ok 48 tests\e2e\smoke.spec.ts:257:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53) (2.5s)
+
+  48 passed (2.6m)

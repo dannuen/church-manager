@@ -5,6 +5,7 @@
   import { str, linkName, linkTo } from '../../core/records'
   import { setStatus, parsePerson, boxText, boxOthers, boxValue, type BoxKind } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
+  import { plainError, type Plain } from '../../shared/errors'
   import type { Snippet } from 'svelte'
 
   let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, family, children }: {
@@ -82,6 +83,16 @@
     onDirty?.(differs(start, startNote, st0) && differs(now, body, stNow))
   })
 
+  // Chọn ảnh… (PLAN decision 12): a picked path replaces the box text; cancel changes nothing; Lưu saves it as usual.
+  let photoError = $state<Plain | null>(null)
+  async function pickPhoto() {
+    try {
+      const p = await window.church.pickPhoto()
+      photoError = null
+      if (p !== null) v.anh = p
+    } catch (e) { photoError = plainError(e) }
+  }
+
   function save(e: SubmitEvent) {
     e.preventDefault()
     if (busy) return
@@ -101,6 +112,16 @@
     {#if GROUP_HEADS[k]}<h4 class="form-group">{GROUP_HEADS[k]}</h4>{/if}
     {#if k === 'dia_chi' && family}
       <p class="wide muted person-form-family">{`Địa chỉ của ${family.name}: ${family.address || 'chưa có'}. Hãy sửa địa chỉ ở trang của gia đình.`}</p>
+    {:else if k === 'anh'}
+    <!-- The button sits outside the label, so the label names only the box. -->
+    <div class="photo-field">
+      <label>
+        <span>{label}</span>
+        <input bind:value={v[k]} readonly={readOnly} placeholder={HINT[k]} />
+      </label>
+      {#if !readOnly}<button type="button" onclick={pickPhoto}>Chọn ảnh…</button>{/if}
+    </div>
+    {#if photoError}<div role="alert" class="alert wide">{photoError.text}</div>{/if}
     {:else}
     <label>
       <span>{label}</span>
