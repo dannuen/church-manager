@@ -110,5 +110,6 @@ What the critics keep asking that D2 may not do (logic or tests):
 - B2: a sticky Lưu bar; the page title should read Thêm người while adding.
 - A1/B1/B4: no Quay lại on rail pages (tests/e2e/nav.spec.ts:44 clicks it there).
 - A2: Vietnamese dates instead of ISO, "Nữ" capitalised, Người phụ trách as a labelled fact.
+- B2/Sửa (asked by the user, 2026-11-29): the Ảnh field gets a file picker. A "Chọn ảnh…" button opens a file dialog filtered to images, starting in the church photo folder. The chosen path is filled in for the user; typing the path by hand still works.
 These go to the next coding Goal. Tests at r13: 355 unit, 32 e2e pass; final run below.
 Final run at r15: npm test 355/355 pass (42 files); build ok; npx playwright test 32/32 pass.
