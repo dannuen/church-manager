@@ -69,3 +69,10 @@ Sonnet Q / Opus R on r09: A1 7.5/8, A2 7/7, A3 7/7.5, B1 7/7, B2 6/6.5, B3 6.5/7
 ## Round 10
 Changes (r9b + r10): search flexes 200 to 380px so the 1024 toolbar keeps one row; broken-file banner fully round with no second "!"; tall fact cards hug content; form labels in tracked-caps micro style; list boxes use field-sizing: content so a row of fields shares one height.
 Skipped again: removing Quay lại on top-level pages and making Thêm người terracotta (would break the one-filled-action rule next to the terracotta filter).
+
+## Round 10 critics
+Sonnet S / Opus T on r10: A1 7.5/8, A2 7/7, A3 6.5/7, B1 6.5/7.5, B2 6/6.5, B3 6.5/7, B4 6.5/7.5. Medians 7.75, 7, 6.75, 7, 6.25, 6.75, 7. Plateau around 7. Critics now flip on card heights and field fills each round.
+
+## Round 11
+Decision: for flip-flopping asks, keep the variant with the best measured medians (r8 stretch for fact cards).
+Changes: fact cards stretch again; form section heads are serif card titles above caps field labels (two-level hierarchy); add-form fields are ground fill with a quiet-line border; broken-file banner back to card radius, left rule and "!" badge; Thêm người is a navy outline pill so terracotta is the only fill on the people page; the scroll shade gets a soft shadow under its hairline.
