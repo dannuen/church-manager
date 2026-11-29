@@ -27,7 +27,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list is built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
+The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list and the family page are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
 
 ### Plan 4: The Families list (Gia đình)
 1. Open the fake church and click `Gia đình` in the rail.
@@ -43,9 +43,25 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 6. Look at `Chưa có gia đình`. (On the fake church everyone in the church has a family; add a person with status `Tín hữu` on the People page to see one here.) Click `Lập gia đình một người` next to the person.
 - You should see: the form filled in with `Gia đình <họ tên>`, the person's address and the person as `Chủ hộ`; `Lưu` stays grey until you pick a Chi phái. After `Lưu`, the person leaves the `Chưa có gia đình` list; the person's own file is not changed.
 6b. Close the app. In Obsidian (or Notepad), open a family file in `Gia đình\` and change `dia_chi: …` to `dia_chi: "12 Lê Lợi` (an open quote). Start the app and open `Gia đình` again.
-- You should see: the family under `Ghi chú có lỗi` with the words "Ghi chú có lỗi" and no button; it is not counted, not in the list and not under `Gia đình cũ`. `Chưa có gia đình` says "Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi…" and offers no `Lập gia đình một người`.
-7. Click a family's name.
-- You should see: the family page (for now only its name; the rest comes in the next build Task), with `Gia đình` marked in the rail.
+- You should see: the family under `Ghi chú có lỗi` with the words "Ghi chú có lỗi"; its name is a button that opens its page, which says "Ghi chú có lỗi, hãy sửa trong Obsidian…" and has no button to change or save anything. It is not counted, not in the list and not under `Gia đình cũ`. `Chưa có gia đình` says "Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi…" and offers no `Lập gia đình một người`. In `Lập gia đình mới`, a member of that broken family (with no other family) typed in `Thành viên đầu tiên` gets a sentence saying the note is broken, and `Lưu` stays grey.
+
+### Plan 4: A family's page
+1. On `Gia đình`, click a family's name.
+- You should see: the family page with `Gia đình` marked in the rail: `Chi phái: <tên>` (with "(Chi phái chưa có ghi chú)" when that Chi phái has no note yet), the address, the members table (Họ tên, Vai trò, Tuổi, Lớp, Trạng thái), "Chưa tin Chúa: …" when a current member is not yet a believer, `Thành viên cũ`, the shared notes and `Ghi chú riêng`.
+2. Click `Thêm thành viên`, type a person who is already in the table, click `Lưu`.
+- You should see: "<tên> đang là thành viên của gia đình này…" and nothing saved. Pick another person and a role, leave `Từ ngày` empty, click `Lưu`: the person is in the table, the file gets the member since this month, and the log line `Thêm thành viên [[<người>]] vào [[<gia đình>]]`.
+3. Click `Rời gia đình` on a row, leave `Đến ngày` empty, click `Lưu`.
+- You should see: the row moves to `Thành viên cũ` with "đến <this month>"; the old entry stays in the file with `den`; log line `[[<người>]] rời [[<gia đình>]]`.
+4. Click `Đổi Chi phái`, pick another one, click `Lưu`.
+- You should see: the new Chi phái at the top; in the file the old entry keeps its dates and gets `den`, and a new entry is added; log line `Đổi Chi phái [[<gia đình>]] → [[<chi phái>]]`.
+5. Click `Sửa`, change the address and the shared notes, click `Lưu`.
+- You should see: the new address and notes; log line `Sửa gia đình [[<gia đình>]]`.
+6. Type something in `Ghi chú riêng` and click `Lưu ghi chú riêng`.
+- You should see: "Đã lưu."; the text is only in `<Hub>\private\<id>\Gia đình\<tên>.md`, never in the church folder or its log.
+7. Click `Đổi tên`. Type `Chi phái 1`, or a person's name, and click `Lưu`.
+- You should see: "Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi." and nothing changed. Type a free name and click `Lưu`: the page shows the new name, the file and every `[[link]]` to the family follow, the private note follows, and the log has `Đổi tên <cũ> → <mới>`.
+8. On `Danh sách`, rename the `Vai trò gia đình` item `Con`.
+- You should see: every family file with that role (old members too) uses the new name, with one log line `Đổi tên vai trò gia đình Con → <mới>`.
 
 ### Plan 3: Move between pages with the rail
 1. Open a church. Click `Người` in the rail on the left.

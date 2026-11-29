@@ -195,7 +195,7 @@ test('T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia
   const bad = win.getByRole('region', { name: 'Ghi chú có lỗi' })
   await expect(bad.getByText(target.name)).toBeVisible()
   await expect(bad.locator('.families-broken')).toHaveText('Ghi chú có lỗi')
-  await expect(bad.getByRole('button')).toHaveCount(0) // no save button, nothing to write
+  await expect(bad.getByRole('button')).toHaveText([target.name]) // only the link to its page: no save button, nothing to write (T-107)
   await expect(win.getByRole('region', { name: 'Gia đình cũ' }).getByText(target.name)).toHaveCount(0)
   await expect(win.locator('.families-table').getByText(target.name, { exact: true })).toHaveCount(0)
   const none = win.getByRole('region', { name: 'Chưa có gia đình' })
@@ -215,4 +215,190 @@ test('T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia
   await win.waitForTimeout(300)
   expect((await readdir(join(vault, 'Gia đình'))).sort()).toEqual(before)
   expect(await logText()).toBe(log0)
+})
+
+// T-107: the family page (plan 4 Task 3, second part).
+const P = (name: string, status: string, birth: string) => `---\nho_ten: ${name}\nngay_sinh: ${birth}\ntrang_thai:\n  - ten: ${status}\n    tu: "2010"\n---\n`
+const LE = `---\nten: Gia đình Lê Văn Cha\ndia_chi: 3 Lý Thái Tổ\nchi_phai:\n  - ten: "[[Chi phái 1]]"\n    tu: "2010"\nthanh_vien:\n  - nguoi: "[[Lê Văn Cha]]"\n    vai: Chủ hộ\n    tu: "2010"\n  - nguoi: "[[Lê Thị Con]]"\n    vai: Con\n    tu: "2016"\n---\nGhi chú cũ.\n`
+const LA = `---\nten: Gia đình Lạ\ndia_chi: ""\nchi_phai:\n  - ten: "[[Chi phái Lạ]]"\n    tu: "2020"\nthanh_vien:\n  - nguoi: "[[Người Không Có]]"\n    vai: Chủ hộ\n---\n`
+async function fixture() {
+  await writeFile(join(vault, 'Người', 'Lê Văn Cha.md'), P('Lê Văn Cha', 'Tín hữu', '1975-01-01'))
+  await writeFile(join(vault, 'Người', 'Lê Thị Con.md'), P('Lê Thị Con', 'Thân hữu', '2016-01-01'))
+  await writeFile(join(vault, 'Người', 'Lê Văn Mới.md'), P('Lê Văn Mới', 'Tín hữu', '1990'))
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md'), LE)
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Lạ.md'), LA)
+  await mkdir(join(vault, 'Tài liệu'), { recursive: true })
+  await writeFile(join(vault, 'Tài liệu', 'Ghi chép.md'), 'Thăm [[Gia đình Lê Văn Cha]] tuần sau.\n')
+}
+async function openFamily(win: Page, name: string) {
+  await win.getByRole('searchbox', { name: 'Tìm gia đình' }).fill(name)
+  await win.locator('.families-table').getByRole('button', { name, exact: true }).click()
+  await expect(win.getByRole('heading', { name, exact: true })).toBeVisible()
+}
+const famData = async (name: string) => parseNote(await readFile(join(vault, 'Gia đình', `${name}.md`), 'utf8'))
+const allText = async (dir: string): Promise<string> => {
+  let s = ''
+  for (const f of await readdir(dir, { recursive: true, withFileTypes: true })) if (f.isFile()) s += await readFile(join(f.parentPath, f.name), 'utf8').catch(() => '')
+  return s
+}
+
+test('T-107 family page: member table, Chưa tin Chúa, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa; a blank date is this month', async () => {
+  await fixture()
+  const win = await openFamilies()
+  await openFamily(win, 'Gia đình Lê Văn Cha')
+  const page = win.locator('.page[data-page="family"]')
+  await expect(page.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái 1')
+  await expect(page.locator('.family-address')).toHaveText('Địa chỉ: 3 Lý Thái Tổ')
+  const table = page.locator('.family-members')
+  await expect(table.locator('thead th')).toHaveText(['Họ tên', 'Vai trò', 'Tuổi', 'Lớp', 'Trạng thái', ''])
+  const cha = table.locator('tbody tr', { hasText: 'Lê Văn Cha' })
+  await expect(cha.locator('td')).toHaveText(['Lê Văn Cha', 'Chủ hộ', String(now.getFullYear() - 1975), '', 'Tín hữu', 'Rời gia đình'])
+  await expect(table.locator('tbody tr', { hasText: 'Lê Thị Con' }).locator('td').nth(3)).not.toHaveText('')
+  await expect(page.locator('.family-unbelievers')).toHaveText('Chưa tin Chúa: Lê Thị Con')
+
+  // Thêm thành viên: a current member is refused; a blank date never reaches the core.
+  const log0 = await logText(), text0 = await readFile(join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md'), 'utf8')
+  await page.getByRole('button', { name: 'Thêm thành viên' }).click()
+  const add = page.getByRole('form', { name: 'Thêm thành viên' })
+  await expect(add.getByLabel('Người')).toBeFocused()
+  await add.getByLabel('Người').fill('Lê Văn Cha')
+  await add.getByRole('button', { name: 'Lưu' }).click()
+  await expect(add.getByRole('alert')).toHaveText('Lê Văn Cha đang là thành viên của gia đình này. Hãy chọn người khác.')
+  await win.waitForTimeout(300)
+  expect(await readFile(join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md'), 'utf8')).toBe(text0)
+  expect(await logText()).toBe(log0)
+  await add.getByLabel('Người').fill('Lê Văn Mới')
+  await add.getByLabel('Vai trò').selectOption('Cháu')
+  await add.getByRole('button', { name: 'Lưu' }).click()
+  await expect(table.locator('tbody tr', { hasText: 'Lê Văn Mới' })).toBeVisible()
+  expect((await famData('Gia đình Lê Văn Cha')).data.thanh_vien).toContainEqual({ nguoi: '[[Lê Văn Mới]]', vai: 'Cháu', tu: month })
+  await expect.poll(logText).toContain('Thêm thành viên [[Lê Văn Mới]] vào [[Gia đình Lê Văn Cha]]')
+
+  // Rời gia đình asks a date (blank = this month); the row moves to Thành viên cũ; nothing is deleted.
+  await table.getByRole('button', { name: 'Rời gia đình: Lê Thị Con' }).click()
+  const leave = page.getByRole('form', { name: 'Rời gia đình' })
+  await expect(leave.getByLabel('Đến ngày')).toBeFocused()
+  await leave.getByRole('button', { name: 'Lưu' }).click()
+  await expect(table.locator('tbody tr', { hasText: 'Lê Thị Con' })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Thành viên cũ' })).toContainText('Lê Thị Con')
+  expect((await famData('Gia đình Lê Văn Cha')).data.thanh_vien).toContainEqual({ nguoi: '[[Lê Thị Con]]', vai: 'Con', tu: '2016', den: month })
+  await expect.poll(logText).toContain('[[Lê Thị Con]] rời [[Gia đình Lê Văn Cha]]')
+  await expect(page.locator('.family-unbelievers')).toHaveCount(0)
+
+  // Đổi Chi phái asks a date and keeps the old entry with den.
+  await page.getByRole('button', { name: 'Đổi Chi phái' }).click()
+  const move = page.getByRole('form', { name: 'Đổi Chi phái' })
+  await move.getByLabel('Chi phái mới').selectOption('Chi phái 3')
+  await move.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái 3')
+  expect((await famData('Gia đình Lê Văn Cha')).data.chi_phai).toEqual([{ ten: '[[Chi phái 1]]', tu: '2010', den: month }, { ten: '[[Chi phái 3]]', tu: month }])
+  await expect.poll(logText).toContain('Đổi Chi phái [[Gia đình Lê Văn Cha]] → [[Chi phái 3]]')
+
+  // Sửa: address and shared notes (FamilyForm in Sửa mode).
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const edit = page.getByRole('region', { name: 'Sửa gia đình' })
+  await edit.getByLabel('Địa chỉ').fill('9 Pasteur')
+  await edit.getByLabel('Ghi chú chung').fill('Hoàn cảnh mới.')
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.family-address')).toHaveText('Địa chỉ: 9 Pasteur')
+  const n = await famData('Gia đình Lê Văn Cha')
+  expect(n.data.dia_chi).toBe('9 Pasteur')
+  expect(n.body.trim()).toBe('Hoàn cảnh mới.')
+  expect(Object.keys(n.data)).toEqual(['ten', 'dia_chi', 'chi_phai', 'thanh_vien'])
+  await expect.poll(logText).toContain('Sửa gia đình [[Gia đình Lê Văn Cha]]')
+
+  // A Chi phái known only from a link, and a member with no person file: shown, no crash.
+  await win.getByRole('button', { name: 'Xem tất cả gia đình' }).click()
+  await openFamily(win, 'Gia đình Lạ')
+  await expect(page.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái Lạ (Chi phái chưa có ghi chú)')
+  await expect(page.locator('.family-members tbody tr').locator('td').first()).toHaveText('Người Không Có')
+})
+
+test('T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows', async () => {
+  await fixture()
+  const hub = join(root, 'Hub'), pkg = join(vault, '..')
+  const id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  const win = await openFamilies()
+  await openFamily(win, 'Gia đình Lê Văn Cha')
+  const page = win.locator('.page[data-page="family"]')
+  const secret = 'Bí mật gia đình QQ-417'
+  await page.getByLabel('Ghi chú riêng').fill(secret)
+  await page.getByRole('button', { name: 'Lưu ghi chú riêng' }).click()
+  await expect(page.getByText('Đã lưu.')).toBeVisible()
+  const priv = join(hub, 'private', id, 'Gia đình', 'Gia đình Lê Văn Cha.md')
+  expect(await readFile(priv, 'utf8')).toBe(secret)
+  expect(await allText(pkg)).not.toContain('QQ-417') // the church folder and its _log
+  expect(await allText(join(hub, '_log'))).not.toContain('QQ-417')
+
+  // A name another note uses (a Chi phái, a person, other letter case): refused before anything is saved.
+  const file = join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md'), text0 = await readFile(file, 'utf8'), log0 = await logText()
+  await page.getByRole('button', { name: 'Đổi tên' }).click()
+  const ren = page.getByRole('form', { name: 'Đổi tên gia đình' })
+  for (const taken of ['chi phái 2', 'Lê Văn Mới', 'GIA ĐÌNH LẠ']) {
+    await ren.getByLabel('Tên mới').fill(taken)
+    await ren.getByRole('button', { name: 'Lưu' }).click()
+    await expect(ren.getByRole('alert')).toHaveText('Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.')
+  }
+  await ren.getByLabel('Tên mới').fill('Gia đình A:B')
+  await ren.getByRole('button', { name: 'Lưu' }).click()
+  await expect(ren.getByRole('alert')).toContainText('Tên không được có các ký tự')
+  await win.waitForTimeout(300)
+  expect(await readFile(file, 'utf8')).toBe(text0)
+  expect(await logText()).toBe(log0)
+
+  await ren.getByLabel('Tên mới').fill('Gia đình Lê Cha Mới')
+  await ren.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByRole('heading', { name: 'Gia đình Lê Cha Mới', exact: true })).toBeVisible()
+  const moved = join(vault, 'Gia đình', 'Gia đình Lê Cha Mới.md')
+  await expect.poll(() => readFile(join(vault, 'Tài liệu', 'Ghi chép.md'), 'utf8')).toBe('Thăm [[Gia đình Lê Cha Mới]] tuần sau.\n')
+  expect((await famData('Gia đình Lê Cha Mới')).data.ten).toBe('Gia đình Lê Cha Mới')
+  expect(await readFile(file, 'utf8').catch(() => null)).toBeNull()
+  expect(await readFile(moved, 'utf8')).toContain('"[[Lê Văn Cha]]"') // members' links untouched
+  await expect.poll(logText).toContain('Đổi tên Gia đình Lê Văn Cha → Gia đình Lê Cha Mới')
+  expect(await readFile(join(hub, 'private', id, 'Gia đình', 'Gia đình Lê Cha Mới.md'), 'utf8')).toBe(secret)
+  await expect(page.getByLabel('Ghi chú riêng')).toHaveValue(secret)
+  expect(await allText(pkg)).not.toContain('QQ-417')
+})
+
+test('T-107 a broken family note: its page shows Ghi chú có lỗi with no button to save; its member is not offered as a first member', async () => {
+  await fixture()
+  const file = join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md')
+  const broken = LE.replace('dia_chi: 3 Lý Thái Tổ', 'dia_chi: "3 Lý Thái Tổ')
+  await writeFile(file, broken)
+  const win = await openFamilies()
+  const bad = win.getByRole('region', { name: 'Ghi chú có lỗi' })
+  await bad.getByRole('button', { name: 'Gia đình Lê Văn Cha' }).click() // the name opens the family page
+  const page = win.locator('.page[data-page="family"]')
+  await expect(page.getByRole('alert')).toHaveText('Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.')
+  for (const b of ['Lưu', 'Sửa', 'Thêm thành viên', 'Đổi Chi phái', 'Đổi tên', 'Lưu ghi chú riêng']) await expect(page.getByRole('button', { name: b, exact: true })).toHaveCount(0)
+  await win.getByRole('button', { name: 'Xem tất cả gia đình' }).click()
+
+  // Lập gia đình mới: the member of the broken family (no other family) cannot be picked as first member.
+  await win.getByRole('button', { name: 'Lập gia đình mới' }).click()
+  const form = win.getByRole('region', { name: 'Lập gia đình mới' })
+  await form.getByLabel('Tên gia đình').fill('Gia đình Thử Lỗi')
+  await form.getByLabel('Chi phái').selectOption('Chi phái 1')
+  await form.getByLabel('Thành viên đầu tiên').fill('Lê Văn Cha')
+  await expect(form.getByRole('alert')).toHaveText('Lê Văn Cha có trong ghi chú Gia đình Lê Văn Cha đang bị lỗi, nên chưa biết người này đã có gia đình hay chưa. Hãy sửa ghi chú đó trong Obsidian trước, hoặc chọn người khác.')
+  await expect(form.getByRole('button', { name: 'Lưu' })).toBeDisabled()
+  await form.getByLabel('Thành viên đầu tiên').fill('Lê Văn Mới')
+  await expect(form.getByRole('alert')).toHaveCount(0)
+  await expect(form.getByRole('button', { name: 'Lưu' })).toBeEnabled()
+  expect(await readFile(file, 'utf8')).toBe(broken)
+})
+
+test('T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (PLAN decision 6)', async () => {
+  await fixture()
+  const before = (await families()).filter(f => [...f.members, ...f.past].some(m => m.role === 'Cháu')).length
+  const win = await openFamilies()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Danh sách' }).click()
+  await win.getByRole('button', { name: 'Đổi tên Con', exact: true }).click()
+  await win.getByRole('textbox', { name: 'Tên mới cho Con' }).fill('Con cái')
+  await win.getByRole('textbox', { name: 'Tên mới cho Con' }).press('Enter')
+  await expect(win.getByRole('button', { name: 'Đổi tên Con cái', exact: true })).toBeVisible({ timeout: 20000 })
+  const d = (await famData('Gia đình Lê Văn Cha')).data
+  expect(d.thanh_vien).toContainEqual({ nguoi: '[[Lê Thị Con]]', vai: 'Con cái', tu: '2016' })
+  expect((await families()).some(f => [...f.members, ...f.past].some(m => m.role === 'Con'))).toBe(false)
+  expect((await families()).filter(f => [...f.members, ...f.past].some(m => m.role === 'Cháu')).length).toBe(before) // other roles untouched
+  expect((await logText()).match(/Đổi tên vai trò gia đình Con → Con cái/g)).toHaveLength(1)
 })

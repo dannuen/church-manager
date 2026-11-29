@@ -95,10 +95,28 @@ test('renameItem (chức vụ) changes chuc_vu; a missing list file is written w
   expect(r.items[1]).toEqual({ rel: 'Danh sách/Chức vụ.md', data: { muc: ['Mục sư', 'Truyền đạo', 'Trưởng lão hội'], an: [] }, body: '', mtimeMs: null })
 })
 
-test('renameItem (vai trò gia đình, loại thăm) touches only the list file for now', () => {
-  const people = [person('An', { ho_ten: 'An', chuc_vu: 'Con' })]
-  expect(renameItem('vai_tro', undefined, people, 'Con', 'Con cái').items.map(i => i.rel)).toEqual(['Danh sách/Vai trò gia đình.md'])
-  expect(renameItem('loai_tham', undefined, people, 'Khác', 'Khác nữa').logText).toBe('Đổi tên loại thăm Khác → Khác nữa')
+test('renameItem (loại thăm) touches only the list file for now', () => {
+  const people = [person('An', { ho_ten: 'An', chuc_vu: 'Khác' })]
+  const r = renameItem('loai_tham', undefined, people, 'Khác', 'Khác nữa')
+  expect(r.logText).toBe('Đổi tên loại thăm Khác → Khác nữa')
+  expect(r.items.map(i => i.rel)).toEqual(['Danh sách/Loại thăm.md'])
+})
+
+// T-107 (PLAN decision 6): every family file whose thanh_vien uses the old role, past entries too; the list file last.
+test('renameItem (vai trò gia đình) rewrites every family entry with the old role, not people or other roles', () => {
+  const fam = (name: string, data: Record<string, unknown>, error?: string): NoteRec =>
+    ({ rel: `Gia đình/${name}.md`, name, data, body: 'Chung.', mtimeMs: 5, ...(error ? { error } : {}) })
+  const notes = [
+    person('An', { ho_ten: 'An', chuc_vu: 'Con' }),
+    fam('Gia đình A', { ten: 'Gia đình A', thanh_vien: [{ nguoi: '[[An]]', vai: 'Chủ hộ', tu: '2010' }, { nguoi: '[[Bé]]', vai: 'Con'.normalize('NFD'), tu: '2012', den: '2020' }, { nguoi: '[[Cu]]', vai: 'Con', tu: '2015' }] }),
+    fam('Gia đình B', { ten: 'Gia đình B', thanh_vien: [{ nguoi: '[[Dì]]', vai: 'Vợ' }] }),
+    fam('Gia đình Hỏng', {}, 'bad_yaml')
+  ]
+  const r = renameItem('vai_tro', undefined, notes, 'Con', 'Con cái')
+  expect(r.logText).toBe('Đổi tên vai trò gia đình Con → Con cái')
+  expect(r.items.map(i => i.rel)).toEqual(['Gia đình/Gia đình A.md', 'Danh sách/Vai trò gia đình.md'])
+  expect(r.items[0]).toEqual({ rel: 'Gia đình/Gia đình A.md', body: 'Chung.', mtimeMs: 5, data: { ten: 'Gia đình A', thanh_vien: [
+    { nguoi: '[[An]]', vai: 'Chủ hộ', tu: '2010' }, { nguoi: '[[Bé]]', vai: 'Con cái', tu: '2012', den: '2020' }, { nguoi: '[[Cu]]', vai: 'Con cái', tu: '2015' }] } })
 })
 
 // T-77 (T-75 findings 1, 2, 4).

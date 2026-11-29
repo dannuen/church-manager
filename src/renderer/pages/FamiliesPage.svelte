@@ -85,7 +85,7 @@
   <section class="families-broken-section" aria-label="Ghi chú có lỗi">
     <h3>Ghi chú có lỗi</h3>
     <p>Các ghi chú gia đình này có lỗi nên ứng dụng chưa đọc được và không ghi vào. Hãy mở và sửa chúng trong Obsidian.</p>
-    <ul>{#each broken as r (r.rel)}<li>{r.name} <span class="families-broken">Ghi chú có lỗi</span></li>{/each}</ul>
+    <ul>{#each broken as r (r.rel)}<li><button class="family-name" onclick={() => go('family', r.name)}>{r.name}</button> <span class="families-broken">Ghi chú có lỗi</span></li>{/each}</ul>
   </section>
 {/if}
 

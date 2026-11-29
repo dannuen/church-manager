@@ -133,6 +133,9 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   const caseOnly = oldRel.toLowerCase() === newRel.toLowerCase()
   if (oldRel === newRel) return []
   if (!resume && (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false)))) throw new Error('exists')
+  // A family or Chi phái takes no name another note uses (createNote's rule, T-120): bare [[links]] to both would merge.
+  const low = newName.toLowerCase()
+  if (!resume && /^(gia đình|chi phái)\//i.test(newRel) && store.list('').some(f => f.note && f.rel !== oldRel && noteName(f.rel).toLowerCase() === low)) throw new Error('exists')
   // Only links that point to this note change: a path link to another note with the same name stays.
   const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
   // A note we could not read may link here: read it again, and refuse while another program still holds it.
