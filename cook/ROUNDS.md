@@ -36,3 +36,10 @@ Sonnet G / Opus H on r04: A1 6.5/6.5, A2 7/6, A3 5/5.5, B1 6/5.5, B2 5/4.5, B3 4
 
 ## Round 5
 Changes: form group headings (Cơ bản, Liên hệ, Công việc, Hội Thánh) in PersonForm markup, look only; fields inside cards are soft sand fills; grid fills every row at full width; person facts stack label over value; page title weight 500; the scroll edge is a solid shade (no fading text ghost); harness moves the mouse off controls before shots.
+
+## Round 5 critics
+Sonnet I / Opus J on r05: A1 6.5/7, A2 6.5/6.5, A3 5.5/6, B1 4/4, B2 5.5/5.5, B3 6/6, B4 6.5/7. Medians 6.75, 6.5, 5.75, 4, 5.5, 6, 6.75. B1 drop was a real bug: the sticky shade pseudo became a grid item and pushed Chức vụ above the heading.
+
+## Round 6
+Changes: the shade spans the lists grid, Trạng thái sits left and the other lists right; the four fact cards keep their own height (no blank stretch); row initials use warm accent-soft and sand (no cool grey); Tin Chúa is the one filled terracotta action; add-form fields keep a hairline border; note textareas no resize grip.
+Skipped (needs logic or risks e2e): hide filters while adding, sticky save bar, recovery action on the broken-file note, Vietnamese date format.
