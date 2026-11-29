@@ -43,7 +43,8 @@
   --warn: #9a6a1c; --warn-soft: #f7ecd6;
   --error: #9b3324; --error-soft: #f6e0da;
   --success: #4d6b4f; --success-soft: #e4eadf;
-  --g-trong: var(--success); --g-ngoai: var(--sea); --g-dang-den: var(--accent); --g-ket-thuc: #a59d92;
+  --sea-soft: #e2e7eb;
+  --g-trong: var(--sea); --g-ngoai: #c77151; --g-dang-den: var(--accent); --g-ket-thuc: #a59d92;
   font-family: var(--sans);
   font-size: 15px;
   color: var(--ink);
@@ -732,3 +733,29 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .page[data-page='people'] .people-add { max-width: 1240px; }
 .person:has(> .alert) > h3::before { content: none; }
 .person-form textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* D2 r3: palette-true group tints, row chevrons, longer edge fade, grouped form, lists in two columns, centred broken card. */
+.people-table tr[data-group='trong'] .row-initials { background: var(--sea-soft); color: var(--sea); }
+.people-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--accent-deep); }
+.people-table td:last-child { position: relative; padding-right: 48px; }
+.people-table tbody td:last-child::before { content: ''; position: absolute; right: 26px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+  border: solid var(--quiet-line); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.people-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
+.page { mask-image: linear-gradient(to bottom, transparent 0, black var(--sp-7)); padding-top: var(--sp-5); }
+.person-form > label:first-child { grid-column: span 2; }
+.person-form > label:first-child input { font-family: var(--serif); font-size: var(--fs-md); }
+.person-form > label:nth-child(7), .person-form > label:nth-child(12), .person-form > label:nth-child(16) { grid-column-start: 1; margin-top: var(--sp-4); position: relative; }
+.person-form > label:nth-child(7)::before, .person-form > label:nth-child(12)::before, .person-form > label:nth-child(16)::before {
+  content: ''; position: absolute; left: 0; top: calc(-1 * var(--sp-4) - 6px); width: calc(300% + 2 * var(--sp-5)); max-width: 1180px; height: 1px; background: var(--line); }
+.person-form > label:nth-child(n+7):nth-child(-n+11):not(:nth-child(7)), .person-form > label:nth-child(n+12):nth-child(-n+15):not(:nth-child(12)) { }
+.page[data-page='lists'] { grid-template-columns: repeat(auto-fill, minmax(440px, 1fr)); }
+.page[data-page='lists'] > .list-section:first-of-type { grid-row: span 6; }
+.person:has(> .alert) { margin: var(--sp-5) auto 0; }
+/* D2 r3b: the active filter is filled terracotta as in the reference; the create action becomes the navy pill. */
+.people-filters button[aria-pressed='true'], .people-filters button[aria-pressed='true']:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.people-bar > button.primary { background: var(--ink); color: var(--on-accent); }
+.people-bar > button.primary:hover:not(:disabled) { background: var(--sea); }
+.person-form > label:nth-child(7), .person-form > label:nth-child(12), .person-form > label:nth-child(16) { margin-top: 0; }
+.person-form > label:nth-child(7)::before, .person-form > label:nth-child(12)::before, .person-form > label:nth-child(16)::before { top: calc(-0.5 * var(--sp-4) - 1px); }
+.person-form { row-gap: var(--sp-5); }
+.person-form > label:nth-child(7)::before, .person-form > label:nth-child(12)::before, .person-form > label:nth-child(16)::before { top: calc(-0.5 * var(--sp-5) - 1px); }
