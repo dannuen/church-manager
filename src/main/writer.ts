@@ -1,9 +1,10 @@
-import { readFile, writeFile, rename, unlink, mkdir, appendFile, stat, open } from 'node:fs/promises'
+import { readFile, rename, mkdir, appendFile, stat, open } from 'node:fs/promises'
+import { writeFileSync, renameSync, unlinkSync, mkdirSync } from 'node:fs'
 import { dirname, basename, join, posix } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parseNote, serializeNote, type Note } from '../core/note'
 import { nfc, noteName, renameLinks } from '../core/links'
-import { readText, SKIP, type VaultStore } from './vault'
+import { readTextSync, SKIP, type VaultStore } from './vault'
 import type { NoteRec } from '../core/records'
 import { personNameError } from '../core/people'
 
@@ -14,6 +15,9 @@ const ourWrites = new WeakMap<VaultStore, Map<string, Stamp>>()
 // Renames that moved the file but could not fix every link: old rel -> new rel, so the same rename again finishes them.
 const unfinished = new WeakMap<VaultStore, Map<string, string>>()
 const mapOf = <V>(m: WeakMap<VaultStore, Map<string, V>>, store: VaultStore) => { if (!m.has(store)) m.set(store, new Map()); return m.get(store)! }
+
+// The file calls on the save path are sync, so a long batch lets the main loop run (watcher, screen calls) every few notes.
+const tick = () => new Promise<void>(r => setImmediate(r))
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -32,8 +36,9 @@ async function log(store: VaultStore, lines: string[], now: Date): Promise<void>
   await store.put(rel, old + add)
 }
 
+// Sync, like the other file calls on the save path: an awaited call costs the Electron main loop a round trip each (T-100).
 async function readDisk(abs: string): Promise<string | null> {
-  try { return await readText(abs) } catch (e: any) { if (e.code === 'ENOENT') return null; throw e }
+  try { return readTextSync(abs) } catch (e: any) { if (e.code === 'ENOENT') return null; throw e }
 }
 
 // Logged batches that stopped part-way: their logText, so the same batch finished with Thử lại logs no second line.
@@ -47,7 +52,8 @@ export async function writeNote(store: VaultStore, rel: string, data: Record<str
 }
 
 // Checks the note on disk against the cache: throws note_has_error (broken) or note_changed (edited outside).
-async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: number | null): Promise<{ abs: string; raw: string | null; old: Note | null }> {
+// `known`: this file's text and its parse from writeMany's first pass; the same text parses the same, so it is not parsed twice.
+async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: number | null, known?: { raw: string | null; old: Note | null }): Promise<{ abs: string; raw: string | null; old: Note | null }> {
   checkName(rel)
   const abs = await store.realAbs(rel)
   // Read the file again: the cache may be stale, and its note may have been edited in place (T-14 finding 4).
@@ -57,7 +63,7 @@ async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: num
     await store.reread(rel) // not UTF-8: writing it back would destroy letters, so it stays read-only
     throw new Error('note_has_error')
   }
-  const old: Note | null = raw === null ? null : parseNote(raw)
+  const old: Note | null = raw === null ? null : known && known.raw === raw ? known.old : parseNote(raw)
   if (old?.error || store.get(rel)?.note?.error) throw new Error('note_has_error')
   if (raw !== (store.get(rel)?.note?.raw ?? null)) {
     // Changed outside the app since we read it: never write over that edit.
@@ -70,21 +76,22 @@ async function checkOne(store: VaultStore, rel: string, now: Date, mtimeMs?: num
   return { abs, raw, old }
 }
 
-async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date, mtimeMs?: number | null): Promise<'written' | 'unchanged'> {
+// `pre`: the text writeMany already built and passed through the write guard from this same file text; used only while the file is still that text.
+async function writeOne(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, now: Date, mtimeMs?: number | null, pre?: { raw: string | null; old: Note | null; out: string }): Promise<'written' | 'unchanged'> {
   rel = nfc(rel)
-  const { abs, raw, old } = await checkOne(store, rel, now, mtimeMs)
-  const out = named(rel, () => serializeNote(old, data, body))
+  const { abs, raw, old } = await checkOne(store, rel, now, mtimeMs, pre)
+  const out = pre && pre.raw === raw ? pre.out : named(rel, () => serializeNote(old, data, body))
   if (out === raw) return 'unchanged'
-  await mkdir(dirname(abs), { recursive: true })
+  if (raw === null) mkdirSync(dirname(abs), { recursive: true }) // a file that is there has its folder
   // A unique hidden temp name, so a user's own file is never overwritten or removed.
   const tmp = join(dirname(abs), `.${basename(abs)}.${randomUUID()}.tmp`)
   const before = mapOf(ourWrites, store).get(rel)
   mapOf(ourWrites, store).set(rel, null) // a refresh that sees the file before put() must not log it
   try {
-    await writeFile(tmp, out, { encoding: 'utf8', flag: 'wx' })
-    await rename(tmp, abs)
+    writeFileSync(tmp, out, { encoding: 'utf8', flag: 'wx' })
+    renameSync(tmp, abs)
   } catch (e) {
-    await unlink(tmp).catch(() => {})
+    try { unlinkSync(tmp) } catch { /* never made */ }
     if (before === undefined) mapOf(ourWrites, store).delete(rel); else mapOf(ourWrites, store).set(rel, before)
     throw e
   }
@@ -256,17 +263,21 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
   const todo = items.map(it => ({ ...it, rel: checkNotePath(it.rel) }))
   // Every target is checked, and its new text built and passed through the write guard, before the first is written.
   // Every refused note is named, the first one first, so the screen can say which and how many (T-96 must-fix 2).
-  const unsafe: string[] = []
-  for (const it of todo) {
-    const { old } = await checkOne(store, it.rel, now, it.mtimeMs)
-    try { serializeNote(old, it.data, it.body) } catch (e: any) { if (e?.message !== 'note_unsafe') throw e; unsafe.push(it.rel) }
+  const unsafe: string[] = [], pre: { raw: string | null; old: Note | null; out: string }[] = []
+  for (let i = 0; i < todo.length; i++) {
+    const it = todo[i]
+    if (i % 25 === 24) await tick()
+    const { raw, old } = await checkOne(store, it.rel, now, it.mtimeMs)
+    try { pre[i] = { raw, old, out: serializeNote(old, it.data, it.body) } } catch (e: any) { if (e?.message !== 'note_unsafe') throw e; unsafe.push(it.rel) }
   }
   if (unsafe.length) throw Object.assign(new Error('note_unsafe'), { notes: unsafe })
   const logged = mapOf(partLogged, store)
   let n = 0
   for (let i = 0; i < todo.length; i++) {
     try {
-      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs) === 'written') n++
+      if (i % 25 === 24) await tick()
+      // A file written earlier in this batch (the same note twice) has new text, so its own check builds it again.
+      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs, pre[i]) === 'written') n++
     } catch (e: any) {
       if (n && !logged.has(logText)) await log(store, [logText], now).then(() => { logged.set(logText, true) }, () => {}) // the error below still names what is left
       // Stopped by an outside edit after some files were written: name the notes left, so the screen says "saved in part".

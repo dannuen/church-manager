@@ -1,0 +1,61 @@
+
+Running 8 tests using 1 worker
+
+  ok 1 evidence\T-91\t91.spec.ts:60:3 › W1 LF: a hand-written file (.inf, .nan, anchor, alias, merge key, comments, leading zeros, flow and block lists, NFD): change only Zalo, every other byte stays (1.9s)
+W2 LF boxes show: "0901 111 111\nNhà: cũ: 281234567" "2010-05-20\nGiờ: lễ: 2011"
+  ok 2 evidence\T-91\t91.spec.ts:72:3 › W2 LF: the same file: change the number of the phone with no label and the date with no name: only those two lines change (1.8s)
+  ok 3 evidence\T-91\t91.spec.ts:60:3 › W1 CRLF: a hand-written file (.inf, .nan, anchor, alias, merge key, comments, leading zeros, flow and block lists, NFD): change only Zalo, every other byte stays (1.9s)
+W2 CRLF boxes show: "0901 111 111\nNhà: cũ: 281234567" "2010-05-20\nGiờ: lễ: 2011"
+  ok 4 evidence\T-91\t91.spec.ts:72:3 › W2 CRLF: the same file: change the number of the phone with no label and the date with no name: only those two lines change (1.8s)
+W3 file after:
+---
+ho_ten: Không Nhãn
+dien_thoai:
+  - so: "0901 111 112"
+    ghi: số của mẹ
+  - nhan: B
+    so: "2"
+  - nhan: Mới
+    so: "0903"
+---
+
+  ok 5 evidence\T-91\t91.spec.ts:90:1 › W3: a line is added and the number of a phone with no label is changed in one save: its other key stays (1.7s)
+W4 file after:
+---
+ho_ten: Ngày Trơn
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+  - ten: Cưới
+    ngay: 2012-01-01
+---
+
+  ok 6 evidence\T-91\t91.spec.ts:104:1 › W4: a line is added and the date of a date with no name is changed in one save: it stays a date and keeps its other key (1.8s)
+W5 alerts on the page: ""
+W5 file after:
+---
+2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai Anh]]"
+---
+Ban chấp sự qua các năm.
+
+  ok 7 evidence\T-91\t91.spec.ts:119:1 › W5: a note with year keys that hold links (2023: ["[[Lê Thị Mai]]"]): renaming Mai fixes the links in place and leaves no old link (2.7s)
+W6 after the refused Lưu: alerts: "Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng."
+W6 file after the second Lưu:
+---
+ho_ten: Bị Giữ
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+  - nhan: Mới
+    so: 0903 đã gõ
+zalo: "0911 đã gõ"
+dia_chi: 12 đường Đã Gõ
+---
+Thân bài.
+
+  ok 8 evidence\T-91\t91.spec.ts:136:1 › W6: a save that main refuses keeps the form open with every typed word; the file is unchanged; the next Lưu saves it (2.9s)
+
+  8 passed (17.1s)
+exit 0

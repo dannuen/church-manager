@@ -54,8 +54,31 @@ const keepNumbers = (tags: Tags) => {
   }) as Tags
 }
 
+// CONSTITUTION 12 (T-100): a body typed on the screen comes back with bare `\n`. Each line the save did not change keeps
+// its own ending; a changed line takes the ending of the old line in its place (same number of changed lines); an added
+// line takes the ending of the line before it, the first line the file's own one. Lines are matched as an unchanged start
+// and end; a line ending in `\r\n` or none stays as given.
+function bodyEnds(old: Note | null, body: string): string {
+  if (!old || body === old.body || !old.raw.includes('\r\n')) return body
+  const lines = (s: string) => s.match(/[^\n]*\n|[^\n]+$/g) ?? []
+  const a = lines(old.body), b = lines(body), text = (l: string) => l.replace(/\r?\n$/, '')
+  const end = (l: string | undefined) => (l?.endsWith('\r\n') ? '\r\n' : l?.endsWith('\n') ? '\n' : undefined)
+  let p = 0, s = 0
+  while (p < a.length && p < b.length && text(a[p]) === text(b[p])) p++
+  while (s < a.length - p && s < b.length - p && text(a[a.length - 1 - s]) === text(b[b.length - 1 - s])) s++
+  const same = a.length - p - s === b.length - p - s
+  const was = (i: number) => (i < p ? a[i] : i >= b.length - s ? a[a.length - (b.length - i)] : same ? a[i] : undefined)
+  let prev: string = old.eol
+  return b.map((l, i) => {
+    if (l.endsWith('\n') && !l.endsWith('\r\n')) l = l.slice(0, -1) + (end(was(i)) ?? prev)
+    prev = end(l) ?? prev
+    return l
+  }).join('')
+}
+
 export function serializeNote(old: Note | null, data: Record<string, unknown>, body: string): string {
   if (old?.error) throw new Error(old.error)
+  body = bodyEnds(old, body)
   if (old && body === old.body && same(data, old.data)) return old.raw
   const eol = old?.eol ?? '\n'
   const prev = old ? split(old.raw) : null

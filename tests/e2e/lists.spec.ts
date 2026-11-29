@@ -52,8 +52,13 @@ test('rename Tín hữu on a 1,000-person church: one log line, untouched files 
   await win.getByRole('button', { name: 'Đổi tên Tín hữu', exact: true }).click()
   const box = win.getByRole('textbox', { name: 'Tên mới cho Tín hữu' })
   await box.fill('Tín hữu chính thức')
+  const t0 = Date.now()
   await box.press('Enter')
   await expect(win.getByRole('button', { name: 'Đổi tên Tín hữu chính thức', exact: true })).toBeVisible({ timeout: 20000 })
+  // T-100 (T-99 finding 1): 751 files in a few seconds again (4.5 to 17 s on this PC before, 19 to 24 s for T-99). Quiet machine only.
+  const ms = Date.now() - t0
+  console.log(`rename of ${users.length} people: ${ms} ms`)
+  expect(ms).toBeLessThan(6000)
 
   expect(await logLines()).toBe(log0 + 1)
   const log = (await Promise.all((await readdir(join(vault, '_log'))).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')

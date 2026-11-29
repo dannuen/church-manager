@@ -1,4 +1,5 @@
-import { readdir, readFile, stat, realpath } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { join, resolve, relative, isAbsolute, dirname, sep } from 'node:path'
 import { parseNote, type Note } from '../core/note'
 import { nfc, noteName, extractLinks } from '../core/links'
@@ -12,7 +13,13 @@ const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
 
 /** Read a file as UTF-8. Bytes that are not UTF-8 throw code `not_utf8` (with the lossy `text` for showing), so nothing writes the damage back. */
 export async function readText(absPath: string): Promise<string> {
-  const buf = await readFile(absPath)
+  return decode(await readFile(absPath))
+}
+
+/** readText without waiting on the event loop: a save batch of 751 files waited on it ~10 times per file (T-100). */
+export const readTextSync = (absPath: string): string => decode(readFileSync(absPath))
+
+function decode(buf: Buffer): string {
   try { return utf8.decode(buf) } catch { throw Object.assign(new Error('not_utf8'), { code: 'not_utf8', text: buf.toString('utf8') }) }
 }
 
@@ -47,10 +54,11 @@ export class VaultStore {
   /** Like abs, and also refuses a path that a junction or symlink inside the vault sends outside it. */
   async realAbs(rel: string): Promise<string> {
     const p = this.abs(rel)
-    const root = await realpath(this.vaultDir)
+    // Sync (the same native call the promise version makes): each awaited file call costs the Electron main loop a round trip (T-100).
+    const root = realpathSync.native(this.vaultDir)
     for (let dir = dirname(p); ; dir = dirname(dir)) {
       let real: string
-      try { real = await realpath(dir) } catch (e: any) {
+      try { real = realpathSync.native(dir) } catch (e: any) {
         if (e.code === 'ENOENT' && dirname(dir) !== dir) continue // not made yet: check the folder above
         throw e
       }
@@ -125,7 +133,7 @@ export class VaultStore {
   /** Record a file the app just wrote, so refresh does not see it as changed. */
   async put(rel: string, raw: string): Promise<void> {
     const key = nfc(rel)
-    const s = await stat(this.abs(key))
+    const s = statSync(this.abs(key))
     if (!this.disk.has(key)) this.disk.set(key, key)
     this.files.set(key, { rel: key, mtimeMs: s.mtimeMs, size: s.size, note: isMd(key) ? parseNote(raw) : null })
   }

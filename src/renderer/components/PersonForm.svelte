@@ -7,8 +7,10 @@
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList } from '../../core/lists'
   import type { Snippet } from 'svelte'
 
-  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, children }: {
+  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, children }: {
     data: Record<string, unknown>; body: string
+    /** Thêm người: a new person starts as Khách. A note with an empty top part is not new (T-99 finding 3). */
+    isNew?: boolean
     onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
     /** Told whether the form holds typed text not yet saved (the person page asks before dropping it). */
     onDirty?(dirty: boolean): void
@@ -63,7 +65,6 @@
   const startNote = body
   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
-  const isNew = !Object.keys(data).length
   const st0 = was || 'Khách'
   let st = $state(st0)
   // Cleaned text on both sides: an untouched NFD value is not typed text (T-83 finding 6).

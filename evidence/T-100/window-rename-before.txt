@@ -1,0 +1,5 @@
+before (HEAD e89b530) run 1 rename took ms 12755
+before (HEAD e89b530) run 2 rename took ms 14853
+before (HEAD e89b530) run 3 rename took ms 20567
+before (HEAD e89b530) back-to-back run 1 rename took ms 11791
+before (HEAD e89b530) back-to-back run 2 rename took ms 17416
