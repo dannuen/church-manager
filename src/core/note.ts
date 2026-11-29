@@ -61,6 +61,11 @@ export function serializeNote(old: Note | null, data: Record<string, unknown>, b
   const prev = old ? split(old.raw) : null
   const bom = prev?.bom ?? ''
   if (!Object.keys(data).length && !prev?.has) return bom + body
+  // T-98: the data did not change, so the old top part stays byte for byte (an empty `---` `---`, only comments, JSON, `|+`).
+  if (prev?.has && same(data, old!.data)) {
+    const text = prev.front + (body && !prev.front.endsWith('\n') ? eol : '') + body
+    if (writeGuard(old, data, body, text)) return text
+  }
   const print = (y: string) => `${bom}---${eol}${y.replace(/\r?\n/g, eol)}---${eol}${body}`
   // T-96: the old file's own lines for everything the save did not change (untouched keys, untouched list items,
   // comment and blank lines, the `---` lines); the YAML library's text only for what changed. Null when it cannot.

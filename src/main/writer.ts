@@ -166,7 +166,7 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
     await log(store, [text], now)
   }
 
-  const changed: string[] = [], unfixed: string[] = []
+  const changed: string[] = [], unfixed: string[] = [], unsafe: string[] = []
   for (const before of todo) {
     const rel = before === oldRel ? newRel : before // the note may link to itself
     const note = store.get(rel)!.note!
@@ -179,21 +179,21 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
     // The file has moved: one note that cannot be written must not stop the others (T-32 finding 1).
     try {
       if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
-    } catch { unfixed.push(rel) }
+    } catch (e: any) { (e?.message === 'note_unsafe' ? unsafe : unfixed).push(rel) } // T-98: a guard refusal cannot be fixed by Thử lại
   }
   // Never say "all fixed" on trust: read each note again, and one that still links to the old name is not fixed (T-94).
   for (const before of todo) {
     const rel = before === oldRel ? newRel : before
-    if (unfixed.includes(rel)) continue
+    if (unfixed.includes(rel) || unsafe.includes(rel)) continue
     const raw = await readDisk(store.abs(rel)).catch(() => null)
     if (raw === null || swap(raw) !== raw) unfixed.push(rel)
   }
   // The same rename again finishes what is left: unwritable notes, and broken ones once the pastor has repaired them (T-83 finding 2).
-  if (unfixed.length || broken.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
+  if (unfixed.length || broken.length || unsafe.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
   const left = [...unfixed, ...broken]
-  if (left.length) {
-    await log(store, [`${text}: chưa sửa được liên kết trong ${left.map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
-    throw Object.assign(new Error('links_not_fixed'), { notes: left })
+  if (left.length || unsafe.length) {
+    await log(store, [`${text}: chưa sửa được liên kết trong ${[...left, ...unsafe].map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
+    throw Object.assign(new Error('links_not_fixed'), { notes: left, unsafe })
   }
   return changed
 }
