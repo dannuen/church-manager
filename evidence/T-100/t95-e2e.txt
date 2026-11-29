@@ -1,0 +1,97 @@
+
+Running 5 tests using 1 worker
+
+[W1 an empty slot typed as "ngay_sinh: " (colon, one space), as a template leaves it]
+  the page said: (no alert)
+  typed text still in the box: (form closed)
+  file unchanged: false
+  log has the person: true
+  ok 1 evidence\T-95\t95.spec.ts:47:34 › W1 an empty slot typed as "ngay_sinh: " (colon, one space), as a template leaves it: changing Tên gọi is saved, and only that line changes (4.0s)
+[W2 a tags list not indented under its key]
+  the page said: (no alert)
+  typed text still in the box: (form closed)
+  file unchanged: false
+  log has the person: true
+  ok 2 evidence\T-95\t95.spec.ts:47:34 › W2 a tags list not indented under its key: changing Tên gọi is saved, and only that line changes (3.0s)
+[W2b one line that ends with two spaces]
+  the page said: (no alert)
+  typed text still in the box: (form closed)
+  file unchanged: false
+  log has the person: true
+  ok 3 evidence\T-95\t95.spec.ts:47:34 › W2b one line that ends with two spaces: changing Tên gọi is saved, and only that line changes (3.8s)
+[W3]
+  the page said: (no alert)
+  typed name still in the box: (box closed)
+  person files changed: 16 of 21
+  list file changed: true
+  log: "- 2026-11-29 13:17 · Đổi tên trạng thái Tín hữu → Tín hữu chính thức\n"
+  ok 4 evidence\T-95\t95.spec.ts:65:1 › W3 Lists: rename Tín hữu while ONE person file has a line that ends with spaces: the rename works, or the page names the file (5.4s)
+[W4] the page said: (no alert)
+file after:
+---
+ho_ten: Võ Thị Neo
+dien_thoai:
+  - nhan: Cô Tư # số cũ, đừng gọi
+    so: "0933 333 333" # của mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+
+  x  5 evidence\T-95\t95.spec.ts:90:1 › W4 delete a phone line and type a new one: the deleted phone's comment does not land on the new phone (3.8s)
+
+
+  1) evidence\T-95\t95.spec.ts:90:1 › W4 delete a phone line and type a new one: the deleted phone's comment does not land on the new phone 
+
+    Error: "old number, do not call" must not sit on the new phone
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "Cô Tư # số cũ, đừng gọi"
+    Received string:        "---
+    ho_ten: Võ Thị Neo
+    dien_thoai:
+      - nhan: Cô Tư # số cũ, đừng gọi
+        so: \"0933 333 333\" # của mẹ
+      - nhan: Nhà
+        so: \"0282 222 222\"
+    ---
+    "
+
+      101 |   console.log(`[W4] the page said: ${await alertText(win)}\nfile after:\n${after}`)
+      102 |   expect.soft(after, 'hidden key of the deleted phone is gone').not.toContain('ghi: mẹ')
+    > 103 |   expect.soft(after, '"old number, do not call" must not sit on the new phone').not.toContain('Cô Tư # số cũ, đừng gọi')
+          |                                                                                     ^
+      104 |   expect.soft(after, '"mother\'s" must not sit on the new number').not.toContain('"0933 333 333" # của mẹ')
+      105 | })
+      106 |
+        at F:\Church Manager App\evidence\T-95\t95.spec.ts:103:85
+
+    Error: "mother's" must not sit on the new number
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "\"0933 333 333\" # của mẹ"
+    Received string:        "---
+    ho_ten: Võ Thị Neo
+    dien_thoai:
+      - nhan: Cô Tư # số cũ, đừng gọi
+        so: \"0933 333 333\" # của mẹ
+      - nhan: Nhà
+        so: \"0282 222 222\"
+    ---
+    "
+
+      102 |   expect.soft(after, 'hidden key of the deleted phone is gone').not.toContain('ghi: mẹ')
+      103 |   expect.soft(after, '"old number, do not call" must not sit on the new phone').not.toContain('Cô Tư # số cũ, đừng gọi')
+    > 104 |   expect.soft(after, '"mother\'s" must not sit on the new number').not.toContain('"0933 333 333" # của mẹ')
+          |                                                                        ^
+      105 | })
+      106 |
+        at F:\Church Manager App\evidence\T-95\t95.spec.ts:104:72
+
+    Error Context: evidence\T-100\test-results-t95\t95-W4-delete-a-phone-line-adb52-s-not-land-on-the-new-phone\error-context.md
+
+  1 failed
+    evidence\T-95\t95.spec.ts:90:1 › W4 delete a phone line and type a new one: the deleted phone's comment does not land on the new phone 
+  4 passed (20.6s)
+exit 1

@@ -99,7 +99,7 @@
     <h3>Thêm người</h3>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    <PersonForm data={{}} body="" {busy} onSave={add} onCancel={escape} onDirty={d => (formDirty = d)}>
+    <PersonForm data={{}} body="" isNew {busy} onSave={add} onCancel={escape} onDirty={d => (formDirty = d)}>
       {#if askTag}
         <label class="wide">
           <span>Chữ ngắn để phân biệt</span>

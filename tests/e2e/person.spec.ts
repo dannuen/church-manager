@@ -348,3 +348,35 @@ test('T-94/T-96: a save the write guard refuses shows the plain sentence naming 
   expect(await readFile(join(vault, 'Người', 'Võ Thị Neo.md'), 'utf8')).toBe(raw)
   expect(await allText(join(vault, '_log'))).not.toContain('Võ Thị Neo')
 })
+
+test('T-100 (T-99 finding 4): Sửa puts the keyboard in the first field, so Escape with nothing typed closes it', async () => {
+  const win = await aged()
+  const form = win.getByRole('region', { name: 'Sửa thông tin' })
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await expect(win.getByLabel('Họ tên')).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(form).toHaveCount(0)
+})
+
+test('T-100 (T-99 finding 3): a note with an empty top part gets no status the pastor did not pick', async () => {
+  await person('Tay Bảy Rỗng.md', '---\n---\nx\n')
+  const win = await launch()
+  await openPerson(win, 'Tay Bảy Rỗng', 'tay bay')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Họ tên').fill('Tay Bảy Rỗng')
+  await win.getByLabel('Zalo').fill('0911')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  expect(await readFile(join(vault, 'Người', 'Tay Bảy Rỗng.md'), 'utf8')).toBe('---\nho_ten: Tay Bảy Rỗng\nzalo: "0911"\n---\nx\n')
+})
+
+test('T-100 (T-99 finding 2): a body typed into a CRLF note is saved with CRLF', async () => {
+  await person('Tay Ba CRLF.md', '---\r\nho_ten: Tay Ba CRLF\r\ntrang_thai:\r\n  - ten: Tín hữu\r\n    tu: "2015"\r\n---\r\nDòng cũ\r\n')
+  const win = await launch()
+  await openPerson(win, 'Tay Ba CRLF', 'tay ba')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Ghi chú chung').fill('Dòng cũ\nDòng mới một\nDòng mới hai\n')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  expect(await readFile(join(vault, 'Người', 'Tay Ba CRLF.md'), 'utf8')).toBe('---\r\nho_ten: Tay Ba CRLF\r\ntrang_thai:\r\n  - ten: Tín hữu\r\n    tu: "2015"\r\n---\r\nDòng cũ\r\nDòng mới một\r\nDòng mới hai\r\n')
+})

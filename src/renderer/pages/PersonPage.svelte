@@ -60,6 +60,8 @@
   const stay = () => { asking = null }
   const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; privDirty = false; go?.() }
   const focus = (el: HTMLElement) => el.focus()
+  // Sửa puts the keyboard in its first field, as Thêm người does, so Escape closes it at once (T-99 finding 4).
+  const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }
 
   async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
     if (!rec) return false
@@ -233,7 +235,7 @@
 
     {#if mode === 'edit'}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-      <section class="people-add" aria-label="Sửa thông tin" onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
+      <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
         <PersonForm data={rec.data} body={rec.body} {busy} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)}>
           {#if askTag}
             <label class="wide">

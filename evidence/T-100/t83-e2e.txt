@@ -1,0 +1,60 @@
+
+Running 12 tests using 1 worker
+
+P1 sentence after the first Lưu: Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.
+P1 ho_ten in the file after the first Lưu: Lê Thị Mai Anh
+P1 form still open after the second Lưu: 0
+P1 ho_ten now: (file moved)
+  ok  1 evidence\T-83\t83.spec.ts:53:1 › P1: a rename stopped by a locked note can be finished with a second Lưu (4.4s)
+P2 file moved: true | the broken note still says: Gặp [[Lê Thị Mai]] tuần trước.
+P2 alerts on the page: 1 | Thử lại buttons: 1
+  ok  2 evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button (2.4s)
+P3 phone shown on the page: Điện thoại
+Nhà: 901234567
+P3 file after:
+---
+ho_ten: Số Một
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+  - nhan: Di động
+    so: 0987 654 321
+---
+
+  ok  3 evidence\T-83\t83.spec.ts:88:1 › P3: adding a second phone keeps the first number as the file has it (leading 0) (1.7s)
+P4 phone box shows: "" | email box shows: ""
+P4 file after:
+---
+ho_ten: Số Hai
+dien_thoai:
+  - 0901 234 567
+  - 028 3823 4567
+  - nhan: Di động
+    so: 0987 654 321
+email:
+  - mai@example.com
+  - moi@example.com
+---
+
+  ok  4 evidence\T-83\t83.spec.ts:102:1 › P4: typing a phone for a person whose phones are plain text lines does not delete them (1.9s)
+P5 data after: {"ho_ten":"Không Trạng Thái","dia_chi":"12 Lý Thường Kiệt"}
+  ok  5 evidence\T-83\t83.spec.ts:118:1 › P5: editing the address of a person with no status adds no status (1.8s)
+P6 asked first: 0 | private box now: "Chữ riêng đang gõ, chưa lưu"
+  ok  6 evidence\T-83\t83.spec.ts:131:1 › P6: typed private text that is not saved yet survives a rename of the person (or the page asks first) (2.2s)
+P7 asked "Bỏ chữ chưa lưu?" with nothing typed: 0
+P7 untouched NFD address kept as it was: true
+  ok  7 evidence\T-83\t83.spec.ts:146:1 › P7: a name stored in NFD does not make an untouched form count as typed text (2.0s)
+P8 gioi_tinh after: "Nam"
+  ok  8 evidence\T-83\t83.spec.ts:167:1 › P8: a gender written as "Nam" is not wiped by saving another field (1.8s)
+P9 dien_thoai after: [{"nhan":"Mới","so":"0902 222 222"}]
+  ok  9 evidence\T-83\t83.spec.ts:179:1 › P9: deleting the first phone line does not move its other keys to the next phone (1.8s)
+P10 ngay_rieng after: [{"ten":"Lễ: kỷ niệm","ngay":"2010-05-20"},{"ten":"Ngày cưới","ngay":"2015-06-01"}]
+  ok 10 evidence\T-83\t83.spec.ts:191:1 › P10: a custom date whose name has a colon keeps its name when another line is added (2.0s)
+P11 Tab stops: TEXTAREA | Lưu ghi chú riêng | Trang chủ | Người | Thăm tuần này | Tuần này | Tài chính | Danh sách | Đổi Hội Thánh | Quay lại
+  ok 11 evidence\T-83\t83.spec.ts:204:1 › P11: a broken file has no control named Lưu, Sửa, Đổi trạng thái or Thêm mốc, by mouse or keyboard (2.1s)
+P12 heading: <img src=x onerror="window.__pwned=1"><b>đậm</b> Thử Chữ | timeline: 2020 <img src=x onerror="window.__pwned=1"><b>đậm</b>
+2015 <img src=x onerror="window.__pwned=1"><b>đậm</b> từ 2015
+  ok 12 evidence\T-83\t83.spec.ts:222:1 › P12: untrusted text shows as text (no HTML runs) in the name, note, milestone, private note and backlinks (1.6s)
+
+  12 passed (26.4s)
+exit 0
