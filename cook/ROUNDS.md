@@ -83,3 +83,9 @@ Not done: hide Quay lại on rail pages (tests/e2e/nav.spec.ts:44 clicks it ther
 
 ## Round 12
 Changes: one heading system in forms (card title and sections serif, tracked caps only for field labels); scroll shade back to a short solid band that fades in its last 12px.
+
+## Round 12 critics
+Sonnet W / Opus X on r12: A1 7.5/8, A2 7/7.5, A3 7/7, B1 6.5/7, B2 7/7.5, B3 6.5/6.5, B4 7.5/8. Medians 7.75, 7.25, 7, 6.75, 7.25, 6.5, 7.75. Best round so far (sum 50.25). B2 up with one heading system.
+
+## Round 13
+Changes: scroll fade 56px (solid 18px, soft to 56px) so text dissolves under the title band (probe confirmed the shade is sticky at z 2 over the page; the old 12px fade read as a cut); row chevrons in --muted at rest.
