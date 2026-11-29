@@ -1,0 +1,107 @@
+# STYLE: the theme contract
+
+Every colour, font, size, radius and shadow in the app is a variable in `src/renderer/theme.css` (`:root`). Parts use only these variables, so a theme that sets them restyles everything. This list is the contract: a theme may set any of them, and a new part adds its variable here.
+
+The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a serif for titles and names, a sans for everything else, soft rounded cards, pill buttons, small tracked caps for labels with a short terracotta rule, and code-drawn painted art.
+
+## Variables
+
+### Ground and ink
+
+| Variable | Default | Use |
+|---|---|---|
+| `--ground` | `#f6f0e7` | Window background. |
+| `--paper` | `#fbf8f3` | Rail, raised surfaces. |
+| `--card` | `var(--paper)` | Every card (tiles, page cards, forms, list groups). |
+| `--field` | `#fffdf9` | Inputs, selects, textareas. |
+| `--ink` | `#172b3b` | Headings, names, values. |
+| `--ink-soft` | `#3d4f5e` | Body text, labels, secondary buttons. |
+| `--muted` | `#7a756e` | Captions, dates, column heads. |
+| `--quiet-ink` | `#7d756c` | Disabled button text. |
+| `--placeholder` | `#aaa197` | Placeholder text. |
+| `--line` | `#e7ddd0` | Dividers, field borders. |
+| `--quiet-line` | `#d9cfc0` | Disabled outlines, empty-cell dash. |
+| `--sand` | `#ece4d9` | Secondary pills, filter track, tags. |
+| `--sand-deep` | `#e0d5c6` | Secondary pill hover. |
+| `--row-hover` | `#f6efe5` | List row hover. |
+
+### Accent and states
+
+| Variable | Default | Use |
+|---|---|---|
+| `--accent` | `#b55433` | Primary action, rules, active rail item, timeline dots. |
+| `--accent-deep` | `#9c4527` | Primary hover, status word, initials text. |
+| `--accent-soft` | `#f1ddd2` | Initials background, focus ring. |
+| `--on-accent` | `#fff8f1` | Text on the accent. |
+| `--focus` | `var(--accent)` | Focus outline. |
+| `--sea` | `#2a4256` | Navy art and the Ngoài group. |
+| `--warn` / `--warn-soft` | `#9a6a1c` / `#f7ecd6` | Warning note (broken file, refused save). |
+| `--error` / `--error-soft` | `#9b3324` / `#f6e0da` | Errors that stop work (reserved). |
+| `--success` / `--success-soft` | `#4d6b4f` / `#e4eadf` | Done states; the Trong group. |
+| `--g-trong`, `--g-ngoai`, `--g-dang-den`, `--g-ket-thuc` | success, sea, accent, `#a59d92` | Status group dot and avatar tint. |
+
+### Type
+
+| Variable | Default | Use |
+|---|---|---|
+| `--serif` | Newsreader | Titles, names, note text. |
+| `--sans` | Be Vietnam Pro | Everything else. |
+| `--fs-xs` | 11px | Tracked caps labels, column heads. |
+| `--fs-sm` | 13px | Field labels, captions, small buttons. |
+| `--fs-base` | 15px | Body. |
+| `--fs-md` | 17px | Names in lists, note text. |
+| `--fs-lg` | 22px | Card titles. |
+| `--fs-xl` | 32px | Page titles. |
+| `--fs-2xl` | 40px | Person name, church name. |
+| `--caps` | 0.2em | Letter spacing of tracked caps. |
+
+### Shape, space, depth
+
+| Variable | Default | Use |
+|---|---|---|
+| `--r-sm` / `--r-md` / `--r-lg` / `--r-xl` / `--r-pill` | 10 / 14 / 20 / 28 / 999px | Radius: small marks, fields, cards, dialogs, pills. |
+| `--sp-1` … `--sp-7` | 4, 8, 12, 16, 24, 32, 48px | Spacing scale. |
+| `--gap` | 20px | Gap between cards and tiles. |
+| `--inset` | 32px | Page edge. |
+| `--rail` / `--band` | 92px / 112px | Rail width, title band height. |
+| `--cols` | 3 | Dashboard columns. |
+| `--shadow` | soft two-layer navy | Cards. |
+| `--lift` | small navy | The active pill in a filter track. |
+
+### Painted art (`Art.svelte`)
+
+`--art-sky-high`, `--art-sky-mid`, `--art-sky-low`, `--art-deep`, `--art-night-low`, `--art-warm-high`, `--art-warm-low`, `--art-sun`, `--art-light`, `--art-wave`, `--art-moon`, `--art-sea`, `--art-sea-deep`, `--art-cliff`, `--art-foam`, `--art-rock`, `--art-shore-rock`, `--art-leaf-ground`, `--art-leaf-sun`, `--art-stem`, `--art-hill-far`, `--art-hill-warm`, `--art-hill-near`, `--art-dune-high`, `--art-dune-deep`. A theme sets these to repaint every scene.
+
+Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-screen rules in `theme.css` (shadows, tile tints, chart bars). They are listed by `grep -oE "#[0-9a-fA-F]{3,8}|rgba\(" src/renderer/theme.css`.
+
+## Shared parts
+
+| Part | Class hooks | Notes |
+|---|---|---|
+| Button | `button`, `button.primary` | Sand pill; primary is terracotta. Disabled is an outline. |
+| Toggle pill | `button[aria-pressed]` | Inside a filter track it is a lifted paper pill (state), never the terracotta action. |
+| Filter pills | `.people-filters` | Sand track holding pills. |
+| Search field | `input[type=search]` | Pill-shaped field. |
+| Field | `input`, `select`, `textarea` | `--field` on `--line`, radius `--r-md`; select has a drawn chevron. |
+| Form layout | `.person-form`, `.wide`, `.form-actions` | Labels above fields, up to three columns, `.wide` spans all. |
+| Form card | `.people-add` | Card with a tracked-caps title. |
+| Card | `.people-table`, `.person-sections > section`, `.list-section` | `--card`, `--r-lg`, `--shadow`. |
+| Section label | `h4` in cards, `.private-note label` | `--fs-xs` tracked caps, 24px terracotta rule under it. |
+| Page head | `.page-head` | Outlined back pill with chevron, serif title; on the person page the title is a small breadcrumb. |
+| List rows | `.people-table`, `tr[data-group]`, `.row-initials` | 56px rows, initials avatar tinted by group, serif name, status dot, tabular numbers, `—` for empty. |
+| Edit rows | `.list-row`, `.list-actions`, `.list-tag`, `.list-add` | 52px rows; actions show on hover or focus; add field is a pill with an outlined button. |
+| Person head | `.person-head`, `.person-initials`, `.person-sub`, `.person-status` | 84px initials, 40px serif name. |
+| Facts | `.person-facts` | Two-column `dl`. |
+| Timeline | `.timeline`, `.timeline-date`, `.timeline-text` | Thin line, terracotta dots (newest filled), date in small caps above. |
+| Note card | `.private-note`, `.person-body` | Sand textarea in the serif. |
+| Link chips | `.person-links` | Sand pills. |
+| Warning note | `.alert` | Ochre note with a round "!" and a left rule. Used for broken files and refused saves. |
+| Empty state | `.people-none`, `.muted` | Centred sentence on a card. |
+| Question dialog | `.ask`, `.ask-scrim` | Note card over a soft blur (D1). |
+| Tabs | none yet | No screen has tabs; the filter track is the pattern to reuse. |
+
+## Rules
+
+- No raw colour, font, size or shadow in a component: add a variable here first.
+- Tracked caps only for short labels, never for sentences or buttons.
+- One terracotta action per view; states (filters, the current page) use paper or tint.
