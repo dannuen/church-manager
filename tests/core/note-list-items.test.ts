@@ -32,16 +32,13 @@ test('one value that becomes the first item of a list keeps its own text', () =>
   expect(out).toBe('---\ndien_thoai:\n  - 0901234567\n  - nhan: Di động\n    so: "0987"\nemail:\n  - "0123"\n  - a@b.c\n---\n')
 })
 
-test('an anchor shared with another key: the dropped anchor item is printed afresh, and reads back right', () => {
+// T-94 write guard (a): the untouched alias `chinh: *x` / `b: *x` would have to become a copy, so both saves are refused.
+test('an anchor shared with an untouched key: dropping the anchored item is refused', () => {
   const n = parseNote('---\nmuc:\n  - &x Mục sư\n  - b\nchinh: *x\n---\nThân.\n')
-  const next = { ...n.data, muc: ['b', 'c'] }
-  const out = serializeNote(n, next, n.body)
-  expect(parseNote(out).data).toEqual(next)
-  expect(parseNote(out).body).toBe('Thân.\n')
+  expect(() => serializeNote(n, { ...n.data, muc: ['b', 'c'] }, n.body)).toThrow('note_has_error')
 })
 
-test('an in-place change under an anchor that another key uses still reads back as the saved data', () => {
+test('an in-place change under an anchor that an untouched key uses is refused', () => {
   const n = parseNote('---\na: &x\n  n: 1\nb: *x\n---\n')
-  const next = { ...n.data, a: { n: 2 } }
-  expect(parseNote(serializeNote(n, next, n.body)).data).toEqual(next)
+  expect(() => serializeNote(n, { ...n.data, a: { n: 2 } }, n.body)).toThrow('note_has_error')
 })

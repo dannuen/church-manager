@@ -176,6 +176,13 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
       if (await writeNote(store, rel, data, swap(note.body), `${text} trong [[${noteName(rel)}]]`, now) === 'written') changed.push(rel)
     } catch { unfixed.push(rel) }
   }
+  // Never say "all fixed" on trust: read each note again, and one that still links to the old name is not fixed (T-94).
+  for (const before of todo) {
+    const rel = before === oldRel ? newRel : before
+    if (unfixed.includes(rel)) continue
+    const raw = await readDisk(store.abs(rel)).catch(() => null)
+    if (raw === null || swap(raw) !== raw) unfixed.push(rel)
+  }
   // The same rename again finishes what is left: unwritable notes, and broken ones once the pastor has repaired them (T-83 finding 2).
   if (unfixed.length || broken.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
   const left = [...unfixed, ...broken]
@@ -242,7 +249,8 @@ export function listNotes(store: VaultStore, folder: string): NoteRec[] {
  */
 export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string; mtimeMs?: number | null }[], logText: string, now = new Date()): Promise<number> {
   const todo = items.map(it => ({ ...it, rel: checkNotePath(it.rel) }))
-  for (const it of todo) await checkOne(store, it.rel, now, it.mtimeMs)
+  // Every target is checked, and its new text built and passed through the write guard, before the first is written.
+  for (const it of todo) serializeNote((await checkOne(store, it.rel, now, it.mtimeMs)).old, it.data, it.body)
   const logged = mapOf(partLogged, store)
   let n = 0
   for (let i = 0; i < todo.length; i++) {
