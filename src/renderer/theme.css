@@ -841,3 +841,16 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .list-add input { flex: 1; width: auto; }
 .page::before { box-shadow: 0 1px 0 var(--line); background: var(--ground); height: var(--sp-5); }
 .person-form label { color: var(--ink); }
+
+/* D2 r9: the broken-file person reads like a person page (big serif name with a round mark, a full-width warning banner, the note in its own card);
+   back pill sits on its own line above page titles; search keeps a reading width; wide cards size to their content. */
+.person:has(> .alert) { max-width: none; margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
+.person:has(> .alert) > h3 { display: flex; align-items: center; gap: var(--sp-5); margin: 0 0 var(--sp-5); font-size: var(--fs-2xl); }
+.person:has(> .alert) > h3::before { content: ''; width: 84px; height: 84px; flex: none; border-radius: 50%; background: var(--accent-soft); }
+.person:has(> .alert) > .private-note { padding: var(--sp-5) 28px 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.page-head { flex-direction: column; align-items: flex-start; gap: var(--sp-3); margin-top: var(--sp-3); }
+.page[data-page='person'] .page-head { flex-direction: row; align-items: center; margin-top: var(--sp-3); }
+.people-bar input[type='search'] { flex: 0 1 380px; }
+.person-sections > section.wide { align-self: start; }
+.person:has(> .alert) > h3::before { content: '!'; display: grid; place-items: center; box-shadow: none; color: var(--accent-deep); font-family: var(--serif); font-size: 34px; font-weight: 450; }
+.people-bar > button.primary { margin-left: auto; }
