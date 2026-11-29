@@ -1,0 +1,736 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-91/vitest-old.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-83/t83.test.ts > R1: a rename updates every form of [[link]] and leaves a longer name alone
+R1 links left on the old name: null
+
+stdout | evidence/T-83/t83.test.ts > R1: a rename updates every form of [[link]] and leaves a longer name alone
+R1 Liên after:
+---
+ho_ten: Đỗ Văn Liên
+nguoi_phu_trach: "[[Lê Thị Mai Hoa]]"
+ban:
+  - "[[Lê Thị Mai Hoa]]"
+  - "[[Lê Thị Mai Lan]]"
+gia_dinh:
+  me: "[[Người/Lê Thị Mai Hoa|mẹ]]"
+---
+A [[Lê Thị Mai Hoa]] B [[Lê Thị Mai Hoa#Ghi chú|xem]] C ![[Lê Thị Mai Hoa]] D [[Người/Lê Thị Mai Hoa]] E [[Lê Thị Mai Lan]] F [[Lê Thị Mai Lan|Lan]] G [[Lê Thị Mai Hoa|Mai]][[Lê Thị Mai Hoa]]
+
+
+stdout | evidence/T-86/t86.test.ts > S1: after a list change the file reads back as exactly the data that was saved (every case)
+S1 [flow list + item]
+--- now ---
+---
+muc: [Mục sư, Truyền đạo, Chấp sự]
+an: []
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - Mục sư
+  - Truyền đạo
+  - Chấp sự
+an: []
+---
+Thân bài.
+
+S1 [flow list reorder]
+--- now ---
+---
+muc: [c, a, b]
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - c
+  - a
+  - b
+---
+Thân bài.
+
+S1 [flow list rename one]
+--- now ---
+---
+muc: [a, B, c]
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - a
+  - B
+  - c
+---
+Thân bài.
+
+S1 [block list with comments, add]
+--- now ---
+---
+# đầu tệp
+muc:
+  # trước mục đầu
+  - Mục sư # ghi chú 1
+  # trước mục hai
+  - Truyền đạo
+  - Chấp sự
+an: [] # ẩn
+khac: 1
+---
+Thân bài.
+--- before T-85 ---
+---
+# đầu tệp
+muc:
+  - Mục sư
+  - Truyền đạo
+  - Chấp sự
+an: [] # ẩn
+khac: 1
+---
+Thân bài.
+
+S1 [block list with comments, remove first]
+--- now ---
+---
+muc:
+  # trước mục đầu
+  # trước mục hai
+  - Truyền đạo # ghi chú 2
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - Truyền đạo
+---
+Thân bài.
+
+S1 [block list with comments, rename first]
+--- now ---
+---
+muc:
+  - Mục sư nhiệm chức # ghi chú 1
+  - Truyền đạo # ghi chú 2
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - Mục sư nhiệm chức
+  - Truyền đạo
+---
+Thân bài.
+
+S1 [hide one (empty flow an gets an item)] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+an:
+  - a
+---
+Thân bài.
+
+S1 [unhide all (an back to empty)] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+an: []
+---
+Thân bài.
+
+S1 [unhide one of two] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+an:
+  - b
+---
+Thân bài.
+
+S1 [numbers and yes in a list]
+--- now ---
+---
+muc:
+  - 2020
+  - 007
+  - yes
+  - 0x1F
+  - mới
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - 2020
+  - 7
+  - yes
+  - 31
+  - mới
+---
+Thân bài.
+
+S1 [duplicates] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+  - a
+---
+Thân bài.
+
+S1 [null item kept]
+--- now ---
+---
+muc:
+  - a
+  -
+  - b
+  - c
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - a
+  - null
+  - b
+  - c
+---
+Thân bài.
+
+S1 [nested list inside item]
+--- now ---
+---
+moc:
+  - loai: Báp-têm
+    ngay: 2020-01-05
+    nguoi: [a, b]
+  - loai: Tin Chúa
+    ngay: 2019
+  - loai: Kỷ luật
+    tu: 2026-01
+---
+Thân bài.
+--- before T-85 ---
+---
+moc:
+  - loai: Báp-têm
+    ngay: 2020-01-05
+    nguoi:
+      - a
+      - b
+  - loai: Tin Chúa
+    ngay: 2019
+  - loai: Kỷ luật
+    tu: 2026-01
+---
+Thân bài.
+
+S1 [anchor and alias, drop the anchor item]
+--- now ---
+---
+muc:
+  - &x Mục sư
+  - b
+  - c
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - Mục sư
+  - b
+  - c
+---
+Thân bài.
+
+S1 [anchor used by another key, drop the anchor item]
+--- now ---
+THROWS: note_unsafe--- before T-85 ---
+THROWS: Unresolved alias (the anchor must be set before the alias): x
+S1 [CRLF block list] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+  - c
+an: []
+---
+Thân bài.
+
+S1 [quoted items keep quotes]
+--- now ---
+---
+muc:
+  - "a: b"
+  - 'c'
+  - d
+---
+Thân bài.
+--- before T-85 ---
+---
+muc:
+  - "a: b"
+  - c
+  - d
+---
+Thân bài.
+
+S1 [trang_thai entries (setStatus shape)]
+--- now ---
+---
+ho_ten: A
+trang_thai:
+  - ten: Khách # lúc đầu
+    tu: 2020-01
+    den: 2026-11
+  - ten: Tín hữu
+    tu: 2026-11
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: A
+trang_thai:
+  - ten: Khách
+    tu: 2020-01
+    den: 2026-11
+  - ten: Tín hữu
+    tu: 2026-11
+---
+Thân bài.
+
+S1 [trang_thai keep first, add]
+--- now ---
+---
+ho_ten: A
+trang_thai:
+  - ten: Khách # lúc đầu
+    tu: 2020-01
+    den: 2021-02
+  - ten: Tín hữu
+    tu: 2026-11
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: A
+trang_thai:
+  - ten: Khách
+    tu: 2020-01
+    den: 2021-02
+  - ten: Tín hữu
+    tu: 2026-11
+---
+Thân bài.
+
+S1 [list value becomes a scalar] (same as before T-85)
+--- now ---
+---
+muc: a
+---
+Thân bài.
+
+S1 [scalar becomes a list] (same as before T-85)
+--- now ---
+---
+email:
+  - a@b.c
+  - x@y.z
+---
+Thân bài.
+
+S1 [scalar number becomes a list (what the form does for dien_thoai: 0901234567)]
+--- now ---
+---
+dien_thoai:
+  - 0901234567
+  - so: "0987"
+---
+Thân bài.
+--- before T-85 ---
+---
+dien_thoai:
+  - 901234567
+  - so: "0987"
+---
+Thân bài.
+
+S1 [list with a trailing blank line and comment after] (same as before T-85)
+--- now ---
+---
+muc:
+  - a
+  - b
+  - c
+
+# cuối
+an: []
+---
+Thân bài.
+
+
+stdout | evidence/T-83/t83.test.ts > R2: a link typed in another letter case (Obsidian follows it) is updated too
+R2 after: Gặp [[lê thị mai]].
+
+stdout | evidence/T-86/t86.test.ts > S2: the four default list files, changed the way the Lists page changes them, read back right and keep comments outside the changed list
+S2 Danh sách/Trạng thái.md
+---
+# ghi chú của mục sư
+nhom:
+  ngoai:
+    - Liên hệ
+    - Thân hữu
+  dang_den:
+    - Khách
+  trong:
+    - Tân tín hữu
+    - Tín hữu
+    - Thành viên chính thức
+  ket_thuc:
+    - Nghỉ nhóm
+    - Chuyển Hội Thánh
+    - Dứt phép thông công
+    - Về với Chúa
+an:
+  - Liên hệ
+---
+
+S2 Danh sách/Chức vụ.md
+---
+# ghi chú của mục sư
+muc:
+  - Truyền đạo
+  - Mục sư
+  - Trưởng lão
+  - Mới
+an:
+  - Truyền đạo
+---
+
+S2 Danh sách/Vai trò gia đình.md
+---
+# ghi chú của mục sư
+muc:
+  - Vợ
+  - Chủ hộ
+  - Chồng
+  - Con
+  - Cha
+  - Mẹ
+  - Ông
+  - Bà
+  - Cháu
+  - Khác
+  - Mới
+an:
+  - Vợ
+---
+
+S2 Danh sách/Loại thăm.md
+---
+# ghi chú của mục sư
+muc:
+  - Bệnh viện
+  - Tại nhà
+  - Điện thoại
+  - Tin nhắn
+  - Khác
+  - Mới
+an:
+  - Bệnh viện
+---
+
+
+stdout | evidence/T-86/t86.test.ts > N1: personNameError and personFileName on the T-87 name list
+N1 "." -> personNameError: bad_name | personFileName: throws bad_name
+N1 ".." -> personNameError: bad_name | personFileName: throws bad_name
+N1 "..." -> personNameError: bad_name | personFileName: throws bad_name
+N1 "CON" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "con" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "Con.txt" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "NUL" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "COM1" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "lpt9" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "AUX.x.y" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "Lê Thị Mai." -> personNameError: bad_name | personFileName: throws bad_name
+N1 "Lê Thị Mai " -> personNameError: bad_name | personFileName: "Lê Thị Mai"
+N1 "a:b" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "a/b" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "a\\b" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "a\tb" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "a\nb" -> personNameError: bad_name | personFileName: throws bad_name
+N1 "xxxxxx… (121 chars)" -> personNameError: too_long | personFileName: throws too_long
+N1 "ếếếếếế… (121 chars)" -> personNameError: too_long | personFileName: throws too_long
+N1 "ếế… (120 chars)" -> personNameError: ok | personFileName: "ếếếếếếếếếếếếếếếếếếế…
+N1 "xxxxxx… (120 chars)" -> personNameError: ok | personFileName: "xxxxxxxxxxxxxxxxxxx…
+N1 "Trần Thị Ánh" -> personNameError: ok | personFileName: "Trần Thị Ánh"
+N1 "Conan" -> personNameError: ok | personFileName: "Conan"
+N1 "Lê Văn A.B" -> personNameError: ok | personFileName: "Lê Văn A.B"
+N1 "Constantine" -> personNameError: ok | personFileName: "Constantine"
+N1 "Nguyễn Văn Con" -> personNameError: ok | personFileName: "Nguyễn Văn Con"
+N1 "COM10" -> personNameError: ok | personFileName: "COM10"
+N1 "" -> personNameError: ok | personFileName: ""
+N1 "   " -> personNameError: bad_name | personFileName: ""
+N1 "CONIN$" -> personNameError: ok | personFileName: "CONIN$"
+N1 "CONOUT$" -> personNameError: ok | personFileName: "CONOUT$"
+N1 ".ẩn" -> personNameError: ok | personFileName: ".ẩn"
+N1 " đầu" -> personNameError: ok | personFileName: "đầu"
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "." -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 ".." -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "..." -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "CON" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "con" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Con.txt" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "NUL" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "COM1" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "lpt9" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "AUX.x.y" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Lê Thị Mai." -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Lê Thị Mai " -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "a:b" -> bad_path | Không thể lưu ở chỗ này trong Hội Thánh. Hãy chọn thư mục khác. Không …
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "a/b" -> bad_path | Không thể lưu ở chỗ này trong Hội Thánh. Hãy chọn thư mục khác. Không …
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "a\\b" -> bad_path | Không thể lưu ở chỗ này trong Hội Thánh. Hãy chọn thư mục khác. Không …
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "a\tb" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "a\nb" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "xxxxxx… (121 chars)" -> too_long | Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 ch…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "ếếếếếế… (121 chars)" -> too_long | Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 ch…
+
+stdout | evidence/T-83/t83.test.ts > R3: the private note moves, is never overwritten, and bad paths are refused
+R3 Hub tree: _log | _log/2026-11.md | private | private/church-1 | private/church-1/Người | private/church-1/Người/B.md | private/church-1/Người/C.md
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "ếế… (120 chars)" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "xxxxxx… (120 chars)" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Trần Thị Ánh" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Conan" -> written
+
+ ✓ evidence/T-83/t83.test.ts > R1: a rename updates every form of [[link]] and leaves a longer name alone 54ms
+ × evidence/T-83/t83.test.ts > R2: a link typed in another letter case (Obsidian follows it) is updated too 14ms
+   → expected '---\nho_ten: bạn\n---\ngặp [[lê thị m…' to contain '[[lê thị mai hoa]]'
+ ✓ evidence/T-83/t83.test.ts > R3: the private note moves, is never overwritten, and bad paths are refused 17ms
+ ✓ evidence/T-83/t83.test.ts > R4: a person save with the screen copy: unknown keys keep their place; an older copy is refused 12ms
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Lê Văn A.B" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Constantine" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "Nguyễn Văn Con" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "COM10" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "" -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "   " -> bad_name | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^,…
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "CONIN$" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 "CONOUT$" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 ".ẩn" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 " đầu" -> written
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 files in Người/ at the end: [
+  ' đầu.md',
+  '.ẩn.md',
+  'COM10.md',
+  'Conan.md',
+  'CONIN$.md',
+  'CONOUT$.md',
+  'Constantine.md',
+  'Lê Văn A.B.md',
+  'Nguyễn Văn Con.md',
+  'Trần Thị Ánh.md',
+  'xxxxxxxx…(123)',
+  'ếếếếếếếế…(123)'
+]
+
+stdout | evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name
+N2 anything outside Người/: []
+
+ × evidence/T-86/t86.test.ts > S1: after a list change the file reads back as exactly the data that was saved (every case) 57ms
+   → anchor used by another key, drop the anchor item: reads back as the saved data: expected {} to deeply equal { muc: [ 'b', 'c' ], chinh: 'Mục sư' }
+   → anchor used by another key, drop the anchor item: expected 'THROWS: note_unsafe' to be 'Thân bài.\n' // Object.is equality
+   → anchor used by another key, drop the anchor item: second save is a no-op: expected '---\nmuc:\n  - b\n  - c\nchinh: Mục s…' to be 'THROWS: note_unsafe' // Object.is equality
+ ✓ evidence/T-86/t86.test.ts > S2: the four default list files, changed the way the Lists page changes them, read back right and keep comments outside the changed list 10ms
+ ✓ evidence/T-86/t86.test.ts > N1: personNameError and personFileName on the T-87 name list 1ms
+ ✓ evidence/T-86/t86.test.ts > N2: the bridge createNote on the same names writes nothing for a refused name 52ms
+stdout | evidence/T-86/t86.test.ts > R5: the same rename again, while the repaired note is held by another program, tells the truth
+R5 main answers: links_not_fixed | the person page would say: Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.
+
+stdout | evidence/T-86/t86.test.ts > R6: a rename that left a broken note does not get in the way of a later, different rename
+R6 files: [ 'C.md', 'Hỏng.md' ]
+
+ ✓ evidence/T-86/t86.test.ts > R5: the same rename again, while the repaired note is held by another program, tells the truth 19ms
+ ✓ evidence/T-86/t86.test.ts > R6: a rename that left a broken note does not get in the way of a later, different rename 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-83/t83.test.ts > R2: a link typed in another letter case (Obsidian follows it) is updated too
+AssertionError: expected '---\nho_ten: bạn\n---\ngặp [[lê thị m…' to contain '[[lê thị mai hoa]]'
+
+- Expected
++ Received
+
+- [[lê thị mai hoa]]
++ ---
++ ho_ten: bạn
++ ---
++ gặp [[lê thị mai]].
++
+
+ ❯ evidence/T-83/t83.test.ts:53:27
+     51|   const t = await read('Người/Bạn.md')
+     52|   console.log('R2 after:', t.split('\n')[3])
+     53|   expect(t.toLowerCase()).toContain('[[lê thị mai hoa]]')
+       |                           ^
+     54| })
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-86/t86.test.ts > S1: after a list change the file reads back as exactly the data that was saved (every case)
+AssertionError: anchor used by another key, drop the anchor item: reads back as the saved data: expected {} to deeply equal { muc: [ 'b', 'c' ], chinh: 'Mục sư' }
+
+- Expected
++ Received
+
+- {
+-   "chinh": "Mục sư",
+-   "muc": [
+-     "b",
+-     "c",
+-   ],
+- }
++ {}
+
+ ❯ evidence/T-86/t86.test.ts:56:71
+     54|     console.log(`S1 [${c.name}]${out === outOld ? ' (same as before T-…
+     55|     expect.soft(back.error, `${c.name}: the saved file is not broken`)…
+     56|     expect.soft(back.data, `${c.name}: reads back as the saved data`).…
+       |                                                                       ^
+     57|     expect.soft(back.body, c.name).toBe(n.body)
+     58|     // Saving the same data again changes nothing (rule 12).
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-86/t86.test.ts > S1: after a list change the file reads back as exactly the data that was saved (every case)
+AssertionError: anchor used by another key, drop the anchor item: expected 'THROWS: note_unsafe' to be 'Thân bài.\n' // Object.is equality
+
+- Expected
++ Received
+
+- Thân bài.
+-
++ THROWS: note_unsafe
+
+ ❯ evidence/T-86/t86.test.ts:57:36
+     55|     expect.soft(back.error, `${c.name}: the saved file is not broken`)…
+     56|     expect.soft(back.data, `${c.name}: reads back as the saved data`).…
+     57|     expect.soft(back.body, c.name).toBe(n.body)
+       |                                    ^
+     58|     // Saving the same data again changes nothing (rule 12).
+     59|     if (!back.error) expect.soft(serializeNote(back, structuredClone(n…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-86/t86.test.ts > S1: after a list change the file reads back as exactly the data that was saved (every case)
+AssertionError: anchor used by another key, drop the anchor item: second save is a no-op: expected '---\nmuc:\n  - b\n  - c\nchinh: Mục s…' to be 'THROWS: note_unsafe' // Object.is equality
+
+- Expected
++ Received
+
++ ---
++ muc:
++   - b
++   - c
++ chinh: Mục sư
++ ---
+  THROWS: note_unsafe
+
+ ❯ evidence/T-86/t86.test.ts:59:126
+     57|     expect.soft(back.body, c.name).toBe(n.body)
+     58|     // Saving the same data again changes nothing (rule 12).
+     59|     if (!back.error) expect.soft(serializeNote(back, structuredClone(n…
+       |                                                                                                                              ^
+     60|   }
+     61| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 8 passed (10)
+   Start at  12:27:11
+   Duration  474ms (tests 48%, import 26%, transform 22%, worker 4%)
+
+exit 1

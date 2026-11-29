@@ -45,13 +45,24 @@ const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
   links_not_fixed: n => ({ text: `Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: ${n ?? ''}. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.`, retry: true })
 }
 
+// T-98: after a rename, notes the write guard refused (`?` before the path; no file name has `?`). Thử lại can never fix them.
+const UNSAFE_LINKS = (u: string) => `ứng dụng không sửa được liên kết trong ${u} một cách an toàn, vì muốn sửa thì phải đổi cả những phần khác của ghi chú, nên ghi chú vẫn dùng tên cũ. Hãy mở và sửa tên cũ thành tên mới trong Obsidian.`
+function linksNotFixed(list: string[]): Plain {
+  const left = list.filter(n => !n.startsWith('?')).map(noteName), unsafe = list.filter(n => n.startsWith('?')).map(n => noteName(n.slice(1)))
+  if (!unsafe.length) return WITH_NOTES.links_not_fixed(left.length ? left.join(', ') : null)
+  if (!left.length) return { text: `Ghi chú đã được đổi tên. Nhưng ${UNSAFE_LINKS(unsafe.join(', '))}`, retry: false }
+  return { text: `${WITH_NOTES.links_not_fixed(left.join(', ')).text} Ngoài ra, ${UNSAFE_LINKS(unsafe.join(', '))}`, retry: true }
+}
+
 const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(CREATE), ...Object.keys(WITH_NOTES)])
 
 /** Main process: an Error whose message carries only a known code (and note paths), never raw text. */
 export function encodeError(e: unknown): Error {
   const code = e instanceof Error && CODES.has(e.message) ? e.message : 'other'
   const notes: unknown = (e as any)?.notes
-  const list = Array.isArray(notes) ? notes.filter(n => typeof n === 'string' && !n.includes('|')) : []
+  const unsafe: unknown = (e as any)?.unsafe
+  const ok = (n: unknown): n is string => typeof n === 'string' && !n.includes('|')
+  const list = [...(Array.isArray(notes) ? notes.filter(ok) : []), ...(Array.isArray(unsafe) ? unsafe.filter(ok).map(n => '?' + n) : [])]
   return new Error(['cm:' + code, ...list].join('|'))
 }
 
@@ -62,6 +73,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' = 'chu
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
   const list = m[2] ? m[2].slice(1).split('|').map(noteName) : []
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
+  if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
   return (kind === 'create' && CREATE[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
