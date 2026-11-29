@@ -96,3 +96,19 @@ Sonnet Y / Opus Z on r13: A1 8/8.5, A2 7/8, A3 6.5/7, B1 7.5/7.5, B2 7/7, B3 6.5
 
 ## Round 14
 Changes: space between the filter track and Thêm người; lighter focus ring in the add form; lists intro capped at 62ch in ink-soft.
+
+## Round 14 critics
+Sonnet AA / Opus AB on r14: A1 8/8.5, A2 7.5/7.5, A3 7/6.5, B1 7.5/7.5, B2 7.5/7, B3 6.5/6.5, B4 7/8. Medians 8.25, 7.5, 6.75, 7.5, 7.25, 6.5, 7.5.
+
+## Round 15
+Changes: search min 240px with a --line edge; filter pills tighten below 1100px so the 1024 placeholder is whole. Not scored by critics (small fix, verified by still).
+
+## Stop note (2026-11-29 07:20 UTC, before the 08:45 cap)
+Stopped on a plateau, not on my own score. Critic medians for the last three rounds (r12, r13, r14) summed 50.25, 51.75, 51.25 out of 70 and moved by noise: the same two asks (card heights, field fill) flipped direction between rounds. The bar of 8 is met only by A1 people list (8.25). Still below the bar: A2 person top 7.5, A3 person scrolled 6.75, B1 lists 7.5, B2 add form 7.25, B3 broken file 6.5, B4 people at 1024 7.5.
+What the critics keep asking that D2 may not do (logic or tests):
+- B3: an action on the broken-file note (Mở trong Obsidian) and something to fill the empty page.
+- B2: a sticky Lưu bar; the page title should read Thêm người while adding.
+- A1/B1/B4: no Quay lại on rail pages (tests/e2e/nav.spec.ts:44 clicks it there).
+- A2: Vietnamese dates instead of ISO, "Nữ" capitalised, Người phụ trách as a labelled fact.
+These go to the next coding Goal. Tests at r13: 355 unit, 32 e2e pass; final run below.
+Final run at r15: npm test 355/355 pass (42 files); build ok; npx playwright test 32/32 pass.
