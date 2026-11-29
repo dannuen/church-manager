@@ -770,3 +770,32 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .page { border-top: 0; mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) var(--sp-5), black 72px); padding-top: var(--sp-6); }
 .person:has(> .alert) { max-width: none; }
 .person:has(> .alert) textarea { min-height: 96px; height: 96px; }
+
+/* D2 r5: the form groups get their own small headings (PersonForm markup), replacing the r3 hairline trick. */
+.person-form > label:nth-child(n) { grid-column-start: auto; margin-top: 0; }
+.person-form > label::before { content: none !important; }
+.person-form > label:first-of-type { grid-column: span 2; }
+.person-form > label:first-of-type input { font-family: var(--serif); font-size: var(--fs-md); }
+.form-group { grid-column: 1 / -1; margin: var(--sp-3) 0 calc(-1 * var(--sp-2)); padding-top: var(--sp-5); border-top: 1px solid var(--line);
+  font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.form-group:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.people-add > h3 + .person-form > .form-group:first-child { display: none; }
+/* r5: content scrolls under a clean hairline with a short shade, not a fade that ghosts text. */
+.page { mask-image: none; padding-top: 0; }
+.page::before { content: ''; position: sticky; top: 0; z-index: 2; display: block; height: var(--sp-6); margin: 0 calc(-1 * var(--inset)) 0;
+  background: linear-gradient(to bottom, var(--ground) 0, var(--ground) 55%, transparent); }
+
+/* D2 r5b: soft fields inside cards, stacked facts, a full form grid, weightier page titles. */
+.people-add input, .people-add select, .people-add textarea { background-color: var(--ground); border-color: transparent; }
+.people-add input:focus-visible, .people-add select:focus-visible, .people-add textarea:focus-visible { background-color: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.person-form textarea[rows='2'] { resize: none; }
+.page-head h2 { font-weight: 500; color: var(--ink); }
+.person-facts { grid-template-columns: 1fr; gap: 2px; }
+.person-facts dt { font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.person-facts dt:not(:first-child) { margin-top: var(--sp-3); }
+.people-add, .person-sections > section { container-type: inline-size; }
+@container (min-width: 900px) {
+  .person-form > label:nth-of-type(6), .person-form > label:nth-of-type(15) { grid-column: span 3; }
+  .person-form > label:nth-of-type(11), .person-form > label:nth-of-type(20) { grid-column: span 2; }
+}
+.person-form textarea[rows='2'] { height: auto; min-height: 72px; }

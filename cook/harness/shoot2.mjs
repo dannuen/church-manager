@@ -9,9 +9,9 @@ const base = 'http://127.0.0.1:5199/cook/harness/'
 const go = async u => { await p.goto(base + u); await p.waitForTimeout(900) }
 const snap = n => p.screenshot({ path: `${out}/${n}.png` })
 await go('?page=people&brokenlist'); await snap('P01-people')
-await p.getByRole('button', { name: 'Thêm người' }).click(); await p.waitForTimeout(300); await snap('P04-add')
+await p.getByRole('button', { name: 'Thêm người' }).click(); await p.mouse.move(5, 890); await p.waitForTimeout(300); await snap('P04-add')
 await go('?person=' + encodeURIComponent('Trịnh Thu Hà')); await snap('P02-person')
-await p.mouse.wheel(0, 700); await p.waitForTimeout(300); await snap('P02b-person-lower')
+await p.mouse.move(800, 600); await p.mouse.wheel(0, 700); await p.waitForTimeout(300); await snap('P02b-person-lower')
 await go('?person=' + encodeURIComponent('Trịnh Thu Hà')); await p.getByRole('button', { name: 'Sửa', exact: true }).click(); await p.waitForTimeout(300); await snap('P05-edit')
 await go('?person=' + encodeURIComponent('Trương Văn Bảo') + '&brokenperson'); await snap('P06-broken')
 await go('?page=lists'); await snap('P03-lists')
