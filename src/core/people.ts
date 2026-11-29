@@ -15,14 +15,14 @@ export type Person = {
 }
 
 type Entry = Record<string, unknown>
-const isObj = (v: unknown): v is Entry => typeof v === 'object' && v !== null && !Array.isArray(v)
+export const isObj = (v: unknown): v is Entry => typeof v === 'object' && v !== null && !Array.isArray(v)
 // YAML reads a bare year (`tu: 2019`) as a number.
-const txt = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
+export const txt = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 const known = (date: string): string => (date === '?' ? '' : date)
 const isOpen = (e: Entry): boolean => txt(e.den) === ''
 
 /** The open entry with the latest `tu` (a later entry wins a tie). */
-function openEntry(entries: Entry[]): Entry | null {
+export function openEntry(entries: Entry[]): Entry | null {
   let best: Entry | null = null
   for (const e of entries) if (isOpen(e) && (!best || known(txt(e.tu)) >= known(txt(best.tu)))) best = e
   return best

@@ -1,0 +1,76 @@
+// Family rules: members and Chi phái with dated history (spec §6.3, plan 4). Pure core (CONSTITUTION rule 11).
+import { nfc } from './links'
+import { str, arr, linkName, linkTo, type NoteRec } from './records'
+import { isObj, txt, openEntry, isInside, type Person } from './people'
+
+export type Member = { person: string; role: string; since?: string; until?: string }
+export type Family = { rec: NoteRec; name: string; address: string; chiPhai: string | null; members: Member[]; past: Member[]; ended: boolean }
+
+type Entry = Record<string, unknown>
+type Data = Record<string, unknown>
+
+/** The note name in a link value (`"[[A]]"`), else the plain text; NFC. */
+export const personOf = (v: unknown): string => linkName(v) ?? nfc(txt(v))
+
+function member(e: Entry): Member {
+  const m: Member = { person: personOf(e.nguoi), role: nfc(txt(e.vai)) }
+  if (txt(e.tu)) m.since = txt(e.tu)
+  if (txt(e.den)) m.until = txt(e.den)
+  return m
+}
+
+export function parseFamily(rec: NoteRec): Family {
+  const all = arr<unknown>(rec.data, 'thanh_vien').filter(isObj).map(member)
+  const members = all.filter(m => !m.until)
+  const cp = openEntry(arr<unknown>(rec.data, 'chi_phai').filter(isObj))
+  return {
+    rec,
+    name: rec.name,
+    address: str(rec.data, 'dia_chi'),
+    chiPhai: cp ? linkName(cp.ten) ?? (nfc(txt(cp.ten)) || null) : null,
+    members,
+    past: all.filter(m => m.until),
+    ended: members.length === 0
+  }
+}
+
+/** Current: the person is a current member. Past: the person has entries there, all with `den`. */
+export function familiesOf(person: string, families: Family[]): { current: Family[]; past: Family[] } {
+  const p = nfc(person)
+  const current = families.filter(f => f.members.some(m => m.person === p))
+  const past = families.filter(f => !current.includes(f) && f.past.some(m => m.person === p))
+  return { current, past }
+}
+
+/** Current members whose status group is `ngoai` or `dang_den` (`people` keyed by note name). */
+export const notYetBelievers = (f: Family, people: Map<string, Person>): string[] =>
+  f.members.map(m => m.person).filter(n => { const g = people.get(n)?.group; return g === 'ngoai' || g === 'dang_den' })
+
+export function withoutFamily(people: Person[], families: Family[]): Person[] {
+  const inFamily = new Set(families.flatMap(f => f.members.map(m => m.person)))
+  return people.filter(p => isInside(p) && !inFamily.has(nfc(p.rec.name)))
+}
+
+const entryWith = (since: string) => (since.trim() ? { tu: since.trim() } : {})
+
+/** Appends `{ nguoi, vai, tu }`; every old entry stays as it is. */
+export const addMember = (data: Data, person: string, role: string, since: string): Data =>
+  ({ ...data, thanh_vien: [...arr(data, 'thanh_vien'), { nguoi: linkTo(person), vai: nfc(role.trim()), ...entryWith(since) }] })
+
+/** Sets `den` on the person's open entries only; closed entries and other keys stay where they are. */
+export function endMember(data: Data, person: string, until: string): Data {
+  const p = nfc(person)
+  const list = arr<unknown>(data, 'thanh_vien')
+  const hit = (e: unknown) => isObj(e) && txt(e.den) === '' && personOf(e.nguoi) === p
+  if (!list.some(hit)) return data
+  return { ...data, thanh_vien: list.map(e => (hit(e) ? { ...(e as Entry), den: until.trim() } : e)) }
+}
+
+/** Closes the open entry with the latest `tu` (`den = since`) and appends the new one. Shared by `chi_phai` and `truong`. */
+export function moveEntry(data: Data, key: string, add: Entry, since: string): Data {
+  const list = arr<unknown>(data, key)
+  const open = openEntry(list.filter(isObj))
+  return { ...data, [key]: [...list.map(e => (e === open ? { ...open, den: since.trim() } : e)), { ...add, ...entryWith(since) }] }
+}
+
+export const moveChiPhai = (data: Data, chiPhai: string, since: string): Data => moveEntry(data, 'chi_phai', { ten: linkTo(chiPhai) }, since)
