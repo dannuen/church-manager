@@ -27,7 +27,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list and the family page are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
+The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list, the family page and the families on a person's page are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
 
 ### Plan 4: The Families list (Gia đình)
 1. Open the fake church and click `Gia đình` in the rail.
@@ -62,6 +62,16 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 - You should see: "Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi." and nothing changed. Type a free name and click `Lưu`: the page shows the new name, the file and every `[[link]]` to the family follow, the private note follows, and the log has `Đổi tên <cũ> → <mới>`.
 8. On `Danh sách`, rename the `Vai trò gia đình` item `Con`.
 - You should see: every family file with that role (old members too) uses the new name, with one log line `Đổi tên vai trò gia đình Con → <mới>`.
+
+### Plan 4: Families on a person's page
+1. On a family's page, click a member's name.
+- You should see: on the person's page a `Gia đình` box with the family's name (click it to open the family page), and `Gia đình trước đây` with each family the person has left, the role and the dates (`từ … · đến …`), or "Chưa có.". The `Địa chỉ` line shows the family's address.
+2. Click `Sửa`.
+- You should see: no `Địa chỉ` box; instead "Địa chỉ của <gia đình>: <địa chỉ>. Hãy sửa địa chỉ ở trang của gia đình." Saving the form does not change the person's own `dia_chi` in the file. A person in no family still has the `Địa chỉ` box, and the `Gia đình` box says "Chưa có gia đình.".
+3. Close the app. In Obsidian, add the same person as a current member (no `den`) in a second family file. Start the app and open the person.
+- You should see: "Đang ở 2 gia đình: <gia đình 1>, <gia đình 2>" with a link to each; both family pages list the person. The form shows the address of the first family by name.
+4. Break the family file of a person as in step 6b of the Families list, and open that person.
+- You should see: "Gia đình: ghi chú có lỗi <gia đình>" with a link to its page, not "Chưa có gia đình.".
 
 ### Plan 3: Move between pages with the rail
 1. Open a church. Click `Người` in the rail on the left.

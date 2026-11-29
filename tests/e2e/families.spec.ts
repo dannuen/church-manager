@@ -402,3 +402,86 @@ test('T-107 renaming a Vai trò gia đình item on the Lists page rewrites the f
   expect((await families()).filter(f => [...f.members, ...f.past].some(m => m.role === 'Cháu')).length).toBe(before) // other roles untouched
   expect((await logText()).match(/Đổi tên vai trò gia đình Con → Con cái/g)).toHaveLength(1)
 })
+
+// T-108: the person page shows current and past families (plan 4 Task 3, person part).
+const FAM = (name: string, addr: string, members: string) => `---\nten: ${name}\ndia_chi: ${addr}\nchi_phai:\n  - ten: "[[Chi phái 1]]"\n    tu: "2010"\nthanh_vien:\n${members}---\n`
+const VO = '---\nho_ten: Võ Thử Hai\ndia_chi: Nhà riêng cũ\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2010"\n---\n'
+async function openPersonByName(win: Page, name: string) {
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click()
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill(name)
+  await win.locator('.people-table').getByRole('button', { name, exact: true }).click()
+  await expect(win.getByRole('heading', { name, exact: true })).toBeVisible()
+}
+
+test('T-108 person page: Gia đình links, Gia đình trước đây with dates, "Đang ở 2 gia đình", the form shows the family address; a broken family note is named, not "no family"', async () => {
+  const personFile = join(vault, 'Người', 'Võ Thử Hai.md')
+  await writeFile(personFile, VO)
+  await writeFile(join(vault, 'Người', 'Võ Thử Lỗi.md'), P('Võ Thử Lỗi', 'Tín hữu', '1980'))
+  await writeFile(join(vault, 'Người', 'Võ Thử Không.md'), P('Võ Thử Không', 'Tín hữu', '1981'))
+  await writeFile(join(vault, 'Người', 'Võ Thử Lẻ.md'), P('Võ Thử Lẻ', 'Tín hữu', '1982'))
+  const hai = '  - nguoi: "[[Võ Thử Hai]]"\n    vai: Chủ hộ\n    tu: "2018"\n'
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Võ B.md'), FAM('Gia đình Võ B', '2 Bình Minh', hai))
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Võ A.md'), FAM('Gia đình Võ A', '1 Ánh Sáng', hai))
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Võ Cũ.md'), FAM('Gia đình Võ Cũ', '3 Ngày Xưa', '  - nguoi: "[[Võ Thử Hai]]"\n    vai: Con\n    tu: "2001"\n    den: "2015"\n  - nguoi: "[[Võ Thử Không]]"\n    vai: Mẹ\n    tu: "2001"\n'))
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Võ Lỗi.md'), FAM('Gia đình Võ Lỗi', '"4 Mở Ngoặc', '  - nguoi: "[[Võ Thử Lỗi]]"\n    vai: Chủ hộ\n'))
+  const win = await openFamilies()
+
+  // Review Focus 1: both family pages list the person.
+  for (const f of ['Gia đình Võ A', 'Gia đình Võ B']) {
+    await openFamily(win, f)
+    await expect(win.locator('.family-members tbody tr', { hasText: 'Võ Thử Hai' })).toHaveCount(1)
+    await win.getByRole('button', { name: 'Xem tất cả gia đình' }).click()
+  }
+  await openFamily(win, 'Gia đình Võ B')
+  await win.locator('.family-members').getByRole('button', { name: 'Võ Thử Hai', exact: true }).click()
+  await expect(win.getByRole('heading', { name: 'Võ Thử Hai', exact: true })).toBeVisible()
+  await expect(win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' })).toHaveAttribute('aria-current', 'page')
+
+  const fam = win.getByRole('region', { name: 'Gia đình', exact: true })
+  await expect(fam.getByRole('alert')).toHaveText('Đang ở 2 gia đình: Gia đình Võ A, Gia đình Võ B')
+  await expect(fam.getByRole('button')).toHaveText(['Gia đình Võ A', 'Gia đình Võ B'])
+  const past = win.getByRole('region', { name: 'Gia đình trước đây' })
+  await expect(past.locator('li')).toHaveText(['Gia đình Võ Cũ · Con · từ 2001 · đến 2015'])
+  await expect(win.locator('.person-facts').getByText('1 Ánh Sáng')).toBeVisible() // the family's address, not the person's own
+  await expect(win.getByText('Nhà riêng cũ')).toHaveCount(0)
+
+  // Sửa: no own address box; the first family's address (vi order) is shown; saving leaves the person's dia_chi untouched.
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const edit = win.getByRole('region', { name: 'Sửa thông tin' })
+  await expect(edit.getByLabel('Địa chỉ', { exact: true })).toHaveCount(0)
+  await expect(edit.locator('.person-form-family')).toHaveText('Địa chỉ của Gia đình Võ A: 1 Ánh Sáng. Hãy sửa địa chỉ ở trang của gia đình.')
+  await edit.getByLabel('Tên gọi').fill('Anh Hai')
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit).toHaveCount(0)
+  const d = parseNote(await readFile(personFile, 'utf8')).data
+  expect(d.ten_goi).toBe('Anh Hai')
+  expect(d.dia_chi).toBe('Nhà riêng cũ')
+
+  // A family link opens its page; a past family link too.
+  await past.getByRole('button', { name: 'Gia đình Võ Cũ' }).click()
+  await expect(win.getByRole('heading', { name: 'Gia đình Võ Cũ', exact: true })).toBeVisible()
+  await win.locator('.family-members').getByRole('button', { name: 'Võ Thử Không', exact: true }).click()
+  const one = win.getByRole('region', { name: 'Gia đình', exact: true })
+  await expect(one.getByRole('button')).toHaveText(['Gia đình Võ Cũ'])
+  await expect(one.getByRole('alert')).toHaveCount(0)
+  await expect(win.getByRole('region', { name: 'Gia đình trước đây' })).toContainText('Chưa có')
+  await one.getByRole('button', { name: 'Gia đình Võ Cũ' }).click()
+  await expect(win.getByRole('heading', { name: 'Gia đình Võ Cũ', exact: true })).toBeVisible()
+
+  // A person whose family note is broken: named with a link, never "no family".
+  await openPersonByName(win, 'Võ Thử Lỗi')
+  const bad = win.getByRole('region', { name: 'Gia đình', exact: true })
+  await expect(bad).toContainText('Gia đình: ghi chú có lỗi')
+  await expect(bad).not.toContainText('Chưa có gia đình')
+  await bad.getByRole('button', { name: 'Gia đình Võ Lỗi' }).click()
+  await expect(win.locator('.page[data-page="family"]').getByRole('alert')).toHaveText('Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.')
+
+  // A person in no family says so.
+  await openPersonByName(win, 'Võ Thử Lẻ')
+  const none = win.getByRole('region', { name: 'Gia đình', exact: true })
+  await expect(none).toContainText('Chưa có gia đình.')
+  await expect(none.getByRole('button')).toHaveCount(0)
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await expect(win.getByLabel('Địa chỉ', { exact: true })).toBeVisible() // no family: the person's own address box
+})
