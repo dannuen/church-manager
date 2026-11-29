@@ -48,5 +48,7 @@ export async function createPackage(parentDir: string, name: string): Promise<st
   await mkdir(join(dir, 'Ảnh & Video'), { recursive: true })
   await writeJson(join(vault, '_app', 'church.json'), { id: randomUUID(), name, media: MEDIA })
   for (const f of defaultListFiles()) await writeFile(join(vault, f.rel), serializeNote(null, f.data, ''), 'utf8')
+  // A family needs a Chi phái, so a new church starts with one (plan 4 decision 11).
+  await writeFile(join(vault, 'Chi phái', 'Chi phái 1.md'), serializeNote(null, { ten: 'Chi phái 1', truong: [] }, ''), 'utf8')
   return dir
 }
