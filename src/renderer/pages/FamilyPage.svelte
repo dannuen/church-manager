@@ -56,8 +56,11 @@
   carry = null
   let privText = $state<string | null>(carried?.privText ?? null)
 
+  // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-132).
+  let base: number | null = null
   function open(m: Mode, person = '') {
     mode = m; error = null; who = person; date = ''; cp = ''; role = roles.includes('Con') ? 'Con' : roles[0] ?? ''
+    base = rec?.mtimeMs ?? null
     newName = m === 'rename' ? rec?.name ?? '' : ''
   }
   const close = () => { mode = ''; error = null }
@@ -73,8 +76,8 @@
   async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
     if (!rec) return false
     busy = true; error = null
-    try { await saveNote(rec.rel, data, body, logText, rec.mtimeMs); mode = ''; return true }
-    catch (e) { error = plainError(e, 'note'); return false }
+    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); mode = ''; return true }
+    catch (e) { error = plainError(e, 'note'); base = rec?.mtimeMs ?? null; return false } // the next Lưu, after the warning, saves over the copy now read
     finally { busy = false }
   }
 
@@ -167,7 +170,7 @@
       {#if mode === 'add'}
         <form class="family-form" aria-label="Thêm thành viên" onsubmit={add}>
           <label><span>Người</span><input bind:value={who} list="family-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
-          <datalist id="family-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+          <datalist id="family-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
           <label><span>Vai trò</span><select bind:value={role}>{#each roles as x (x)}<option value={x}>{x}</option>{/each}</select></label>
           <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
           {@render actions()}

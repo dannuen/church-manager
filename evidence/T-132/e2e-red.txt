@@ -1,0 +1,60 @@
+
+Running 2 tests using 1 worker
+
+[1/2] tests\e2e\chiphai.spec.ts:256:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại
+  1) tests\e2e\chiphai.spec.ts:256:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="chiphai"]').getByRole('alert')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.page[data-page="chiphai"]').getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="chiphai"]').getByRole('alert')
+
+
+      266 |   const log0 = await logText()
+      267 |   await page.getByRole('button', { name: 'Lưu' }).click()
+    > 268 |   await expect(page.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+          |                                         ^
+      269 |   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+      270 |   expect(await logText()).not.toContain('Sửa Chi phái [[Chi phái Tô]]')
+      271 |   expect(log0).not.toContain('Sửa Chi phái [[Chi phái Tô]]')
+        at F:\Church Manager App\tests\e2e\chiphai.spec.ts:268:41
+
+    Error Context: test-results\chiphai-T-132-Sửa-ghi-chú--15cac-yped-text-stays-for-Thử-lại\error-context.md
+
+
+[2/2] tests\e2e\families.spec.ts:519:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file
+  2) tests\e2e\families.spec.ts:519:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert')
+
+
+      531 |   await win.waitForTimeout(3000)
+      532 |   await edit.getByRole('button', { name: 'Lưu' }).click()
+    > 533 |   await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+          |                                         ^
+      534 |   let text = await readFile(file, 'utf8')
+      535 |   expect(text).toContain('Dòng thêm ngoài Ắ.')
+      536 |   expect(text).toContain('dia_chi: 7 Đường Ngoài')
+        at F:\Church Manager App\tests\e2e\families.spec.ts:533:41
+
+    Error Context: test-results\families-T-132-Sửa-on-a-fa-8d789-ed-fields-take-the-new-file\error-context.md
+
+
+  2 failed
+    tests\e2e\chiphai.spec.ts:256:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại 
+    tests\e2e\families.spec.ts:519:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file 

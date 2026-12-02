@@ -37,6 +37,8 @@
   let role = $state(first ? str(first, 'vai') || 'Chủ hộ' : 'Chủ hộ')
   let since = $state('')
   let note = $state(body)
+  // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+  const startAddress = address, startNote = body
   let own = $state<Plain | null>(null)
 
   const nfc = (s: string) => s.normalize('NFC').trim()
@@ -80,15 +82,15 @@
       const low = name.toLowerCase()
       if ([...fams.list, ...cps.list, ...people.list].some(r => r.name.toLowerCase() === low) || cpNames.some(n => n.toLowerCase() === low)) { own = GROUP.exists; return }
       const who = nfc(member)
-      if (!people.list.some(r => r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
+      if (!people.list.some(r => !r.error && r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
       const d = nfc(since)
       if (d && !realDate(d)) { own = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
       // A blank date never reaches the core: it means this month (PLAN: dates typed in plan 4 forms).
       onSave(addMember(moveChiPhai(out, cp, d || month), who, role, d || month), note)
       return
     }
-    if (nfc(address) !== str(data, 'dia_chi')) out.dia_chi = nfc(address)
-    onSave(hasCp ? out : moveChiPhai(out, cp, month), note)
+    if (nfc(address) !== nfc(startAddress)) out.dia_chi = nfc(address)
+    onSave(hasCp ? out : moveChiPhai(out, cp, month), note === startNote ? body : note)
   }
 
   const focus = (el: HTMLElement) => el.focus()
@@ -114,7 +116,7 @@
       <span>Thành viên đầu tiên</span>
       <input bind:value={member} list="family-form-people" placeholder="Gõ tên rồi chọn trong danh sách" />
     </label>
-    <datalist id="family-form-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+    <datalist id="family-form-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
     <label>
       <span>Vai trò</span>
       <select bind:value={role}>
