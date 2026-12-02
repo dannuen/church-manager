@@ -1,6 +1,6 @@
 // Family rules: members and Chi phái with dated history (spec §6.3, plan 4). Pure core (CONSTITUTION rule 11).
 import { nfc } from './links'
-import { str, arr, linkName, linkTo, type NoteRec } from './records'
+import { str, entries, linkName, linkTo, type NoteRec } from './records'
 import { isObj, txt, openEntry, isInside, type Person } from './people'
 
 export type Member = { person: string; role: string; since?: string; until?: string }
@@ -8,6 +8,11 @@ export type Family = { rec: NoteRec; name: string; address: string; chiPhai: str
 
 type Entry = Record<string, unknown>
 type Data = Record<string, unknown>
+
+// The field that holds the text of a hand-written one-link entry (records.ts `entries`).
+const FIELD: Record<string, string> = { chi_phai: 'ten', truong: 'nguoi', thanh_vien: 'nguoi' }
+/** The entries at `key`, a hand-written single link or map read as one entry. */
+export const entriesOf = (data: Data, key: string): unknown[] => entries(data, key, FIELD[key] ?? 'ten')
 
 /** The note name in a link value (`"[[A]]"`), else the plain text; NFC. */
 export const personOf = (v: unknown): string => linkName(v) ?? nfc(txt(v))
@@ -20,9 +25,9 @@ function member(e: Entry): Member {
 }
 
 export function parseFamily(rec: NoteRec): Family {
-  const all = arr<unknown>(rec.data, 'thanh_vien').filter(isObj).map(member)
+  const all = entriesOf(rec.data, 'thanh_vien').filter(isObj).map(member)
   const members = all.filter(m => !m.until)
-  const cp = openEntry(arr<unknown>(rec.data, 'chi_phai').filter(isObj))
+  const cp = openEntry(entriesOf(rec.data, 'chi_phai').filter(isObj))
   return {
     rec,
     name: rec.name,
@@ -65,12 +70,12 @@ const entryWith =(since: string) => (since.trim() ? { tu: since.trim() } : {})
 
 /** Appends `{ nguoi, vai, tu }`; every old entry stays as it is. */
 export const addMember = (data: Data, person: string, role: string, since: string): Data =>
-  ({ ...data, thanh_vien: [...arr(data, 'thanh_vien'), { nguoi: linkTo(person), vai: nfc(role.trim()), ...entryWith(since) }] })
+  ({ ...data, thanh_vien: [...entriesOf(data, 'thanh_vien'), { nguoi: linkTo(person), vai: nfc(role.trim()), ...entryWith(since) }] })
 
 /** Sets `den` on the person's open entries only; closed entries and other keys stay where they are. */
 export function endMember(data: Data, person: string, until: string): Data {
   const p = nfc(person)
-  const list = arr<unknown>(data, 'thanh_vien')
+  const list = entriesOf(data, 'thanh_vien')
   const hit = (e: unknown) => isObj(e) && txt(e.den) === '' && personOf(e.nguoi) === p
   if (!list.some(hit)) return data
   return { ...data, thanh_vien: list.map(e => (hit(e) ? { ...(e as Entry), den: until.trim() } : e)) }
@@ -78,7 +83,7 @@ export function endMember(data: Data, person: string, until: string): Data {
 
 /** Closes the open entry with the latest `tu` (`den = since`) and appends the new one. Shared by `chi_phai` and `truong`. */
 export function moveEntry(data: Data, key: string, add: Entry, since: string): Data {
-  const list = arr<unknown>(data, key)
+  const list = entriesOf(data, key)
   const open = openEntry(list.filter(isObj))
   return { ...data, [key]: [...list.map(e => (e === open ? { ...open, den: since.trim() } : e)), { ...add, ...entryWith(since) }] }
 }
@@ -86,7 +91,7 @@ export function moveEntry(data: Data, key: string, add: Entry, since: string): D
 export const moveChiPhai = (data: Data, chiPhai: string, since: string): Data => moveEntry(data, 'chi_phai', { ten: linkTo(chiPhai) }, since)
 
 /** `tu` of the open entry `moveEntry` would close; '' when there is none. */
-export const openSince = (data: Data, key: string): string => txt(openEntry(arr<unknown>(data, key).filter(isObj))?.tu)
+export const openSince = (data: Data, key: string): string => txt(openEntry(entriesOf(data, key).filter(isObj))?.tu)
 
 const DAY = /^\d{4}(-\d{2}(-\d{2})?)?$/
 /** True when `until` is before `since` at the precision both have (2020 does not end 2020-05 early). Other text is not compared (T-121 finding 3). */

@@ -1,6 +1,6 @@
 // Status groups and the status list in `Danh sách/Trạng thái.md`. Pure core (CONSTITUTION rule 11).
 import { nfc } from './links'
-import { arr, type NoteRec } from './records'
+import { arr, entries, type NoteRec } from './records'
 
 export type StatusGroup = 'ngoai' | 'dang_den' | 'trong' | 'ket_thuc'
 
@@ -83,9 +83,9 @@ function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: stri
   }
   if (kind === 'chuc_vu' && same(data.chuc_vu, from)) return { ...data, chuc_vu: to }
   // A family file (PLAN decision 6): every thanh_vien entry with the old role, past ones too.
-  const tv = data.thanh_vien
-  if (kind === 'vai_tro' && Array.isArray(tv) && tv.some(e => same(obj(e).vai, from)))
-    return { ...data, thanh_vien: tv.map(e => (same(obj(e).vai, from) ? { ...e, vai: to } : e)) }
+  const tv = entries(data, 'thanh_vien', 'nguoi') // a hand-written single map too (T-130)
+  if (kind === 'vai_tro' && tv.some(e => same(obj(e).vai, from)))
+    return { ...data, thanh_vien: tv.map(e => (same(obj(e).vai, from) ? { ...obj(e), vai: to } : e)) }
   return null
 }
 

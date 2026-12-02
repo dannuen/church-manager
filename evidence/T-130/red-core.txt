@@ -1,0 +1,165 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core/hand-written-t130.test.ts (6 tests | 6 failed) 32ms
+   × truong as one link: shown as the current Trưởng; Đổi Trưởng closes it and keeps it 13ms
+   × truong as one map: its dates are kept; openSince reads its tu 5ms
+   × truong as plain text or another scalar is kept as an entry, never dropped 2ms
+   × chi_phai as one link or one map: the family shows it, Đổi Chi phái closes it and keeps it 4ms
+   × thanh_vien as one link or one map: shown as a member; Thêm thành viên and Rời gia đình keep it 2ms
+   × renaming a Vai trò gia đình item also renames it in a one-map thanh_vien 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > truong as one link: shown as the current Trưởng; Đổi Trưởng closes it and keeps it
+AssertionError: expected null to be 'Lê Văn Cha' // Object.is equality
+
+- Expected:
+"Lê Văn Cha"
+
++ Received:
+null
+
+ ❯ tests/core/hand-written-t130.test.ts:18:30
+     16|   const text = '---\nten: Chi phái Tay\ntruong: "[[Lê Văn Cha]]"\n---\…
+     17|   const r = rec('Chi phái', 'Chi phái Tay', text)
+     18|   expect(leaderOf(r).leader).toBe('Lê Văn Cha')
+       |                              ^
+     19|   const out = setLeader(r.data, 'Lê Văn Mới', '2026-11')
+     20|   expect(out.truong).toEqual([{ nguoi: '[[Lê Văn Cha]]', den: '2026-11…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > truong as one map: its dates are kept; openSince reads its tu
+AssertionError: expected { rec: { …(5) }, name: 'C', …(2) } to match object { leader: 'An', leaders: [ { …(2) } ] }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "leader": "An",
+-   "leaders": [
+-     {
+-       "person": "An",
+-       "since": "2015",
+-     },
+-   ],
++   "leader": null,
++   "leaders": [],
+  }
+
+ ❯ tests/core/hand-written-t130.test.ts:30:23
+     28| test('truong as one map: its dates are kept; openSince reads its tu', …
+     29|   const r = rec('Chi phái', 'C', '---\nten: C\ntruong:\n  nguoi: "[[An…
+     30|   expect(leaderOf(r)).toMatchObject({ leader: 'An', leaders: [{ person…
+       |                       ^
+     31|   expect(openSince(r.data, 'truong')).toBe('2015')
+     32|   expect(setLeader(r.data, 'Chi', '2026-11').truong).toEqual([{ nguoi:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > truong as plain text or another scalar is kept as an entry, never dropped
+AssertionError: expected { nguoi: '[[Mới]]', tu: '2026-11' } to deeply equal { nguoi: 'Lê Văn Cha', den: '2026-11' }
+
+- Expected
++ Received
+
+  {
+-   "den": "2026-11",
+-   "nguoi": "Lê Văn Cha",
++   "nguoi": "[[Mới]]",
++   "tu": "2026-11",
+  }
+
+ ❯ tests/core/hand-written-t130.test.ts:38:42
+     36|   for (const v of ['Lê Văn Cha', 7, true]) {
+     37|     const out = setLeader({ ten: 'C', truong: v }, 'Mới', '2026-11')
+     38|     expect((out.truong as unknown[])[0]).toEqual({ nguoi: v, den: '202…
+       |                                          ^
+     39|   }
+     40|   // Missing, null or blank: nothing to keep.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > chi_phai as one link or one map: the family shows it, Đổi Chi phái closes it and keeps it
+AssertionError: expected null to be 'Chi phái 3' // Object.is equality
+
+- Expected:
+"Chi phái 3"
+
++ Received:
+null
+
+ ❯ tests/core/hand-written-t130.test.ts:46:34
+     44| test('chi_phai as one link or one map: the family shows it, Đổi Chi ph…
+     45|   const a = rec('Gia đình', 'G', '---\nten: G\nchi_phai: "[[Chi phái 3…
+     46|   expect(parseFamily(a).chiPhai).toBe('Chi phái 3')
+       |                                  ^
+     47|   expect(moveChiPhai(a.data, 'Chi phái 4', '2026-11').chi_phai).toEqua…
+     48|   const b = rec('Gia đình', 'G', '---\nten: G\nchi_phai:\n  ten: "[[Ch…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > thanh_vien as one link or one map: shown as a member; Thêm thành viên and Rời gia đình keep it
+AssertionError: expected { rec: { …(5) }, name: 'G', …(5) } to match object { members: [ { …(2) } ], ended: false }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ended": false,
+-   "members": [
+-     {
+-       "person": "Tô Văn Một",
+-       "role": "",
+-     },
+-   ],
++   "ended": true,
++   "members": [],
+  }
+
+ ❯ tests/core/hand-written-t130.test.ts:56:26
+     54| test('thanh_vien as one link or one map: shown as a member; Thêm thành…
+     55|   const a = rec('Gia đình', 'G', '---\nten: G\nthanh_vien: "[[Tô Văn M…
+     56|   expect(parseFamily(a)).toMatchObject({ members: [{ person: 'Tô Văn M…
+       |                          ^
+     57|   expect(addMember(a.data, 'Tô Thị Hai', 'Con', '2026-11').thanh_vien)…
+     58|   expect(endMember(a.data, 'Tô Văn Một', '2026-11').thanh_vien).toEqua…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/core/hand-written-t130.test.ts > renaming a Vai trò gia đình item also renames it in a one-map thanh_vien
+AssertionError: expected undefined to deeply equal [ { nguoi: '[[A]]', vai: 'Con cái' } ]
+
+- Expected:
+[
+  {
+    "nguoi": "[[A]]",
+    "vai": "Con cái",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/core/hand-written-t130.test.ts:68:33
+     66|   const plan = renameItem('vai_tro', undefined, [fam], 'Con', 'Con cái…
+     67|   const item = plan.items.find(i => i.rel === fam.rel)
+     68|   expect(item?.data.thanh_vien).toEqual([{ nguoi: '[[A]]', vai: 'Con c…
+       |                                 ^
+     69| })
+     70|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  23:54:24
+   Duration  746ms (transform 44%, import 43%, tests 9%, worker 4%)
+
