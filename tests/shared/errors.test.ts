@@ -1,4 +1,4 @@
-import { plainError, encodeError } from '../../src/shared/errors'
+import { plainError, encodeError, changed } from '../../src/shared/errors'
 
 // What ipcRenderer.invoke gives the screen when a main-process handler throws.
 const fromMain = (e: unknown) => new Error(`Error invoking remote method 'church:x': Error: ${encodeError(e).message}`)
@@ -78,4 +78,12 @@ test('note_unsafe (T-96): says the truth, that nothing was saved, that the typed
   const many = plainManyError(fromMain(Object.assign(new Error('note_unsafe'), { notes: ['Người/Võ Thị Neo.md', 'Người/An.md', 'Người/Bình.md'] })), 20)
   expect(many.text).toBe('Chưa lưu gì. Ứng dụng không lưu được 3 ghi chú một cách an toàn (ghi chú đầu tiên là Võ Thị Neo), vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa các ghi chú này trong Obsidian.')
   expect(plainError(fromMain(new Error('note_unsafe')), 'note').text).toContain('ghi chú này một cách an toàn')
+})
+
+test('changed: only the outside-edit refusal, not a held file or another error (T-136)', () => {
+  expect(changed(fromMain(new Error('note_changed')))).toBe(true)
+  expect(changed(fromMain(Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })))).toBe(false)
+  expect(changed(fromMain(new Error('note_has_error')))).toBe(false)
+  expect(changed(new Error('cm:note_changed_later'))).toBe(false)
+  expect(changed('note_changed')).toBe(false)
 })

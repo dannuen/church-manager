@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] tests\e2e\chiphai.spec.ts:291:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+[2/4] tests\e2e\chiphai.spec.ts:315:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file
+[3/4] tests\e2e\families.spec.ts:563:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+[4/4] tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu
+  4 passed (25.0s)

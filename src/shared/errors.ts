@@ -80,6 +80,9 @@ export function encodeError(e: unknown): Error {
 }
 
 /** Screens: the plain sentence for any error. `kind` picks the note wording for codes shared with church actions. */
+/** A save error from main: was it the outside-edit refusal (note_changed)? Only then may a form take the newer copy as its base (T-136). */
+export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof Error ? e.message : '')
+
 export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' = 'church'): Plain {
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER

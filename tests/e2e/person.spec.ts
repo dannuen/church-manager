@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
+import { lock, unlock } from './lock'
 
 const MAIN = resolve('out/main/index.js')
 let root: string, hub: string, pkg: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -421,4 +422,39 @@ test('T-110: Chọn ảnh… opens the photo folder for images only, fills the p
   expect(await readFile(photo, 'utf8')).toBe('ảnh thật') // never copied, moved or deleted
   expect(await readFile(outside, 'utf8')).toBe('x')
   expect((await readdir(media, { recursive: true })).map(String).sort()).toEqual(['Người', join('Người', 'Phan Văn Bạn.jpg')])
+})
+
+test('T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu', async () => {
+  const CHANGED = 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+  const file = join(vault, 'Người', 'Lê Thị Mai.md')
+  const win = await launch()
+  await openPerson(win, 'Lê Thị Mai', 'le thi mai')
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const form = win.getByRole('region', { name: 'Sửa thông tin' })
+  await form.getByLabel('Ghi chú chung').fill('Gõ trong ứng dụng.')
+  await writeFile(file, (await readFile(file, 'utf8')) + 'Dòng thêm ngoài Ắ.\n')
+  await expect(win.locator('.person-body')).toContainText('Dòng thêm ngoài Ắ.')
+  await win.waitForTimeout(3000)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.locator('section.person > [role=alert]')).toHaveText(CHANGED)
+  expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+  await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+  await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+  await expect(form).toHaveCount(0)
+  expect(parseNote(await readFile(file, 'utf8')).body).toBe('Gõ trong ứng dụng.')
+
+  // A first Lưu that fails for another reason (file held) must not let the next Lưu save over a second outside edit.
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await form.getByLabel('Ghi chú chung').fill('Lần hai gõ.')
+  await writeFile(file, (await readFile(file, 'utf8')) + 'Dòng hai ngoài.\n')
+  await expect(win.locator('.person-body')).toContainText('Dòng hai ngoài.')
+  await win.waitForTimeout(1000)
+  const ps = await lock(file)
+  try {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(win.locator('section.person > [role=alert]')).toHaveText(/^Không làm được việc này/)
+  } finally { await unlock(ps) }
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.locator('section.person > [role=alert]')).toHaveText(CHANGED)
+  expect(await readFile(file, 'utf8')).toContain('Dòng hai ngoài.')
 })

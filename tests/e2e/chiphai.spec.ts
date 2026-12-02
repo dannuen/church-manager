@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
 import { parseFamily } from '../../src/core/families'
+import { lock, unlock } from './lock'
 
 const MAIN = resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
@@ -285,4 +286,43 @@ test('T-132: Sửa ghi chú never overwrites an Obsidian edit made while the for
   await expect(page.getByLabel('Ghi chú chung')).toHaveCount(0)
   expect((await note('Chi phái', 'Chi phái Tô')).body).toBe('Gõ trong ứng dụng.\nDòng thêm ngoài Ắ.')
   await expect.poll(logText).toContain('Sửa Chi phái [[Chi phái Tô]]')
+})
+
+test('T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit', async () => {
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const file = join(vault, 'Chi phái', 'Chi phái Tô.md')
+  await page.getByRole('button', { name: 'Sửa ghi chú' }).click()
+  const form = page.getByRole('form', { name: 'Sửa ghi chú Chi phái' })
+  await form.getByLabel('Ghi chú chung').fill('Gõ trong ứng dụng.')
+  await writeFile(file, (await readFile(file, 'utf8')) + 'Dòng thêm ngoài Ắ.\n')
+  await expect(page.locator('.chiphai-body')).toContainText('Dòng thêm ngoài Ắ.')
+  await win.waitForTimeout(1000)
+  const ps = await lock(file)
+  try {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(form.getByRole('alert')).toHaveText(/^Không làm được việc này/)
+  } finally { await unlock(ps) }
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+  await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+  await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+  await expect(form).toHaveCount(0)
+  expect((await note('Chi phái', 'Chi phái Tô')).body).toBe('Gõ trong ứng dụng.')
+})
+
+test('T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file', async () => {
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const file = join(vault, 'Chi phái', 'Chi phái Tô.md')
+  await page.getByRole('button', { name: 'Sửa ghi chú' }).click()
+  const form = page.getByRole('form', { name: 'Sửa ghi chú Chi phái' })
+  await form.getByLabel('Ghi chú chung').fill('Gõ trong ứng dụng.')
+  await rm(file)
+  await win.waitForTimeout(1500)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText(/^Không tìm thấy ghi chú này nữa/)
+  await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+  expect(await readdir(join(vault, 'Chi phái'))).not.toContain('Chi phái Tô.md')
 })

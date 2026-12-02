@@ -142,8 +142,8 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 7. Click `Thêm mốc`, choose `Báp-têm` (or type your own kind), a date, and click `Lưu`. For `Kỷ luật` the app asks only the start and end dates; write the reason in `Ghi chú riêng`.
 8. Type in `Ghi chú riêng` and click `Lưu ghi chú riêng`.
 - You should see: `Đã lưu.` The text is saved only in the Hub folder, `private\<church id>\Người\<tên>.md`, never in the church folder; the Hub's `_log` line names the note, not the text.
-9. Edit a person's file in Notepad while the app shows it in `Sửa`, then click `Lưu` at once.
-- You should see: `Ghi chú vừa được sửa bên ngoài ứng dụng. …`; your typed text stays in the form. Click `Lưu` again: your change is saved and the outside edit is kept.
+9. Edit a person's file in Notepad while the app shows it in `Sửa` (type something in `Ghi chú chung` first), wait a few seconds, then click `Lưu`.
+- You should see: `Ghi chú vừa được sửa bên ngoài ứng dụng. …`; your typed text stays in the form and the file keeps the Notepad edit. Click `Lưu` again: your typed fields are saved; fields you did not touch keep the Notepad edit. The same holds on a family's `Sửa` and a Chi phái's `Sửa ghi chú`, also when a first `Lưu` failed for another reason (for example the file was open in another program): the next `Lưu` still shows the warning first. A Chi phái note deleted outside while `Sửa ghi chú` is open: `Lưu` says `Không tìm thấy ghi chú này nữa…` and keeps your text.
 10. Break the top of a person file in Notepad (for example `ho_ten: [...`) and open that person.
 - You should see: `Ghi chú này có lỗi, hãy sửa trong Obsidian`, and no `Sửa` or `Lưu` button (the private note still works, it is not in that file).
 11. The safety check before every save (T-94). In Notepad, give a person a phone that another field shares: `dien_thoai:` / `  - &p` / `    nhan: Nhà` / `    so: "0901 234 567"` / `chinh: *p`. In the app, click `Sửa`, change `Nhà` to `Quê` in `Điện thoại`, click `Lưu`.

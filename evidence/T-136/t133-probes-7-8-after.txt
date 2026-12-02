@@ -1,0 +1,24 @@
+
+Running 4 tests using 1 worker
+
+[1/4] evidence\T-133\probe.spec.ts:304:3 › 7 FINDING Chi phái: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn
+evidence\T-133\probe.spec.ts:304:3 › 7 FINDING Chi phái: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn
+T133 lock Chi phái | alert after the first Lưu (file held): Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng. | form: 1
+
+T133 lock Chi phái | after the second Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | the outside-edit warning was ever shown: true
+
+[2/4] evidence\T-133\probe.spec.ts:304:3 › 7 FINDING family: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn
+evidence\T-133\probe.spec.ts:304:3 › 7 FINDING family: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn
+T133 lock family | alert after the first Lưu (file held): Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng. | form: 1
+
+T133 lock family | after the second Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | the outside-edit warning was ever shown: true
+
+[3/4] evidence\T-133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 3000 ms before Lưu
+evidence\T-133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 3000 ms before Lưu
+T133 person | 3000 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | file now: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+
+[4/4] evidence\T-133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 0 ms before Lưu
+evidence\T-133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 0 ms before Lưu
+T133 person | 0 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | file now: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+
+  4 passed (23.3s)
