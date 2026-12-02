@@ -18,7 +18,7 @@
   import { parsePartialDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
+  import { plainError, changed, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -45,7 +45,9 @@
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
-  const open = (m: Mode) => { mode = m; error = null; askTag = false; tag = '' }
+  // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-136, as T-132).
+  let base: number | null = null
+  const open = (m: Mode) => { mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
 
   // Unsaved typed text: Quay lại, Alt+← and the rail ask before dropping it (T-71 finding 3).
   let formDirty = $state(false)
@@ -71,8 +73,9 @@
   async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
     if (!rec) return false
     busy = true; error = null
-    try { await saveNote(rec.rel, data, body, logText, rec.mtimeMs); return true }
-    catch (e) { error = plainError(e, 'note'); return false }
+    // Đổi trạng thái, Thêm mốc and Tin Chúa build from the copy on screen at Lưu, so they send its mtimeMs.
+    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); base = rec?.mtimeMs ?? null; return true } // own write: a Lưu after a stopped rename is not refused
+    catch (e) { error = plainError(e, 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read
     finally { busy = false }
   }
 

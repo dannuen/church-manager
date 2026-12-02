@@ -20,7 +20,7 @@
   import { linkTo } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, EARLY_END, type Plain } from '../../shared/errors'
+  import { plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
 
   let { arg = '' }: { arg?: string } = $props()
@@ -77,7 +77,7 @@
     if (!rec) return false
     busy = true; error = null
     try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); mode = ''; return true }
-    catch (e) { error = plainError(e, 'note'); base = rec?.mtimeMs ?? null; return false } // the next Lưu, after the warning, saves over the copy now read
+    catch (e) { error = plainError(e, 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
     finally { busy = false }
   }
 

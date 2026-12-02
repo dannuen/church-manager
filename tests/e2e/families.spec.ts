@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
 import { parseFamily } from '../../src/core/families'
+import { lock, unlock } from './lock'
 import { fold } from '../../src/core/text'
 
 const MAIN = resolve('out/main/index.js')
@@ -557,4 +558,30 @@ test('T-132: Sửa on a family never overwrites an Obsidian edit made while the 
   text = await readFile(file, 'utf8')
   expect(text).toContain('Dòng hai ngoài.')
   expect(parseNote(text).data.dia_chi).toBe('9 Pasteur')
+})
+
+test('T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit', async () => {
+  await fixture()
+  const win = await openFamilies()
+  await openFamily(win, 'Gia đình Lê Văn Cha')
+  const page = win.locator('.page[data-page="family"]')
+  const file = join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md')
+  await page.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const edit = page.getByRole('region', { name: 'Sửa gia đình' })
+  await edit.getByLabel('Ghi chú chung').fill('Gõ trong ứng dụng.')
+  await writeFile(file, (await readFile(file, 'utf8')) + 'Dòng thêm ngoài Ắ.\n')
+  await expect(page.locator('.family-body')).toContainText('Dòng thêm ngoài Ắ.')
+  await win.waitForTimeout(1000)
+  const ps = await lock(file)
+  try {
+    await edit.getByRole('button', { name: 'Lưu' }).click()
+    await expect(edit.getByRole('alert')).toHaveText(/^Không làm được việc này/)
+  } finally { await unlock(ps) }
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+  await expect(edit.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+  await edit.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+  await expect(edit).toHaveCount(0)
+  expect((await famData('Gia đình Lê Văn Cha')).body).toBe('Gõ trong ứng dụng.')
 })

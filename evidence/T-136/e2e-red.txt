@@ -1,0 +1,116 @@
+
+Running 4 tests using 1 worker
+
+[1/4] tests\e2e\chiphai.spec.ts:291:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+  1) tests\e2e\chiphai.spec.ts:291:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert')
+
+
+      305 |   } finally { await unlock(ps) }
+      306 |   await form.getByRole('button', { name: 'Lưu' }).click()
+    > 307 |   await expect(form.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+          |                                         ^
+      308 |   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+      309 |   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+      310 |   await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+        at F:\Church Manager App\tests\e2e\chiphai.spec.ts:307:41
+
+    Error Context: test-results\chiphai-T-136-a-first-Lưu--2e23e--save-over-an-Obsidian-edit\error-context.md
+
+
+[2/4] tests\e2e\chiphai.spec.ts:315:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file
+  2) tests\e2e\chiphai.spec.ts:315:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert')
+    Expected pattern: /^Không tìm thấy ghi chú này nữa/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Sửa ghi chú Chi phái' }).getByRole('alert')
+
+
+      323 |   await win.waitForTimeout(1500)
+      324 |   await form.getByRole('button', { name: 'Lưu' }).click()
+    > 325 |   await expect(form.getByRole('alert')).toHaveText(/^Không tìm thấy ghi chú này nữa/)
+          |                                         ^
+      326 |   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+      327 |   expect(await readdir(join(vault, 'Chi phái'))).not.toContain('Chi phái Tô.md')
+      328 | })
+        at F:\Church Manager App\tests\e2e\chiphai.spec.ts:325:41
+
+    Error Context: test-results\chiphai-T-136-Chi-phái-not-ce329-yped-text-and-makes-no-file\error-context.md
+
+
+[3/4] tests\e2e\families.spec.ts:563:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+  3) tests\e2e\families.spec.ts:563:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="family"]').getByRole('region', { name: 'Sửa gia đình' }).getByRole('alert')
+
+
+      579 |   } finally { await unlock(ps) }
+      580 |   await edit.getByRole('button', { name: 'Lưu' }).click()
+    > 581 |   await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+          |                                         ^
+      582 |   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+      583 |   await expect(edit.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+      584 |   await edit.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+        at F:\Church Manager App\tests\e2e\families.spec.ts:581:41
+
+    Error Context: test-results\families-T-136-a-first-Lưu-dd195--save-over-an-Obsidian-edit\error-context.md
+
+
+[4/4] tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu
+  4) tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+
+
+      437 |   await win.waitForTimeout(3000)
+      438 |   await form.getByRole('button', { name: 'Lưu' }).click()
+    > 439 |   await expect(win.locator('section.person > [role=alert]')).toHaveText(CHANGED)
+          |                                                              ^
+      440 |   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
+      441 |   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+      442 |   await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
+        at F:\Church Manager App\tests\e2e\person.spec.ts:439:62
+
+    Error Context: test-results\person-T-136-Sửa-on-a-pers-0cc52-pen-also-after-a-failed-Lưu\error-context.md
+
+
+  4 failed
+    tests\e2e\chiphai.spec.ts:291:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit 
+    tests\e2e\chiphai.spec.ts:315:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file 
+    tests\e2e\families.spec.ts:563:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit 
+    tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu 
