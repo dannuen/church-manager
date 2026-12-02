@@ -1,0 +1,39 @@
+
+> church-manager@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 2177 ms
+
+ ❯ tests/main/speed.test.ts (5 tests | 1 failed) 26696ms
+   × 1,000 people load warm in under 1 s 15100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+AssertionError: expected 2176.5069999999996 to be less than 1000
+ ❯ tests/main/speed.test.ts:22:14
+     20|   const ms = performance.now() - t0
+     21|   console.log(`warm load of 1000 people: ${ms.toFixed(0)} ms`)
+     22|   expect(ms).toBeLessThan(1000)
+       |              ^
+     23|   expect(s.list('Người').length).toBe(1000)
+     24| }, 60_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 50 passed (51)
+      Tests  1 failed | 399 passed (400)
+   Start at  23:57:49
+   Duration  33.50s (tests 85%, import 12%, worker 2%, transform 1%)
+
+    Isolate  51 workers spawned · ~797ms startup each (spawn + environment, per file)
+             at least ~1.91s faster with isolate: false — reuses workers across files instead of one per file
+

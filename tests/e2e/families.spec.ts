@@ -485,3 +485,33 @@ test('T-108 person page: Gia đình links, Gia đình trước đây with dates,
   await win.getByRole('button', { name: 'Sửa', exact: true }).click()
   await expect(win.getByLabel('Địa chỉ', { exact: true })).toBeVisible() // no family: the person's own address box
 })
+
+test('T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them', async () => {
+  await fixture()
+  const rel = join(vault, 'Gia đình', 'Gia đình Tay.md')
+  await writeFile(rel, '---\nten: Gia đình Tay\nchi_phai: "[[Chi phái 1]]"\nthanh_vien:\n  nguoi: "[[Lê Văn Cha]]"\n  vai: Chủ hộ\n  tu: "2015"\n---\n')
+  const win = await openFamilies()
+  await openFamily(win, 'Gia đình Tay')
+  const page = win.locator('.page[data-page="family"]')
+  await expect(page.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái 1')
+  const table = page.locator('.family-members')
+  await expect(table.locator('tbody tr', { hasText: 'Lê Văn Cha' }).locator('td').nth(1)).toHaveText('Chủ hộ')
+
+  await page.getByRole('button', { name: 'Đổi Chi phái' }).click()
+  const move = page.getByRole('form', { name: 'Đổi Chi phái' })
+  await move.getByLabel('Chi phái mới').selectOption('Chi phái 3')
+  await move.getByLabel('Từ ngày').fill('2026-11')
+  await move.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái 3')
+  expect((await famData('Gia đình Tay')).data.chi_phai).toEqual([{ ten: '[[Chi phái 1]]', den: '2026-11' }, { ten: '[[Chi phái 3]]', tu: '2026-11' }])
+
+  await page.getByRole('button', { name: 'Thêm thành viên' }).click()
+  const add = page.getByRole('form', { name: 'Thêm thành viên' })
+  await add.getByLabel('Người').fill('Lê Văn Mới')
+  await add.getByRole('button', { name: 'Lưu' }).click()
+  await expect(table.locator('tbody tr', { hasText: 'Lê Văn Mới' })).toBeVisible()
+  await expect(table.locator('tbody tr', { hasText: 'Lê Văn Cha' })).toBeVisible()
+  const tv = (await famData('Gia đình Tay')).data.thanh_vien as unknown[]
+  expect(tv[0]).toEqual({ nguoi: '[[Lê Văn Cha]]', vai: 'Chủ hộ', tu: '2015' })
+  expect(tv).toHaveLength(2)
+})

@@ -82,6 +82,8 @@ The steps below are from plan 1 (the foundation) and plan 3 (People, a page for 
 - You should see: its page with `Chi phái` marked in the rail, the Trưởng and `Các Trưởng trước`, and `Theo gia đình` (each family with its current members). Click `Theo người`: a table Họ tên, Tuổi, Sinh nhật, Lớp, Trạng thái. Click a column heading to sort by it; click it again to sort the other way. People with no birth date stay at the bottom.
 4. Click `Đổi Trưởng Chi phái`, type a person's name, leave the date empty, click `Lưu`.
 - You should see: the new Trưởng at the top, and the old one under `Các Trưởng trước` with `từ … · đến <this month>`. In the file the old entry gets `den` and a new entry is added; the log has `Đổi Trưởng Chi phái [[<chi phái>]] → [[<người>]]`.
+4b. Close the app. In Obsidian (or Notepad), set a Chi phái file's Trưởng to one link, not a list: `truong: "[[<người>]]"`. Start the app and open that Chi phái, then do step 4 again.
+- You should see: that person as the current Trưởng (not "Chưa có Trưởng"). After `Lưu`, they move under `Các Trưởng trước` and the file holds both as a list. The same holds for a family file whose `chi_phai` or `thanh_vien` is one link or one entry: the family page shows them, and `Đổi Chi phái` or `Thêm thành viên` keeps them.
 5. Click `Sửa ghi chú`, type a note, click `Lưu`.
 - You should see: the note under `Ghi chú chung`; the log has `Sửa Chi phái [[<chi phái>]]`.
 6. Click `Đổi tên`, type a new name, click `Lưu`.

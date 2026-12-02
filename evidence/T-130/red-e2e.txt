@@ -1,0 +1,56 @@
+
+Running 2 tests using 1 worker
+
+  x  1 tests\e2e\chiphai.spec.ts:238:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước (31.3s)
+  x  2 tests\e2e\families.spec.ts:489:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them (34.3s)
+
+
+  1) tests\e2e\chiphai.spec.ts:238:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.chiphai-table tbody tr').filter({ has: getByRole('button', { name: 'Chi phái Tay', exact: true }) })
+    Expected substring: "Lê Văn Cha"
+    Received string:    "Chi phái TayChưa có Trưởng00"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.chiphai-table tbody tr').filter({ has: getByRole('button', { name: 'Chi phái Tay', exact: true }) }) with timeout 5000ms
+      - waiting for locator('.chiphai-table tbody tr').filter({ has: getByRole('button', { name: 'Chi phái Tay', exact: true }) })
+        14 × locator resolved to <tr>…</tr>
+           - unexpected value "Chi phái TayChưa có Trưởng00"
+
+
+      241 |   await writeFile(join(vault, 'Chi phái', 'Chi phái Tay.md'), '---\nten: Chi phái Tay\ntruong: "[[Lê Văn Cha]]"\n---\n')
+      242 |   const win = await openList()
+    > 243 |   await expect(row(win, 'Chi phái Tay')).toContainText('Lê Văn Cha')
+          |                                          ^
+      244 |   const page = await openCp(win, 'Chi phái Tay')
+      245 |   await expect(page.locator('.chiphai-leader')).toContainText('Lê Văn Cha')
+      246 |   await page.getByRole('button', { name: 'Đổi Trưởng Chi phái' }).click()
+        at F:\Church Manager App\tests\e2e\chiphai.spec.ts:243:42
+
+    Error Context: test-results\chiphai-T-130-a-Trưởng-wri-dbf7c-s-it-under-Các-Trưởng-trước\error-context.md
+
+  2) tests\e2e\families.spec.ts:489:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them 
+
+    TimeoutError: locator.click: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('.families-table').getByRole('button', { name: 'Gia đình Tay', exact: true })
+
+
+      233 | async function openFamily(win: Page, name: string) {
+      234 |   await win.getByRole('searchbox', { name: 'Tìm gia đình' }).fill(name)
+    > 235 |   await win.locator('.families-table').getByRole('button', { name, exact: true }).click()
+          |                                                                                   ^
+      236 |   await expect(win.getByRole('heading', { name, exact: true })).toBeVisible()
+      237 | }
+      238 | const famData = async (name: string) => parseNote(await readFile(join(vault, 'Gia đình', `${name}.md`), 'utf8'))
+        at openFamily (F:\Church Manager App\tests\e2e\families.spec.ts:235:83)
+        at F:\Church Manager App\tests\e2e\families.spec.ts:494:3
+
+    Error Context: test-results\families-T-130-a-family-wh-6afea-d-Thêm-thành-viên-keep-them\error-context.md
+
+  2 failed
+    tests\e2e\chiphai.spec.ts:238:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước 
+    tests\e2e\families.spec.ts:489:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them 

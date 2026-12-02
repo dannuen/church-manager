@@ -2,9 +2,9 @@
   // A family's fields (plan 4 Task 3; PLAN decision 4). New: name, Chi phái, address, first member with role and date.
   // Sửa: address and shared notes, plus the Chi phái picker for a hand-written family with none. Keys the form does not show stay as they are.
   import { useNotes } from '../data.svelte'
-  import { str, arr } from '../../core/records'
-  import { personNameError } from '../../core/people'
-  import { parseFamily, personOf, addMember, moveChiPhai } from '../../core/families'
+  import { str } from '../../core/records'
+  import { personNameError, isObj } from '../../core/people'
+  import { parseFamily, personOf, addMember, moveChiPhai, entriesOf } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { LISTS, readList } from '../../core/lists'
   import { parsePartialDate } from '../../core/dates'
@@ -28,7 +28,7 @@
     return l.items.filter(x => !l.hidden.includes(x))
   })
   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
-  const first = arr<Record<string, unknown>>(data, 'thanh_vien')[0]
+  const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
 
   let ten = $state(str(data, 'ten'))
   let address = $state(str(data, 'dia_chi'))

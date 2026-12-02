@@ -1,14 +1,14 @@
 // Chi phái rules: dated Trưởng, families and people gathered from the families (spec §6.4, plan 4). Pure core (CONSTITUTION rule 11).
 import { nfc } from './links'
-import { arr, linkTo, type NoteRec } from './records'
+import { linkTo, type NoteRec } from './records'
 import { isObj, txt, openEntry } from './people'
-import { personOf, moveEntry, type Family } from './families'
+import { personOf, moveEntry, entriesOf, type Family } from './families'
 
 export type Leader = { person: string; since?: string; until?: string }
 export type ChiPhai = { rec?: NoteRec; name: string; leader: string | null; leaders: Leader[] }
 
 function parseChiPhai(name: string, rec?: NoteRec): ChiPhai {
-  const entries = rec ? arr<unknown>(rec.data, 'truong').filter(isObj) : []
+  const entries = rec ? entriesOf(rec.data, 'truong').filter(isObj) : []
   const leaders = entries.map(e => {
     const l: Leader = { person: personOf(e.nguoi) }
     if (txt(e.tu)) l.since = txt(e.tu)
