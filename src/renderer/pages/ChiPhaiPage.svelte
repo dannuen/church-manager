@@ -76,15 +76,17 @@
   let who = $state(''), date = $state(''), body = $state(''), newName = $state('')
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
 
-  function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = rec?.body ?? ''; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
+  // The copy Sửa ghi chú's text came from: an outside edit after the form opened is refused, never written over (T-132).
+  let base: number | null = null
+  function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
   const close = () => { mode = ''; error = null }
   const focus = (el: HTMLElement) => el.focus()
 
   async function write(data: Record<string, unknown>, text: string, logText: string): Promise<boolean> {
     if (!rec) return false
     busy = true; error = null
-    try { await saveNote(rec.rel, data, text, logText, rec.mtimeMs); mode = ''; return true }
-    catch (e) { error = plainError(e, 'note'); return false }
+    try { await saveNote(rec.rel, data, text, logText, mode === 'notes' ? base : rec.mtimeMs); mode = ''; return true }
+    catch (e) { error = plainError(e, 'note'); base = rec?.mtimeMs ?? null; return false } // the next Lưu, after the warning, saves over the copy now read
     finally { busy = false }
   }
 
@@ -180,7 +182,7 @@
         {#if mode === 'leader'}
           <form class="chiphai-form" aria-label="Đổi Trưởng Chi phái" onsubmit={leader}>
             <label><span>Trưởng mới</span><input bind:value={who} list="chiphai-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
-            <datalist id="chiphai-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+            <datalist id="chiphai-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
             <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
             <p class="muted">Trưởng hiện tại được giữ trong Các Trưởng trước.</p>
             {@render actions()}

@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] tests\e2e\chiphai.spec.ts:259:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại
+[2/2] tests\e2e\families.spec.ts:519:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file
+  2 passed (19.1s)
