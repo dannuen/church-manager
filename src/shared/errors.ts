@@ -83,7 +83,12 @@ export function encodeError(e: unknown): Error {
 /** A save error from main: was it the outside-edit refusal (note_changed)? Only then may a form take the newer copy as its base (T-136). */
 export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof Error ? e.message : '')
 
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' = 'church'): Plain {
+// T-138: on an edit form (person Sửa, family Sửa, Sửa ghi chú) the next Lưu saves over the outside text in the same box; say so.
+const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
+
+/** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'edit' = 'church'): Plain {
+  if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
   const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null

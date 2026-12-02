@@ -87,3 +87,14 @@ test('changed: only the outside-edit refusal, not a held file or another error (
   expect(changed(new Error('cm:note_changed_later'))).toBe(false)
   expect(changed('note_changed')).toBe(false)
 })
+
+test('T-138: an outside-edit refusal on an edit form also says what a second Lưu does; other wordings unchanged', () => {
+  const e = fromMain(new Error('note_changed'))
+  const base = 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+  expect(plainError(e, 'edit')).toEqual({ text: base + ' Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.', retry: true })
+  expect(plainError(e, 'note').text).toBe(base)
+  expect(plainError(e).text).toBe(base)
+  // Any other code on an edit form reads as on any note.
+  expect(plainError(fromMain(new Error('exists')), 'edit')).toEqual(plainError(fromMain(new Error('exists')), 'note'))
+  expect(plainError(fromMain(new Error('boom')), 'edit').text).toMatch(/^Không làm được việc này/)
+})

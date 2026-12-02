@@ -425,7 +425,7 @@ test('T-110: Chọn ảnh… opens the photo folder for images only, fills the p
 })
 
 test('T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu', async () => {
-  const CHANGED = 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+  const CHANGED = 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
   const file = join(vault, 'Người', 'Lê Thị Mai.md')
   const win = await launch()
   await openPerson(win, 'Lê Thị Mai', 'le thi mai')
@@ -436,9 +436,18 @@ test('T-136: Sửa on a person never overwrites an Obsidian edit made while the 
   await expect(win.locator('.person-body')).toContainText('Dòng thêm ngoài Ắ.')
   await win.waitForTimeout(3000)
   await form.getByRole('button', { name: 'Lưu' }).click()
-  await expect(win.locator('section.person > [role=alert]')).toHaveText(CHANGED)
+  // T-138: the refusal sits in the form next to Lưu and is inside the window without scrolling by hand.
+  const alert = form.getByRole('alert')
+  await expect(alert).toHaveText(CHANGED)
+  await expect(win.locator('section.person > [role=alert]')).toHaveCount(0)
+  await expect(alert).toBeInViewport({ ratio: 1 })
+  const box = (await alert.boundingBox())!, vp = await win.evaluate(() => ({ w: innerWidth, h: innerHeight }))
+  expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(vp.h)
+  expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(vp.w)
+  await win.screenshot({ path: resolve('evidence/T-138/person-refusal-in-view.png') })
   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
+  await expect(alert).toHaveText(CHANGED) // still there after reading the form back
   await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
   await expect(form).toHaveCount(0)
   expect(parseNote(await readFile(file, 'utf8')).body).toBe('Gõ trong ứng dụng.')
@@ -452,9 +461,9 @@ test('T-136: Sửa on a person never overwrites an Obsidian edit made while the 
   const ps = await lock(file)
   try {
     await form.getByRole('button', { name: 'Lưu' }).click()
-    await expect(win.locator('section.person > [role=alert]')).toHaveText(/^Không làm được việc này/)
+    await expect(form.getByRole('alert')).toHaveText(/^Không làm được việc này/)
   } finally { await unlock(ps) }
   await form.getByRole('button', { name: 'Lưu' }).click()
-  await expect(win.locator('section.person > [role=alert]')).toHaveText(CHANGED)
+  await expect(form.getByRole('alert')).toHaveText(CHANGED)
   expect(await readFile(file, 'utf8')).toContain('Dòng hai ngoài.')
 })

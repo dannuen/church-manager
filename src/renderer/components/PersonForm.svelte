@@ -8,7 +8,7 @@
   import { plainError, type Plain } from '../../shared/errors'
   import type { Snippet } from 'svelte'
 
-  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, family, children }: {
+  let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, family, error = null, children }: {
     data: Record<string, unknown>; body: string
     /** The first current family: its address shows instead of the person's own box, which stays untouched in the file (PLAN decision 8). */
     family?: { name: string; address: string }
@@ -20,6 +20,8 @@
     readOnly?: boolean; children?: Snippet
     /** A save is running: Lưu is off, so a double click saves once (T-84 finding 2). */
     busy?: boolean
+    /** The page's save error: shown right under Lưu, where the pastor is looking (T-138). */
+    error?: Plain | null
   } = $props()
 
   const lists = useNotes('Danh sách')
@@ -93,6 +95,8 @@
     } catch (e) { photoError = plainError(e) }
   }
 
+  const near = (el: HTMLElement) => el.scrollIntoView({ block: 'nearest' })
+
   function save(e: SubmitEvent) {
     e.preventDefault()
     if (busy) return
@@ -163,4 +167,6 @@
     {#if !readOnly}<button class="primary" type="submit" disabled={busy}>Lưu</button>{/if}
     <button type="button" onclick={onCancel}>Huỷ</button>
   </div>
+  <!-- Under Lưu, and brought into the window when Lưu sits at its bottom edge (T-134 finding 1). -->
+  {#if error}<div role="alert" class="alert wide" use:near>{error.text}</div>{/if}
 </form>

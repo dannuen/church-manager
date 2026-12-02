@@ -86,7 +86,7 @@
     if (!rec) return false
     busy = true; error = null
     try { await saveNote(rec.rel, data, text, logText, mode === 'notes' ? base : rec.mtimeMs); mode = ''; return true }
-    catch (e) { error = plainError(e, 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
+    catch (e) { error = plainError(e, mode === 'notes' ? 'edit' : 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
     finally { busy = false }
   }
 

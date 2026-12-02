@@ -275,7 +275,7 @@ test('T-132: Sửa ghi chú never overwrites an Obsidian edit made while the for
   await win.waitForTimeout(3000)
   const log0 = await logText()
   await page.getByRole('button', { name: 'Lưu' }).click()
-  await expect(page.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  await expect(page.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
   expect(await logText()).not.toContain('Sửa Chi phái [[Chi phái Tô]]')
   expect(log0).not.toContain('Sửa Chi phái [[Chi phái Tô]]')
@@ -304,7 +304,7 @@ test('T-136: a first Lưu that fails for another reason (file held by another pr
     await expect(form.getByRole('alert')).toHaveText(/^Không làm được việc này/)
   } finally { await unlock(ps) }
   await form.getByRole('button', { name: 'Lưu' }).click()
-  await expect(form.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  await expect(form.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
   await form.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves
