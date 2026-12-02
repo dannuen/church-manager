@@ -1,0 +1,30 @@
+  x  1 tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu (9.6s)
+
+
+  1) tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByRole('region', { name: 'Sửa thông tin' }).getByRole('alert')
+    Expected: "Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByRole('region', { name: 'Sửa thông tin' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('region', { name: 'Sửa thông tin' }).getByRole('alert')
+
+
+      439 |   // T-138: the refusal sits in the form next to Lưu and is inside the window without scrolling by hand.
+      440 |   const alert = form.getByRole('alert')
+    > 441 |   await expect(alert).toHaveText(CHANGED)
+          |                       ^
+      442 |   await expect(win.locator('section.person > [role=alert]')).toHaveCount(0)
+      443 |   await expect(alert).toBeInViewport({ ratio: 1 })
+      444 |   const box = (await alert.boundingBox())!, vp = await win.evaluate(() => ({ w: innerWidth, h: innerHeight }))
+        at F:\Church Manager App\tests\e2e\person.spec.ts:441:23
+
+    Error Context: test-results\person-T-136-Sửa-on-a-pers-0cc52-pen-also-after-a-failed-Lưu\error-context.md
+
+  1 failed
+    tests\e2e\person.spec.ts:427:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu 

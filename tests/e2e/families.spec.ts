@@ -531,7 +531,7 @@ test('T-132: Sửa on a family never overwrites an Obsidian edit made while the 
   await expect(page.locator('.family-address')).toHaveText('Địa chỉ: 7 Đường Ngoài')
   await win.waitForTimeout(3000)
   await edit.getByRole('button', { name: 'Lưu' }).click()
-  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
   let text = await readFile(file, 'utf8')
   expect(text).toContain('Dòng thêm ngoài Ắ.')
   expect(text).toContain('dia_chi: 7 Đường Ngoài')
@@ -578,7 +578,7 @@ test('T-136: a first Lưu that fails for another reason (file held by another pr
     await expect(edit.getByRole('alert')).toHaveText(/^Không làm được việc này/)
   } finally { await unlock(ps) }
   await edit.getByRole('button', { name: 'Lưu' }).click()
-  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.')
+  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
   await expect(edit.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
   await edit.getByRole('button', { name: 'Lưu' }).click() // after the warning: saves

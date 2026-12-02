@@ -75,7 +75,7 @@
     busy = true; error = null
     // Đổi trạng thái, Thêm mốc and Tin Chúa build from the copy on screen at Lưu, so they send its mtimeMs.
     try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); base = rec?.mtimeMs ?? null; return true } // own write: a Lưu after a stopped rename is not refused
-    catch (e) { error = plainError(e, 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read
+    catch (e) { error = plainError(e, mode === 'edit' ? 'edit' : 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read
     finally { busy = false }
   }
 
@@ -240,14 +240,15 @@
         {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={() => { bDate = isoToday; open('believe') }}>Tin Chúa</button>{/if}
       </div>
     {/if}
-    {#if error ?? pend?.error}<div role="alert" class="alert">{(error ?? pend?.error)!.text}</div>{/if}
+    <!-- In Sửa the form shows its own error next to Lưu (T-138); a stopped rename's sentence stays here. -->
+    {#if (mode === 'edit' ? null : error) ?? pend?.error}<div role="alert" class="alert">{((mode === 'edit' ? null : error) ?? pend?.error)!.text}</div>{/if}
     {#if pend?.error.retry && !error}<div class="form-actions"><button onclick={retry} disabled={busy}>Thử lại</button></div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     {#if mode === 'edit'}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
       <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
-        <PersonForm data={rec.data} body={rec.body} {busy} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)}>
+        <PersonForm data={rec.data} body={rec.body} {busy} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)} {error}>
           {#if askTag}
             <label class="wide">
               <span>Chữ ngắn để phân biệt</span>

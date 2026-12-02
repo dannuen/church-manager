@@ -1,0 +1,15 @@
+     92|   const e = fromMain(new Error('note_changed'))
+     93|   const base = 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đ…
+     94|   expect(plainError(e, 'edit')).toEqual({ text: base + ' Nếu bấm Lưu l…
+       |                                 ^
+     95|   expect(plainError(e, 'note').text).toBe(base)
+     96|   expect(plainError(e).text).toBe(base)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  02:10:16
+   Duration  180ms (transform 53%, tests 19%, import 14%, worker 13%)
+
