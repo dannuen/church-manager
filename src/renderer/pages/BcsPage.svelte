@@ -18,7 +18,7 @@
   import { nfc, noteName } from '../../core/links'
   import { linkTo, type NoteRec } from '../../core/records'
   import { moveGroupFile } from '../rename-group'
-  import { plainError, changed, TERM_MONTH, TERM_END, type Plain } from '../../shared/errors'
+  import { plainError, changed, TERM_MONTH, TERM_END, TERM_SWAPPED, GONE_FROM, type Plain } from '../../shared/errors'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -45,6 +45,7 @@
   type Mode = '' | 'dates' | 'add' | 'pos' | 'remove'
   let mode = $state<Mode>(''), who = $state(''), pos = $state(DEFAULT_POSITION), curPos = ''
   let base: number | null = null // Sửa ngày: the copy the form opened on (decision 18)
+  let openRel = '' // the term the form opened on: with no `arg`, an outside edit can make another term the shown one
   let openedBy: { text: string; row?: string } = { text: '' } // read at open: a row's button shows another person once rows re-sort
   let actionsEl = $state<HTMLElement | null>(null)
   // WCAG 2.4.3: back to the button that opened the form, found again by its text and row (rows re-sort by position);
@@ -60,6 +61,14 @@
     openedBy = { text: b.textContent ?? '', row: b.dataset.who }
     adding = false; mode = m; who = name; pos = cur; curPos = cur; error = null
     from = shown ? txt(shown.rec.data.tu) : ''; to = shown ? txt(shown.rec.data.den) : ''; base = shown?.rec.mtimeMs ?? null
+    openRel = shown?.rec.rel ?? ''
+  }
+  // T-158 finding 2: the shown term changed under an open form: close it, save nothing, say why.
+  $effect(() => { if (mode && shown?.rec.rel !== openRel) { mode = ''; error = TERM_SWAPPED } })
+  // T-158 finding 1: the person the form was opened for is gone from the term: close it, save nothing, say why.
+  async function gone(): Promise<boolean> {
+    if (shown && inTerm(shown.rec.data, who)) return false
+    await stop(); error = GONE_FROM(who, 'nhiệm kỳ này'); return true
   }
   async function stop() { mode = ''; error = null; await refocus() }
 
@@ -83,15 +92,15 @@
     const { data, displaced } = addDeacon(shown.rec.data, p, pos)
     write(data, `Thêm Chấp sự ${linkTo(p)} vào ${linkTo(shown.name)}: ${pos}${was(displaced)}`)
   }
-  function changePos(e: SubmitEvent) {
+  async function changePos(e: SubmitEvent) {
     e.preventDefault()
-    if (!shown || busy) return
+    if (!shown || busy || await gone()) return
     if (pos === curPos) { error = { text: `${who} đang là ${pos} trong nhiệm kỳ này. Hãy chọn vị trí khác.`, retry: false }; return }
     const { data, displaced } = setPosition(shown.rec.data, who, pos)
     write(data, `Đổi vị trí ${linkTo(who)} trong ${linkTo(shown.name)}: ${pos}${was(displaced)}`)
   }
-  function removeOne() {
-    if (!shown || busy) return
+  async function removeOne() {
+    if (!shown || busy || await gone()) return
     write(removeDeacon(shown.rec.data, who), `Bỏ ${linkTo(who)} khỏi ${linkTo(shown.name)}`)
   }
 

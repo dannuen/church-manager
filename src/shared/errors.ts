@@ -64,6 +64,10 @@ const TERM: Record<string, Plain> = {
 export const TERM_MONTH: Plain = { text: 'Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.', retry: false }
 export const TERM_END = (from: string): Plain => ({ text: `Tháng kết thúc phải sau tháng bắt đầu (${from}). Hãy gõ một tháng sau ${from}.`, retry: false })
 
+/** T-160: an open form or question whose term or person changed outside the app writes nothing and says so. */
+export const TERM_SWAPPED: Plain = { text: 'Trang vừa chuyển sang nhiệm kỳ khác vì có sửa bên ngoài ứng dụng. Chưa có gì được lưu. Hãy xem lại rồi làm lại.', retry: false }
+export const GONE_FROM = (who: string, where: string): Plain => ({ text: `${who} không còn trong ${where} (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.`, retry: false })
+
 /** Thêm ban and Sửa độ tuổi: not two whole numbers 0 to 150 in order (plan 5 decision 3). */
 export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
 

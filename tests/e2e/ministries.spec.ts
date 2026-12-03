@@ -378,3 +378,28 @@ test('Person page: no suggestion while the person is in a ministry whose note is
   await expect(sec.locator('.person-suggest')).toHaveCount(0)
   await expect(sec.getByRole('button', { name: /^Thêm vào/ })).toHaveCount(0)
 })
+
+// T-160: Đổi vai trò and Rời ban act only on the person they were opened for. Left the ministry in Obsidian while the form
+// was open: Lưu writes nothing and says why (before, it did nothing and said nothing).
+test('a member who left in Obsidian while Đổi vai trò or Rời ban is open: Lưu writes nothing and says why', async () => {
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  const file = join(vault, 'Người', 'Lâm Văn Mười Lăm.md')
+  const gone = 'Lâm Văn Mười Lăm không còn trong ban này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+  for (const [btn, form] of [['Đổi vai trò', 'Đổi vai trò'], ['Rời ban', 'Rời ban']]) {
+    await writeFile(file, P('Lâm Văn Mười Lăm', born(15), E('Thiếu niên', '2020', 'Thư ký')))
+    await expect(memberRow(page, 'Lâm Văn Mười Lăm')).toHaveCount(1)
+    await memberRow(page, 'Lâm Văn Mười Lăm').getByRole('button', { name: btn }).click()
+    const f = page.getByRole('form', { name: form })
+    if (btn === 'Đổi vai trò') await f.getByLabel('Vai trò mới').selectOption('Thủ quỹ')
+    const left = P('Lâm Văn Mười Lăm', born(15), E('Thiếu niên', '2020', 'Thư ký', '2025'))
+    await writeFile(file, left)
+    await expect(memberRow(page, 'Lâm Văn Mười Lăm')).toHaveCount(0)
+    await win.waitForTimeout(3000)
+    await f.getByRole('button', { name: 'Lưu' }).click()
+    await expect(page.getByText(gone)).toBeVisible()
+    await expect(f).toHaveCount(0)
+    expect(await readFile(file, 'utf8')).toBe(left)
+  }
+  expect(await logText()).not.toMatch(/Đổi vai trò \[\[Lâm Văn Mười Lăm\]\]|\[\[Lâm Văn Mười Lăm\]\] rời/)
+})

@@ -103,6 +103,7 @@ export function addDeacon(data: Record<string, unknown>, person: string, positio
 /** Sets `vi_tri` on that person's entries (a plain link becomes `{ nguoi: <the same text>, vi_tri }`). */
 export function setPosition(data: Record<string, unknown>, person: string, position: string): Edit {
   const p = nfc(person)
+  if (!inTerm(data, p)) return { data, displaced: null } // gone since the form opened (T-158 finding 1): touch nobody
   const list = rawMembers(data).map(x => (whoOf(x) !== p ? x : isObj(x) ? { ...x, vi_tri: position } : { nguoi: x, vi_tri: position }))
   const displaced = place(list, p, position)
   return { data: { ...data, thanh_vien: list }, displaced }
