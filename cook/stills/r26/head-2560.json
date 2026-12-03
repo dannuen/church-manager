@@ -1,0 +1,58 @@
+[
+ {
+  "name": "home",
+  "titleL": 148,
+  "leaveR": 2528,
+  "colL": null,
+  "colR": null
+ },
+ {
+  "name": "people",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "person",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "families",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "chiphai",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "ban",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "bcs",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ },
+ {
+  "name": "lists",
+  "titleL": 458,
+  "leaveR": 2218,
+  "colL": 458,
+  "colR": 2218
+ }
+]
