@@ -6,7 +6,7 @@
   import { tick } from 'svelte'
   import { useNotes, saveNote } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseMinistry, membersOf, outOfRange, suggest, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
+  import { parseMinistry, membersOf, outOfRange, suggest, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
   import { parsePerson, ageAndGrade, txt, type Person } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { endsBefore } from '../../core/families'
@@ -43,14 +43,29 @@
   let error = $state<Plain | null>(null), busy = $state(false)
   let base: number | null = null // Sửa độ tuổi: the copy the form opened on
   let opener: HTMLElement | null = null
+  let actionsEl = $state<HTMLElement | null>(null), alertEl = $state<HTMLElement | null>(null)
   const focus = (el: HTMLElement) => el.focus()
+  const first = (el: HTMLElement, i: number) => { if (i === 0) el.focus() } // the Chuyển sang … choice opens with focus in it
+  // WCAG 2.4.3 (T-150): Thêm người and Sửa độ tuổi are drawn again when a form closes, so find the new button by its text;
+  // a row that is gone (Rời ban) falls back to Thêm người.
+  function refocus() {
+    if (opener?.isConnected) return opener.focus()
+    const bs = [...(actionsEl?.querySelectorAll('button') ?? [])]
+    ;(bs.find(b => b.textContent === opener?.textContent) ?? bs[0])?.focus()
+  }
+  // After Chuyển or its Huỷ: that person's Chuyển if still listed, else the next Chuyển in the alert, else Thêm người.
+  async function focusMove(rel: string) {
+    await tick()
+    const again = alertEl?.querySelector<HTMLElement>(`[data-move="${CSS.escape(rel)}"]`) ?? alertEl?.querySelector<HTMLElement>('[data-move]')
+    ;(again ?? actionsEl?.querySelector<HTMLElement>('button'))?.focus()
+  }
 
   function open(e: MouseEvent, md: Mode, name = '', cur = DEFAULT_ROLE) {
     opener = e.currentTarget as HTMLElement
     mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
     from = txt(rec?.data.tuoi_tu); to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
   }
-  async function close() { mode = ''; error = null; choosing = ''; await tick(); opener?.isConnected && opener.focus() }
+  async function close() { mode = ''; error = null; choosing = ''; await tick(); refocus() }
 
   // The person's copy now on screen (decision 5): a later Obsidian edit is in it, or main refuses with note_changed.
   const personRec = (name: string) => people.list.find(r => !r.error && nfc(r.name) === nfc(name))
@@ -102,8 +117,11 @@
   // Chuyển (decision 7): this month, no date box; one target moves at once, two or more ask which.
   async function move(p: Person, t: Ministry) {
     if (!m) return
-    if (await savePerson(p.rec.name, data => moveMinistry(data, m.name, t.name, month), `Chuyển ${linkTo(p.rec.name)} từ ${linkTo(m.name)} sang ${linkTo(t.name)}`)) choosing = ''
+    const since = earlyEnd(p.rec.data, m.name, month) // a start date after this month (T-150 F1): refuse, write nothing
+    if (since) { error = EARLY_END(since); return }
+    if (await savePerson(p.rec.name, data => moveMinistry(data, m.name, t.name, month), `Chuyển ${linkTo(p.rec.name)} từ ${linkTo(m.name)} sang ${linkTo(t.name)}`)) { choosing = ''; await focusMove(p.rec.rel) }
   }
+  function cancelMove(p: Person) { choosing = ''; error = null; focusMove(p.rec.rel) }
   function startMove(p: Person) {
     const ts = targets(p)
     error = null; mode = ''
@@ -147,7 +165,7 @@
     {/if}
 
     {#if canSave && mode === ''}
-      <div class="ministry-actions">
+      <div class="ministry-actions" bind:this={actionsEl}>
         <button class="primary" onclick={e => open(e, 'add')}>Thêm người</button>
         {#if m.kind === 'tuoi'}<button onclick={e => open(e, 'range')}>Sửa độ tuổi</button>{/if}
       </div>
@@ -190,7 +208,7 @@
     </div>
 
     {#if out.length}
-      <section class="ministry-alert" aria-label="Không còn trong độ tuổi">
+      <section class="ministry-alert" aria-label="Không còn trong độ tuổi" bind:this={alertEl}>
         <h4>{`${out.length} người không còn trong độ tuổi`}</h4>
         <ul>
           {#each out as p (p.rec.rel)}
@@ -202,12 +220,13 @@
               {:else if !ts.length}
                 <span class="muted">{' · Không có ban nào hợp tuổi'}</span>
               {:else if choosing === p.rec.name}
-                <span class="ministry-choose">
-                  {#each ts as t (t.rec.rel)}<button onclick={() => move(p, t)} disabled={busy}>{`Chuyển sang ${t.name}`}</button>{/each}
-                  <button onclick={() => (choosing = '')}>Huỷ</button>
+                <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the buttons inside) -->
+                <span class="ministry-choose" onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancelMove(p) } }}>
+                  {#each ts as t, i (t.rec.rel)}<button onclick={() => move(p, t)} disabled={busy} use:first={i}>{`Chuyển sang ${t.name}`}</button>{/each}
+                  <button onclick={() => cancelMove(p)}>Huỷ</button>
                 </span>
               {:else}
-                <button onclick={() => startMove(p)} disabled={busy}>Chuyển</button>
+                <button data-move={p.rec.rel} onclick={() => startMove(p)} disabled={busy}>Chuyển</button>
               {/if}
             </li>
           {/each}

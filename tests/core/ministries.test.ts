@@ -1,7 +1,7 @@
 // T-143: ministry rules (plan 5 Task 1; PLAN.md decisions 1-4, 6, 10). Fake data only.
 import {
   parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole, currentMinistries,
-  ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
+  earlyEnd, ageSuggestion, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
 } from '../../src/core/ministries'
 import { parsePerson } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
@@ -169,4 +169,28 @@ test('currentMinistries: one row per ministry with an open entry, latest tu wins
     { ministry: 'Ban Hát', role: 'Trưởng ban' }
   ])
   expect(currentMinistries({ ho_ten: 'x' })).toEqual([])
+})
+
+// T-151 (T-150 F1): no path that closes a membership may write `den` before its `tu`.
+test('earlyEnd and every closing path: an end before the open entry\'s start is refused, nothing written', () => {
+  const data = { ho_ten: 'D', ban_nganh: [{ ten: '[[Thiếu niên]]', tu: '2027-06' }] }
+  expect(earlyEnd(data, 'Thiếu niên', '2026-12')).toBe('2027-06')
+  expect(earlyEnd(data, 'Thiếu niên', '2027-06')).toBeNull()
+  expect(earlyEnd(data, 'Thanh niên', '2026-12')).toBeNull()
+  expect(() => moveMinistry(data, 'Thiếu niên', 'Thanh niên', '2026-12')).toThrow('cm:early_end')
+  expect(() => leaveMinistry(data, 'Thiếu niên', '2026-12')).toThrow('cm:early_end')
+  expect(() => setRole(data, 'Thiếu niên', 'Phó ban', '2026-12')).toThrow('cm:early_end')
+  expect(data.ban_nganh[0]).not.toHaveProperty('den')
+})
+
+// T-151 (T-150 F2): a current entry in a broken ministry note may be an age ministry, so no suggestion (decision 8).
+test('ageSuggestion: none when the person is in an age ministry, readable range or not, or in a broken ministry note', () => {
+  const muoiMay = age('Ban Mười Mấy', 10, 15)
+  const broken = ban('Thiếu niên', {}, 'bad yaml')
+  const inBroken = { ban_nganh: [{ ten: '[[Thiếu niên]]', tu: '2020' }] }
+  expect(ageSuggestion(inBroken, 14, [broken, muoiMay])).toEqual([])
+  expect(ageSuggestion({ ban_nganh: [{ ten: '[[Rỗng]]' }] }, 14, [ban('Rỗng', { loai: 'tuoi' }), muoiMay])).toEqual([])
+  expect(ageSuggestion({ ban_nganh: [{ ten: '[[Ban Hát]]' }] }, 14, [ban('Ban Hát', { loai: 'chuc_nang' }), muoiMay])).toEqual([muoiMay])
+  expect(ageSuggestion({ ban_nganh: [{ ten: '[[Thiếu niên]]', tu: '2018', den: '2020' }] }, 14, [broken, muoiMay])).toEqual([muoiMay])
+  expect(ageSuggestion({}, null, all)).toEqual([])
 })
