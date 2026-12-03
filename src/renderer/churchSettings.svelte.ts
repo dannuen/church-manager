@@ -1,6 +1,7 @@
 // The open church's settings from the Hub (PLAN plan 6 decision 6): loaded once per open church.
 // `movedTo` (a broken file was moved aside) is kept per church until the app is closed.
 import { plainError, type Plain } from '../shared/errors'
+import { isObj } from '../core/people'
 
 const s = $state({ church: null as string | null, values: {} as Record<string, unknown>, loaded: false, error: null as Plain | null })
 const moved: Record<string, string> = $state({})
@@ -33,10 +34,20 @@ export const settingsStore = {
     return key in s.values ? (s.values[key] as T) : fallback
   },
 
-  /** Saves `{ [key]: value }` to the Hub, then shows it. Rejects with the bridge error; nothing changes on screen then. */
+  /**
+   * Saves `{ [key]: value }` to the Hub, then shows it. It reads the file first (T-187 findings 1 and 4): a file that broke
+   * meanwhile is moved aside there and `movedTo` is kept, so the page says so; a read that fails stops the save; and a map
+   * value is laid over the file's own map, so keys inside it that the screen does not show stay. Rejects with the bridge error.
+   */
   async set(key: string, value: unknown): Promise<void> {
-    const v = $state.snapshot(value)
-    await window.church.saveChurchSettings({ [key]: v })
-    s.values = { ...s.values, [key]: v }
+    const church = s.church
+    const v: unknown = $state.snapshot(value)
+    const now = await window.church.churchSettings()
+    if (church && now.movedTo) moved[church] = now.movedTo
+    const old = now.values[key]
+    const next = isObj(v) && isObj(old) ? { ...old, ...v } : v
+    await window.church.saveChurchSettings({ [key]: next })
+    if (church !== s.church) return
+    s.values = { ...now.values, [key]: next }; s.error = null; s.loaded = true
   },
 }

@@ -67,3 +67,9 @@ test('a church id that is not plain letters, digits, - or _ is bad_path', async 
 })
 
 async function mkdirp(): Promise<string> { await mkdir(dir(), { recursive: true }); return dir() }
+
+test('a good file saved with a UTF-8 BOM is read, not moved aside (T-187 finding 2)', async () => {
+  await writeFile(join(await mkdirp(), 'tam-dan.json'), '\uFEFF' + JSON.stringify({ care: { perWeek: 4 } }))
+  expect(await hubChurchSettings(hub, 'tam-dan')).toEqual({ values: { care: { perWeek: 4 } }, movedTo: null })
+  expect(await readdir(dir())).toEqual(['tam-dan.json'])
+})

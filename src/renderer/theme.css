@@ -94,6 +94,9 @@ button.primary, button[aria-pressed='true'] { background: var(--accent); color: 
 button.primary:hover:not(:disabled), button[aria-pressed='true']:hover:not(:disabled) { background: var(--accent-deep); color: #fff; }
 input, select, textarea { font: inherit; height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--field); color: var(--ink); }
 input::placeholder, textarea::placeholder { color: var(--placeholder); }
+/* Radios and tick boxes keep their own small square, not the 44px text-box height (T-188 finding 1). */
+input:is([type='radio'], [type='checkbox']) { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--accent); }
+input[type='radio'] { border-radius: 50%; }
 textarea { height: auto; padding: 10px 16px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .icon { flex-shrink: 0; }
@@ -1153,8 +1156,23 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .settings-section > h3 { margin: 0; }
 .settings-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .settings-row > label, .settings-row > span:first-child { font-weight: 500; color: var(--ink-soft); }
-.settings-row input[type='number'] { width: 8em; }
+.settings-row #care-per-week { width: 8em; }
 .settings-choices { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); }
 .settings-choices label { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .settings-actions { justify-content: flex-end; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
 .settings-actions p { margin: 0; color: var(--success); }
+
+/* Thăm tuần này (T-176): progress, then one row per name with its two buttons; the list scrolls inside the tile. */
+.care-week { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 14px; }
+.care-week-progress { margin: 0; color: var(--ink-soft); }
+.care-week-count { font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; margin-right: 6px; }
+.care-week > .muted { margin: 0; }
+.care-week-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.care-week-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.care-week-who { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.care-week-who .care-reason { color: var(--accent-deep); }
+.care-week-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.care-week-actions button { height: 34px; padding: 0 12px; font-size: 13px; }
+@container (min-width: 620px) {
+  .tile[data-module='care-week'] .care-week { margin-left: calc(38% + 26px); padding-top: 26px; }
+}

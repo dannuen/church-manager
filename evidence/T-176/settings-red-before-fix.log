@@ -1,0 +1,7 @@
+  x  1 tests\e2e\settings.spec.ts:122:1 › a file that breaks while the app is open is moved aside on Lưu and the page says so (T-187 finding 1) (6.1s)
+  x  2 tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4) (1.1s)
+  x  3 tests\e2e\settings.spec.ts:158:1 › a radio button is a small round control, not a 44px box (T-188 finding 1) (806ms)
+    Error: expect(locator).toContainText(expected) failed
+  2) tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4) 
+  3 failed
+    tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4) 

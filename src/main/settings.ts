@@ -80,7 +80,7 @@ async function readChurchSettings(file: string, id: string): Promise<ChurchSetti
   let text: string
   try { text = await readFile(file, 'utf8') } catch (e: any) { if (e.code === 'ENOENT') return { values: {}, movedTo: null }; throw e }
   try {
-    const v = JSON.parse(text)
+    const v = JSON.parse(text.replace(/^\uFEFF/, '')) // a BOM some Windows editors add is not a broken file (T-187 finding 2)
     if (typeof v === 'object' && v !== null && !Array.isArray(v)) return { values: v, movedTo: null }
   } catch { /* broken JSON: moved aside below */ }
   const base = `${id}.broken-${stamp(new Date())}`

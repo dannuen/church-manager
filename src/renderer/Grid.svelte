@@ -83,7 +83,7 @@
         <section class="tile" data-module={t.module} data-w={t.w} data-h={t.h} aria-label={m.title}
           style="grid-column: {t.col + 1} / span {t.w}; grid-row: {t.row + 1} / span {t.h}">
           <TileView title={m.title} w={t.w} h={t.h} />
-          {#if m.page && !editing}<button class="see-all" onclick={() => go(m.id)}>Xem tất cả</button>{/if}
+          {#if (m.page || m.see) && !editing}<button class="see-all" onclick={() => go(m.see ?? m.id)}>Xem tất cả</button>{/if}
           {#if editing}
             <div class="controls">
               {#each MOVES as [turn, dc, dr, word]}

@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ok 1 tests\e2e\care-week.spec.ts:55:1 › 0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuần sau swaps in the next name; next Monday starts at 0/2 (1.6s)
+  ok 2 tests\e2e\care-week.spec.ts:105:1 › Đủ số lần thăm, an empty pool, and Gia đình mode counts the family (2.6s)
+  ok 3 tests\e2e\settings.spec.ts:40:1 › Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a restart, in the Hub and not in the vault (1.9s)
+  ok 4 tests\e2e\settings.spec.ts:64:1 › a number outside 1 to 20 is refused with a plain sentence and nothing is saved (1.5s)
+  ok 5 tests\e2e\settings.spec.ts:81:1 › a broken settings file is moved aside byte for byte, the page says so, and the other keys of a good file stay (1.7s)
+  ok 6 tests\e2e\settings.spec.ts:108:1 › keys the page does not show stay in the file after Lưu (1.2s)
+  ok 7 tests\e2e\settings.spec.ts:122:1 › a file that breaks while the app is open is moved aside on Lưu and the page says so (T-187 finding 1) (1.2s)
+  ok 8 tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4) (1.2s)
+  ok 9 tests\e2e\settings.spec.ts:158:1 › a radio button is a small round control, not a 44px box (T-188 finding 1) (1.1s)
+
+  9 passed (14.6s)
