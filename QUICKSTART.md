@@ -29,6 +29,27 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`, term editing, and the mark on current deacons); all of these are built.
 
+Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is being built now. Its sections below are marked "planned": they say what PLAN.md asks for, not yet what was seen on screen. Each build Task rewrites its section from what it saw and removes the mark.
+
+### Plan 6, US1: Mark who needs a visit, and log visits (planned)
+1. Open a person's page (or a family's page) and click `Đánh dấu cần thăm`. Choose `Bệnh` (or `Mới đến`, `Ngưng nhóm`, or `Khác` and type your own reason), click `Lưu`.
+- You should see (planned): "Cần thăm: Bệnh (từ <hôm nay>)" on the page, with `Sửa lý do` and `Bỏ đánh dấu`; the person listed under `Cần thăm` on the `Thăm viếng` page (in the rail) with the reason; the log line `Đánh dấu cần thăm [[<tên>]]: Bệnh`.
+2. On that page click `Ghi lần thăm`. Keep today's date, choose a kind (for example `Bệnh viện`), type a short note, click `Lưu`.
+- You should see (planned): "Đã ghi lần thăm." and a private-note box for this visit (what you type there stays in your Hub folder, never in the church folder); after `Xong`, the person's page again, with the visit first under `Các lần thăm` and the mark gone. A new file `Thăm viếng\<hôm nay> <tên>.md` in the notes folder, and the log line `Ghi lần thăm [[<tên>]]`. Tick `Giữ đánh dấu` to keep the mark. A second visit the same day makes `… (2).md`. A date after today is refused with a sentence.
+3. Open a family's page.
+- You should see (planned): `Các lần thăm` with the visits to the family and to its members, newest first.
+
+### Plan 6, US2: Choose the weekly number, and "Thăm tuần này" (planned)
+1. Click `Cài đặt` in the rail. Set `Số lần thăm mỗi tuần` (1 to 20) and `Tính theo` (`Người` or `Gia đình`), click `Lưu`. Close and open the app.
+- You should see (planned): both choices kept. If the settings file in the Hub was broken, the page says it was moved aside and nothing was deleted.
+2. Go to the dashboard.
+- You should see (planned): the "Thăm tuần này" tile with progress such as `0/2`, this week's names (marked ones first, with the reason), and beside each `Ghi lần thăm` and `Để tuần sau`. `Ghi lần thăm` opens the visit form for that name; after `Lưu` and `Xong` you are back on the dashboard and the progress reads `1/2`. `Để tuần sau` puts the next name in its place for this week only. On Monday the tile starts again at `0/…` by itself, without restarting the app.
+
+### Plan 6, US3: Three small fixes (planned)
+- Ban Chấp sự tile: when every term has ended it says "Chưa có nhiệm kỳ nào đang chạy", the same as the page (and "Chưa có nhiệm kỳ nào." when there is no term at all).
+- `Quay lại` from a person keeps the People filter and search you had (for example `Tất cả`). Until this is built, step 3 of "The deacon mark" below is still true.
+- `Sửa ngày` on a term whose earlier rename stopped part-way gives the file the right name for its new years; no term file is left with a name that differs from its years.
+
 ### Plan 5: The deacon mark
 The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
 1. Click `Người` in the rail, then `Tất cả`.
@@ -268,5 +289,5 @@ To make a new church instead:
 ## Where your data is kept
 
 - The church folder `Hội Thánh <tên>\` (its notes folder and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in the notes folder.
-- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it.
+- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 (planned) it also keeps each church's settings and "Để tuần sau" choices in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`.
 - App settings (which Hub, last church): `%APPDATA%\<app name>\settings.json`. Nothing to back up; the app makes it again.
