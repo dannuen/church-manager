@@ -10,6 +10,17 @@ export type CareMode = 'nguoi' | 'gia_dinh'
 export type CareSettings = { perWeek: number; mode: CareMode; skipped: Record<string, string> /* name → week key */ }
 export const DEFAULT_CARE: CareSettings = { perWeek: 2, mode: 'nguoi', skipped: {} }
 
+/** The `care` value of the church's Hub settings; a value out of range or of the wrong type reads as its default (PLAN Data section). */
+export function careSettings(v: unknown): CareSettings {
+  const o = isObj(v) ? v : {}
+  const n = o.perWeek
+  return {
+    perWeek: typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 20 ? n : DEFAULT_CARE.perWeek,
+    mode: o.mode === 'gia_dinh' || o.mode === 'nguoi' ? o.mode : DEFAULT_CARE.mode,
+    skipped: isObj(o.skipped) ? Object.fromEntries(Object.entries(o.skipped).filter((e): e is [string, string] => typeof e[1] === 'string')) : {}
+  }
+}
+
 /** The field from: the note the flag is borrowed from (a family in person mode, a member in family mode); absent for the item's own flag. */
 export type CareFlag = { reason: string; since: string; from?: string }
 export type CareItem = { name: string; kind: CareMode; flag?: CareFlag; lastVisit: string | null }

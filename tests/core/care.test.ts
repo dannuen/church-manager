@@ -175,3 +175,18 @@ test('logVisitChanges: keepFlag true, or a target with no flag, changes no targe
   expect(logVisitChanges({ ...input, keepFlag: false }, rec('Người', 'An', { ho_ten: 'An' })).target).toBeUndefined()
   expect(logVisitChanges(input, flagged).visit.data.nguoi_di).toEqual([])
 })
+
+// T-175: the care settings from the Hub file; a value out of range or of the wrong type reads as its default (PLAN Data section).
+test('careSettings reads the Hub values and falls back to the defaults', async () => {
+  const { careSettings } = await import('../../src/core/care')
+  expect(careSettings(undefined)).toEqual(DEFAULT_CARE)
+  expect(careSettings('x')).toEqual(DEFAULT_CARE)
+  expect(careSettings({ perWeek: 3, mode: 'gia_dinh', skipped: { 'Nguyễn Văn An': '2026-W49' } }))
+    .toEqual({ perWeek: 3, mode: 'gia_dinh', skipped: { 'Nguyễn Văn An': '2026-W49' } })
+  for (const perWeek of [0, 21, 2.5, '3', null]) expect(careSettings({ perWeek }).perWeek).toBe(2)
+  expect(careSettings({ perWeek: 1 }).perWeek).toBe(1)
+  expect(careSettings({ perWeek: 20 }).perWeek).toBe(20)
+  expect(careSettings({ mode: 'ca_hai' }).mode).toBe('nguoi')
+  expect(careSettings({ skipped: ['a'] }).skipped).toEqual({})
+  expect(careSettings({ skipped: { A: '2026-W49', B: 3 } }).skipped).toEqual({ A: '2026-W49' })
+})

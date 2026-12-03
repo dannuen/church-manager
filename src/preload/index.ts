@@ -13,6 +13,8 @@ const api: ChurchApi = {
   layout: call('layout') as ChurchApi['layout'],
   saveLayout: call('saveLayout') as ChurchApi['saveLayout'],
   resetLayout: call('resetLayout') as ChurchApi['resetLayout'],
+  churchSettings: call('churchSettings') as ChurchApi['churchSettings'],
+  saveChurchSettings: call('saveChurchSettings') as ChurchApi['saveChurchSettings'],
   count: call('count') as ChurchApi['count'],
   notes: call('notes') as ChurchApi['notes'],
   saveNote: call('saveNote') as ChurchApi['saveNote'],

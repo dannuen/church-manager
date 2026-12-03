@@ -1147,3 +1147,14 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .visit-warn { color: var(--warn); font-weight: 500; }
 /* A reason, note or file name with no spaces wraps inside its cell instead of squeezing the names or scrolling the page (T-180 finding 5, CONSTITUTION 14). */
 .care-reason, .visit-list .visit-note, .visit-warn, .care-flag-line { overflow-wrap: anywhere; }
+/* Cài đặt (plan 6 Task 2): fills the page column like the other pages (CONSTITUTION 14); each row has its name on the left and its control on the right. */
+.settings > .alert { max-width: 80ch; }
+.settings-section { display: grid; gap: var(--sp-4); }
+.settings-section > h3 { margin: 0; }
+.settings-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.settings-row > label, .settings-row > span:first-child { font-weight: 500; color: var(--ink-soft); }
+.settings-row input[type='number'] { width: 8em; }
+.settings-choices { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); }
+.settings-choices label { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.settings-actions { justify-content: flex-end; padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+.settings-actions p { margin: 0; color: var(--success); }

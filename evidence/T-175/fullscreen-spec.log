@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up
+  1 passed (37.1s)

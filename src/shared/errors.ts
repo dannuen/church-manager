@@ -76,6 +76,10 @@ export const VISIT_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm-thá
 export const VISIT_FUTURE: Plain = { text: 'Ngày này chưa tới. Chỉ ghi lần thăm đã đi; hãy gõ hôm nay hoặc một ngày trước đó.', retry: false }
 /** Đánh dấu cần thăm (plan 6 decision 7): Khác with no reason, or a reason over 200 letters. */
 export const FLAG_REASON: Plain = { text: 'Hãy gõ lý do cần thăm, tối đa 200 chữ cái.', retry: false }
+/** Cài đặt (plan 6 decision 6): Số lần thăm mỗi tuần is not a whole number 1 to 20. */
+export const PER_WEEK: Plain = { text: 'Số lần thăm mỗi tuần chưa đúng. Hãy gõ một số nguyên từ 1 đến 20.', retry: false }
+/** Cài đặt: the church's settings file was broken and moved aside to `file` (a notice, not a refusal). */
+export const SETTINGS_MOVED = (file: string): Plain => ({ text: `Tệp cài đặt của Hội Thánh này bị lỗi nên ứng dụng đã cất nó sang ${file} trong thư mục Hub (_app\\settings) và dùng cài đặt mặc định. Không có gì bị xoá. Hãy chọn lại cài đặt rồi bấm Lưu.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
