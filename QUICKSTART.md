@@ -27,9 +27,17 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 so far (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự` and term editing); all of these are built.
+The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`, term editing, and the mark on current deacons); all of these are built.
 
-This Goal (plan 5) will still add a mark on current deacons' names. It is not built yet: there are no steps for it below, and its build Task adds its steps here when it is built.
+### Plan 5: The deacon mark
+The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
+1. Click `Người` in the rail, then `Tất cả`.
+- You should see: the names of the current term's deacons drawn in the deacon colour, and "Chấp sự" when you rest the mouse on one. Former deacons look like everyone else here. The same mark shows wherever a name is listed: a family's member table, a Chi phái's `Theo người`, the dashboard tile and the Ban Chấp sự pages. Its final look comes with design step D3.
+2. Click a current deacon's name.
+- You should see: "Chấp sự (Nhiệm kỳ 2025-2027)" under the name. A former deacon's page shows a small "Từng là Chấp sự" instead; anyone else shows neither.
+3. In Obsidian, take a deacon out of the current term (or add one) and save.
+- You should see: the mark follow at once, without restarting the app.
+
 
 ### Plan 5: Ban Chấp sự
 The fake church has 3 terms, `Nhiệm kỳ 2021-2023`, `2023-2025` and `2025-2027` (counted from today: in 2027 they move on by two years), each with 9 to 11 deacons, a Thư ký and a Thủ quỹ; 2 to 4 people change between terms.
