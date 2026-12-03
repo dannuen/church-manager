@@ -122,8 +122,17 @@ const FAMREC = FAMS.map(d => ({ rel: `Gia đình/${d.ten}.md`, name: d.ten, data
 const CPREC = [['Chi phái 1', 'Nguyễn Văn An'], ['Chi phái 2', 'Võ Thành Nhân']].map(([n, t]) => ({ rel: `Chi phái/${n}.md`, name: n,
   data: { truong: [{ nguoi: L('Lý Văn Sáu'), tu: '2010', den: '2019' }, { nguoi: L(t), tu: '2019' }] }, body: '', mtimeMs: 1 }))
 const LISTREC = defaultListFiles().map(f => ({ rel: f.rel, name: f.rel.split('/').pop().replace(/\.md$/, ''), data: f.data, body: '', mtimeMs: 1 }))
+// Plan 5: Ban ngành and Ban Chấp sự. ?noban / ?nobcs show the empty pages.
+const BAN = q.has('noban') ? [] : [['Thiếu nhi', 'tuoi', 6, 11], ['Thiếu niên', 'tuoi', 12, 17], ['Thanh niên', 'tuoi', 18, 35], ['Trung niên', 'tuoi', 36, 59], ['Cao niên', 'tuoi', 60, 120],
+  ['Ban hát', 'chuc_nang'], ['Ban tiếp tân', 'chuc_nang'], ['Ban truyền giáo', 'chuc_nang']]
+  .map(([ten, loai, tu, den]) => ({ rel: `Ban ngành/${ten}.md`, name: ten, data: { ten, loai, ...(tu ? { tuoi_tu: tu, tuoi_den: den } : {}) }, body: '', mtimeMs: 1 }))
+const CS = (nguoi, vi_tri) => ({ nguoi: L(nguoi), vi_tri })
+const TERM = (tu, den, tv, body = '') => ({ rel: `Ban Chấp sự/Nhiệm kỳ ${tu.slice(0, 4)}-${den.slice(0, 4)}.md`, name: `Nhiệm kỳ ${tu.slice(0, 4)}-${den.slice(0, 4)}`, data: { ten: `Nhiệm kỳ ${tu.slice(0, 4)}-${den.slice(0, 4)}`, tu, den, thanh_vien: tv }, body, mtimeMs: 1 })
+const BCSREC = q.has('nobcs') ? [] : [
+  TERM('2025-01', '2027-01', [CS('Võ Thành Nhân', 'Thư ký'), CS('Nguyễn Văn An', 'Thủ quỹ'), CS('Bùi Văn Hải', 'Ủy viên'), CS('Hồ Văn Tâm', 'Ủy viên'), CS('Phạm Quang Huy', 'Ủy viên')], 'Họp Ban Chấp sự tối thứ Năm cuối tháng.'),
+  TERM('2023-01', '2025-01', [CS('Lý Văn Sáu', 'Thư ký'), CS('Nguyễn Văn An', 'Thủ quỹ'), CS('Võ Thành Nhân', 'Ủy viên')])]
 Object.assign(window.church, {
-  notes: async f => (f === 'Người' ? recs : f === 'Danh sách' ? LISTREC : f === 'Gia đình' ? FAMREC : f === 'Chi phái' ? CPREC : []),
+  notes: async f => (f === 'Người' ? recs : f === 'Danh sách' ? LISTREC : f === 'Gia đình' ? FAMREC : f === 'Chi phái' ? CPREC : f === 'Ban ngành' ? BAN : f === 'Ban Chấp sự' ? BCSREC : f === '' ? [...recs, ...BAN, ...BCSREC] : []),
   backlinks: async n => (n === ANH.ho_ten ? ['Gia đình/Gia đình Trịnh Văn Long.md', 'Thăm viếng/2026-10-18 Trịnh Thu Hà.md'] : []),
   readPrivate: async rel => (rel.includes('Trịnh') ? 'Đang cầu nguyện cho chồng chị. Hỏi thăm việc nhà vào tháng 12.' : ''),
   savePrivate: async () => {}, saveNote: async () => 'written', createNote: async () => {}, saveMany: async () => 0, renameNote: async () => [], mediaDir: async () => ''

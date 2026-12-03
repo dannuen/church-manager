@@ -1,0 +1,92 @@
+[
+ {
+  "shot": "ban-add",
+  "form": "Thêm ban",
+  "text": "Tên ban",
+  "x": 176,
+  "capY": 356,
+  "boxY": 376,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "ban-add",
+  "form": "Thêm ban",
+  "text": "Loại ban",
+  "x": 710,
+  "capY": 356,
+  "boxY": 376,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "ban-add",
+  "form": "Thêm ban",
+  "text": "Từ tuổi",
+  "x": 176,
+  "capY": 436,
+  "boxY": 456,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "ban-add",
+  "form": "Thêm ban",
+  "text": "Đến tuổi",
+  "x": 443,
+  "capY": 436,
+  "boxY": 456,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "bcs-add",
+  "form": "Thêm Chấp sự",
+  "text": "Người",
+  "x": 176,
+  "capY": 520,
+  "boxY": 540,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "bcs-add",
+  "form": "Thêm Chấp sự",
+  "text": "Vị trí",
+  "x": 710,
+  "capY": 520,
+  "boxY": 540,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "bcs-new",
+  "form": "Nhiệm kỳ mới",
+  "text": "Từ tháng",
+  "x": 176,
+  "capY": 398,
+  "boxY": 418,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "bcs-new",
+  "form": "Nhiệm kỳ mới",
+  "text": "Đến tháng",
+  "x": 443,
+  "capY": 398,
+  "boxY": 418,
+  "boxH": 44,
+  "cut": false
+ },
+ {
+  "shot": "bcs-new",
+  "form": "Nhiệm kỳ mới",
+  "text": "Chép Chấp sự từ Nhiệm kỳ 2025-2027",
+  "x": 710,
+  "capY": 431,
+  "boxY": 0,
+  "boxH": 0,
+  "cut": false
+ }
+]
