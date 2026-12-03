@@ -13,7 +13,7 @@
   import { linkTo } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc } from '../../core/links'
-  import { plainError, changed, EARLY_END, AGE_RANGE, type Plain } from '../../shared/errors'
+  import { plainError, changed, EARLY_END, AGE_RANGE, GONE_FROM, type Plain } from '../../shared/errors'
   import { ageRange } from '../age-range'
 
   let { arg = '' }: { arg?: string } = $props()
@@ -65,6 +65,8 @@
     mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
     from = txt(rec?.data.tuoi_tu); to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
   }
+  // T-160: the person left (or was renamed) outside the app while the form was open: close it, save nothing, say why.
+  async function gone() { const p = who; await close(); error = GONE_FROM(p, 'ban này') }
   async function close() { mode = ''; error = null; choosing = ''; await tick(); refocus() }
 
   // The person's copy now on screen (decision 5): a later Obsidian edit is in it, or main refuses with note_changed.
@@ -100,7 +102,8 @@
   async function changeRole(e: SubmitEvent) {
     e.preventDefault()
     const x = members.find(y => y.person.rec.name === who)
-    if (!m || !x) return
+    if (!m) return
+    if (!x) return gone()
     if (role === x.role) { error = { text: `${who} đang là ${role} trong ban này. Hãy chọn vai trò khác.`, retry: false }; return }
     const d = dateFor(x.since)
     if (d && await savePerson(who, data => setRole(data, m.name, role, d), `Đổi vai trò ${linkTo(who)} trong ${linkTo(m.name)}: ${role}`)) await close()
@@ -109,7 +112,8 @@
   async function leave(e: SubmitEvent) {
     e.preventDefault()
     const x = members.find(y => y.person.rec.name === who)
-    if (!m || !x) return
+    if (!m) return
+    if (!x) return gone()
     const d = dateFor(x.since)
     if (d && await savePerson(who, data => leaveMinistry(data, m.name, d), `${linkTo(who)} rời ${linkTo(m.name)}`)) await close()
   }

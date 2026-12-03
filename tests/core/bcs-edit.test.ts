@@ -34,6 +34,12 @@ test('setPosition to Ủy viên displaces nobody', () => {
   expect(r.data.thanh_vien).toEqual([e('An', 'Ủy viên'), e('Bình', 'Ủy viên')])
 })
 
+// T-158 finding 1: a person removed in Obsidian while the form was open must not cost the Thư ký their position.
+test('setPosition for a person no longer in the term changes nothing and displaces nobody', () => {
+  const data = { thanh_vien: [e('Bình', 'Thư ký')] }
+  expect(setPosition(data, 'An', 'Thư ký')).toEqual({ data, displaced: null })
+})
+
 test('removeDeacon drops only that person; every other entry is the same object, in the same order', () => {
   const bare = '[[Chi]]', a = e('An', 'Thư ký'), b = e('Bình'), junk = { ghi: 'không có nguoi' }
   const data = removeDeacon({ thanh_vien: [bare, a, junk, b] }, 'An')
