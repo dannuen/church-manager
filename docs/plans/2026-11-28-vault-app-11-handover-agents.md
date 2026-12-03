@@ -14,6 +14,7 @@
 
 ## Global Constraints
 
+- Full screen first (CONSTITUTION 14, added 2026-12-03): every new page and tile is built for a maximized window from 1280 to 3840 wide; it fills the width or sits centred, never stuck to the left. Each Task that adds a page adds it to `tests/e2e/fullscreen.spec.ts` in the same commit, and the Goal's test Done check includes that spec.
 - Plan 1 and plan 3 Global Constraints hold.
 - Handover = give the whole package (`Vault/` and `Ảnh & Video/`). It keeps `_log/`, the default layout (`_app/layout.json`) and `.obsidian/`.
 - Private notes never reach a church folder or a handover. The handover stops if any private text is found in the copy.

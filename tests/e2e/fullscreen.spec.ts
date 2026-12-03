@@ -1,0 +1,118 @@
+// Full screen (CONSTITUTION 14): every page in a maximized window, from 1280 wide up to 4K. Run `npm run build` first.
+// Fake data in a temp folder only (CONSTITUTION 13). The window is maximized on this screen; the zoom factor then sets
+// the page width in CSS pixels, so one PC checks every size (zoom 0.5 on a 1920 window = a 3840 page, like 4K at 100%).
+import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+
+const MAIN = resolve('out/main/index.js')
+// 1280: smallest window. 1920: Full HD. 2560: 4K at 150 %. 3072: 4K at 125 % (the pastor's screen). 3840: 4K at 100 %.
+const WIDTHS = [1280, 1920, 2560, 3072, 3840]
+const BASE = 1920
+
+let root: string, userData: string, app: ElectronApplication | null = null
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  const hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  const pkg = await makeFakeChurch(hub, { people: 200, name: 'Tam Dân' })
+  const id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+type Shape = { sideScroll: boolean; left: number; right: number; width: number; maxFont: number; maxButton: number; longLine: string | null; who: string }
+
+// What one page looks like at the current size, measured in CSS pixels inside the app's main area.
+function measure(win: Page): Promise<Shape> {
+  return win.evaluate(() => {
+    const main = document.querySelector('main.body') as HTMLElement
+    // main.body has display: contents, so the area is what the rail leaves: from its right edge to the window's.
+    const railRight = document.querySelector('.rail')!.getBoundingClientRect().right
+    const box = { left: railRight, right: window.innerWidth, width: window.innerWidth - railRight }
+    const shown = (e: Element) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' }
+    // Things a person sees: text, buttons, fields, pictures. Wrappers that only hold them do not count.
+    const parts = [...main.querySelectorAll('*')].filter(e => shown(e) && (
+      ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'IMG', 'svg'].includes(e.tagName) ||
+      [...e.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())))
+    let who = '', left = box.right, right = box.left, maxFont = 0, maxButton = 0, longLine: string | null = null
+    for (const e of parts) {
+      const s = getComputedStyle(e)
+      // Text is measured where the letters are, not by its box: a short line in a wide box sits on the left.
+      const boxes = ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA', 'IMG', 'svg'].includes(e.tagName) ? [e.getBoundingClientRect()]
+        : [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent!.trim()).flatMap(n => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()] })
+      for (const r of boxes) {
+        if (r.width <= 0) continue
+        left = Math.min(left, r.left); if (r.right > right) { right = r.right; who = e.tagName + '.' + (e.getAttribute('class') ?? '') + ' ' + (e.textContent ?? '').trim().slice(0, 20) }
+        // A line of running text longer than about 100 letters is hard to read.
+        if (e.tagName !== 'BUTTON' && r.width > 50 * parseFloat(s.fontSize) && !longLine) longLine = (e.textContent ?? '').trim().slice(0, 40)
+      }
+      maxFont = Math.max(maxFont, parseFloat(s.fontSize))
+      if (e.tagName === 'BUTTON') maxButton = Math.max(maxButton, e.getBoundingClientRect().height)
+    }
+    const doc = document.scrollingElement!
+    return { sideScroll: doc.scrollWidth > doc.clientWidth + 1 ,
+      left: left - box.left, right: box.right - right, width: box.width, maxFont, maxButton, longLine, who }
+  })
+}
+
+async function setWidth(win: Page, w: number): Promise<void> {
+  await app!.evaluate(({ BrowserWindow }, w) => {
+    const bw = BrowserWindow.getAllWindows()[0]
+    bw.maximize()
+    bw.webContents.setZoomFactor(bw.getContentSize()[0] / w)
+  }, w)
+  await win.waitForFunction(w => Math.abs(window.innerWidth - w) <= 2, w)
+  await win.waitForTimeout(150) // container queries and the grid settle
+}
+
+test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up', async () => {
+  test.setTimeout(180_000)
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+
+  // Each page and how to reach it from the start page.
+  const pages: [string, () => Promise<void>][] = [
+    ['Trang chủ', async () => { await rail.getByRole('button', { name: 'Trang chủ' }).click(); await expect(win.locator('.grid')).toBeVisible() }],
+    ['Người', async () => { await rail.getByRole('button', { name: 'Người' }).click(); await expect(win.locator('.people-table')).toBeVisible() }],
+    ['Một người', async () => { await win.locator('.people-table .person-name').first().click(); await expect(win.locator('.page[data-page="person"]')).toBeVisible() }],
+    ['Gia đình', async () => { await rail.getByRole('button', { name: 'Gia đình' }).click(); await expect(win.locator('.family-name').first()).toBeVisible() }],
+    ['Một gia đình', async () => { await win.locator('.family-name').first().click(); await expect(win.locator('.page[data-page="family"]')).toBeVisible() }],
+    ['Chi phái', async () => { await rail.getByRole('button', { name: 'Chi phái' }).click(); await expect(win.locator('.chiphai-name').first()).toBeVisible() }],
+    ['Một Chi phái', async () => { await win.locator('.chiphai-name').first().click(); await expect(win.locator('.page[data-page="chiphai"]')).toBeVisible() }],
+    ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
+  ]
+
+  const problems: string[] = []
+  for (const [name, open] of pages) {
+    await setWidth(win, BASE)
+    await open()
+    const base = await measure(win)
+    for (const w of WIDTHS) {
+      await setWidth(win, w)
+      const s = w === BASE ? base : await measure(win)
+      await win.screenshot({ path: `test-results/fullscreen/${name}-${w}.png` })
+      const at = `${name} at ${w} wide`
+      if (process.env.FS_DEBUG) console.log(at, Math.round(s.left), Math.round(s.right), Math.round(s.width), s.who)
+      if (s.sideScroll) problems.push(`${at}: scrolls sideways`)
+      // Stuck to one side: a big empty band on the right only (a centred column is fine).
+      if (s.right > 0.25 * s.width && s.right > s.left + 0.15 * s.width)
+        problems.push(`${at}: stuck to the left, ${Math.round(s.right)} of ${Math.round(s.width)} px empty on the right`)
+      // Blown up: text or buttons more than 1.5 times their Full HD size.
+      if (s.maxFont > 1.5 * base.maxFont) problems.push(`${at}: biggest text ${s.maxFont}px, ${base.maxFont}px at ${BASE}`)
+      if (s.maxButton > 1.5 * base.maxButton) problems.push(`${at}: tallest button ${Math.round(s.maxButton)}px, ${Math.round(base.maxButton)}px at ${BASE}`)
+      if (s.longLine) problems.push(`${at}: a line of text is too long to read ("${s.longLine}…")`)
+    }
+  }
+  await setWidth(win, BASE)
+  expect(problems, problems.join('\n')).toEqual([])
+})

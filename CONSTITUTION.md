@@ -22,7 +22,9 @@ The app's own rules. Every Task follows them. The Reviewer treats breaking a MUS
 11. **Pure core.** `src/core/` MUST NOT import Node, Electron or renderer code (a later Obsidian plugin shares it).
 12. **Git-friendly files.** The app MUST NOT rewrite a file it did not change, MUST keep key order and line endings, and MUST keep caches and previews out of the vault. Every change it makes writes a line to `Vault/_log/YYYY-MM.md`.
 13. **Fake data only.** Development and tests MUST use the fake church in a temp folder outside OneDrive, never the user's real vaults or church copies.
+14. **Full screen first.** The pastor runs the app maximized on a 4K screen. Every screen MUST look right in a maximized window from 1280 to 3840 CSS pixels wide (4K at 100 %, 125 % and 150 % scaling, and Full HD): it fills the width it is given or sits centred in it, never stuck to one side with the rest empty; text and buttons do not grow past 1.5 times their Full HD size; running text stays under about 100 letters a line; nothing scrolls sideways. `tests/e2e/fullscreen.spec.ts` checks every page at every one of those widths, and every new page MUST be added to it.
 
 ## CHANGES
 
 - 2026-11-27: added rules 9–13 for this app (from the approved design session).
+- 2026-12-03: added rule 14, full screen first (the pastor asked: his screen is 4K and he always runs the app full screen).

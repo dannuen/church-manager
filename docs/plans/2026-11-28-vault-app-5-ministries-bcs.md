@@ -14,6 +14,7 @@
 
 ## Global Constraints
 
+- Full screen first (CONSTITUTION 14, added 2026-12-03): every new page and tile is built for a maximized window from 1280 to 3840 wide; it fills the width or sits centred, never stuck to the left. Each Task that adds a page adds it to `tests/e2e/fullscreen.spec.ts` in the same commit, and the Goal's test Done check includes that spec.
 - Plan 1 and plan 3 Global Constraints hold.
 - Ministry membership and roles keep start/end dates; Move closes the old entry and opens a new one. Nothing is deleted.
 - Age-ministry roles: Trưởng ban, Phó ban, Thư ký, Thủ quỹ, Ủy viên; no role = Ban viên. Functional ministries: only an optional Trưởng ban.
