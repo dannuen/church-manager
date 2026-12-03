@@ -1,0 +1,9 @@
+
+Running 1 test using 1 worker
+
+T139 Huỷ with typed text | buttons of the question: ["Ở lại","Bỏ chữ đã gõ"]
+T139 after Huỷ | form: 0 | alerts on the page: []
+  ok 1 evidence\T-139\probe.spec.ts:153:1 › 2b person Sửa: Huỷ after the refusal (asks first), then Sửa again: no stale sentence anywhere (3.6s)
+
+  1 passed (4.2s)
+exit 0

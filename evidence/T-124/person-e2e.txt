@@ -1,0 +1,21 @@
+
+Running 16 tests using 1 worker
+
+  ok  1 person.spec.ts:52:1 › Tin Chúa on a Thân hữu, only for a Thân hữu; Đổi trạng thái keeps the old entry; the unknown field keeps its place (1.7s)
+  ok  2 person.spec.ts:91:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows (1.7s)
+  ok  3 person.spec.ts:126:1 › a broken person file shows the warning, read-only, with no Lưu or Sửa (1.3s)
+  ok  4 person.spec.ts:135:1 › unsaved typed text: Alt+← and Quay lại ask first; Ở lại keeps it, Bỏ và rời đi leaves (1.8s)
+  ok  5 person.spec.ts:171:1 › every spec §6.2 field is editable; untouched and unknown keys stay (1.6s)
+  ok  6 person.spec.ts:201:1 › an Obsidian edit just before Lưu: plain sentence, typed text kept, the edit kept, a second Lưu keeps both (2.4s)
+  ok  7 person.spec.ts:231:1 › T-85: Thử lại finishes a rename whose links were left in a broken note, once the note is repaired (2.3s)
+  ok  8 person.spec.ts:249:1 › T-85: no Tin Chúa button once the milestone is there; impossible dates are refused with a plain sentence (1.7s)
+  ok  9 person.spec.ts:284:1 › T-92 (T-84 finding 1): the person header keeps its spaces (1.4s)
+  ok 10 person.spec.ts:289:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error (1.9s)
+  ok 11 person.spec.ts:303:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes (1.8s)
+  ok 12 person.spec.ts:337:1 › T-94/T-96: a save the write guard refuses shows the plain sentence naming the note, writes nothing and keeps the typed text (1.4s)
+  ok 13 person.spec.ts:352:1 › T-100 (T-99 finding 4): Sửa puts the keyboard in the first field, so Escape with nothing typed closes it (1.4s)
+  ok 14 person.spec.ts:361:1 › T-100 (T-99 finding 3): a note with an empty top part gets no status the pastor did not pick (1.5s)
+  ok 15 person.spec.ts:373:1 › T-100 (T-99 finding 2): a body typed into a CRLF note is saved with CRLF (1.5s)
+  ok 16 person.spec.ts:384:1 › T-110: Chọn ảnh… opens the photo folder for images only, fills the path, refuses a file outside, never touches the file (1.7s)
+
+  16 passed (27.8s)

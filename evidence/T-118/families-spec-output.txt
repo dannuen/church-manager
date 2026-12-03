@@ -1,0 +1,10 @@
+
+Running 4 tests using 1 worker
+
+search "tran": 88 rows in 4.4 ms
+  ok 1 tests\e2e\families.spec.ts:54:1 › Families page on the 1,000-person church: count of current families, Gia đình cũ, accent-free search under 200 ms (3.9s)
+  ok 2 tests\e2e\families.spec.ts:97:1 › Lập gia đình mới: Lưu waits for name, Chi phái and a first member; the file has the plan keys; the same name never overwrites (5.0s)
+  ok 3 tests\e2e\families.spec.ts:152:1 › Chưa có gia đình lists an Inside person with no family; Lập gia đình một người makes a one-person family after a Chi phái is picked (3.7s)
+  ok 4 tests\e2e\families.spec.ts:184:1 › T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia đình cũ, and nobody is offered a one-person family; a family named like a Chi phái is refused (4.1s)
+
+  4 passed (17.5s)

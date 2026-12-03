@@ -1,0 +1,100 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ↓ evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+F1b result: error note_changed | edit kept: true | log: [ '- 2026-11-29 09:30 · Sửa ngoài ứng dụng: [[Người 399]]' ]
+ ✓ evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 3142ms
+ ↓ evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+ ↓ evidence/T-75/lists-review.test.ts > F3: an edit seen part-way (no watcher yet) does not make the screen say "nothing changed"
+ ↓ evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+ ↓ evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  00:51:34
+   Duration  3.36s (tests 97%, import 2%, transform 1%)
+
+run 1 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ↓ evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+F1b result: error note_changed | edit kept: true | log: [ '- 2026-11-29 09:30 · Sửa ngoài ứng dụng: [[Người 399]]' ]
+ ✓ evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 3133ms
+ ↓ evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+ ↓ evidence/T-75/lists-review.test.ts > F3: an edit seen part-way (no watcher yet) does not make the screen say "nothing changed"
+ ↓ evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+ ↓ evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  00:51:38
+   Duration  3.38s (tests 97%, import 2%, transform 1%)
+
+run 2 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ↓ evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+F1b result: error note_changed | edit kept: true | log: [ '- 2026-11-29 09:30 · Sửa ngoài ứng dụng: [[Người 399]]' ]
+ ✓ evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 3198ms
+ ↓ evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+ ↓ evidence/T-75/lists-review.test.ts > F3: an edit seen part-way (no watcher yet) does not make the screen say "nothing changed"
+ ↓ evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+ ↓ evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  00:51:43
+   Duration  3.43s (tests 97%, import 2%, transform 1%)
+
+run 3 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ↓ evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+F1b result: error note_changed | edit kept: true | log: [ '- 2026-11-29 09:30 · Sửa ngoài ứng dụng: [[Người 399]]' ]
+ ✓ evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 3189ms
+ ↓ evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+ ↓ evidence/T-75/lists-review.test.ts > F3: an edit seen part-way (no watcher yet) does not make the screen say "nothing changed"
+ ↓ evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+ ↓ evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  00:51:48
+   Duration  3.42s (tests 97%, import 2%, transform 1%)
+
+run 4 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ↓ evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+F1b result: error note_changed | edit kept: true | log: [ '- 2026-11-29 09:30 · Sửa ngoài ứng dụng: [[Người 399]]' ]
+ ✓ evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 3160ms
+ ↓ evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+ ↓ evidence/T-75/lists-review.test.ts > F3: an edit seen part-way (no watcher yet) does not make the screen say "nothing changed"
+ ↓ evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+ ↓ evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 5 skipped (6)
+   Start at  00:51:53
+   Duration  3.38s (tests 97%, import 2%, transform 1%)
+
+run 5 exit 0

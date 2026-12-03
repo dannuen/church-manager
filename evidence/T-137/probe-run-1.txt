@@ -1,0 +1,642 @@
+
+Running 55 tests using 1 worker
+
+T137 person Sửa | notes typed, outside adds a body line (same field) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  1 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 3000 ms before Lưu (5.5s)
+T137 person Sửa | notes typed, outside adds a body line (same field) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  2 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 300 ms before Lưu (2.7s)
+T137 person Sửa | notes typed, outside adds a body line (same field) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  3 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 0 ms before Lưu (2.4s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  4 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 3000 ms before Lưu (5.3s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  5 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 300 ms before Lưu (2.7s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  6 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 0 ms before Lưu (2.4s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  7 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 3000 ms before Lưu (5.3s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  8 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 300 ms before Lưu (2.7s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  9 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 0 ms before Lưu (2.4s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 10 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 3000 ms before Lưu (5.4s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 11 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 300 ms before Lưu (2.7s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 12 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 0 ms before Lưu (2.3s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 13 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 3000 ms before Lưu (5.4s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 14 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 300 ms before Lưu (2.6s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 15 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 0 ms before Lưu (2.4s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 16 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 3000 ms before Lưu (5.4s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 17 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 300 ms before Lưu (2.7s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 18 evidence\T-137\probe.spec.ts:102:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 0 ms before Lưu (2.4s)
+  x  19 evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 3000 ms before Lưu (31.3s)
+  x  20 evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 300 ms before Lưu (31.2s)
+  x  21 evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 0 ms before Lưu (31.2s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: false
+  x  22 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.1s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: false
+  x  23 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.2s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: false
+  x  24 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (2.4s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: false
+  x  25 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.3s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: false
+  x  26 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (2.9s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: false
+  x  27 evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (3.0s)
+T137 Thêm mốc | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 28 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.1s)
+T137 Thêm mốc | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 29 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.1s)
+T137 Thêm mốc | after the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 30 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (2.3s)
+T137 Thêm mốc | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 31 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.4s)
+T137 Thêm mốc | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 32 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (3.0s)
+T137 Thêm mốc | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 33 evidence\T-137\probe.spec.ts:157:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (2.9s)
+T137 Tin Chúa | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 34 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.1s)
+T137 Tin Chúa | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 35 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.1s)
+T137 Tin Chúa | after the form opened | 300 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 36 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (3.1s)
+T137 Tin Chúa | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 37 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.3s)
+T137 Tin Chúa | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 38 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (2.9s)
+T137 Tin Chúa | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 39 evidence\T-137\probe.spec.ts:157:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (2.8s)
+  x  40 evidence\T-137\probe.spec.ts:200:1 › 4a stopped rename, no outside edit: Lưu again is not refused and finishes (6.6s)
+  x  41 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, nothing more typed (6.6s)
+  x  42 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, notes typed again (6.6s)
+  x  43 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, nothing more typed (6.6s)
+  x  44 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, notes typed again (6.6s)
+  x  45 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, nothing more typed (6.5s)
+  x  46 evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, notes typed again (6.6s)
+  x  47 evidence\T-137\probe.spec.ts:226:1 › 4c outside edit made during the first Lưu (between its save and its stopped rename): the next Lưu is refused (6.6s)
+  ok 48 evidence\T-137\probe.spec.ts:251:1 › 5a Person Sửa: outside edit, first Lưu fails on an empty name, name typed back: the next Lưu is refused with the outside-edit sentence (4.4s)
+  ok 49 evidence\T-137\probe.spec.ts:265:1 › 5b Person Sửa: held file first (CRLF note), then refused, then saves only the typed field (4.8s)
+  ok 50 evidence\T-137\probe.spec.ts:281:1 › 5c Person Sửa: two held-file failures in a row, then a second outside edit: still refused before any save (3.3s)
+T137 person broken outside | form on screen: 0 | Lưu buttons: 0
+T137 person repaired | form on screen: 1 | notes box: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+T137 person repaired | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line in file: true
+  ok 51 evidence\T-137\probe.spec.ts:298:1 › 5d Person Sửa: note made broken outside, then repaired with a new line: the next Lưu never drops the line without the warning (5.1s)
+T137 private note, held file | alert: Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.
+  ok 52 evidence\T-137\probe.spec.ts:318:1 › 6 private note: outside edit in the Hub, first Lưu fails on a held file, the next Lưu is refused and shows the Hub copy (4.6s)
+T137 cp deleted | 3000 ms | ["Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 3000 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | file keeps the returned copy: true
+  ok 53 evidence\T-137\probe.spec.ts:342:25 › 7 Chi phái note deleted outside 3000 ms before Lưu while Sửa ghi chú is open: three presses make no file (9.0s)
+T137 cp deleted | 300 ms | ["Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 300 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | file keeps the returned copy: true
+  ok 54 evidence\T-137\probe.spec.ts:342:25 › 7 Chi phái note deleted outside 300 ms before Lưu while Sửa ghi chú is open: three presses make no file (6.3s)
+T137 cp deleted | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 0 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | file keeps the returned copy: true
+  ok 55 evidence\T-137\probe.spec.ts:342:25 › 7 Chi phái note deleted outside 0 ms before Lưu while Sửa ghi chú is open: three presses make no file (6.1s)
+
+
+  1) evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 3000 ms before Lưu 
+
+    TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Sửa thông tin' }).getByLabel('Trạng thái', { exact: true })
+
+
+      124 |   const win = await start(); await openPerson(win)
+      125 |   const form = await openEdit(win)
+    > 126 |   await form.getByLabel('Trạng thái', { exact: true }).selectOption({ index: 0 })
+          |                                                        ^
+      127 |   const picked = await form.getByLabel('Trạng thái', { exact: true }).inputValue()
+      128 |   const outside = (await read(perFile)).replace('    ngay: "2016"\r\n', '    ngay: "2016"\r\n  - loai: Tiệc Thánh   # ngoài\r\n    ngay: "2017"\r\n') + BODY_LINE
+      129 |   await writeFile(perFile, outside); await wait(win, ms)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:126:56
+
+    Error Context: evidence\T-137\test-results\probe-2-Person-Sửa-status--77779-ilestone-3000-ms-before-Lưu\error-context.md
+
+  2) evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 300 ms before Lưu 
+
+    TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Sửa thông tin' }).getByLabel('Trạng thái', { exact: true })
+
+
+      124 |   const win = await start(); await openPerson(win)
+      125 |   const form = await openEdit(win)
+    > 126 |   await form.getByLabel('Trạng thái', { exact: true }).selectOption({ index: 0 })
+          |                                                        ^
+      127 |   const picked = await form.getByLabel('Trạng thái', { exact: true }).inputValue()
+      128 |   const outside = (await read(perFile)).replace('    ngay: "2016"\r\n', '    ngay: "2016"\r\n  - loai: Tiệc Thánh   # ngoài\r\n    ngay: "2017"\r\n') + BODY_LINE
+      129 |   await writeFile(perFile, outside); await wait(win, ms)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:126:56
+
+    Error Context: evidence\T-137\test-results\probe-2-Person-Sửa-status--942ce-milestone-300-ms-before-Lưu\error-context.md
+
+  3) evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 0 ms before Lưu 
+
+    TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('region', { name: 'Sửa thông tin' }).getByLabel('Trạng thái', { exact: true })
+
+
+      124 |   const win = await start(); await openPerson(win)
+      125 |   const form = await openEdit(win)
+    > 126 |   await form.getByLabel('Trạng thái', { exact: true }).selectOption({ index: 0 })
+          |                                                        ^
+      127 |   const picked = await form.getByLabel('Trạng thái', { exact: true }).inputValue()
+      128 |   const outside = (await read(perFile)).replace('    ngay: "2016"\r\n', '    ngay: "2016"\r\n  - loai: Tiệc Thánh   # ngoài\r\n    ngay: "2017"\r\n') + BODY_LINE
+      129 |   await writeFile(perFile, outside); await wait(win, ms)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:126:56
+
+    Error Context: evidence\T-137\test-results\probe-2-Person-Sửa-status--e7725-a-milestone-0-ms-before-Lưu\error-context.md
+
+  4) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-d0426-m-opened-3000-ms-before-Lưu\error-context.md
+
+  5) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-ffadd-m-opened-3000-ms-before-Lưu\error-context.md
+
+  6) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-5b585-rm-opened-300-ms-before-Lưu\error-context.md
+
+  7) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-179b0-rm-opened-300-ms-before-Lưu\error-context.md
+
+  8) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-41afd-form-opened-0-ms-before-Lưu\error-context.md
+
+  9) evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu 
+
+    Error: the action was saved in the end
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ten: Chuyển đi"
+    Received string:    "---·
+    ho_ten: Lê Thị Mai·
+    mau: đỏ   # ghi tay·
+    dia_chi: 3 Lý Thái Tổ·
+    trang_thai:·
+      - ten: Khách·
+        tu: \"2012\"·
+        den: \"2015\"·
+      - ten: Tín hữu·
+        tu: \"2015\"·
+        den: 2026-12·
+      - ten: Liên hệ·
+        tu: 2026-12·
+    moc:·
+      - loai: Báp-têm·
+        ngay: \"2016\"·
+    ---·
+    Ghi chú chung của Mai.·
+    Dòng thêm ngoài Ắ.·
+    "
+
+      177 |     expect(missing, 'every outside line is still in the file').toEqual([])
+      178 |     expect(end.replace(/\r\n/g, ''), 'CRLF only').not.toContain('\n')
+    > 179 |     expect(end, 'the action was saved in the end').toContain(a.added)
+          |                                                    ^
+      180 |   })
+      181 | }
+      182 |
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:179:52
+
+    Error Context: evidence\T-137\test-results\probe-3-Đổi-trạng-thái-out-7a5ea-form-opened-0-ms-before-Lưu\error-context.md
+
+  10) evidence\T-137\probe.spec.ts:200:1 › 4a stopped rename, no outside edit: Lưu again is not refused and finishes 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:201:43
+
+    Error Context: evidence\T-137\test-results\probe-4a-stopped-rename-no-c4447-is-not-refused-and-finishes\error-context.md
+
+  11) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, nothing more typed 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-8aabb-cond-Lưu-nothing-more-typed\error-context.md
+
+  12) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, notes typed again 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-d21e5-econd-Lưu-notes-typed-again\error-context.md
+
+  13) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, nothing more typed 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-412b3-cond-Lưu-nothing-more-typed\error-context.md
+
+  14) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, notes typed again 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-14219-econd-Lưu-notes-typed-again\error-context.md
+
+  15) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, nothing more typed 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-8bdfb-cond-Lưu-nothing-more-typed\error-context.md
+
+  16) evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, notes typed again 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      190 |   try {
+      191 |     await lu(form).click()
+    > 192 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      193 |   } finally { await unlock(ps) }
+      194 |   await expect(form).toHaveCount(1)
+      195 |   const saved = await read(perFile)
+        at stoppedRename (F:\Church Manager App\evidence\T-137\probe.spec.ts:192:34)
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:210:45
+
+    Error Context: evidence\T-137\test-results\probe-4b-stopped-rename-th-75d90-econd-Lưu-notes-typed-again\error-context.md
+
+  17) evidence\T-137\probe.spec.ts:226:1 › 4c outside edit made during the first Lưu (between its save and its stopped rename): the next Lưu is refused 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('section.person > [role=alert]')
+    Expected substring: "Một chương trình khác đang mở"
+    Received string:    "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('section.person > [role=alert]') with timeout 5000ms
+      - waiting for locator('section.person > [role=alert]')
+        14 × locator resolved to <div role="alert" class="alert">Đã lưu một phần. Họ tên mới đã được lưu, nhưng tê…</div>
+           - unexpected value "Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt."
+
+
+      237 |     outside = (await read(perFile)) + '\r\n' + BODY_LINE
+      238 |     await writeFile(perFile, outside)
+    > 239 |     await expect(pageAlert(win)).toContainText('Một chương trình khác đang mở')
+          |                                  ^
+      240 |   } finally { await unlock(ps) }
+      241 |   await win.waitForTimeout(3000)
+      242 |   await lu(form).click()
+        at F:\Church Manager App\evidence\T-137\probe.spec.ts:239:34
+
+    Error Context: evidence\T-137\test-results\probe-4c-outside-edit-made-81209-ame-the-next-Lưu-is-refused\error-context.md
+
+  17 failed
+    evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 3000 ms before Lưu 
+    evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 300 ms before Lưu 
+    evidence\T-137\probe.spec.ts:123:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 0 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu 
+    evidence\T-137\probe.spec.ts:157:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu 
+    evidence\T-137\probe.spec.ts:200:1 › 4a stopped rename, no outside edit: Lưu again is not refused and finishes 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, nothing more typed 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, notes typed again 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, nothing more typed 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, notes typed again 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, nothing more typed 
+    evidence\T-137\probe.spec.ts:209:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, notes typed again 
+    evidence\T-137\probe.spec.ts:226:1 › 4c outside edit made during the first Lưu (between its save and its stopped rename): the next Lưu is refused 
+  38 passed (5.4m)

@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 tests\e2e\chiphai.spec.ts:72:1 › Chi phái list: Trưởng, family count and people count (current members only), a link-only Chi phái and a broken note; Thêm Chi phái (6.4s)
+  ok 2 tests\e2e\chiphai.spec.ts:123:1 › Chi phái page: Theo gia đình, Theo người sortable by each column, Đổi Trưởng Chi phái keeps the old one under Các Trưởng trước (6.1s)
+  ok 3 tests\e2e\chiphai.spec.ts:192:1 › A link-only Chi phái shows Tạo ghi chú, then Đổi tên; renaming refuses a taken name and every family link follows; a broken note is read-only (5.4s)
+  ok 4 tests\e2e\rename-t125.spec.ts:62:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused (3.1s)
+  ok 5 tests\e2e\rename-t125.spec.ts:106:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused (2.5s)
+  ok 6 tests\e2e\rename-t125.spec.ts:133:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one (2.7s)
+
+  6 passed (27.4s)

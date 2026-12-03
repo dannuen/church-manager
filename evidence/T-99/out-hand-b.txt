@@ -1,0 +1,26 @@
+===== Tay Bốn Rỗng: type Họ tên too
+page text: "Quay lại\nNgười\nBR\nTay Bốn Rỗng\n\nChưa có trạng thái\n\nSửa\nĐổi trạng thái\nThêm mốc\nLiên hệ\nCông việc\nHội Thánh\nNgày đáng nhớ\nDòng thời gian\n\nChưa có mốc nào.\n\nGhi chú\n\nChỉ có thân bài [[Bùi Hữu An]].\n\n\nGhi chú riêng\n\nChỉ lưu trong Hub của Mục sư, không đi theo bàn giao.\n\nLưu ghi chú riêng\nLiên kết đến "
+Họ tên in form: ""
+alerts []
+diff:
+"+ho_ten: Tay Bốn Rỗng"
+"+ten_goi: Bốn nhỏ"
+"+trang_thai:"
+"+  - ten: Khách"
+"+    tu: 2026-11"
+body edit alerts []
+diff:
+"-Chỉ có thân bài [[Bùi Hữu An]]."
+"+Thân bài mới."
+===== Tay Sáu Trống
+alerts []
+diff:
+"+zalo: \"0912345678\""
+===== Tay Năm Alias (guard refusal)
+alerts: ["Chưa lưu gì. Ứng dụng không lưu được ghi chú Tay Năm Alias một cách an toàn, vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa ghi chú này trong Obsidian."]
+typed text kept: "Quê: 0901 234 567"
+file unchanged: true | log unchanged: true
+Zalo only -> alerts []
+diff:
+"+zalo: \"0777000111\""
+errs []

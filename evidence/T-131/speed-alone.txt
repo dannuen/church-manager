@@ -1,0 +1,63 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 185 ms
+
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 1458ms
+ ✓ tests/main/speed.test.ts > package shape: folders, church.json, layout.json, media, valid people 87ms
+ ✓ tests/main/speed.test.ts > seeded: the same people every run; duplicates get (YYYY) 2651ms
+ ✓ tests/main/speed.test.ts > refuses a path containing OneDrive 5ms
+ ✓ tests/main/speed.test.ts > refuses to overwrite an existing package 35ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:16:11
+   Duration  4.46s (tests 98%, import 2%, transform 1%)
+
+run 1 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 200 ms
+
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 1349ms
+ ✓ tests/main/speed.test.ts > package shape: folders, church.json, layout.json, media, valid people 104ms
+ ✓ tests/main/speed.test.ts > seeded: the same people every run; duplicates get (YYYY) 2620ms
+ ✓ tests/main/speed.test.ts > refuses a path containing OneDrive 5ms
+ ✓ tests/main/speed.test.ts > refuses to overwrite an existing package 24ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:16:17
+   Duration  4.31s (tests 98%, import 2%)
+
+run 2 exit 0
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 211 ms
+
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 1430ms
+ ✓ tests/main/speed.test.ts > package shape: folders, church.json, layout.json, media, valid people 88ms
+ ✓ tests/main/speed.test.ts > seeded: the same people every run; duplicates get (YYYY) 2774ms
+ ✓ tests/main/speed.test.ts > refuses a path containing OneDrive 4ms
+ ✓ tests/main/speed.test.ts > refuses to overwrite an existing package 35ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:16:22
+   Duration  4.55s (tests 98%, import 1%)
+
+run 3 exit 0

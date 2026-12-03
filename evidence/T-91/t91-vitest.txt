@@ -1,0 +1,3734 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-91/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+[LF A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)]
+--- file before ---
+---
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+d: .inf
+e: .inf
+f: .nan
+g: .nan
+h: .inf
+i: -.inf
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+[LF A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)]
+--- file before ---
+---
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+---
+Thân bài.
+--- file after ---
+---
+d: .inf
+e: .inf
+f: .nan
+g: .nan
+h: .inf
+i: -.inf
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+[LF A7 comments everywhere (aligned to the standard indent) (Zalo is new)]
+--- file before ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b: 2 # b
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+e: 1 #sát
+# cuối tệp
+---
+Thân bài.
+--- file after ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b: 2 # b
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+e: 1 #sát
+zalo: "0911"
+
+# cuối tệp
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b: 2 # b
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+e: 1 #sát
+# cuối tệp
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there)
+[LF A8 blank lines between keys (Zalo is there)]
+--- file before ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+
+b: 2
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new)
+[LF A8 blank lines between keys (Zalo is new)]
+--- file before ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+
+b: 2
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+[LF A9 extra spaces after a colon and before a comment (Zalo is there)]
+--- file before ---
+---
+a:    1
+b: 2     # nhiều cách
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+b: 2 # nhiều cách
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a:    1
+b: 2     # nhiều cách
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+[LF A9 extra spaces after a colon and before a comment (Zalo is new)]
+--- file before ---
+---
+a:    1
+b: 2     # nhiều cách
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+b: 2 # nhiều cách
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a:    1
+b: 2     # nhiều cách
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is there)
+[LF A10 flow lists and maps written with other spacing (Zalo is there)]
+--- file before ---
+---
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+g: [ ]
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+c: [a, b]
+d: [a, b]
+e: {x: 1, y: 2}
+g: []
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+g: [ ]
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is new)
+[LF A10 flow lists and maps written with other spacing (Zalo is new)]
+--- file before ---
+---
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+g: [ ]
+---
+Thân bài.
+--- file after ---
+---
+c: [a, b]
+d: [a, b]
+e: {x: 1, y: 2}
+g: []
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+g: [ ]
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+[LF A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)]
+--- file before ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a:
+  - x
+  - y
+b:
+  - x
+  - y
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+[LF A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)]
+--- file before ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+---
+Thân bài.
+--- file after ---
+---
+a:
+  - x
+  - y
+b:
+  - x
+  - y
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+[LF A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)]
+--- file before ---
+---
+b: >
+  gấp một
+  gấp hai
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+b: >
+  gấp một gấp hai
+f: chữ trơn nối dòng
+g: "kép nối dòng"
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+b: >
+  gấp một
+  gấp hai
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+[LF A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)]
+--- file before ---
+---
+b: >
+  gấp một
+  gấp hai
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+---
+Thân bài.
+--- file after ---
+---
+b: >
+  gấp một gấp hai
+f: chữ trơn nối dòng
+g: "kép nối dòng"
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+b: >
+  gấp một
+  gấp hai
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is there)
+[LF A14 quoted text with escapes (Zalo is there)]
+--- file before ---
+---
+a: "\u00e9"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: "é"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: "\u00e9"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is new)
+[LF A14 quoted text with escapes (Zalo is new)]
+--- file before ---
+---
+a: "\u00e9"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+---
+Thân bài.
+--- file after ---
+---
+a: "é"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: "\u00e9"
+b: "a\tb"
+c: 'it''s'
+d: "a\nb"
+f: "é \"q\""
+g: 'a "b"'
+"m": 1
+'n': 2
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+[LF A15 tags (!!str 123, !!int "7") (Zalo is there)]
+--- file before ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: !!str "123"
+b: !!int 7
+c: !x y
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+[LF A15 tags (!!str 123, !!int "7") (Zalo is new)]
+--- file before ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+---
+Thân bài.
+--- file after ---
+---
+a: !!str "123"
+b: !!int 7
+c: !x y
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is there)
+[LF A19 spaces at the end of a line (Zalo is there)]
+--- file before ---
+---
+a: 1 <SP>
+b: x
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+b: x
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1 <SP>
+b: x
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is new)
+[LF A19 spaces at the end of a line (Zalo is new)]
+--- file before ---
+---
+a: 1 <SP>
+b: x
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+b: x
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1 <SP>
+b: x
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is there)
+[LF A20 a flow list on several lines (Zalo is there)]
+--- file before ---
+---
+a: [a,
+  b,
+  c]
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: [a, b, c]
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: [a,
+  b,
+  c]
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is new)
+[LF A20 a flow list on several lines (Zalo is new)]
+--- file before ---
+---
+a: [a,
+  b,
+  c]
+---
+Thân bài.
+--- file after ---
+---
+a: [a, b, c]
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: [a,
+  b,
+  c]
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+[CRLF A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)]
+--- file before ---
+---<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+d: .inf<CR>
+e: .inf<CR>
+f: .nan<CR>
+g: .nan<CR>
+h: .inf<CR>
+i: -.inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+[CRLF A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)]
+--- file before ---
+---<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+d: .inf<CR>
+e: .inf<CR>
+f: .nan<CR>
+g: .nan<CR>
+h: .inf<CR>
+i: -.inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+[CRLF A7 comments everywhere (aligned to the standard indent) (Zalo is new)]
+--- file before ---
+---<CR>
+# đầu<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+# trước b<CR>
+b: 2 # b<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+e: 1 #sát<CR>
+# cuối tệp<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+# trước b<CR>
+b: 2 # b<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+e: 1 #sát<CR>
+zalo: "0911"<CR>
+<CR>
+# cuối tệp<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+# trước b<CR>
+b: 2 # b<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+e: 1 #sát<CR>
+# cuối tệp<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there)
+[CRLF A8 blank lines between keys (Zalo is there)]
+--- file before ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new)
+[CRLF A8 blank lines between keys (Zalo is new)]
+--- file before ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+[CRLF A9 extra spaces after a colon and before a comment (Zalo is there)]
+--- file before ---
+---<CR>
+a:    1<CR>
+b: 2     # nhiều cách<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+b: 2 # nhiều cách<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a:    1<CR>
+b: 2     # nhiều cách<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+[CRLF A9 extra spaces after a colon and before a comment (Zalo is new)]
+--- file before ---
+---<CR>
+a:    1<CR>
+b: 2     # nhiều cách<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+b: 2 # nhiều cách<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a:    1<CR>
+b: 2     # nhiều cách<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is there)
+[CRLF A10 flow lists and maps written with other spacing (Zalo is there)]
+--- file before ---
+---<CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+g: [ ]<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+c: [a, b]<CR>
+d: [a, b]<CR>
+e: {x: 1, y: 2}<CR>
+g: []<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+g: [ ]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is new)
+[CRLF A10 flow lists and maps written with other spacing (Zalo is new)]
+--- file before ---
+---<CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+g: [ ]<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+c: [a, b]<CR>
+d: [a, b]<CR>
+e: {x: 1, y: 2}<CR>
+g: []<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+g: [ ]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+[CRLF A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)]
+--- file before ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a:<CR>
+  - x<CR>
+  - y<CR>
+b:<CR>
+  - x<CR>
+  - y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+[CRLF A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)]
+--- file before ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a:<CR>
+  - x<CR>
+  - y<CR>
+b:<CR>
+  - x<CR>
+  - y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+[CRLF A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)]
+--- file before ---
+---<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+b: ><CR>
+  gấp một gấp hai<CR>
+f: chữ trơn nối dòng<CR>
+g: "kép nối dòng"<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+[CRLF A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)]
+--- file before ---
+---<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+b: ><CR>
+  gấp một gấp hai<CR>
+f: chữ trơn nối dòng<CR>
+g: "kép nối dòng"<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is there)
+[CRLF A14 quoted text with escapes (Zalo is there)]
+--- file before ---
+---<CR>
+a: "\u00e9"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: "é"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: "\u00e9"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is new)
+[CRLF A14 quoted text with escapes (Zalo is new)]
+--- file before ---
+---<CR>
+a: "\u00e9"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: "é"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: "\u00e9"<CR>
+b: "a\tb"<CR>
+c: 'it''s'<CR>
+d: "a\nb"<CR>
+f: "é \"q\""<CR>
+g: 'a "b"'<CR>
+"m": 1<CR>
+'n': 2<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+[CRLF A15 tags (!!str 123, !!int "7") (Zalo is there)]
+--- file before ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: !!str "123"<CR>
+b: !!int 7<CR>
+c: !x y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+[CRLF A15 tags (!!str 123, !!int "7") (Zalo is new)]
+--- file before ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: !!str "123"<CR>
+b: !!int 7<CR>
+c: !x y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is there)
+[CRLF A19 spaces at the end of a line (Zalo is there)]
+--- file before ---
+---<CR>
+a: 1  <CR>
+b: x<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+b: x<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1  <CR>
+b: x<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is new)
+[CRLF A19 spaces at the end of a line (Zalo is new)]
+--- file before ---
+---<CR>
+a: 1  <CR>
+b: x<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+b: x<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1  <CR>
+b: x<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is there)
+[CRLF A20 a flow list on several lines (Zalo is there)]
+--- file before ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: [a, b, c]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is new)
+[CRLF A20 a flow list on several lines (Zalo is new)]
+--- file before ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: [a, b, c]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A1 .inf -.inf .nan as YAML writes them (Zalo is there) 8ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A1 .inf -.inf .nan as YAML writes them (Zalo is new) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there) 7ms
+   → expected '---\nd: .inf\ne: .inf\nf: .nan\ng: .n…' to be '---\nd: .Inf\ne: .INF\nf: .NaN\ng: .N…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new) 2ms
+   → expected '---\nd: .inf\ne: .inf\nf: .nan\ng: .n…' to be '---\nd: .Inf\ne: .INF\nf: .NaN\ng: .N…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is new) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A4 true/false/null spellings (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A4 true/false/null spellings (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A5 anchors and aliases the edit does not touch (Zalo is there) 4ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A5 anchors and aliases the edit does not touch (Zalo is new) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A6 merge keys (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A6 merge keys (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is there) 2ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new) 2ms
+   → expected '---\n# đầu\n# hai\na: 1 # sau a\n# tr…' to be '---\n# đầu\n# hai\na: 1 # sau a\n# tr…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there) 1ms
+   → expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new) 1ms
+   → expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is there) 1ms
+   → expected '---\na: 1\nb: 2 # nhiều cách\nzalo: "…' to be '---\na:    1\nb: 2     # nhiều cách\n…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is new) 1ms
+   → expected '---\na: 1\nb: 2 # nhiều cách\nzalo: "…' to be '---\na:    1\nb: 2     # nhiều cách\n…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is there) 2ms
+   → expected '---\nc: [a, b]\nd: [a, b]\ne: {x: 1, …' to be '---\nc: [ a , b ]\nd: [a,b]\ne: { x: …' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is new) 2ms
+   → expected '---\nc: [a, b]\nd: [a, b]\ne: {x: 1, …' to be '---\nc: [ a , b ]\nd: [a,b]\ne: { x: …' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there) 1ms
+   → expected '---\na:\n  - x\n  - y\nb:\n  - x\n  -…' to be '---\na:\n- x\n- y\nb:\n    - x\n    -…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new) 1ms
+   → expected '---\na:\n  - x\n  - y\nb:\n  - x\n  -…' to be '---\na:\n- x\n- y\nb:\n    - x\n    -…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A12 block text | and |- and |+ (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A12 block text | and |- and |+ (Zalo is new) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there) 1ms
+   → expected '---\nb: >\n  gấp một gấp hai\nf: chữ …' to be '---\nb: >\n  gấp một\n  gấp hai\nf: c…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new) 1ms
+   → expected '---\nb: >\n  gấp một gấp hai\nf: chữ …' to be '---\nb: >\n  gấp một\n  gấp hai\nf: c…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is there) 2ms
+   → expected '---\na: "é"\nb: "a\tb"\nc: \'it\'\'s\…' to be '---\na: "\u00e9"\nb: "a\tb"\nc: \'it\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is new) 1ms
+   → expected '---\na: "é"\nb: "a\tb"\nc: \'it\'\'s\…' to be '---\na: "\u00e9"\nb: "a\tb"\nc: \'it\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is there) 2ms
+   → expected '---\na: !!str "123"\nb: !!int 7\nc: !…' to be '---\na: !!str 123\nb: !!int "7"\nc: !…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is new) 1ms
+   → expected '---\na: !!str "123"\nb: !!int 7\nc: !…' to be '---\na: !!str 123\nb: !!int "7"\nc: !…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A16 Vietnamese NFD in keys, values and comments (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A16 Vietnamese NFD in keys, values and comments (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A17 text with colons and # (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A17 text with colons and # (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A18 dates and times (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A18 dates and times (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is there) 1ms
+   → expected '---\na: 1\nb: x\nzalo: "0911"\n---\nT…' to be '---\na: 1  \nb: x\nzalo: "0911"\n---\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is new) 1ms
+   → expected '---\na: 1\nb: x\nzalo: "0911"\n---\nT…' to be '---\na: 1  \nb: x\nzalo: "0911"\n---\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is there) 1ms
+   → expected '---\na: [a, b, c]\nzalo: "0911"\n---\…' to be '---\na: [a,\n  b,\n  c]\nzalo: "0911"…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is new) 1ms
+   → expected '---\na: [a, b, c]\nzalo: "0911"\n---\…' to be '---\na: [a,\n  b,\n  c]\nzalo: "0911"…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A21 a comment at column 0 after a nested list (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A21 a comment at column 0 after a nested list (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A22 a number key and a key with no value (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A22 a number key and a key with no value (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A1 .inf -.inf .nan as YAML writes them (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A1 .inf -.inf .nan as YAML writes them (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there) 1ms
+   → expected '---\r\nd: .inf\r\ne: .inf\r\nf: .nan\…' to be '---\r\nd: .Inf\r\ne: .INF\r\nf: .NaN\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new) 1ms
+   → expected '---\r\nd: .inf\r\ne: .inf\r\nf: .nan\…' to be '---\r\nd: .Inf\r\ne: .INF\r\nf: .NaN\…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A4 true/false/null spellings (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A4 true/false/null spellings (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A5 anchors and aliases the edit does not touch (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A5 anchors and aliases the edit does not touch (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A6 merge keys (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A6 merge keys (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is there) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new) 1ms
+   → expected '---\r\n# đầu\r\n# hai\r\na: 1 # sau a…' to be '---\r\n# đầu\r\n# hai\r\na: 1 # sau a…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there) 1ms
+   → expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new) 1ms
+   → expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is there) 1ms
+   → expected '---\r\na: 1\r\nb: 2 # nhiều cách\r\nz…' to be '---\r\na:    1\r\nb: 2     # nhiều cá…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is new) 1ms
+   → expected '---\r\na: 1\r\nb: 2 # nhiều cách\r\nz…' to be '---\r\na:    1\r\nb: 2     # nhiều cá…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is there) 1ms
+   → expected '---\r\nc: [a, b]\r\nd: [a, b]\r\ne: {…' to be '---\r\nc: [ a , b ]\r\nd: [a,b]\r\ne:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is new) 1ms
+   → expected '---\r\nc: [a, b]\r\nd: [a, b]\r\ne: {…' to be '---\r\nc: [ a , b ]\r\nd: [a,b]\r\ne:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there) 1ms
+   → expected '---\r\na:\r\n  - x\r\n  - y\r\nb:\r\n…' to be '---\r\na:\r\n- x\r\n- y\r\nb:\r\n    …' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new) 1ms
+   → expected '---\r\na:\r\n  - x\r\n  - y\r\nb:\r\n…' to be '---\r\na:\r\n- x\r\n- y\r\nb:\r\n    …' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A12 block text | and |- and |+ (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A12 block text | and |- and |+ (Zalo is new) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there) 1ms
+   → expected '---\r\nb: >\r\n  gấp một gấp hai\r\nf…' to be '---\r\nb: >\r\n  gấp một\r\n  gấp hai…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new) 1ms
+   → expected '---\r\nb: >\r\n  gấp một gấp hai\r\nf…' to be '---\r\nb: >\r\n  gấp một\r\n  gấp hai…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is there) 1ms
+   → expected '---\r\na: "é"\r\nb: "a\tb"\r\nc: \'it…' to be '---\r\na: "\u00e9"\r\nb: "a\tb"\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is new) 1ms
+   → expected '---\r\na: "é"\r\nb: "a\tb"\r\nc: \'it…' to be '---\r\na: "\u00e9"\r\nb: "a\tb"\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is there) 1ms
+   → expected '---\r\na: !!str "123"\r\nb: !!int 7\r…' to be '---\r\na: !!str 123\r\nb: !!int "7"\r…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is new) 1ms
+   → expected '---\r\na: !!str "123"\r\nb: !!int 7\r…' to be '---\r\na: !!str 123\r\nb: !!int "7"\r…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A16 Vietnamese NFD in keys, values and comments (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A16 Vietnamese NFD in keys, values and comments (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A17 text with colons and # (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A17 text with colons and # (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A18 dates and times (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A18 dates and times (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is there) 1ms
+   → expected '---\r\na: 1\r\nb: x\r\nzalo: "0911"\r…' to be '---\r\na: 1  \r\nb: x\r\nzalo: "0911"…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is new) 1ms
+   → expected '---\r\na: 1\r\nb: x\r\nzalo: "0911"\r…' to be '---\r\na: 1  \r\nb: x\r\nzalo: "0911"…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is there) 1ms
+   → expected '---\r\na: [a, b, c]\r\nzalo: "0911"\r…' to be '---\r\na: [a,\r\n  b,\r\n  c]\r\nzalo…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is new) 1ms
+   → expected '---\r\na: [a, b, c]\r\nzalo: "0911"\r…' to be '---\r\na: [a,\r\n  b,\r\n  c]\r\nzalo…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A21 a comment at column 0 after a nested list (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A21 a comment at column 0 after a nested list (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A22 a number key and a key with no value (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A22 a number key and a key with no value (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B1 no label, two extra keys, number is a number with a leading 0: change the number 2ms
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date
+[LF B11 a date with a name: the pastor removes the name and changes the date]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ten: Cưới
+    ngay: 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ten: 2010-05-21
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+[LF B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau: &p
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai: *p
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau: &p
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+[LF B14 a phone item that is an alias (- *p): change its label; the leading 0 stays]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc: &p
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - *p
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc: &p
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 901234567
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc:
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date
+[CRLF B11 a date with a name: the pastor removes the name and changes the date]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ten: Cưới<CR>
+    ngay: 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ten: 2010-05-21<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-21<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+[CRLF B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau: &p<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai: *p<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau: &p<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 901234567<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau:<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+[CRLF B14 a phone item that is an alias (- *p): change its label; the leading 0 stays]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc: &p<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - *p<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc: &p<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 901234567<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc:<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > G1 LF: a line is added AND the number of a phone with no label changes in one save: its other key stays
+[LF G1]
+--- file before ---
+---
+dien_thoai:
+  - so: "0901 111 111"
+    ghi: số của mẹ
+  - nhan: B
+    so: "2"
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+dien_thoai:
+  - so: "0901 111 112"
+  - nhan: B
+    so: "2"
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+dien_thoai:
+  - so: "0901 111 112"
+    ghi: số của mẹ
+  - nhan: B
+    so: "2"
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > G1 CRLF: a line is added AND the number of a phone with no label changes in one save: its other key stays
+[CRLF G1]
+--- file before ---
+---<CR>
+dien_thoai:<CR>
+  - so: "0901 111 111"<CR>
+    ghi: số của mẹ<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+dien_thoai:<CR>
+  - so: "0901 111 112"<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+  - nhan: Mới<CR>
+    so: "0903"<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+dien_thoai:<CR>
+  - so: "0901 111 112"<CR>
+    ghi: số của mẹ<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+  - nhan: Mới<CR>
+    so: "0903"<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > G2 LF: a line is added AND the date of a date with no name changes in one save: its other key stays
+[LF G2]
+--- file before ---
+---
+ngay_rieng:
+  - ngay: 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+ngay_rieng:
+  - ten: 2010-05-21
+  - ten: Cưới
+    ngay: 2012-01-01
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+  - ten: Cưới
+    ngay: 2012-01-01
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > G2 CRLF: a line is added AND the date of a date with no name changes in one save: its other key stays
+[CRLF G2]
+--- file before ---
+---<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+ngay_rieng:<CR>
+  - ten: 2010-05-21<CR>
+  - ten: Cưới<CR>
+    ngay: 2012-01-01<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-21<CR>
+    lap_lai: true<CR>
+  - ten: Cưới<CR>
+    ngay: 2012-01-01<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B2 two phones with no label, extra keys: change the number of the second 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B3 two phones with no label: change both numbers 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B4 no label, in a flow list: change the number 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B5 no label, NFD extra key: give it a label 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B6 a label with a colon and a label that is its first part: change the number of the colon one 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B7 a label with two colons: change the label only 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B8 a label that looks like a time (8:30): change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B9 a date with no name, extra key, in the middle: change its date 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B10 a date with no name: give it a name 2ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B12 a year date written as a number, no name: change it 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B15 a phone item with a merge key: change the label of another item 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B16 a phone item with a merge key: change its own number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B17 unlabelled phone with an extra key and a comment line above: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B1 no label, two extra keys, number is a number with a leading 0: change the number 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B2 two phones with no label, extra keys: change the number of the second 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B3 two phones with no label: change both numbers 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B4 no label, in a flow list: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B5 no label, NFD extra key: give it a label 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B6 a label with a colon and a label that is its first part: change the number of the colon one 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B7 a label with two colons: change the label only 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B8 a label that looks like a time (8:30): change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B9 a date with no name, extra key, in the middle: change its date 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B10 a date with no name: give it a name 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date 1ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B12 a year date written as a number, no name: change it 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays 2ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays 2ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B15 a phone item with a merge key: change the label of another item 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B16 a phone item with a merge key: change its own number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B17 unlabelled phone with an extra key and a comment line above: change the number 1ms
+ × evidence/T-91/t91.test.ts > G1 LF: a line is added AND the number of a phone with no label changes in one save: its other key stays 1ms
+   → expected '---\ndien_thoai:\n  - so: "0901 111 1…' to be '---\ndien_thoai:\n  - so: "0901 111 1…' // Object.is equality
+ × evidence/T-91/t91.test.ts > G1 CRLF: a line is added AND the number of a phone with no label changes in one save: its other key stays 1ms
+   → expected '---\r\ndien_thoai:\r\n  - so: "0901 1…' to be '---\r\ndien_thoai:\r\n  - so: "0901 1…' // Object.is equality
+ × evidence/T-91/t91.test.ts > G2 LF: a line is added AND the date of a date with no name changes in one save: its other key stays 1ms
+   → expected '---\nngay_rieng:\n  - ten: 2010-05-21…' to be '---\nngay_rieng:\n  - ngay: 2010-05-2…' // Object.is equality
+ × evidence/T-91/t91.test.ts > G2 CRLF: a line is added AND the date of a date with no name changes in one save: its other key stays 1ms
+   → expected '---\r\nngay_rieng:\r\n  - ten: 2010-0…' to be '---\r\nngay_rieng:\r\n  - ngay: 2010-…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > S1 step (a): typed text into a value of every YAML style reads back and never refuses 307ms
+stdout | evidence/T-91/t91.test.ts > LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes
+[LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes]
+--- file before ---
+---
+ma: 007 # giữ
+2020: năm cũ
+dien_thoai: 0901234567
+---
+Thân bài.
+--- file after ---
+---
+ma: 007 # giữ
+2020: năm cũ
+dien_thoai: 0901234567
+"2020": năm mới
+---
+Thân bài.
+--- a safe app writes ---
+---
+ma: 007 # giữ
+2020: năm mới
+dien_thoai: 0901234567
+---
+Thân bài.
+
+[LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes] the code before T-88 (395a4de) wrote:
+---
+ma: 007 # giữ
+2020: năm cũ
+dien_thoai: 0901234567
+"2020": năm mới
+---
+Thân bài.
+
+[LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes] the code before T-85 wrote:
+---
+ma: 007 # giữ
+2020: năm cũ
+dien_thoai: 0901234567
+"2020": năm mới
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes
+[LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes]
+--- file before ---
+---
+ma: 007 # giữ
+true: cũ
+dien_thoai: 0901234567
+---
+Thân bài.
+--- file after ---
+---
+ma: 007 # giữ
+true: cũ
+dien_thoai: 0901234567
+"true": mới
+---
+Thân bài.
+--- a safe app writes ---
+---
+ma: 007 # giữ
+true: mới
+dien_thoai: 0901234567
+---
+Thân bài.
+
+[LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes] the code before T-88 (395a4de) wrote:
+---
+ma: 007 # giữ
+true: cũ
+dien_thoai: 0901234567
+"true": mới
+---
+Thân bài.
+
+[LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes] the code before T-85 wrote:
+---
+ma: 007 # giữ
+true: cũ
+dien_thoai: 0901234567
+"true": mới
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > LF S8 a year key that holds a list of links; one link changes (what a rename does)
+[LF S8 a year key that holds a list of links; one link changes (what a rename does)]
+--- file before ---
+---
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai]]"
+---
+Thân bài.
+--- file after ---
+---
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai]]"
+"2023":
+  - "[[Lê Thị Mai Anh]]"
+  - "[[Trần B]]"
+"2024":
+  - "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+--- a safe app writes ---
+---
+2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+
+[LF S8 a year key that holds a list of links; one link changes (what a rename does)] the code before T-88 (395a4de) wrote:
+---
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai]]"
+"2023":
+  - "[[Lê Thị Mai Anh]]"
+  - "[[Trần B]]"
+"2024":
+  - "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+
+[LF S8 a year key that holds a list of links; one link changes (what a rename does)] the code before T-85 wrote:
+---
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai]]"
+"2023":
+  - "[[Lê Thị Mai Anh]]"
+  - "[[Trần B]]"
+"2024":
+  - "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > LF S9 a key written as 1.5 whose value changes
+[LF S9 a key written as 1.5 whose value changes]
+--- file before ---
+---
+1.5: cũ
+x: 1
+---
+Thân bài.
+--- file after ---
+---
+1.5: cũ
+x: 1
+"1.5": mới
+---
+Thân bài.
+--- a safe app writes ---
+---
+1.5: mới
+x: 1
+---
+Thân bài.
+
+[LF S9 a key written as 1.5 whose value changes] the code before T-88 (395a4de) wrote:
+---
+1.5: cũ
+x: 1
+"1.5": mới
+---
+Thân bài.
+
+[LF S9 a key written as 1.5 whose value changes] the code before T-85 wrote:
+---
+1.5: cũ
+x: 1
+"1.5": mới
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes
+[CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+2020: năm cũ<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+ma: 007 # giữ<CR>
+2020: năm cũ<CR>
+dien_thoai: 0901234567<CR>
+"2020": năm mới<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+2020: năm mới<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes] the code before T-88 (395a4de) wrote:
+---<CR>
+ma: 007 # giữ<CR>
+2020: năm cũ<CR>
+dien_thoai: 0901234567<CR>
+"2020": năm mới<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes] the code before T-85 wrote:
+---<CR>
+ma: 007 # giữ<CR>
+2020: năm cũ<CR>
+dien_thoai: 0901234567<CR>
+"2020": năm mới<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes
+[CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+true: cũ<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+ma: 007 # giữ<CR>
+true: cũ<CR>
+dien_thoai: 0901234567<CR>
+"true": mới<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+true: mới<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes] the code before T-88 (395a4de) wrote:
+---<CR>
+ma: 007 # giữ<CR>
+true: cũ<CR>
+dien_thoai: 0901234567<CR>
+"true": mới<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes] the code before T-85 wrote:
+---<CR>
+ma: 007 # giữ<CR>
+true: cũ<CR>
+dien_thoai: 0901234567<CR>
+"true": mới<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S8 a year key that holds a list of links; one link changes (what a rename does)
+[CRLF S8 a year key that holds a list of links; one link changes (what a rename does)]
+--- file before ---
+---<CR>
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự<CR>
+2024:<CR>
+  - "[[Lê Thị Mai]]"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự<CR>
+2024:<CR>
+  - "[[Lê Thị Mai]]"<CR>
+"2023":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+  - "[[Trần B]]"<CR>
+"2024":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự<CR>
+2024:<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S8 a year key that holds a list of links; one link changes (what a rename does)] the code before T-88 (395a4de) wrote:
+---<CR>
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự<CR>
+2024:<CR>
+  - "[[Lê Thị Mai]]"<CR>
+"2023":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+  - "[[Trần B]]"<CR>
+"2024":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S8 a year key that holds a list of links; one link changes (what a rename does)] the code before T-85 wrote:
+---<CR>
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự<CR>
+2024:<CR>
+  - "[[Lê Thị Mai]]"<CR>
+"2023":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+  - "[[Trần B]]"<CR>
+"2024":<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S9 a key written as 1.5 whose value changes
+[CRLF S9 a key written as 1.5 whose value changes]
+--- file before ---
+---<CR>
+1.5: cũ<CR>
+x: 1<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+1.5: cũ<CR>
+x: 1<CR>
+"1.5": mới<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+1.5: mới<CR>
+x: 1<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S9 a key written as 1.5 whose value changes] the code before T-88 (395a4de) wrote:
+---<CR>
+1.5: cũ<CR>
+x: 1<CR>
+"1.5": mới<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S9 a key written as 1.5 whose value changes] the code before T-85 wrote:
+---<CR>
+1.5: cũ<CR>
+x: 1<CR>
+"1.5": mới<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > M1 step (c): a refused save writes nothing: the file keeps every byte and no log line is written
+M1 error: note_has_error
+
+stdout | evidence/T-91/t91.test.ts > M2: a rename fixes a link that sits under a number key (2020: "[[Lê Thị Mai]]")
+M2 error: undefined ""
+file after:
+---
+ho_ten: Lê Thị B # tên
+2020: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+"2020": "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+log:
+- 2026-11-29 02:32 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 02:32 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-91/t91.test.ts > M3: writeMany with one file that step (c) refuses writes no file at all ("every target is checked first")
+M3 error: note_has_error notes: null
+A.md after:
+---
+ho_ten: A
+nhom: mới
+---
+log:
+- 2026-11-29 02:32 · Đổi cũ → mới
+
+
+stdout | evidence/T-91/t91.test.ts > L2: the four list files with .inf, an anchor and alias, a merge key, comments, a flow list: add, hide, rename keep the hand-written lines
+L2 Danh sách/Trạng thái.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Trạng thái.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Trạng thái.md (LF) rename: old lines not in the new file: ["    - Liên hệ"]
+L2 Danh sách/Trạng thái.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Trạng thái.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Trạng thái.md (CRLF) rename: old lines not in the new file: ["    - Liên hệ"]
+L2 Danh sách/Chức vụ.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Chức vụ.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Chức vụ.md (LF) rename: old lines not in the new file: ["  - Mục sư"]
+L2 Danh sách/Chức vụ.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Chức vụ.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Chức vụ.md (CRLF) rename: old lines not in the new file: ["  - Mục sư"]
+L2 Danh sách/Vai trò gia đình.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Vai trò gia đình.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Vai trò gia đình.md (LF) rename: old lines not in the new file: ["  - Chủ hộ"]
+L2 Danh sách/Vai trò gia đình.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Vai trò gia đình.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Vai trò gia đình.md (CRLF) rename: old lines not in the new file: ["  - Chủ hộ"]
+L2 Danh sách/Loại thăm.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Loại thăm.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Loại thăm.md (LF) rename: old lines not in the new file: ["  - Tại nhà"]
+L2 Danh sách/Loại thăm.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Loại thăm.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Loại thăm.md (CRLF) rename: old lines not in the new file: ["  - Tại nhà"]
+
+ ✓ evidence/T-91/t91.test.ts > LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy 1ms
+ ✓ evidence/T-91/t91.test.ts > LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays 1ms
+ ✓ evidence/T-91/t91.test.ts > LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited 1ms
+ ✓ evidence/T-91/t91.test.ts > LF S5 step (b): the anchored key is deleted; its alias keeps the value 1ms
+ × evidence/T-91/t91.test.ts > LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes 2ms
+   → expected '---\nma: 007 # giữ\n2020: năm cũ\ndie…' to be '---\nma: 007 # giữ\n2020: năm mới\ndi…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes 1ms
+   → expected '---\nma: 007 # giữ\ntrue: cũ\ndien_th…' to be '---\nma: 007 # giữ\ntrue: mới\ndien_t…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S8 a year key that holds a list of links; one link changes (what a rename does) 1ms
+   → expected '---\n2023: ["[[Lê Thị Mai]]", "[[Trần…' to be '---\n2023: ["[[Lê Thị Mai Anh]]", "[[…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S9 a key written as 1.5 whose value changes 1ms
+   → expected '---\n1.5: cũ\nx: 1\n"1.5": mới\n---\n…' to be '---\n1.5: mới\nx: 1\n---\nThân bài.\n' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy 1ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays 1ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited 1ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S5 step (b): the anchored key is deleted; its alias keeps the value 0ms
+ × evidence/T-91/t91.test.ts > CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes 1ms
+   → expected '---\r\nma: 007 # giữ\r\n2020: năm cũ\…' to be '---\r\nma: 007 # giữ\r\n2020: năm mới…' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes 1ms
+   → expected '---\r\nma: 007 # giữ\r\ntrue: cũ\r\nd…' to be '---\r\nma: 007 # giữ\r\ntrue: mới\r\n…' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S8 a year key that holds a list of links; one link changes (what a rename does) 1ms
+   → expected '---\r\n2023: ["[[Lê Thị Mai]]", "[[Tr…' to be '---\r\n2023: ["[[Lê Thị Mai Anh]]", "…' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S9 a key written as 1.5 whose value changes 1ms
+   → expected '---\r\n1.5: cũ\r\nx: 1\r\n"1.5": mới\…' to be '---\r\n1.5: mới\r\nx: 1\r\n---\r\nThâ…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > M1 step (c): a refused save writes nothing: the file keeps every byte and no log line is written 17ms
+ × evidence/T-91/t91.test.ts > M2: a rename fixes a link that sits under a number key (2020: "[[Lê Thị Mai]]") 35ms
+   → expected '---\nho_ten: Lê Thị B # tên\n2020: "[…' to be '---\nho_ten: Lê Thị B # tên\n2020: "[…' // Object.is equality
+ × evidence/T-91/t91.test.ts > M3: writeMany with one file that step (c) refuses writes no file at all ("every target is checked first") 24ms
+   → A.md is not written when the batch is refused: expected '---\nho_ten: A\nnhom: mới\n---\n' to be '---\nho_ten: A\nnhom: cũ\n---\n' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > L2: the four list files with .inf, an anchor and alias, a merge key, comments, a flow list: add, hide, rename keep the hand-written lines 25ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 62 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+AssertionError: expected '---\nd: .inf\ne: .inf\nf: .nan\ng: .n…' to be '---\nd: .Inf\ne: .INF\nf: .NaN\ng: .N…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- d: .Inf
++ d: .inf
+- e: .INF
++ e: .inf
+- f: .NaN
++ f: .nan
+- g: .NAN
++ g: .nan
+- h: +.inf
++ h: .inf
+- i: -.Inf
++ i: -.inf
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+AssertionError: expected '---\n# đầu\n# hai\na: 1 # sau a\n# tr…' to be '---\n# đầu\n# hai\na: 1 # sau a\n# tr…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -9,10 +9,11 @@
+    # trong d
+    - x # x
+    # giữa
+    - y
+  e: 1 #sát
+- # cuối tệp
+- zalo: "0911"
++ zalo: "0911"
++
++ # cuối tệp
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new)
+AssertionError: expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a: 1
+
+  b: 2
+
+-
+  c: 3
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+AssertionError: expected '---\na: 1\nb: 2 # nhiều cách\nzalo: "…' to be '---\na:    1\nb: 2     # nhiều cách\n…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a:    1
++ a: 1
+- b: 2     # nhiều cách
++ b: 2 # nhiều cách
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is new)
+AssertionError: expected '---\nc: [a, b]\nd: [a, b]\ne: {x: 1, …' to be '---\nc: [ a , b ]\nd: [a,b]\ne: { x: …' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- c: [ a , b ]
++ c: [a, b]
+- d: [a,b]
++ d: [a, b]
+- e: { x: 1 , y: 2 }
++ e: {x: 1, y: 2}
+- g: [ ]
++ g: []
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+AssertionError: expected '---\na:\n  - x\n  - y\nb:\n  - x\n  -…' to be '---\na:\n- x\n- y\nb:\n    - x\n    -…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a:
+- - x
++   - x
+- - y
++   - y
+  b:
+-     - x
++   - x
+-     - y
++   - y
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+AssertionError: expected '---\nb: >\n  gấp một gấp hai\nf: chữ …' to be '---\nb: >\n  gấp một\n  gấp hai\nf: c…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  b: >
+-   gấp một
+-   gấp hai
++   gấp một gấp hai
+- f: chữ trơn
+-   nối dòng
++ f: chữ trơn nối dòng
+- g: "kép
+-   nối dòng"
++ g: "kép nối dòng"
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is new)
+AssertionError: expected '---\na: "é"\nb: "a\tb"\nc: \'it\'\'s\…' to be '---\na: "\u00e9"\nb: "a\tb"\nc: \'it\…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  ---
+- a: "\u00e9"
++ a: "é"
+  b: "a\tb"
+  c: 'it''s'
+  d: "a\nb"
+  f: "é \"q\""
+  g: 'a "b"'
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+AssertionError: expected '---\na: !!str "123"\nb: !!int 7\nc: !…' to be '---\na: !!str 123\nb: !!int "7"\nc: !…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: !!str 123
++ a: !!str "123"
+- b: !!int "7"
++ b: !!int 7
+  c: !x y
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is new)
+AssertionError: expected '---\na: 1\nb: x\nzalo: "0911"\n---\nT…' to be '---\na: 1  \nb: x\nzalo: "0911"\n---\…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: 1  
++ a: 1
+  b: x
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is new)
+AssertionError: expected '---\na: [a, b, c]\nzalo: "0911"\n---\…' to be '---\na: [a,\n  b,\n  c]\nzalo: "0911"…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: [a,
+-   b,
+-   c]
++ a: [a, b, c]
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+AssertionError: expected '---\r\nd: .inf\r\ne: .inf\r\nf: .nan\…' to be '---\r\nd: .Inf\r\ne: .INF\r\nf: .NaN\…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- d: .Inf
++ d: .inf
+- e: .INF
++ e: .inf
+- f: .NaN
++ f: .nan
+- g: .NAN
++ g: .nan
+- h: +.inf
++ h: .inf
+- i: -.Inf
++ i: -.inf
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+AssertionError: expected '---\r\n# đầu\r\n# hai\r\na: 1 # sau a…' to be '---\r\n# đầu\r\n# hai\r\na: 1 # sau a…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -9,10 +9,11 @@
+    # trong d
+    - x # x
+    # giữa
+    - y
+  e: 1 #sát
+- # cuối tệp
+- zalo: "0911"
++ zalo: "0911"
++ 
++ # cuối tệp
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new)
+AssertionError: expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a: 1
+  
+  b: 2
+  
+- 
+  c: 3
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+AssertionError: expected '---\r\na: 1\r\nb: 2 # nhiều cách\r\nz…' to be '---\r\na:    1\r\nb: 2     # nhiều cá…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a:    1
++ a: 1
+- b: 2     # nhiều cách
++ b: 2 # nhiều cách
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is new)
+AssertionError: expected '---\r\nc: [a, b]\r\nd: [a, b]\r\ne: {…' to be '---\r\nc: [ a , b ]\r\nd: [a,b]\r\ne:…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- c: [ a , b ]
++ c: [a, b]
+- d: [a,b]
++ d: [a, b]
+- e: { x: 1 , y: 2 }
++ e: {x: 1, y: 2}
+- g: [ ]
++ g: []
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+AssertionError: expected '---\r\na:\r\n  - x\r\n  - y\r\nb:\r\n…' to be '---\r\na:\r\n- x\r\n- y\r\nb:\r\n    …' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a:
+- - x
++   - x
+- - y
++   - y
+  b:
+-     - x
++   - x
+-     - y
++   - y
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+AssertionError: expected '---\r\nb: >\r\n  gấp một gấp hai\r\nf…' to be '---\r\nb: >\r\n  gấp một\r\n  gấp hai…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  b: >
+-   gấp một
+-   gấp hai
++   gấp một gấp hai
+- f: chữ trơn
+-   nối dòng
++ f: chữ trơn nối dòng
+- g: "kép
+-   nối dòng"
++ g: "kép nối dòng"
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is new)
+AssertionError: expected '---\r\na: "é"\r\nb: "a\tb"\r\nc: \'it…' to be '---\r\na: "\u00e9"\r\nb: "a\tb"\r\nc:…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  ---
+- a: "\u00e9"
++ a: "é"
+  b: "a\tb"
+  c: 'it''s'
+  d: "a\nb"
+  f: "é \"q\""
+  g: 'a "b"'
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+AssertionError: expected '---\r\na: !!str "123"\r\nb: !!int 7\r…' to be '---\r\na: !!str 123\r\nb: !!int "7"\r…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: !!str 123
++ a: !!str "123"
+- b: !!int "7"
++ b: !!int 7
+  c: !x y
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is new)
+AssertionError: expected '---\r\na: 1\r\nb: x\r\nzalo: "0911"\r…' to be '---\r\na: 1  \r\nb: x\r\nzalo: "0911"…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: 1  
++ a: 1
+  b: x
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is new)
+AssertionError: expected '---\r\na: [a, b, c]\r\nzalo: "0911"\r…' to be '---\r\na: [a,\r\n  b,\r\n  c]\r\nzalo…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- a: [a,
+-   b,
+-   c]
++ a: [a, b, c]
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -3,11 +3,11 @@
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+      lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,17 +2,17 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- so_mau:
++ so_mau: &p
+    - nhan: Nhà
+      so: 0901234567
+      ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+-     so: 0901234567
++     so: 901234567
+      ghi: mẹ
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,17 +2,17 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- goc:
++ goc: &p
+    nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+-     so: 0901234567
++     so: 901234567
+      ghi: mẹ
+    - nhan: B
+      so: 0281234567
+  zalo: "0909"
+  ---
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -3,11 +3,11 @@
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+      lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,17 +2,17 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- so_mau:
++ so_mau: &p
+    - nhan: Nhà
+      so: 0901234567
+      ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+-     so: 0901234567
++     so: 901234567
+      ghi: mẹ
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,17 +2,17 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- goc:
++ goc: &p
+    nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+-     so: 0901234567
++     so: 901234567
+      ghi: mẹ
+    - nhan: B
+      so: 0281234567
+  zalo: "0909"
+  ---
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > G1 LF: a line is added AND the number of a phone with no label changes in one save: its other key stays
+AssertionError: expected '---\ndien_thoai:\n  - so: "0901 111 1…' to be '---\ndien_thoai:\n  - so: "0901 111 1…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,8 @@
+  ---
+  dien_thoai:
+    - so: "0901 111 112"
+-     ghi: số của mẹ
+    - nhan: B
+      so: "2"
+    - nhan: Mới
+      so: "0903"
+  zalo: "0909"
+
+ ❯ evidence/T-91/t91.test.ts:113:15
+    111|   const want = file(y.replace('111 111', '111 112') + '  - nhan: Mới\n…
+    112|   report(`${en} G1`, raw, out, want)
+    113|   expect(out).toBe(want)
+       |               ^
+    114| })
+    115| for (const [en, eol] of EOLS) test(`G2 ${en}: a line is added AND the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > G1 CRLF: a line is added AND the number of a phone with no label changes in one save: its other key stays
+AssertionError: expected '---\r\ndien_thoai:\r\n  - so: "0901 1…' to be '---\r\ndien_thoai:\r\n  - so: "0901 1…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,8 @@
+  ---
+  dien_thoai:
+    - so: "0901 111 112"
+-     ghi: số của mẹ
+    - nhan: B
+      so: "2"
+    - nhan: Mới
+      so: "0903"
+  zalo: "0909"
+
+ ❯ evidence/T-91/t91.test.ts:113:15
+    111|   const want = file(y.replace('111 111', '111 112') + '  - nhan: Mới\n…
+    112|   report(`${en} G1`, raw, out, want)
+    113|   expect(out).toBe(want)
+       |               ^
+    114| })
+    115| for (const [en, eol] of EOLS) test(`G2 ${en}: a line is added AND the …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > G2 LF: a line is added AND the date of a date with no name changes in one save: its other key stays
+AssertionError: expected '---\nngay_rieng:\n  - ten: 2010-05-21…' to be '---\nngay_rieng:\n  - ngay: 2010-05-2…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,8 @@
+  ---
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+-     lap_lai: true
+    - ten: Cưới
+      ngay: 2012-01-01
+  zalo: "0909"
+  ---
+  Thân bài.
+
+ ❯ evidence/T-91/t91.test.ts:121:15
+    119|   const want = file(y.replace('05-20', '05-21') + '  - ten: Cưới\n    …
+    120|   report(`${en} G2`, raw, out, want)
+    121|   expect(out).toBe(want)
+       |               ^
+    122| })
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > G2 CRLF: a line is added AND the date of a date with no name changes in one save: its other key stays
+AssertionError: expected '---\r\nngay_rieng:\r\n  - ten: 2010-0…' to be '---\r\nngay_rieng:\r\n  - ngay: 2010-…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,8 @@
+  ---
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+-     lap_lai: true
+    - ten: Cưới
+      ngay: 2012-01-01
+  zalo: "0909"
+  ---
+  Thân bài.
+
+ ❯ evidence/T-91/t91.test.ts:121:15
+    119|   const want = file(y.replace('05-20', '05-21') + '  - ten: Cưới\n    …
+    120|   report(`${en} G2`, raw, out, want)
+    121|   expect(out).toBe(want)
+       |               ^
+    122| })
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes
+AssertionError: expected '---\nma: 007 # giữ\n2020: năm cũ\ndie…' to be '---\nma: 007 # giữ\n2020: năm mới\ndi…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ma: 007 # giữ
+- 2020: năm mới
++ 2020: năm cũ
+  dien_thoai: 0901234567
++ "2020": năm mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes
+AssertionError: expected '---\nma: 007 # giữ\ntrue: cũ\ndien_th…' to be '---\nma: 007 # giữ\ntrue: mới\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ma: 007 # giữ
+- true: mới
++ true: cũ
+  dien_thoai: 0901234567
++ "true": mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S8 a year key that holds a list of links; one link changes (what a rename does)
+AssertionError: expected '---\n2023: ["[[Lê Thị Mai]]", "[[Trần…' to be '---\n2023: ["[[Lê Thị Mai Anh]]", "[[…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- 2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự
++ 2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+  2024:
++   - "[[Lê Thị Mai]]"
++ "2023":
++   - "[[Lê Thị Mai Anh]]"
++   - "[[Trần B]]"
++ "2024":
+    - "[[Lê Thị Mai Anh]]"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S9 a key written as 1.5 whose value changes
+AssertionError: expected '---\n1.5: cũ\nx: 1\n"1.5": mới\n---\n…' to be '---\n1.5: mới\nx: 1\n---\nThân bài.\n' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- 1.5: mới
++ 1.5: cũ
+  x: 1
++ "1.5": mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes
+AssertionError: expected '---\r\nma: 007 # giữ\r\n2020: năm cũ\…' to be '---\r\nma: 007 # giữ\r\n2020: năm mới…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ma: 007 # giữ
+- 2020: năm mới
++ 2020: năm cũ
+  dien_thoai: 0901234567
++ "2020": năm mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes
+AssertionError: expected '---\r\nma: 007 # giữ\r\ntrue: cũ\r\nd…' to be '---\r\nma: 007 # giữ\r\ntrue: mới\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ma: 007 # giữ
+- true: mới
++ true: cũ
+  dien_thoai: 0901234567
++ "true": mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S8 a year key that holds a list of links; one link changes (what a rename does)
+AssertionError: expected '---\r\n2023: ["[[Lê Thị Mai]]", "[[Tr…' to be '---\r\n2023: ["[[Lê Thị Mai Anh]]", "…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- 2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự
++ 2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+  2024:
++   - "[[Lê Thị Mai]]"
++ "2023":
++   - "[[Lê Thị Mai Anh]]"
++   - "[[Trần B]]"
++ "2024":
+    - "[[Lê Thị Mai Anh]]"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S9 a key written as 1.5 whose value changes
+AssertionError: expected '---\r\n1.5: cũ\r\nx: 1\r\n"1.5": mới\…' to be '---\r\n1.5: mới\r\nx: 1\r\n---\r\nThâ…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- 1.5: mới
++ 1.5: cũ
+  x: 1
++ "1.5": mới
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[40/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > M2: a rename fixes a link that sits under a number key (2020: "[[Lê Thị Mai]]")
+AssertionError: expected '---\nho_ten: Lê Thị B # tên\n2020: "[…' to be '---\nho_ten: Lê Thị B # tên\n2020: "[…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+- 2020: "[[Lê Thị Mai Anh]]"
++ 2020: "[[Lê Thị Mai]]"
+  dien_thoai: 0901234567
++ "2020": "[[Lê Thị Mai Anh]]"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:205:24
+    203|     console.log(`M2 error: ${err?.message} ${JSON.stringify(err?.notes…
+    204|     expect.soft(err?.message ?? 'no error').toBe('no error')
+    205|     expect.soft(after).toBe(HARD.replace('[[Lê Thị Mai]]', '[[Lê Thị M…
+       |                        ^
+    206|   } finally { await rm(v.top, { recursive: true, force: true }) }
+    207| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[41/42]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > M3: writeMany with one file that step (c) refuses writes no file at all ("every target is checked first")
+AssertionError: A.md is not written when the batch is refused: expected '---\nho_ten: A\nnhom: mới\n---\n' to be '---\nho_ten: A\nnhom: cũ\n---\n' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: A
+- nhom: cũ
++ nhom: mới
+  ---
+
+
+ ❯ evidence/T-91/t91.test.ts:220:94
+    218|     console.log(`M3 error: ${err?.message} notes: ${JSON.stringify(err…
+    219|     expect.soft(err?.message).toBe('note_has_error')
+    220|     expect.soft(await v.read('Người/A.md'), 'A.md is not written when …
+       |                                                                                              ^
+    221|     expect.soft(await v.read('Người/Lê Thị B.md')).toBe(HARD)
+    222|   } finally { await rm(v.top, { recursive: true, force: true }) }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[42/42]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  62 failed | 85 passed (147)
+   Start at  02:32:46
+   Duration  848ms (tests 80%, import 10%, transform 9%, worker 1%)
+

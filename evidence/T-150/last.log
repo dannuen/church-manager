@@ -1,0 +1,33 @@
+new person section :: BAN NGÀNH
+
+Chưa ở ban nào.
+
+Gợi ý: Thanh niên
+
+Thêm vào ban
+new unknown-age section :: BAN NGÀNH
+
+Chưa ở ban nào.
+focus after Thêm người save :: BODY
+focus after Thêm người save :: BODY
+alert :: 1 người không còn trong độ tuổi
+Trịnh Thị Mười Tám · 18 tuổi Chuyển
+alert after keyboard Chuyển :: 0
+focus after Chuyển :: BODY
+file :: ---
+ho_ten: Trịnh Thị Mười Tám
+ngay_sinh: 2008-01-01
+trang_thai:
+  - ten: Tín hữu
+    tu: 2026-12
+ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Thanh niên]]"
+    tu: 2026-12
+---
+
+unknown row :: Trịnh Văn Chưa Rõ	Ban viên		Đổi vai trò Rời ban
+focus after Escape on row form :: BUTTON Đổi vai trò
+contrast :: [".ministry-kind 12.83 h=19",".ministry-count 12.83 h=19",".ministry-members th 8.00 h=45",".ministry-members td 8.00 h=56",".ministry-actions .primary 4.66 h=38",".row-actions button 6.72 h=38",".ministry-notes .muted 4.03 h=19"]

@@ -1,0 +1,510 @@
+saves 1089 | exactly the wanted lines 824 | refused 154 | other lines changed 111 | read-only files 21
+
+DIFF       N3 block texts | >- |+ with blank lines, a link inside one | mixed: every 2nd line CRLF | rename
+             gone=["  Dòng 1\n","  Dòng 3 có [[Lê Thị Mai]]\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  Dòng 1\r\n","  Dòng 3 có [[Lê Thị Mai Anh]]\r\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+REFUSED    N4 a |+ block text as the last key, blank lines after | LF | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | LF | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | LF | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | LF | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | LF | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | CRLF | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | CRLF | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | CRLF | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | CRLF | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | CRLF | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | BOM | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | BOM | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | BOM | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | BOM | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | BOM | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | --- lines end in spaces | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | --- lines end in spaces | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | --- lines end in spaces | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | --- lines end in spaces | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | --- lines end in spaces | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, file ends at --- | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, file ends at --- | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, file ends at --- | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, file ends at --- | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, file ends at --- | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, newline after --- | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, newline after --- | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, newline after --- | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, newline after --- | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | no body, newline after --- | rename (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | mixed: every 2nd line CRLF | body (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | mixed: every 2nd line CRLF | add (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | mixed: every 2nd line CRLF | drop (note_unsafe)
+REFUSED    N4 a |+ block text as the last key, blank lines after | mixed: every 2nd line CRLF | rename (note_unsafe)
+DIFF       N7 anchor on a map, used again | LF | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\n","ban: *g\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N7 anchor on a map, used again | CRLF | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\r\n","ban: *g\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\r\n","ban:\r\n","  a: 1\r\n","  l: \"[[Lê Thị Mai Anh]]\"\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N7 anchor on a map, used again | BOM | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\n","ban: *g\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N7 anchor on a map, used again | --- lines end in spaces | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\n","ban: *g\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N7 anchor on a map, used again | no body, file ends at --- | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\n","ban: *g\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n"]
+DIFF       N7 anchor on a map, used again | no body, newline after --- | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\n","ban: *g\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n"]
+DIFF       N7 anchor on a map, used again | mixed: every 2nd line CRLF | rename
+             gone=["  l: \"[[Lê Thị Mai]]\"\r\n","ban: *g\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["  l: \"[[Lê Thị Mai Anh]]\"\r\n","ban:\n","  a: 1\n","  l: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+REFUSED    N7b anchor on ten_goi, used again | LF | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | LF | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | CRLF | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | CRLF | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | BOM | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | BOM | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | --- lines end in spaces | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | --- lines end in spaces | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | no body, file ends at --- | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | no body, file ends at --- | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | no body, newline after --- | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | no body, newline after --- | drop (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N7b anchor on ten_goi, used again | mixed: every 2nd line CRLF | drop (note_unsafe)
+DIFF       N10 empty top part (--- then ---) | LF | body
+             gone=[]
+             came=["{}\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | LF | set
+             gone=[]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N10 empty top part (--- then ---) | LF | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\n"]
+             came=["{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N10 empty top part (--- then ---) | CRLF | body
+             gone=[]
+             came=["{}\r\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | CRLF | set
+             gone=[]
+             came=["ten_goi: Anh Hai\r\n"]
+DIFF       N10 empty top part (--- then ---) | CRLF | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["{}\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N10 empty top part (--- then ---) | BOM | body
+             gone=[]
+             came=["{}\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | BOM | set
+             gone=[]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N10 empty top part (--- then ---) | BOM | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\n"]
+             came=["{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N10 empty top part (--- then ---) | --- lines end in spaces | body
+             gone=["---  \n","--- \t\n"]
+             came=["---\n","{}\n","---\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | --- lines end in spaces | set
+             gone=["---  \n","--- \t\n"]
+             came=["---\n","ten_goi: Anh Hai\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | --- lines end in spaces | add
+             gone=["---  \n","--- \t\n"]
+             came=["---\n","nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | --- lines end in spaces | rename
+             gone=["---  \n","--- \t\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["---\n","{}\n","---\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N10 empty top part (--- then ---) | no body, file ends at --- | body
+             gone=["---"]
+             came=["{}\n","---\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | no body, file ends at --- | set
+             gone=["---"]
+             came=["ten_goi: Anh Hai\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | no body, file ends at --- | add
+             gone=["---"]
+             came=["nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | no body, newline after --- | body
+             gone=[]
+             came=["{}\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | no body, newline after --- | set
+             gone=[]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N10 empty top part (--- then ---) | mixed: every 2nd line CRLF | body
+             gone=["---\r\n"]
+             came=["{}\n","---\n","Thêm.\n"]
+DIFF       N10 empty top part (--- then ---) | mixed: every 2nd line CRLF | set
+             gone=["---\r\n"]
+             came=["ten_goi: Anh Hai\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | mixed: every 2nd line CRLF | add
+             gone=["---\r\n"]
+             came=["nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N10 empty top part (--- then ---) | mixed: every 2nd line CRLF | rename
+             gone=["---\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["{}\n","---\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N11 top part with only a comment | LF | body
+             gone=[]
+             came=["\n","{}\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | LF | set (note_unsafe)
+REFUSED    N11 top part with only a comment | LF | add (note_unsafe)
+DIFF       N11 top part with only a comment | LF | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\n"]
+             came=["\n","{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N11 top part with only a comment | CRLF | body
+             gone=[]
+             came=["\r\n","{}\r\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | CRLF | set (note_unsafe)
+REFUSED    N11 top part with only a comment | CRLF | add (note_unsafe)
+DIFF       N11 top part with only a comment | CRLF | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["\r\n","{}\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N11 top part with only a comment | BOM | body
+             gone=[]
+             came=["\n","{}\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | BOM | set (note_unsafe)
+REFUSED    N11 top part with only a comment | BOM | add (note_unsafe)
+DIFF       N11 top part with only a comment | BOM | rename
+             gone=["Thân bài có [[Lê Thị Mai]].\n"]
+             came=["\n","{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N11 top part with only a comment | --- lines end in spaces | body
+             gone=["---  \n","--- \t\n"]
+             came=["---\n","{}\n","---\n","\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | --- lines end in spaces | set (note_unsafe)
+REFUSED    N11 top part with only a comment | --- lines end in spaces | add (note_unsafe)
+DIFF       N11 top part with only a comment | --- lines end in spaces | rename
+             gone=["---  \n","--- \t\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["---\n","{}\n","---\n","\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N11 top part with only a comment | no body, file ends at --- | body
+             gone=["---"]
+             came=["\n","{}\n","---\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | no body, file ends at --- | set (note_unsafe)
+REFUSED    N11 top part with only a comment | no body, file ends at --- | add (note_unsafe)
+DIFF       N11 top part with only a comment | no body, newline after --- | body
+             gone=[]
+             came=["\n","{}\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | no body, newline after --- | set (note_unsafe)
+REFUSED    N11 top part with only a comment | no body, newline after --- | add (note_unsafe)
+DIFF       N11 top part with only a comment | mixed: every 2nd line CRLF | body
+             gone=["# chỉ có ghi chú\r\n"]
+             came=["# chỉ có ghi chú\n","\n","{}\n","Thêm.\n"]
+REFUSED    N11 top part with only a comment | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N11 top part with only a comment | mixed: every 2nd line CRLF | add (note_unsafe)
+DIFF       N11 top part with only a comment | mixed: every 2nd line CRLF | rename
+             gone=["# chỉ có ghi chú\r\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["# chỉ có ghi chú\n","\n","{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N12 top part with only blank lines | LF | body
+             gone=["\n","\n"]
+             came=["{}\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | LF | set
+             gone=["\n","\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N12 top part with only blank lines | LF | add
+             gone=["\n","\n"]
+             came=["nghe_nghiep: Thợ mộc\n"]
+DIFF       N12 top part with only blank lines | LF | rename
+             gone=["\n","\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N12 top part with only blank lines | CRLF | body
+             gone=["\r\n","\r\n"]
+             came=["{}\r\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | CRLF | set
+             gone=["\r\n","\r\n"]
+             came=["ten_goi: Anh Hai\r\n"]
+DIFF       N12 top part with only blank lines | CRLF | add
+             gone=["\r\n","\r\n"]
+             came=["nghe_nghiep: Thợ mộc\r\n"]
+DIFF       N12 top part with only blank lines | CRLF | rename
+             gone=["\r\n","\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["{}\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N12 top part with only blank lines | BOM | body
+             gone=["\n","\n"]
+             came=["{}\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | BOM | set
+             gone=["\n","\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N12 top part with only blank lines | BOM | add
+             gone=["\n","\n"]
+             came=["nghe_nghiep: Thợ mộc\n"]
+DIFF       N12 top part with only blank lines | BOM | rename
+             gone=["\n","\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["{}\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N12 top part with only blank lines | --- lines end in spaces | body
+             gone=["---  \n","\n","\n","--- \t\n"]
+             came=["---\n","{}\n","---\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | --- lines end in spaces | set
+             gone=["---  \n","\n","\n","--- \t\n"]
+             came=["---\n","ten_goi: Anh Hai\n","---\n"]
+DIFF       N12 top part with only blank lines | --- lines end in spaces | add
+             gone=["---  \n","\n","\n","--- \t\n"]
+             came=["---\n","nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N12 top part with only blank lines | --- lines end in spaces | rename
+             gone=["---  \n","\n","\n","--- \t\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["---\n","{}\n","---\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N12 top part with only blank lines | no body, file ends at --- | body
+             gone=["\n","\n","---"]
+             came=["{}\n","---\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | no body, file ends at --- | set
+             gone=["\n","\n","---"]
+             came=["ten_goi: Anh Hai\n","---\n"]
+DIFF       N12 top part with only blank lines | no body, file ends at --- | add
+             gone=["\n","\n","---"]
+             came=["nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N12 top part with only blank lines | no body, newline after --- | body
+             gone=["\n","\n"]
+             came=["{}\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | no body, newline after --- | set
+             gone=["\n","\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N12 top part with only blank lines | no body, newline after --- | add
+             gone=["\n","\n"]
+             came=["nghe_nghiep: Thợ mộc\n"]
+DIFF       N12 top part with only blank lines | mixed: every 2nd line CRLF | body
+             gone=["\r\n","\n","---\r\n"]
+             came=["{}\n","---\n","Thêm.\n"]
+DIFF       N12 top part with only blank lines | mixed: every 2nd line CRLF | set
+             gone=["\r\n","\n","---\r\n"]
+             came=["ten_goi: Anh Hai\n","---\n"]
+DIFF       N12 top part with only blank lines | mixed: every 2nd line CRLF | add
+             gone=["\r\n","\n","---\r\n"]
+             came=["nghe_nghiep: Thợ mộc\n","---\n"]
+DIFF       N12 top part with only blank lines | mixed: every 2nd line CRLF | rename
+             gone=["\r\n","\n","---\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["{}\n","---\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N16 value on the line after its key | LF | set
+             gone=["ten_goi:\n","  An\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N16 value on the line after its key | LF | drop
+             gone=["ten_goi:\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | LF | rename
+             gone=["nguoi:\n","  \"[[Lê Thị Mai]]\"\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N16 value on the line after its key | CRLF | set
+             gone=["ten_goi:\r\n","  An\r\n"]
+             came=["ten_goi: Anh Hai\r\n"]
+DIFF       N16 value on the line after its key | CRLF | drop
+             gone=["ten_goi:\r\n","  An\r\n"]
+             came=[]
+DIFF       N16 value on the line after its key | CRLF | rename
+             gone=["nguoi:\r\n","  \"[[Lê Thị Mai]]\"\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N16 value on the line after its key | BOM | set
+             gone=["ten_goi:\n","  An\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N16 value on the line after its key | BOM | drop
+             gone=["ten_goi:\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | BOM | rename
+             gone=["nguoi:\n","  \"[[Lê Thị Mai]]\"\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N16 value on the line after its key | --- lines end in spaces | set
+             gone=["ten_goi:\n","  An\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N16 value on the line after its key | --- lines end in spaces | drop
+             gone=["ten_goi:\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | --- lines end in spaces | rename
+             gone=["nguoi:\n","  \"[[Lê Thị Mai]]\"\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N16 value on the line after its key | no body, file ends at --- | set
+             gone=["ten_goi:\n","  An\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N16 value on the line after its key | no body, file ends at --- | drop
+             gone=["ten_goi:\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | no body, file ends at --- | rename
+             gone=["nguoi:\n","  \"[[Lê Thị Mai]]\"\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\n"]
+DIFF       N16 value on the line after its key | no body, newline after --- | set
+             gone=["ten_goi:\n","  An\n"]
+             came=["ten_goi: Anh Hai\n"]
+DIFF       N16 value on the line after its key | no body, newline after --- | drop
+             gone=["ten_goi:\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | no body, newline after --- | rename
+             gone=["nguoi:\n","  \"[[Lê Thị Mai]]\"\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\n"]
+DIFF       N16 value on the line after its key | mixed: every 2nd line CRLF | set
+             gone=["ten_goi:\r\n","  An\n"]
+             came=["ten_goi: Anh Hai\r\n"]
+DIFF       N16 value on the line after its key | mixed: every 2nd line CRLF | drop
+             gone=["ten_goi:\r\n","  An\n"]
+             came=[]
+DIFF       N16 value on the line after its key | mixed: every 2nd line CRLF | rename
+             gone=["nguoi:\r\n","  \"[[Lê Thị Mai]]\"\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["nguoi: \"[[Lê Thị Mai Anh]]\"\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N18 list with comments before, between and after items | LF | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N18 list with comments before, between and after items | CRLF | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N18 list with comments before, between and after items | BOM | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N18 list with comments before, between and after items | --- lines end in spaces | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N18 list with comments before, between and after items | no body, file ends at --- | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\n"]
+DIFF       N18 list with comments before, between and after items | no body, newline after --- | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\n"]
+DIFF       N18 list with comments before, between and after items | mixed: every 2nd line CRLF | rename
+             gone=["  - \"[[Lê Thị Mai]]\"   # con cả\r\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["  - \"[[Lê Thị Mai Anh]]\" # con cả\r\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+REFUSED    N20 every key indented two spaces | LF | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | LF | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | LF | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | CRLF | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | CRLF | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | CRLF | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | BOM | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | BOM | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | BOM | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | --- lines end in spaces | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | --- lines end in spaces | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | --- lines end in spaces | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, file ends at --- | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, file ends at --- | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, file ends at --- | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, newline after --- | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, newline after --- | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | no body, newline after --- | rename (note_unsafe)
+REFUSED    N20 every key indented two spaces | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N20 every key indented two spaces | mixed: every 2nd line CRLF | add (note_unsafe)
+REFUSED    N20 every key indented two spaces | mixed: every 2nd line CRLF | rename (note_unsafe)
+READ-ONLY  N22 a lone CR inside the top part | LF
+READ-ONLY  N22 a lone CR inside the top part | CRLF
+READ-ONLY  N22 a lone CR inside the top part | BOM
+READ-ONLY  N22 a lone CR inside the top part | --- lines end in spaces
+READ-ONLY  N22 a lone CR inside the top part | no body, file ends at ---
+READ-ONLY  N22 a lone CR inside the top part | no body, newline after ---
+READ-ONLY  N22 a lone CR inside the top part | mixed: every 2nd line CRLF
+READ-ONLY  N23 a key twice | LF
+READ-ONLY  N23 a key twice | CRLF
+READ-ONLY  N23 a key twice | BOM
+READ-ONLY  N23 a key twice | --- lines end in spaces
+READ-ONLY  N23 a key twice | no body, file ends at ---
+READ-ONLY  N23 a key twice | no body, newline after ---
+READ-ONLY  N23 a key twice | mixed: every 2nd line CRLF
+DIFF       N24 comment after a list key, list not indented | mixed: every 2nd line CRLF | rename
+             gone=["- \"[[Lê Thị Mai]]\"\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["- \"[[Lê Thị Mai Anh]]\"\r\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+REFUSED    N25 JSON top part on one line | LF | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | LF | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | LF | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | LF | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | LF | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | CRLF | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | CRLF | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | CRLF | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | CRLF | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | CRLF | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | BOM | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | BOM | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | BOM | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | BOM | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | BOM | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | --- lines end in spaces | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | --- lines end in spaces | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | --- lines end in spaces | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | --- lines end in spaces | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | --- lines end in spaces | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, file ends at --- | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, file ends at --- | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, file ends at --- | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, file ends at --- | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, file ends at --- | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, newline after --- | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, newline after --- | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, newline after --- | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, newline after --- | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | no body, newline after --- | rename (note_unsafe)
+REFUSED    N25 JSON top part on one line | mixed: every 2nd line CRLF | body (note_unsafe)
+REFUSED    N25 JSON top part on one line | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N25 JSON top part on one line | mixed: every 2nd line CRLF | add (note_unsafe)
+REFUSED    N25 JSON top part on one line | mixed: every 2nd line CRLF | drop (note_unsafe)
+REFUSED    N25 JSON top part on one line | mixed: every 2nd line CRLF | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | LF | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | LF | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | LF | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | LF | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | LF | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | CRLF | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | CRLF | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | CRLF | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | CRLF | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | CRLF | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | BOM | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | BOM | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | BOM | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | BOM | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | BOM | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | --- lines end in spaces | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | --- lines end in spaces | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | --- lines end in spaces | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | --- lines end in spaces | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | --- lines end in spaces | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, file ends at --- | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, file ends at --- | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, file ends at --- | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, file ends at --- | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, file ends at --- | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, newline after --- | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, newline after --- | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, newline after --- | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, newline after --- | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | no body, newline after --- | rename (note_unsafe)
+REFUSED    N25b JSON top part over several lines | mixed: every 2nd line CRLF | body (note_unsafe)
+REFUSED    N25b JSON top part over several lines | mixed: every 2nd line CRLF | set (note_unsafe)
+REFUSED    N25b JSON top part over several lines | mixed: every 2nd line CRLF | add (note_unsafe)
+REFUSED    N25b JSON top part over several lines | mixed: every 2nd line CRLF | drop (note_unsafe)
+REFUSED    N25b JSON top part over several lines | mixed: every 2nd line CRLF | rename (note_unsafe)
+DIFF       N29 ten_goi is the only key | LF | drop
+             gone=["ten_goi: An\n"]
+             came=["{}\n"]
+DIFF       N29 ten_goi is the only key | CRLF | drop
+             gone=["ten_goi: An\r\n"]
+             came=["{}\r\n"]
+DIFF       N29 ten_goi is the only key | BOM | drop
+             gone=["ten_goi: An\n"]
+             came=["{}\n"]
+DIFF       N29 ten_goi is the only key | --- lines end in spaces | drop
+             gone=["---  \n","ten_goi: An\n","--- \t\n"]
+             came=["---\n","{}\n","---\n"]
+DIFF       N29 ten_goi is the only key | no body, file ends at --- | drop
+             gone=["ten_goi: An\n","---"]
+             came=["{}\n","---\n"]
+DIFF       N29 ten_goi is the only key | no body, newline after --- | drop
+             gone=["ten_goi: An\n"]
+             came=["{}\n"]
+DIFF       N29 ten_goi is the only key | mixed: every 2nd line CRLF | drop
+             gone=["ten_goi: An\r\n"]
+             came=["{}\n"]
+DIFF       N30 link inside a list of maps, other items lined up | LF | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\n","    ghi:  \"x\"   # c\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\n","    ghi: \"x\" # c\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N30 link inside a list of maps, other items lined up | CRLF | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\r\n","    ghi:  \"x\"   # c\r\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\r\n","    ghi: \"x\" # c\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+DIFF       N30 link inside a list of maps, other items lined up | BOM | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\n","    ghi:  \"x\"   # c\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\n","    ghi: \"x\" # c\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N30 link inside a list of maps, other items lined up | --- lines end in spaces | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\n","    ghi:  \"x\"   # c\n","Thân bài có [[Lê Thị Mai]].\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\n","    ghi: \"x\" # c\n","Thân bài có [[Lê Thị Mai Anh]].\n"]
+DIFF       N30 link inside a list of maps, other items lined up | no body, file ends at --- | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\n","    ghi:  \"x\"   # c\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\n","    ghi: \"x\" # c\n"]
+DIFF       N30 link inside a list of maps, other items lined up | no body, newline after --- | rename
+             gone=["    voi:    \"[[Lê Thị Mai]]\"\n","    ghi:  \"x\"   # c\n"]
+             came=["    voi: \"[[Lê Thị Mai Anh]]\"\n","    ghi: \"x\" # c\n"]
+DIFF       N30 link inside a list of maps, other items lined up | mixed: every 2nd line CRLF | rename
+             gone=["  - ngay: 2020-01-01\n","    voi:    \"[[Lê Thị Mai]]\"\r\n","    ghi:  \"x\"   # c\n","Thân bài có [[Lê Thị Mai]].\r\n"]
+             came=["  - ngay: 2020-01-01\r\n","    voi: \"[[Lê Thị Mai Anh]]\"\r\n","    ghi: \"x\" # c\r\n","Thân bài có [[Lê Thị Mai Anh]].\r\n"]
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | LF
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | CRLF
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | BOM
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | --- lines end in spaces
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | no body, file ends at ---
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | no body, newline after ---
+READ-ONLY  N32 tab-indented value lines (broken YAML?) | mixed: every 2nd line CRLF

@@ -1,0 +1,19 @@
+people: 1000
+chi phai: Chi phái 1.md,Chi phái 2.md,Chi phái 3.md,Chi phái 4.md,Chi phái 5.md,Chi phái 6.md,Chi phái 7.md,Chi phái 8.md,
+chi phai with a truong entry: 8
+families: 281
+families with a past member (den:): 68
+families without chi_phai entry: 0
+committed files: 1295
+status before: []
+
+Running 1 test using 1 worker
+
+SCREEN families count: 281 gia đình
+SCREEN chi phái rows: Chi phái 1Lý Kim Bích40156 | Chi phái 2Lê Đức Hùng (2006)2478 | Chi phái 3Dương Minh Phúc31120 | Chi phái 4Dương Hữu Sơn39163 | Chi phái 5Ngô Quốc An34136 | Chi phái 6Hoàng Thị Dung3199 | Chi phái 7Vũ Mỹ Yến35110 | Chi phái 8Hồ Thị Nga47138
+  ok 1 gitclean.spec.ts:6:1 › open the committed fake vault, look at the plan 4 pages, close (4.5s)
+
+  1 passed (4.9s)
+status after open and close: []
+vault _log: []
+hub private files: 0

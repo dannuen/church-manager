@@ -1,0 +1,23 @@
+plain exact: disabled=false bg=rgba(0, 0, 0, 0) color=rgb(138, 129, 119) opacity=1 cursor=pointer
+with year: disabled=false bg=rgba(181, 84, 51, 0.35) color=rgb(179, 170, 161) opacity=1 cursor=pointer
+NFD: disabled=false bg=rgba(181, 84, 51, 0.74) color=rgb(225, 217, 210) opacity=1 cursor=pointer
+lowercase: disabled=false bg=rgba(181, 84, 51, 0.925) color=rgb(246, 239, 232) opacity=1 cursor=pointer
+no accents: disabled=false bg=rgba(181, 84, 51, 0.992) color=rgb(254, 247, 240) opacity=1 cursor=pointer
+file with tricky text:
+---
+ten: Gia đình Kiểu Dáng
+dia_chi: 'Số 5: "Lê Lợi" # [x]'
+chi_phai:
+  - ten: "[[Chi phái 3]]"
+    tu: 2026-11
+thanh_vien:
+  - nguoi: "[[Bùi Hữu An (1947)]]"
+    vai: Chủ hộ
+    tu: 2026-11
+---
+Ghi chú: có dấu hai chấm
+---
+và dòng ba: "ngoặc"
+row: Gia đình Kiểu Dáng Chi phái 3 Bùi Hữu An (1947) Số 5: "Lê Lợi" # [x]
+Broken region count: 0
+LOG: []

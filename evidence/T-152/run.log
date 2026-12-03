@@ -1,0 +1,100 @@
+=== Check 4: person page
+OK   suggestion shown :: BAN NGÀNH
+
+Chưa ở ban nào.
+
+Gợi ý: Thiếu niên
+
+Thêm vào ban
+OK   after Thêm vào ban: membership+role, no suggestion :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2026-12
+OK   file+1 log :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+OK   unknown age: no suggestion :: BAN NGÀNH
+
+Chưa ở ban nào.
+OK   two memberships with roles :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2026-12
+Ban Âm nhạc · Trưởng ban · từ 2026-12
+=== Check 3: alert and Chuyển
+OK   no alert before 
+OK   focus after Thêm người Lưu (Enter) :: {"text":"Thêm người","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+OK   alert "1 người..." lists 18, not unknown :: 1 người không còn trong độ tuổi
+Lê Thị Mười Tám · 18 tuổi Chuyển
+OK   alert gone 
+OK   moved to Thanh niên :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Thanh niên]]"
+    tu: 2026-12
+OK   one log line :: - 2026-12-03 16:28 · Chuyển [[Lê Thị Mười Tám]] từ [[Thiếu niên]] sang [[Thanh niên]]
+OK   focus after Chuyển (alert now empty) :: {"text":"Thêm người","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+=== focus: Thêm người Escape / Huỷ / button Lưu
+OK   Escape on Thêm người :: {"text":"Thêm người","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+OK   Huỷ on Thêm người :: {"text":"Thêm người","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+=== F1 one target
+OK   F1 refused with EARLY_END :: ["Ngày này sớm hơn ngày bắt đầu (từ 2027-06). Hãy gõ một ngày từ 2027-06 trở về sau."]
+OK   F1 file unchanged, no log :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2027-06
+focus after refusal :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Tương Lai.md","li":"Lê Văn Tương Lai","ring":"solid 1.6px","inView":true}
+=== two targets: choice, Escape, move, F1
+OK   asks which :: ["Lê Văn Hai Mươi","Chuyển sang Ban Sinh viên","Chuyển sang Thanh niên","Huỷ"]
+OK   choice opens focused on first :: {"text":"Chuyển sang Ban Sinh viên","tag":"BUTTON","move":"","li":"Lê Văn Hai Mươi","ring":"solid 1.6px","inView":true}
+on :: Chuyển sang Ban Sinh viên
+OK   Escape on choice (first button) closes, focus on that person's Chuyển :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Hai Mươi.md","li":"Lê Văn Hai Mươi","ring":"solid 1.6px","inView":true}
+on :: Chuyển sang Thanh niên
+OK   Escape on choice (second button) closes, focus on that person's Chuyển :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Hai Mươi.md","li":"Lê Văn Hai Mươi","ring":"solid 1.6px","inView":true}
+on :: Huỷ
+OK   Escape on choice (Huỷ button) closes, focus on that person's Chuyển :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Hai Mươi.md","li":"Lê Văn Hai Mươi","ring":"solid 1.6px","inView":true}
+OK   Escape wrote nothing 
+OK   Huỷ returns focus :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Hai Mươi.md","li":"Lê Văn Hai Mươi","ring":"solid 1.6px","inView":true}
+OK   F1 two targets refused inside alert :: 2 người không còn trong độ tuổi
+Lê Văn Hai Mươi · 20 tuổi Chuyển
+Lê Văn Tương Lai · 20 tuổi Chuyển sang Ban Sinh viênChuyển sang Thanh niên Huỷ
+
+Ngày này sớm hơn ngày bắt đầu (từ 2027-06). Hãy gõ một ngày từ 2027-06 trở về sau.
+OK   F1 two targets unchanged 
+OK   Escape clears refusal :: 2 người không còn trong độ tuổi
+Lê Văn Hai Mươi · 20 tuổi Chuyển
+Lê Văn Tương Lai · 20 tuổi Chuyển
+OK   chosen target written, 1 log :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Ban Sinh viên]]"
+    tu: 2026-12
+OK   focus after Chuyển goes to next Chuyển :: {"text":"Chuyển","tag":"BUTTON","move":"Người/Lê Văn Tương Lai.md","li":"Lê Văn Tương Lai","ring":"solid 1.6px","inView":true}
+=== F1 year only
+OK   F1 year-only refused, unchanged :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: "2027"
+=== focus: Thêm ban
+OK   Escape on Thêm ban :: {"text":"Thêm ban","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+OK   Lưu (Enter) on Thêm ban :: {"text":"Thêm ban","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+OK   Lưu (click) on Thêm ban :: {"text":"Thêm ban","tag":"BUTTON","move":"","li":"","ring":"none 2.4px","inView":true}
+OK   Huỷ on Thêm ban :: {"text":"Thêm ban","tag":"BUTTON","move":"","li":"","ring":"solid 1.6px","inView":true}
+=== F2 broken note
+OK   F2 before: no suggestion :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+OK   F2 broken: no suggestion, no button :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+person with no ban while note broken :: BAN NGÀNH
+
+Chưa ở ban nào.
+
+Gợi ý: Ban Mười Mấy
+
+Thêm vào ban
+OK   F2 repaired: still no suggestion, one open entry :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+OK   F2 control: no-ban person gets suggestion after repair :: BAN NGÀNH
+
+Chưa ở ban nào.
+
+Gợi ý: Ban Mười Mấy, Thiếu niên
+
+Thêm vào Ban Mười MấyThêm vào Thiếu niên
+FAILS :: 0

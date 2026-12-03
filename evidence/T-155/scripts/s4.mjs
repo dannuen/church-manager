@@ -1,0 +1,27 @@
+import { launch, log, bcsDir, logText, vaultOf, T } from './h.mjs'
+import fs from 'node:fs'
+let h = await launch('empty', 'empty', { size: [1280, 800] })
+let { app, win, shot, text, rail, focused } = h
+const o = win.getByRole('button', { name: 'Ân Điển' }); if (await o.count()) await o.click()
+await win.locator('.grid').waitFor(); await win.waitForTimeout(400)
+log('TILE', await text('.tile[data-module="bcs"]')); await shot('10-empty-tile')
+await win.locator('.tile[data-module="bcs"]').getByRole('button', { name: 'Xem tất cả' }).click(); await win.waitForTimeout(400)
+log('PAGE', await text()); await shot('11-empty-page')
+await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await win.waitForTimeout(300); log('HIST', await text()); await shot('12-empty-history')
+await win.getByRole('button', { name: 'Quay lại' }).click(); await win.waitForTimeout(300)
+await win.getByRole('button', { name: 'Nhiệm kỳ mới', exact: true }).click()
+const form = win.locator('form.bcs-new')
+log('defaults', await form.getByLabel('Từ tháng').inputValue(), await form.getByLabel('Đến tháng').inputValue(), 'checkboxes', await form.getByRole('checkbox').count())
+await shot('13-empty-form')
+await form.getByLabel('Đến tháng').press('Enter'); await win.waitForTimeout(1000)
+log('PAGE', await text()); await shot('14-empty-first-term')
+log(fs.readdirSync(bcsDir('empty')), fs.readFileSync(`${bcsDir('empty')}/${fs.readdirSync(bcsDir('empty'))[0]}`, 'utf8'))
+log(logText('empty'))
+await rail('Trang chủ'); await win.waitForTimeout(300); log('TILE', await text('.tile[data-module="bcs"]')); await shot('15-first-term-tile')
+await app.close()
+// restart
+;({ app, win, shot, text, rail } = await launch('empty', 'empty', { size: [1280, 800] }))
+const o2 = win.getByRole('button', { name: 'Ân Điển' }); log('chooser shown on restart', await o2.count()); if (await o2.count()) await o2.click()
+await win.locator('.grid').waitFor(); await win.waitForTimeout(500); log('TILE after restart', await text('.tile[data-module="bcs"]'))
+await rail('Ban Chấp sự'); await win.waitForTimeout(300); log('PAGE after restart', await text())
+await app.close()

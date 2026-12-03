@@ -1,0 +1,99 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-74/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-74/break.test.ts > Tin Chúa on a Tín hữu must not demote or overwrite carer
+BELIEVE ON TIN HUU {"ho_ten":"C","trang_thai":[{"ten":"Tín hữu","tu":"2015","den":"2026-11-28"},{"ten":"Tân tín hữu","tu":"2026-11-28"}],"nguoi_phu_trach":"[[Trần Văn Hùng]]","nguoi_cham_soc":"[[Trần Văn Hùng]]","moc":[{"loai":"Tin Chúa","ngay":"2026-11-28"}]}
+
+stdout | evidence/T-74/break.test.ts > Tin Chúa twice
+TWICE {"trang_thai":[{"ten":"Thân hữu","tu":"2024","den":"2026-11-28"},{"ten":"Tân tín hữu","tu":"2026-11-28","den":"2026-11-29"},{"ten":"Tân tín hữu","tu":"2026-11-29"}],"moc":[{"loai":"Tin Chúa","ngay":"2026-11-28"},{"loai":"Tin Chúa","ngay":"2026-11-29"}]}
+
+stdout | evidence/T-74/break.test.ts > Tin Chúa blank date
+BLANK DATE {"trang_thai":[{"ten":"Thân hữu","tu":"2024","den":"2026-11"},{"ten":"Tân tín hữu","tu":"2026-11"}],"moc":[{"loai":"Tin Chúa","ngay":""}]}
+
+ ❯ evidence/T-74/break.test.ts (15 tests | 4 failed) 28ms
+   × search without accents 5ms
+   × Tin Chúa on a Tín hữu must not demote or overwrite carer 1ms
+   × Tin Chúa twice 2ms
+   × Tin Chúa blank date 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-74/break.test.ts > search without accents
+AssertionError: expected 'd ð' to be 'd d' // Object.is equality
+
+Expected: "d d"
+Received: "d ð"
+
+ ❯ evidence/T-74/break.test.ts:32:23
+     30|   expect(matches('zzz', 'Nguyễn Văn An')).toBe(false)
+     31|   expect(matches('nguyen', '0901234567', 'Nguyễn Văn An')).toBe(true)
+     32|   expect(fold('Đ Ð')).toBe('d d')
+       |                       ^
+     33| })
+     34| test('ngay_sinh ?', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  evidence/T-74/break.test.ts > Tin Chúa on a Tín hữu must not demote or overwrite carer
+AssertionError: expected 'Tân tín hữu' to be 'Tín hữu' // Object.is equality
+
+Expected: "Tín hữu"
+Received: "Tân tín hữu"
+
+ ❯ evidence/T-74/break.test.ts:75:45
+     73|   const n = believe(d, '2026-11-28') as any
+     74|   console.log('BELIEVE ON TIN HUU', JSON.stringify(n))
+     75|   expect(parsePerson(rec(n), lists).status).toBe('Tín hữu')
+       |                                             ^
+     76|   expect(n.nguoi_cham_soc).toBe('[[Lan]]')
+     77| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  evidence/T-74/break.test.ts > Tin Chúa twice
+AssertionError: expected [ { loai: 'Tin Chúa', …(1) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ evidence/T-74/break.test.ts:85:59
+     83|   const n = believe(believe({ trang_thai: [{ ten: 'Thân hữu', tu: '202…
+     84|   console.log('TWICE', JSON.stringify(n))
+     85|   expect(n.moc.filter((m: any) => m.loai === 'Tin Chúa')).toHaveLength…
+       |                                                           ^
+     86| })
+     87| test('Tin Chúa blank date', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  evidence/T-74/break.test.ts > Tin Chúa blank date
+AssertionError: expected '' to be truthy
+
+- Expected:
+true
+
++ Received:
+""
+
+ ❯ evidence/T-74/break.test.ts:90:25
+     88|   const n = believe({ trang_thai: [{ ten: 'Thân hữu', tu: '2024' }] },…
+     89|   console.log('BLANK DATE', JSON.stringify(n))
+     90|   expect(n.moc[0].ngay).toBeTruthy()
+       |                         ^
+     91| })
+     92| test('same name', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 11 passed (15)
+   Start at  23:54:22
+   Duration  305ms (transform 44%, import 36%, tests 16%, worker 4%)
+

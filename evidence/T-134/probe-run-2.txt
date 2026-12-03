@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+ALERT RECT {"top":-932,"bottom":-882,"vh":900} BODY RECT {"top":1076,"bottom":1131,"vh":900} FORM RECT {"top":-862,"bottom":542,"vh":900}
+active element: BUTTON Lưu
+  ok 1 evidence\T-134\probe2.spec.ts:70:1 › PERSON warning visible to the pastor? (viewport check) (8.3s)
+
+  1 passed (8.8s)

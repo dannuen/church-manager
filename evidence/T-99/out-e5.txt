@@ -1,0 +1,28 @@
+[../x] name "../x" -> alerts ["Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại."] | still in form 1
+[../x] name "..\\x" -> alerts ["Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại."] | still in form 1
+[../x] name "a/../../x" -> alerts ["Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại."] | still in form 1
+[../x] name "C:\\x" -> alerts ["Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại."] | still in form 1
+[../x] name "  " -> alerts ["Hãy gõ họ tên."] | still in form 1
+[../x] name "x/.." -> alerts ["Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại."] | still in form 1
+git status after bad renames: ""
+dirs unchanged: true
+stray x files: false false false false false false
+[dblclick] log lines for Sửa Ngoài: 4 | alerts []
+[Escape in Sửa with typed text] ask: 1 | form still open: 1
+inner width 406 scrollWidth 406
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Sửa', exact: true })[22m
+
+    at F:\Church Manager App\evidence\T-99\scripts\e5.mjs:43:18 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Sửa', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.12.1

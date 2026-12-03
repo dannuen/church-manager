@@ -1,0 +1,105 @@
+
+## G1 ministry Đổi vai trò, member left outside, Lưu after 2500 ms
+alerts [
+  'An Một không còn trong ban này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] form open 0
+OK   nothing written
+
+## G1 ministry Đổi vai trò, member left outside, Lưu after 0 ms
+alerts [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+] form open 1
+OK   nothing written
+2nd Lưu alerts [
+  'An Một không còn trong ban này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] form 0
+OK   second Lưu writes nothing
+
+## G1 ministry Rời ban, member left outside, Lưu after 2500 ms
+alerts [
+  'An Một không còn trong ban này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] form open 0
+OK   nothing written
+
+## G1 ministry Rời ban, member left outside, Lưu after 0 ms
+alerts [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+] form open 1
+OK   nothing written
+2nd Lưu alerts [
+  'An Một không còn trong ban này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] form 0
+OK   second Lưu writes nothing
+
+## G2 ministry Đổi vai trò, unrelated outside edit: kept
+OK   kept + saved + old entry closed
+
+## G3 immediate click (app not yet refreshed): Bỏ and Đổi vị trí after outside removal
+rm alerts [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+] open 1
+OK   rm: nothing written
+second [
+  'Người Đông 7 không còn trong nhiệm kỳ này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+]
+OK   second press writes nothing
+pos alerts [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+] open 1
+OK   pos: nothing written
+second [
+  'Người Đông 7 không còn trong nhiệm kỳ này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+]
+OK   second press writes nothing
+
+## G4 where is the form when a row far down is acted on (61 deacons, 1280x720)
+question { top: 338, bottom: 463, vh: 720, visible: true }
+pos form { top: 314, bottom: 552, vh: 720, visible: true }
+focus after Huỷ BUTTON  Đổi vị trí
+
+## G5 keyboard: tab order, visible focus, Escape
+Nhiệm kỳ mới | outline none 2.4px | 127x38
+Các đời Chấp sự | outline solid 1.6px | 149x38
+Thêm Chấp sự | outline solid 1.6px | 133x38
+Sửa ngày | outline solid 1.6px | 99x38
+Nguyễn Hoàng Phương Th | outline solid 1.6px | 636x35
+Đổi vị trí | outline solid 1.6px | 94x38
+Bỏ khỏi nhiệm kỳ | outline solid 1.6px | 150x38
+Người Đông 1 | outline solid 1.6px | 101x18
+Thêm Chấp sự tab order [ 'Người', 'Vị tríỦy viê', 'Lưu', 'Huỷ', 'Nguyễn Hoàng' ]
+OK   Escape closes Thêm Chấp sự, focus back
+Sửa ngày tab order [ 'Từ tháng', 'Đến tháng', 'Lưu', 'Huỷ', 'Nguyễn Hoàng' ]
+OK   Escape closes Sửa ngày, focus back
+
+## G6 Alt+Left mid-form, then back
+after Alt+Left page: dashboard
+OK   nothing saved, form gone
+
+## G7 widths: sideways scroll, clipped text, screenshots with each form open
+OK   1280 view: no sideways scroll or clipped text
+OK   1280 add: no sideways scroll or clipped text
+OK   1280 dates: no sideways scroll or clipped text
+OK   1280 pos: no sideways scroll or clipped text
+OK   1280 remove: no sideways scroll or clipped text
+OK   1920 view: no sideways scroll or clipped text
+OK   1920 add: no sideways scroll or clipped text
+OK   1920 dates: no sideways scroll or clipped text
+OK   1920 pos: no sideways scroll or clipped text
+OK   1920 remove: no sideways scroll or clipped text
+OK   3840 view: no sideways scroll or clipped text
+OK   3840 add: no sideways scroll or clipped text
+OK   3840 dates: no sideways scroll or clipped text
+OK   3840 pos: no sideways scroll or clipped text
+OK   3840 remove: no sideways scroll or clipped text
+
+## G8 contrast and target sizes on the term page
+.bcs-actions button: contrast 4.66, 133x38, font 14px
+.row-actions button: contrast 6.72, 94x38, font 14px
+.bcs-members td: contrast 8.00, 684x77, font 15px
+.bcs-missing: contrast 13.72, 0x0, font 15px
+.bcs-months: contrast 12.83, 1085x19, font 15px
+.bcs-notes .muted: contrast 4.03, 1085x19, font 15px
+.bcs-terms .muted: contrast 4.03, 244x19, font 15px
+row button names: Đổi vị trí
+console/page errors (g-ministry): []
+non-file requests (g-ministry): []

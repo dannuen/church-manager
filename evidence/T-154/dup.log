@@ -1,0 +1,66 @@
+
+Running 2 tests using 1 worker
+
+A TILE: … ERRORS: ["Error: https://svelte.dev/e/each_key_duplicate"]
+  x  1 evidence\T-154\dup.spec.ts:45:1 › A: the same person written twice as Thư ký: the dashboard tile still shows the term (7.3s)
+B ROWS: 0 ERRORS: ["Error: https://svelte.dev/e/each_key_duplicate"]
+  x  2 evidence\T-154\dup.spec.ts:55:1 › B: a copy of a term in a sub-folder (same file name): Các đời Chấp sự still opens (7.7s)
+
+
+  1) evidence\T-154\dup.spec.ts:45:1 › A: the same person written twice as Thư ký: the dashboard tile still shows the term 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.bcs-tile')
+    Expected substring: "Nhiệm kỳ đôi"
+    Received string:    "…"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.bcs-tile') with timeout 5000ms
+      - waiting for locator('.bcs-tile')
+        14 × locator resolved to <div class="bcs-tile">…</div>
+           - unexpected value "…"
+
+
+      48 |   await win.waitForTimeout(1500)
+      49 |   console.log('A TILE:', (await win.locator('.bcs-tile').innerText()).split(String.fromCharCode(10)).join(' | '), 'ERRORS:', JSON.stringify(errs))
+    > 50 |   await expect(win.locator('.bcs-tile')).toContainText('Nhiệm kỳ đôi')
+         |                                          ^
+      51 |   await expect(win.locator('.bcs-tile')).toContainText('Ba Hai')
+      52 |   expect(errs).toEqual([])
+      53 | })
+        at F:\Church Manager App\evidence\T-154\dup.spec.ts:50:42
+
+    Error Context: evidence\T-154\test-results\dup-A-the-same-person-writ-9bb6b-d-tile-still-shows-the-term\error-context.md
+
+  2) evidence\T-154\dup.spec.ts:55:1 › B: a copy of a term in a sub-folder (same file name): Các đời Chấp sự still opens 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.bcs-history tbody tr')
+    Expected: 2
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.bcs-history tbody tr') with timeout 5000ms
+      - waiting for locator('.bcs-history tbody tr')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      63 |   await win.waitForTimeout(1500)
+      64 |   console.log('B ROWS:', await win.locator('.bcs-history tbody tr').count(), 'ERRORS:', JSON.stringify(errs))
+    > 65 |   await expect(win.locator('.bcs-history tbody tr')).toHaveCount(2)
+         |                                                      ^
+      66 |   expect(errs).toEqual([])
+      67 | })
+      68 |
+        at F:\Church Manager App\evidence\T-154\dup.spec.ts:65:54
+
+    Error Context: evidence\T-154\test-results\dup-B-a-copy-of-a-term-in--f14fb-Các-đời-Chấp-sự-still-opens\error-context.md
+
+  2 failed
+    evidence\T-154\dup.spec.ts:45:1 › A: the same person written twice as Thư ký: the dashboard tile still shows the term 
+    evidence\T-154\dup.spec.ts:55:1 › B: a copy of a term in a sub-folder (same file name): Các đời Chấp sự still opens 

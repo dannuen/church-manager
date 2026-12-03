@@ -1,0 +1,56 @@
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\dup |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+DUP TILE Ban Chấp sự | Nhiệm kỳ 2025-2027 | Nhiệm kỳ sắp hết | Thư ký: Trần Thị HaiTrần Thị Hai | Thủ quỹ: Trần Thị Hai | 2 Ủy viên | Xem tất cả
+DUP PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2025-2027 | Từ 2025-01 đến 2027-01 | Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này. Ứng dụng lấy nhiệm kỳ bắt đầu sau cùng. Hãy bấm Sửa ngày để sửa. | Nhiệm kỳ sắp hết (đến 2027-01) | HỌ TÊN	VỊ TRÍ | Trần Thị Hai	Thư ký | Trần Thị Hai	Thư ký | Trần Thị Hai	Thủ quỹ | Lê Ba	Ủy viên | Lê Ba	Ủy viên | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01 · đang chạy | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01
+DUP HIST Quay lại | Các đời Chấp sự | 2 người | HỌ TÊN	CÁC NHIỆM KỲ | Lê Ba	Nhiệm kỳ 2025-2027, Nhiệm kỳ 2025-2027 | Trần Thị Hai	Nhiệm kỳ 2025-2027, Nhiệm kỳ 2025-2027
+DUP 2nd click title Nhiệm kỳ 2025-2027
+DUP new Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2027-2029 | Từ 2027-01 đến 2029-01 | HỌ TÊN	VỊ TRÍ | Trần Thị Hai	Thư ký | Trần Thị Hai	Thư ký | Trần Thị Hai	Thủ quỹ | Lê Ba	Ủy viên | Lê Ba	Ủy viên | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2027-2029 · 2027-01 – 2029-01 | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01 · đang chạy | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01
+---
+ten: Nhiệm kỳ 2027-2029
+tu: 2027-01
+den: 2029-01
+thanh_vien:
+  - nguoi: "[[Trần Thị Hai]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Trần Thị Hai]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Trần Thị Hai]]"
+    vi_tri: Thủ quỹ
+  - nguoi: "[[Lê Ba]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Lê Ba]]"
+    vi_tri: Ủy viên
+---
+
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\past |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+PAST TILE Ban Chấp sự | Chưa có nhiệm kỳ | Xem tất cả
+PAST PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Chưa có nhiệm kỳ nào đang chạy | Nhiệm kỳ 2021-2023 | Từ 2021-01 đến 2023-01 | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Cũ Hai	Thư ký | Cũ Một	Ủy viên | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2021-2023 · 2021-01 – 2023-01 | Nhiệm kỳ 2019-2021 · 2019-01 – 2021-01
+PAST defaults 2023-01 2025-01
+PAST unticked new Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2023-2025 | Từ 2023-01 đến 2025-01 | Chưa có Thư ký | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Chưa có Chấp sự nào trong nhiệm kỳ này. | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2023-2025 · 2023-01 – 2025-01 | Nhiệm kỳ 2021-2023 · 2021-01 – 2023-01 | Nhiệm kỳ 2019-2021 · 2019-01 – 2021-01
+---
+ten: Nhiệm kỳ 2023-2025
+tu: 2023-01
+den: 2025-01
+thanh_vien: []
+---
+
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\edge |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+EDGE TILE Ban Chấp sự | Nhiệm kỳ lớn | Thư ký: Nguyễn Hoàng Phương Thảo Quỳnh Như Ngọc Trân Châu Bảo Khánh Đan Thanh Tuyết Mai Anh Thư Gia Hân | Thủ quỹ: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA | 150 Ủy viên | Xem tất cả
+EDGE PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ lớn | Từ 2025-01 đến 2027-06 | HỌ TÊN	VỊ TRÍ | Nguyễn Hoàng Phương Thảo Quỳnh Như Ngọc Trân Châu Bảo Khánh Đan Thanh Tuyết Mai Anh Thư Gia Hân	Thư ký | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	Thủ quỹ | Đỗ Thị Ư	Trưởng lão | Người 0	Ủy viên | Người 1	Ủy viên | Người 10	Ủy viên | Người 100	Ủy viên | Người 101	Ủy viên | Người 102	Ủy viên | Người 103	Ủy viên | Người 104	Ủy viên | Người ... 	Ủy viên | Người 81	Ủy viên | Người 82	Ủy viên | Người 83	Ủy viên | Người 84	Ủy viên | Người 85	Ủy viên | Người 86	Ủy viên | Người 87	Ủy viên | Người 88	Ủy viên | Người 89	Ủy viên | Người 9	Ủy viên | Người 90	Ủy viên | Người 91	Ủy viên | Người 92	Ủy viên | Người 93	Ủy viên | Người 94	Ủy viên | Người 95	Ủy viên | Người 96	Ủy viên | Người 97	Ủy viên | Người 98	Ủy viên | Người 99	Ủy viên | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Ngược · 2030-01 – 2028-01 | Nhiệm kỳ lớn · 2025-01 – 2027-06 · đang chạy | Tháng mười ba · Ngày chưa đúng, hãy bấm Sửa ngày | Chỉ năm · Ngày chưa đúng, hãy bấm Sửa ngày | Một người · 2010-01 – 2012-01 | Hỏng · Ghi chú có lỗi | Rỗng · Ngày chưa đúng, hãy bấm Sửa ngày
+overflow [ 'DIV.page 1284/1149' ]
+-- Chỉ năm Chỉ năm | Ngày chưa đúng, hãy bấm Sửa ngày | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Ẩn Một	Thư ký | Ghi chú | Chưa có ghi chú.
+-- Tháng mười ba Tháng mười ba | Ngày chưa đúng, hãy bấm Sửa ngày | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Ẩn Hai	Thư ký | Ghi chú | Chưa có ghi chú.
+-- Ngược Ngược | Từ 2030-01 đến 2028-01 | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Ẩn Ba	Thư ký | Ghi chú | Chưa có ghi chú.
+-- Hỏng Hỏng | Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này. | HỌ TÊN	VỊ TRÍ | Chưa có Chấp sự nào trong nhiệm kỳ này.
+-- Rỗng Rỗng | Ngày chưa đúng, hãy bấm Sửa ngày | Chưa có Thư ký | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Chưa có Chấp sự nào trong nhiệm kỳ này. | Ghi chú | Chưa có ghi chú.
+-- Một người Một người | Từ 2010-01 đến 2012-01 | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Đơn Lẻ	Thư ký | Ghi chú | Dòng ghi chú một. Dòng hai có chữ rất dài xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+overflow after notes [ 'DIV.page 2548/1149' ]
+EDGE HIST Quay lại | Các đời Chấp sự | 155 người | HỌ TÊN	CÁC NHIỆM KỲ | Ẩn Ba	Ngược | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	Nhiệm kỳ lớn | Đỗ Thị Ư	Nhiệm kỳ hidden? true backwards listed true
+overflow [ 'DIV.page 1346/1149' ]
+OVERLAP live Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Trùng | Từ 2026-06 đến 2028-06 | Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này. Ứng dụng lấy nhiệm kỳ bắt đầu sau cùng. Hãy bấm Sửa ngày để sửa. | Chưa có Thư ký | HỌ TÊN	VỊ TRÍ | Mới Trùng	Thủ quỹ | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Ngược · 2030-01 – 2028-01 | Trùng · 2026-06 – 2028-06 · đang chạy | Nhiệm kỳ lớn · 2025-01 – 2027-06 
+OVERLAP TILE Ban Chấp sự | Trùng | Chưa có Thư ký | Thủ quỹ: Mới Trùng | 0 Ủy viên | Xem tất cả
+edge defaults 2028-01 2030-01
+taken name (person note) [
+  'Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè.',
+  'Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này. Ứng dụng lấy nhiệm kỳ bắt đầu sau cùng. Hãy bấm Sửa ngày để sửa.'
+] false
+form after switching term 0 Ngược

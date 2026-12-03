@@ -1,0 +1,124 @@
+
+Running 55 tests using 1 worker
+
+T137 person Sửa | notes typed, outside adds a body line (same field) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  1 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 3000 ms before Lưu (5.3s)
+T137 person Sửa | notes typed, outside adds a body line (same field) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  2 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 300 ms before Lưu (2.5s)
+T137 person Sửa | notes typed, outside adds a body line (same field) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  3 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside adds a body line (same field), 0 ms before Lưu (2.2s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  4 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 3000 ms before Lưu (5.3s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  5 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 300 ms before Lưu (2.6s)
+T137 person Sửa | notes typed, outside changes mau and dia_chi (other fields) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  6 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, notes typed, outside changes mau and dia_chi (other fields), 0 ms before Lưu (2.3s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok  7 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 3000 ms before Lưu (5.3s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok  8 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 300 ms before Lưu (2.5s)
+T137 person Sửa | address typed, outside adds a body line and a milestone (other fields) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok  9 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside adds a body line and a milestone (other fields), 0 ms before Lưu (2.2s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 10 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 3000 ms before Lưu (5.3s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 11 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 300 ms before Lưu (2.6s)
+T137 person Sửa | address typed, outside changes dia_chi (same field) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 12 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, address typed, outside changes dia_chi (same field), 0 ms before Lưu (2.2s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 13 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 3000 ms before Lưu (5.2s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 14 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 300 ms before Lưu (2.5s)
+T137 person Sửa | nothing typed, outside changes dia_chi and the body (untouched boxes) | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 15 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 0 ms before Lưu (2.2s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 3000 ms | extra presses to save: 1 | ["(closed)"]
+  ok 16 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 3000 ms before Lưu (5.3s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 300 ms | extra presses to save: 1 | ["(closed)"]
+  ok 17 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 300 ms before Lưu (2.5s)
+T137 person Sửa | photo path typed, outside adds a body line and changes mau | 0 ms | extra presses to save: 1 | ["(closed)"]
+  ok 18 evidence\T-139\held-t137\probe.spec.ts:105:3 › 1 Person Sửa, photo path typed, outside adds a body line and changes mau, 0 ms before Lưu (2.3s)
+T137 person Sửa status -> Nghỉ nhóm | 3000 ms | ["(closed)"] | outside lines missing from the file: []
+  ok 19 evidence\T-139\held-t137\probe.spec.ts:126:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 3000 ms before Lưu (5.3s)
+T137 person Sửa status -> Nghỉ nhóm | 300 ms | ["(closed)"] | outside lines missing from the file: []
+  ok 20 evidence\T-139\held-t137\probe.spec.ts:126:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 300 ms before Lưu (2.5s)
+T137 person Sửa status -> Nghỉ nhóm | 0 ms | ["(closed)"] | outside lines missing from the file: []
+  ok 21 evidence\T-139\held-t137\probe.spec.ts:126:25 › 2 Person Sửa, status select changed, outside adds a body line and a milestone, 0 ms before Lưu (2.3s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 22 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.2s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 23 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.1s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 24 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (2.5s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 25 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.4s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 26 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (3.0s)
+T137 status options ["Chọn trạng thái","Liên hệ","Thân hữu","Khách","Tân tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+T137 Đổi trạng thái | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 27 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Đổi trạng thái: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (3.0s)
+T137 Thêm mốc | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 28 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.1s)
+T137 Thêm mốc | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 29 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.1s)
+T137 Thêm mốc | after the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 30 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (2.4s)
+T137 Thêm mốc | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 31 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.4s)
+T137 Thêm mốc | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 32 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (3.1s)
+T137 Thêm mốc | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 33 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Thêm mốc: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (3.0s)
+T137 Tin Chúa | after the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 34 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 3000 ms before Lưu (5.1s)
+T137 Tin Chúa | before the form opened | 3000 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 35 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 3000 ms before Lưu (5.1s)
+T137 Tin Chúa | after the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 36 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 300 ms before Lưu (2.3s)
+T137 Tin Chúa | before the form opened | 300 ms | ["(closed)"] | outside lines missing: [] | saved: true
+  ok 37 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 300 ms before Lưu (2.4s)
+T137 Tin Chúa | after the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 38 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) after the form opened, 0 ms before Lưu (2.9s)
+T137 Tin Chúa | before the form opened | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.","(closed)"] | outside lines missing: [] | saved: true
+  ok 39 evidence\T-139\held-t137\probe.spec.ts:161:3 › 3 Tin Chúa: outside edit (mau changed, body line added) before the form opened, 0 ms before Lưu (2.9s)
+T137 stopped rename, no outside edit | ["(closed)"] | files: ["Lê Thị Mai Anh.md"]
+  ok 40 evidence\T-139\held-t137\probe.spec.ts:205:1 › 4a stopped rename, no outside edit: Lưu again is not refused and finishes (3.5s)
+T137 stopped rename + outside edit | 3000 ms | retype false | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 41 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, nothing more typed (6.4s)
+T137 stopped rename + outside edit | 3000 ms | retype true | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 42 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 3000 ms before the second Lưu, notes typed again (6.5s)
+T137 stopped rename + outside edit | 300 ms | retype false | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 43 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, nothing more typed (3.8s)
+T137 stopped rename + outside edit | 300 ms | retype true | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 44 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 300 ms before the second Lưu, notes typed again (3.7s)
+T137 stopped rename + outside edit | 0 ms | retype false | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 45 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, nothing more typed (3.5s)
+T137 stopped rename + outside edit | 0 ms | retype true | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file is the outside copy: true
+  ok 46 evidence\T-139\held-t137\probe.spec.ts:214:3 › 4b stopped rename, then an outside edit 0 ms before the second Lưu, notes typed again (3.5s)
+T137 outside edit during the first Lưu | after the second Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | outside line in the file: true
+  ok 47 evidence\T-139\held-t137\probe.spec.ts:231:1 › 4c outside edit made during the first Lưu (between its save and its stopped rename): the next Lưu is refused (5.5s)
+  ok 48 evidence\T-139\held-t137\probe.spec.ts:256:1 › 5a Person Sửa: outside edit, first Lưu fails on an empty name, name typed back: the next Lưu is refused with the outside-edit sentence (4.4s)
+  ok 49 evidence\T-139\held-t137\probe.spec.ts:270:1 › 5b Person Sửa: held file first (CRLF note), then refused, then saves only the typed field (4.7s)
+  ok 50 evidence\T-139\held-t137\probe.spec.ts:286:1 › 5c Person Sửa: two held-file failures in a row, then a second outside edit: still refused before any save (3.4s)
+T137 person broken outside | form on screen: 0 | Lưu buttons: 0
+T137 person repaired | form on screen: 1 | notes box: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+T137 person repaired | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | outside line in file: true
+  ok 51 evidence\T-139\held-t137\probe.spec.ts:303:1 › 5d Person Sửa: note made broken outside, then repaired with a new line: the next Lưu never drops the line without the warning (5.1s)
+T137 private note, held file | alert: Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.
+  ok 52 evidence\T-139\held-t137\probe.spec.ts:323:1 › 6 private note: outside edit in the Hub, first Lưu fails on a held file, the next Lưu is refused and shows the Hub copy (4.6s)
+T137 cp deleted | 3000 ms | ["Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 3000 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file keeps the returned copy: true
+  ok 53 evidence\T-139\held-t137\probe.spec.ts:347:25 › 7 Chi phái note deleted outside 3000 ms before Lưu while Sửa ghi chú is open: three presses make no file (9.1s)
+T137 cp deleted | 300 ms | ["Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 300 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file keeps the returned copy: true
+  ok 54 evidence\T-139\held-t137\probe.spec.ts:347:25 › 7 Chi phái note deleted outside 300 ms before Lưu while Sửa ghi chú is open: three presses make no file (6.4s)
+T137 cp deleted | 0 ms | ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.","Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới."] | typed text: "Gõ trong ứng dụng."
+T137 cp deleted then back | 0 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô. | file keeps the returned copy: true
+  ok 55 evidence\T-139\held-t137\probe.spec.ts:347:25 › 7 Chi phái note deleted outside 0 ms before Lưu while Sửa ghi chú is open: three presses make no file (6.0s)
+
+  55 passed (3.6m)
+exit 0

@@ -1,0 +1,29 @@
+
+Running 2 tests using 1 worker
+
+OBS families linking [[Chi phái 3]] (current or past) 36
+OBS with a past (den) Chi phái entry 5
+OBS rename to "Chi phái 4" {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","cpSame":true,"logNew":""}
+OBS rename to "  " {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","cpSame":true,"logNew":""}
+OBS rename to "Chi phái 3" {"alert":"","cpSame":true,"logNew":""}
+OBS form still open after same name 0
+OBS rename ms 924
+OBS family files still linking old 0
+OBS family files linking new vs before [36,36]
+OBS files changed beyond the link line []
+OBS old note exists false
+OBS new note "---\nten: Chi phái Đông Ắ\ntruong:\n  - nguoi: \"[[Dương Minh Phúc]]\"\n    tu: \"2016\"\n---\n"
+OBS log lines count 40
+OBS log head ["- 2026-12-03 00:57 · Sửa Chi phái [[Chi phái Đông Ắ]]","- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ","- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Bùi Hữu Hùng (2016)]]","- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Bùi Đức Hùng]]","- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Dương Văn Hải (1945)]]"]
+OBS log tail ["- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Đỗ Thị Anh]]","- 2026-12-03 00:57 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[2026-12]]",""]
+OBS family page chi phái "Chi phái: Chi phái Đông Ắ"
+OBS errs []
+  ok 1 probe.spec.ts:193:1 › 5 rename Chi phái 3 on the 1,000 church: every family file, past entries, log; taken names (7.6s)
+OBS Lớp 1st click {"aria":"ascending","seq":["Mầm non","Lớp 1","Lớp 3","Lớp 4","Lớp 5","Lớp 6","Lớp 8","Lớp 9","Lớp 10","Lớp 11","Lớp 12",""]}
+OBS Lớp 2nd click {"aria":"descending","seq":["","Lớp 12","Lớp 11","Lớp 10","Lớp 9","Lớp 8","Lớp 6","Lớp 5","Lớp 4","Lớp 3","Lớp 1","Mầm non",""]}
+OBS Tuổi asc: blank-age count and position {"firstBlank":136,"n":156,"blanks":20}
+OBS Tuổi desc: blank-age position {"firstBlank":136,"blanks":20}
+OBS errs []
+  ok 2 probe.spec.ts:278:1 › 9 Lớp and Tuổi sort with blanks, both ways (4.0s)
+
+  2 passed (12.2s)

@@ -1,0 +1,23 @@
+== step 1
+scrollTop=0 filter=["Tất cả"] rows=1000 {"marked":13,"wrong":0,"missed":0}
+deacon Bùi Văn Long | rest rgb(156, 69, 39) none deacon=true title="Chấp sự" | hover rgb(156, 69, 39) underline deacon=true title="Chấp sự"
+former Lý Thanh Anh | rest rgb(23, 43, 59) none deacon=false title="" | hover rgb(23, 43, 59) underline deacon=false title=""
+== step 2
+list scrollTop=14500 filter=["Tất cả"] rows=1000 Hoàng Đức Thắng (1988)
+opened Hoàng Đức Thắng (1988) top=0 deacon=["Chấp sự (Nhiệm kỳ 2025-2027)"] former=[]
+== step 3
+back scrollTop=14500 filter=["Trong"] rows=751
+after Tất cả scrollTop=0 filter=["Tất cả"] rows=1000
+== step 2 former / neither
+former Lý Thanh Anh top=0 deacon=[] former=["Từng là Chấp sự"]
+neither Bùi Đức Hùng top=0 deacon=[] former=[]
+== step 4 (edit term file on disk, app stays open on People)
+before Bùi Văn Long rgb(156, 69, 39) none deacon=true title="Chấp sự"
+before Bùi Đức Hùng rgb(23, 43, 59) none deacon=false title=""
+before scan {"marked":13,"wrong":0,"missed":0}
+after swap Bùi Văn Long rgb(23, 43, 59) none deacon=false title=""
+after swap Bùi Đức Hùng rgb(156, 69, 39) none deacon=true title="Chấp sự"
+after swap scan {"marked":13,"wrong":0,"missed":0}
+removed Bùi Văn Long top=0 deacon=[] former=["Từng là Chấp sự"]
+added Bùi Đức Hùng top=0 deacon=["Chấp sự (Nhiệm kỳ 2025-2027)"] former=[]
+console/page errors/network: none

@@ -1,0 +1,25 @@
+
+    Locator: locator('.people-none')
+    Expected: "Không tìm thấy ai với “zzzzqq” trong nhóm này. Hãy gõ chữ khác hoặc bấm Tất cả."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" locator('.people-none') with timeout 5000ms
+      - waiting for locator('.people-none')
+
+
+      181 |   await win.getByRole('searchbox', { name: 'Tìm người' }).fill('zzzzqq')
+      182 |   await expect(win.locator('.people-count')).toHaveText('0 người')
+    > 183 |   await expect(win.locator('.people-none')).toHaveText('Không tìm thấy ai với “zzzzqq” trong nhóm này. Hãy gõ chữ khác hoặc bấm Tất cả.')
+          |                                             ^
+      184 |   await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click()
+      185 |   await expect(win.locator('.people-none')).toHaveText('Không tìm thấy ai với “zzzzqq”. Hãy gõ chữ khác hoặc bấm Tất cả.')
+      186 |   await win.getByRole('searchbox', { name: 'Tìm người' }).fill('')
+        at F:\Church Manager App\tests\e2e\people.spec.ts:183:45
+
+    Error Context: evidence\T-87\test-results\people-a-search-that-finds-10c30-me-box-and-Escape-closes-it\error-context.md
+
+  2 failed
+    tests\e2e\people.spec.ts:156:1 › Thêm người explains a colon, dot or Windows names and a too-long name, and writes nothing 
+    tests\e2e\people.spec.ts:177:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it 

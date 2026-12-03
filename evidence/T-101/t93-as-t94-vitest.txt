@@ -1,0 +1,1145 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-94/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N1 MUST-FIX a key written ~ (YAML null): no old link is left unless the rename says so
+[LF N1 MUST-FIX a key written ~ (YAML null)] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+~: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N2 MUST-FIX a key written null: no old link is left unless the rename says so
+[LF N2 MUST-FIX a key written null] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+null: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N3 MUST-FIX a key written Null, inside a map: no old link is left unless the rename says so
+[LF N3 MUST-FIX a key written Null, inside a map] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+ban:
+  2023: "[[Lê Thị Mai Anh]]"
+  Null: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N4 MUST-FIX a key written ~ in a flow map: no old link is left unless the rename says so
+[LF N4 MUST-FIX a key written ~ in a flow map] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+ban: {2023: "[[Lê Thị Mai Anh]]", ~: "[[Lê Thị Mai Anh]]"}
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N5 (same cause) a key that is a list (? [a, b]): no old link is left unless the rename says so
+[LF N5 (same cause) a key that is a list (? [a, b])] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+? [a, b]
+: "[[Lê Thị Mai Anh]]"
+x: 1
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so
+[LF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first)] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---
+ho_ten: Lê Thị B # tên
+1e3: "[[Lê Thị Mai]]"
+"1000": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF N1 MUST-FIX a key written ~ (YAML null): no old link is left unless the rename says so 30ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF N2 MUST-FIX a key written null: no old link is left unless the rename says so 15ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF N3 MUST-FIX a key written Null, inside a map: no old link is left unless the rename says so 14ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF N4 MUST-FIX a key written ~ in a flow map: no old link is left unless the rename says so 15ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF N5 (same cause) a key that is a list (? [a, b]): no old link is left unless the rename says so 20ms
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N7 optional: True: and then "true":: no old link is left unless the rename says so
+[LF N7 optional: True: and then "true":] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---
+ho_ten: Lê Thị B # tên
+True: "[[Lê Thị Mai]]"
+"true": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so
+[LF N8 optional: 2023.0: and then "2023":] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---
+ho_ten: Lê Thị B # tên
+2023.0: "[[Lê Thị Mai]]"
+"2023": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:: no old link is left unless the rename says so
+[LF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # c
+0123: "[[Lê Thị Mai Anh]]"
+1e3: "[[Lê Thị Mai Anh]]"
+1.5: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa2 yes: and true: together, then True is not there: no old link is left unless the rename says so
+[LF OKa2 yes: and true: together, then True is not there] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+yes: "[[Lê Thị Mai Anh]]"
+true: "[[Lê Thị Mai Anh]]"
+no: "[[Lê Thị Mai Anh]]"
+False: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa3 True: alone (changed in place by the fallback): no old link is left unless the rename says so
+[LF OKa3 True: alone (changed in place by the fallback)] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+True: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:: no old link is left unless the rename says so
+[LF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+.inf: "[[Lê Thị Mai Anh]]"
+-.inf: "[[Lê Thị Mai Anh]]"
+.nan: "[[Lê Thị Mai Anh]]"
+-0: "[[Lê Thị Mai Anh]]"
+0x10: "[[Lê Thị Mai Anh]]"
+0o17: "[[Lê Thị Mai Anh]]"
+12345678901234567890: "[[Lê Thị Mai Anh]]"
++5: "[[Lê Thị Mai Anh]]"
+1.50: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa5 number keys inside a list of maps and quoted number keys: no old link is left unless the rename says so
+[LF OKa5 number keys inside a list of maps and quoted number keys] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+ds:
+  - 2023: "[[Lê Thị Mai Anh]]"
+    007: x
+  - 2023: "[[Lê Thị Mai Anh]]"
+"2025": "[[Lê Thị Mai Anh]]"
+'2026': "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+ × evidence/T-94/t93-as-t94.test.ts > LF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so 18ms
+   → a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\n1e3: "[[…' to be '---\nho_ten: Lê Thị B # tên\n1e3: "[[…' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > LF N7 optional: True: and then "true":: no old link is left unless the rename says so 19ms
+   → a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\nTrue: "[…' to be '---\nho_ten: Lê Thị B # tên\nTrue: "[…' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > LF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so 16ms
+   → a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\n2023.0: …' to be '---\nho_ten: Lê Thị B # tên\n2023.0: …' // Object.is equality
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:: no old link is left unless the rename says so 14ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa2 yes: and true: together, then True is not there: no old link is left unless the rename says so 13ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa3 True: alone (changed in place by the fallback): no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:: no old link is left unless the rename says so 14ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa5 number keys inside a list of maps and quoted number keys: no old link is left unless the rename says so 16ms
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa6 two identical links in one list, flow and block: no old link is left unless the rename says so
+[LF OKa6 two identical links in one list, flow and block] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+ds: ["[[Lê Thị Mai Anh]]", "[[Lê Thị Mai Anh]]"]
+ds2:
+  - "[[Lê Thị Mai Anh]]"
+  - "[[Lê Thị Mai Anh]]"
+  - 007
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKa7 an NFD key: no old link is left unless the rename says so
+[LF OKa7 an NFD key] the rename said: no warning
+file after:
+---
+ho_ten: Lê Thị B # tên
+địa_chỉ: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKr1 "1000": and then 1e3: (refused, said so): no old link is left unless the rename says so
+[LF OKr1 "1000": and then 1e3: (refused, said so)] the rename said: links_not_fixed []
+file after:
+---
+ho_ten: Lê Thị B # tên
+"1000": "[[Lê Thị Mai]]"
+1e3: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKr2 2023: and "2023": (refused, said so): no old link is left unless the rename says so
+[LF OKr2 2023: and "2023": (refused, said so)] the rename said: links_not_fixed []
+file after:
+---
+ho_ten: Lê Thị B # tên
+2023: "[[Lê Thị Mai]]"
+"2023": "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so): no old link is left unless the rename says so
+[LF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so)] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---
+ho_ten: Lê Thị B # tên
+1: "[[Lê Thị Mai]]"
+1.0: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF OKr4 .nan: and .NaN: (refused, said so): no old link is left unless the rename says so
+[LF OKr4 .nan: and .NaN: (refused, said so)] the rename said: links_not_fixed []
+file after:
+---
+ho_ten: Lê Thị B # tên
+.nan: "[[Lê Thị Mai]]"
+.NaN: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N1 MUST-FIX a key written ~ (YAML null): no old link is left unless the rename says so
+[CRLF N1 MUST-FIX a key written ~ (YAML null)] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+~: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N2 MUST-FIX a key written null: no old link is left unless the rename says so
+[CRLF N2 MUST-FIX a key written null] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+null: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N3 MUST-FIX a key written Null, inside a map: no old link is left unless the rename says so
+[CRLF N3 MUST-FIX a key written Null, inside a map] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ban:<CR>
+  2023: "[[Lê Thị Mai Anh]]"<CR>
+  Null: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N4 MUST-FIX a key written ~ in a flow map: no old link is left unless the rename says so
+[CRLF N4 MUST-FIX a key written ~ in a flow map] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ban: {2023: "[[Lê Thị Mai Anh]]", ~: "[[Lê Thị Mai Anh]]"}<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa6 two identical links in one list, flow and block: no old link is left unless the rename says so 13ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKa7 an NFD key: no old link is left unless the rename says so 13ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKr1 "1000": and then 1e3: (refused, said so): no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKr2 2023: and "2023": (refused, said so): no old link is left unless the rename says so 10ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so): no old link is left unless the rename says so 8ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OKr4 .nan: and .NaN: (refused, said so): no old link is left unless the rename says so 9ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF N1 MUST-FIX a key written ~ (YAML null): no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF N2 MUST-FIX a key written null: no old link is left unless the rename says so 11ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF N3 MUST-FIX a key written Null, inside a map: no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF N4 MUST-FIX a key written ~ in a flow map: no old link is left unless the rename says so 13ms
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:940) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N5 (same cause) a key that is a list (? [a, b]): no old link is left unless the rename says so
+[CRLF N5 (same cause) a key that is a list (? [a, b])] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+? [a, b]<CR>
+: "[[Lê Thị Mai Anh]]"<CR>
+x: 1<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so
+[CRLF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first)] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+1e3: "[[Lê Thị Mai]]"<CR>
+"1000": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N7 optional: True: and then "true":: no old link is left unless the rename says so
+[CRLF N7 optional: True: and then "true":] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+True: "[[Lê Thị Mai]]"<CR>
+"true": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so
+[CRLF N8 optional: 2023.0: and then "2023":] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023.0: "[[Lê Thị Mai]]"<CR>
+"2023": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:: no old link is left unless the rename says so
+[CRLF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # c<CR>
+0123: "[[Lê Thị Mai Anh]]"<CR>
+1e3: "[[Lê Thị Mai Anh]]"<CR>
+1.5: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa2 yes: and true: together, then True is not there: no old link is left unless the rename says so
+[CRLF OKa2 yes: and true: together, then True is not there] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+yes: "[[Lê Thị Mai Anh]]"<CR>
+true: "[[Lê Thị Mai Anh]]"<CR>
+no: "[[Lê Thị Mai Anh]]"<CR>
+False: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa3 True: alone (changed in place by the fallback): no old link is left unless the rename says so
+[CRLF OKa3 True: alone (changed in place by the fallback)] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+True: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF N5 (same cause) a key that is a list (? [a, b]): no old link is left unless the rename says so 15ms
+ × evidence/T-94/t93-as-t94.test.ts > CRLF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so 14ms
+   → a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\n1e3:…' to be '---\r\nho_ten: Lê Thị B # tên\r\n1e3:…' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > CRLF N7 optional: True: and then "true":: no old link is left unless the rename says so 12ms
+   → a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\nTrue…' to be '---\r\nho_ten: Lê Thị B # tên\r\nTrue…' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > CRLF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so 13ms
+   → a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\n2023…' to be '---\r\nho_ten: Lê Thị B # tên\r\n2023…' // Object.is equality
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa1 2023: (flow list, comment) and 0123: and 1e3: and 1.5:: no old link is left unless the rename says so 14ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa2 yes: and true: together, then True is not there: no old link is left unless the rename says so 14ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa3 True: alone (changed in place by the fallback): no old link is left unless the rename says so 11ms
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:: no old link is left unless the rename says so
+[CRLF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+.inf: "[[Lê Thị Mai Anh]]"<CR>
+-.inf: "[[Lê Thị Mai Anh]]"<CR>
+.nan: "[[Lê Thị Mai Anh]]"<CR>
+-0: "[[Lê Thị Mai Anh]]"<CR>
+0x10: "[[Lê Thị Mai Anh]]"<CR>
+0o17: "[[Lê Thị Mai Anh]]"<CR>
+12345678901234567890: "[[Lê Thị Mai Anh]]"<CR>
++5: "[[Lê Thị Mai Anh]]"<CR>
+1.50: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa5 number keys inside a list of maps and quoted number keys: no old link is left unless the rename says so
+[CRLF OKa5 number keys inside a list of maps and quoted number keys] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ds:<CR>
+  - 2023: "[[Lê Thị Mai Anh]]"<CR>
+    007: x<CR>
+  - 2023: "[[Lê Thị Mai Anh]]"<CR>
+"2025": "[[Lê Thị Mai Anh]]"<CR>
+'2026': "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa6 two identical links in one list, flow and block: no old link is left unless the rename says so
+[CRLF OKa6 two identical links in one list, flow and block] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ds: ["[[Lê Thị Mai Anh]]", "[[Lê Thị Mai Anh]]"]<CR>
+ds2:<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+  - "[[Lê Thị Mai Anh]]"<CR>
+  - 007<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKa7 an NFD key: no old link is left unless the rename says so
+[CRLF OKa7 an NFD key] the rename said: no warning
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+địa_chỉ: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKr1 "1000": and then 1e3: (refused, said so): no old link is left unless the rename says so
+[CRLF OKr1 "1000": and then 1e3: (refused, said so)] the rename said: links_not_fixed []
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+"1000": "[[Lê Thị Mai]]"<CR>
+1e3: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKr2 2023: and "2023": (refused, said so): no old link is left unless the rename says so
+[CRLF OKr2 2023: and "2023": (refused, said so)] the rename said: links_not_fixed []
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023: "[[Lê Thị Mai]]"<CR>
+"2023": "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so): no old link is left unless the rename says so
+[CRLF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so)] the rename said: links_not_fixed ["Người/Lê Thị B.md"]
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+1: "[[Lê Thị Mai]]"<CR>
+1.0: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF OKr4 .nan: and .NaN: (refused, said so): no old link is left unless the rename says so
+[CRLF OKr4 .nan: and .NaN: (refused, said so)] the rename said: links_not_fixed []
+file after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+.nan: "[[Lê Thị Mai]]"<CR>
+.NaN: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:22 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was
+[LF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Quê: 901234567\nNhà: 901234567"
+--- file before ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+  - nhan: Nhà
+    so: 0901234567
+    ghi: hai
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: hai
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: một
+  - nhan: Nhà
+    so: 0901234567
+    ghi: hai
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > LF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date
+[LF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date]
+box before: "2010-05-20"
+box typed:  "Cưới 2010-05-20"
+--- file before ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ten: Cưới 2010-05-20
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ten: Cưới 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+
+
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa4 .inf: -.inf: .nan: -0: 0x10: 0o17: 12345678901234567890: +5: 1.50:: no old link is left unless the rename says so 16ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa5 number keys inside a list of maps and quoted number keys: no old link is left unless the rename says so 13ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa6 two identical links in one list, flow and block: no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKa7 an NFD key: no old link is left unless the rename says so 11ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKr1 "1000": and then 1e3: (refused, said so): no old link is left unless the rename says so 12ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKr2 2023: and "2023": (refused, said so): no old link is left unless the rename says so 10ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKr3 1: and 1.0: (YAML itself calls this file broken: read-only, said so): no old link is left unless the rename says so 8ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OKr4 .nan: and .NaN: (refused, said so): no old link is left unless the rename says so 10ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF Q1 MUST-FIX delete the first phone line and change the LABEL of the second in one save: the kept number keeps its 0, each comment stays with its own item 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF Q2 MUST-FIX delete the middle line and change the label of the last: the last number keeps its 0 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF Q3 MUST-FIX the same in a flow list 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF Q4 MUST-FIX delete the first line and change the NUMBER of the second: a hidden key of the second keeps its text (ma: 007) 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF Q5 MUST-FIX dates: delete the first date and change the name of the second: the comment of the deleted date does not move to the kept one 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF C1 USER CHOICE (Coder decision b) delete one phone and type a different person's number in one save: the new number does not take the deleted one's hidden note 2ms
+ × evidence/T-94/t93-as-t94.test.ts > LF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was 3ms
+   → expected '---\nho_ten: Lê Thị B # tên\nma: 007\…' to be '---\nho_ten: Lê Thị B # tên\nma: 007\…' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > LF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date 2ms
+   → expected '---\nho_ten: Lê Thị B # tên\nma: 007\…' to be '---\nho_ten: Lê Thị B # tên\nma: 007\…' // Object.is equality
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF D3 optional: an anchor on a line the pastor did not touch stays (so_nha: &n) when the number that used it is changed 3ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK1 reorder two lines only: the two items swap, comments and 0s travel with them 2ms
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was
+[CRLF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Quê: 901234567\nNhà: 901234567"
+--- file before ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+dien_thoai:<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: một<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: hai<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: hai<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: một<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: một<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: hai<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-94/t93-as-t94.test.ts > CRLF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date
+[CRLF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date]
+box before: "2010-05-20"
+box typed:  "Cưới 2010-05-20"
+--- file before ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+ngay_rieng:<CR>
+  - ten: Cưới 2010-05-20<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ma: 007<CR>
+ngay_rieng:<CR>
+  - ten: Cưới 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK2 two identical lines: delete one: the first stays, byte for byte 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK3 two identical lines: change the number of the second: only that line changes 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK4 a number that is an alias (so: *n): change the label only: the alias and anchor stay 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK5 a date that is an alias (ngay: *d): change the name only 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK6 NFD hidden text: add a line and change the number of the phone with no label 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK7 a merge key in a phone item: change the label of the other item 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > LF OK8 phones under an alias (dien_thoai: *p): add a line and change a label: the copy keeps every 0 3ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF Q1 MUST-FIX delete the first phone line and change the LABEL of the second in one save: the kept number keeps its 0, each comment stays with its own item 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF Q2 MUST-FIX delete the middle line and change the label of the last: the last number keeps its 0 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF Q3 MUST-FIX the same in a flow list 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF Q4 MUST-FIX delete the first line and change the NUMBER of the second: a hidden key of the second keeps its text (ma: 007) 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF Q5 MUST-FIX dates: delete the first date and change the name of the second: the comment of the deleted date does not move to the kept one 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF C1 USER CHOICE (Coder decision b) delete one phone and type a different person's number in one save: the new number does not take the deleted one's hidden note 2ms
+ × evidence/T-94/t93-as-t94.test.ts > CRLF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was 2ms
+   → expected '---\r\nho_ten: Lê Thị B # tên\r\nma: …' to be '---\r\nho_ten: Lê Thị B # tên\r\nma: …' // Object.is equality
+ × evidence/T-94/t93-as-t94.test.ts > CRLF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date 1ms
+   → expected '---\r\nho_ten: Lê Thị B # tên\r\nma: …' to be '---\r\nho_ten: Lê Thị B # tên\r\nma: …' // Object.is equality
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF D3 optional: an anchor on a line the pastor did not touch stays (so_nha: &n) when the number that used it is changed 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK1 reorder two lines only: the two items swap, comments and 0s travel with them 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK2 two identical lines: delete one: the first stays, byte for byte 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK3 two identical lines: change the number of the second: only that line changes 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK4 a number that is an alias (so: *n): change the label only: the alias and anchor stay 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK5 a date that is an alias (ngay: *d): change the name only 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK6 NFD hidden text: add a line and change the number of the phone with no label 1ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK7 a merge key in a phone item: change the label of the other item 2ms
+ ✓ evidence/T-94/t93-as-t94.test.ts > CRLF OK8 phones under an alias (dien_thoai: *p): add a line and change a label: the copy keeps every 0 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > LF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\n1e3: "[[…' to be '---\nho_ten: Lê Thị B # tên\n1e3: "[[…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  1e3: "[[Lê Thị Mai]]"
+- "1000": "[[Lê Thị Mai]]"
++ "1000": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > LF N7 optional: True: and then "true":: no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\nTrue: "[…' to be '---\nho_ten: Lê Thị B # tên\nTrue: "[…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  True: "[[Lê Thị Mai]]"
+- "true": "[[Lê Thị Mai]]"
++ "true": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > LF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\nho_ten: Lê Thị B # tên\n2023.0: …' to be '---\nho_ten: Lê Thị B # tên\n2023.0: …' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  2023.0: "[[Lê Thị Mai]]"
+- "2023": "[[Lê Thị Mai]]"
++ "2023": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > CRLF N6 optional: 1e3: and then "1000": (two keys that read as one, the number spelling first): no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\n1e3:…' to be '---\r\nho_ten: Lê Thị B # tên\r\n1e3:…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  1e3: "[[Lê Thị Mai]]"
+- "1000": "[[Lê Thị Mai]]"
++ "1000": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > CRLF N7 optional: True: and then "true":: no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\nTrue…' to be '---\r\nho_ten: Lê Thị B # tên\r\nTrue…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  True: "[[Lê Thị Mai]]"
+- "true": "[[Lê Thị Mai]]"
++ "true": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > CRLF N8 optional: 2023.0: and then "2023":: no old link is left unless the rename says so
+AssertionError: a refused note keeps every byte: expected '---\r\nho_ten: Lê Thị B # tên\r\n2023…' to be '---\r\nho_ten: Lê Thị B # tên\r\n2023…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  2023.0: "[[Lê Thị Mai]]"
+- "2023": "[[Lê Thị Mai]]"
++ "2023": "[[Lê Thị Mai Anh]]"
+  dien_thoai: 0901234567
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:64:66
+     62|     expect.soft(dead, 'an old link is left in the file and nothing sai…
+     63|     expect.soft(r.after, 'only the links change').toBe(r.raw.replaceAl…
+     64|   } else expect.soft(r.after, 'a refused note keeps every byte').toBe(…
+       |                                                                  ^
+     65| })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > LF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was
+AssertionError: expected '---\nho_ten: Lê Thị B # tên\nma: 007\…' to be '---\nho_ten: Lê Thị B # tên\nma: 007\…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,13 +2,13 @@
+  ho_ten: Lê Thị B # tên
+  ma: 007
+  dien_thoai:
+    - nhan: Quê
+      so: 0901234567
+-     ghi: một
++     ghi: hai
+    - nhan: Nhà
+      so: 0901234567
+-     ghi: hai
++     ghi: một
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:133:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > LF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date
+AssertionError: expected '---\nho_ten: Lê Thị B # tên\nma: 007\…' to be '---\nho_ten: Lê Thị B # tên\nma: 007\…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  ma: 007
+  ngay_rieng:
+    - ten: Cưới 2010-05-20
+-     lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:133:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > CRLF D1 optional: two identical lines with different hidden keys; change the label of the first: each hidden key stays where it was
+AssertionError: expected '---\r\nho_ten: Lê Thị B # tên\r\nma: …' to be '---\r\nho_ten: Lê Thị B # tên\r\nma: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,13 +2,13 @@
+  ho_ten: Lê Thị B # tên
+  ma: 007
+  dien_thoai:
+    - nhan: Quê
+      so: 0901234567
+-     ghi: một
++     ghi: hai
+    - nhan: Nhà
+      so: 0901234567
+-     ghi: hai
++     ghi: một
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:133:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  evidence/T-94/t93-as-t94.test.ts > CRLF D2 optional: a date with no name; the pastor types a name before it and forgets the colon: the words are not saved as the date
+AssertionError: expected '---\r\nho_ten: Lê Thị B # tên\r\nma: …' to be '---\r\nho_ten: Lê Thị B # tên\r\nma: …' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: Lê Thị B # tên
+  ma: 007
+  ngay_rieng:
+    - ten: Cưới 2010-05-20
+-     lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-94/t93-as-t94.test.ts:133:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 62 passed (72)
+   Start at  13:22:44
+   Duration  770ms (tests 89%, import 6%, transform 3%, worker 1%)
+
+exit 1

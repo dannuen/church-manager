@@ -1,0 +1,54 @@
+
+Running 1 test using 1 worker
+
+T140 LUU before press {"top":696,"bottom":734,"left":176,"right":237,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"}
+T140 1st press (other field) ALERT {"top":671,"bottom":737,"left":176,"right":1191,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} LUU {"top":609,"bottom":647,"left":176,"right":237,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} alerts on page 1
+T140 2nd press (same field) ALERT {"top":671,"bottom":737,"left":176,"right":1191,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} alerts on page 1 text Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 FINAL FILE
+---
+ho_ten: Lê Thị Mai
+mau: xanh   # ghi tay
+dia_chi: 99 ĐỊA CHỈ NGOÀI
+trang_thai:
+  - ten: Khách
+    tu: "2012"
+    den: "2015"
+  - ten: Tín hữu
+    tu: "2015"
+moc:
+  - loai: Báp-têm
+    ngay: "2016"
+---
+Dòng ghi chú số 1 của Mai.
+Dòng ghi chú số 2 của Mai.
+Dòng ghi chú số 3 của Mai.
+Dòng ghi chú số 4 của Mai.
+Dòng ghi chú số 5 của Mai.
+Dòng ghi chú số 6 của Mai.
+Dòng ghi chú số 7 của Mai.
+Dòng ghi chú số 8 của Mai.
+Dòng ghi chú số 9 của Mai.
+Dòng ghi chú số 10 của Mai.
+Dòng ghi chú số 11 của Mai.
+Dòng ghi chú số 12 của Mai.
+Dòng ghi chú số 13 của Mai.
+Dòng ghi chú số 14 của Mai.
+Dòng ghi chú số 15 của Mai.
+Dòng ghi chú số 16 của Mai.
+Dòng ghi chú số 17 của Mai.
+Dòng ghi chú số 18 của Mai.
+
+...
+i.
+Dòng ghi chú số 63 của Mai.
+Dòng ghi chú số 64 của Mai.
+Dòng ghi chú số 65 của Mai.
+Dòng ghi chú số 66 của Mai.
+Dòng ghi chú số 67 của Mai.
+Dòng ghi chú số 68 của Mai.
+Dòng ghi chú số 69 của Mai.
+Dòng ghi chú số 70 của Mai.
+Chữ mục sư vừa gõ ở cuối ghi chú.
+  ok 1 evidence\T-140\probe2.spec.ts:98:1 › pastor flow: long note, Lưu at the bottom edge, outside edit to another field then the same field, then second Lưu (10.1s)
+
+  1 passed (10.7s)

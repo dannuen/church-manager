@@ -1,0 +1,137 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-75/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs
+F1b result: written 401 | edit kept: false | log: [
+  '- 2026-11-29 00:08 · Sửa ngoài ứng dụng: [[Người 399]]',
+  '- 2026-11-29 09:30 · Đổi tên trạng thái Tín hữu → Tín hữu chính thức'
+]
+
+ ❯ evidence/T-75/lists-review.test.ts (6 tests | 5 failed) 10335ms
+   × F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it 136ms
+   × F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs 8960ms
+   × F2: a rename finished with Thử lại after a part-way stop leaves ONE log line 83ms
+   × F4: a list item that is not text survives a rename of another item 32ms
+   × F5: core renameItem refuses an empty or a taken new name by itself 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-75/lists-review.test.ts > F1a: an Obsidian edit the watcher has already read is not written over by a rename built before it
+AssertionError: expected '---\nho_ten: Người 1\ndien_thoai: "09…' to contain '0911222333'
+
+- Expected
++ Received
+
+- 0911222333
++ ---
++ ho_ten: Người 1
++ dien_thoai: "0900"
++ trang_thai:
++   - ten: Tín hữu chính thức
++     tu: "2001"
++ ---
++ Ghi chú 1.
++
+
+ ❯ evidence/T-75/lists-review.test.ts:46:17
+     44|   await writeMany(store, p.items, p.logText, now).catch(() => {}) // a…
+     45|   const after = await read(rel(1))
+     46|   expect(after).toContain('0911222333')
+       |                 ^
+     47|   expect(after).toContain('Mục sư vừa viết thêm trong Obsidian.')
+     48| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  evidence/T-75/lists-review.test.ts > F1b: the same with the real watcher, an edit made WHILE a 400-person rename runs
+AssertionError: expected '---\nho_ten: Người 399\ndien_thoai: "…' to contain 'Mục sư vừa viết thêm trong Obsidian.'
+
+- Expected
++ Received
+
+- Mục sư vừa viết thêm trong Obsidian.
++ ---
++ ho_ten: Người 399
++ dien_thoai: "0900"
++ trang_thai:
++   - ten: Tín hữu chính thức
++     tu: "2001"
++ ---
++ Ghi chú 399.
++
+
+ ❯ evidence/T-75/lists-review.test.ts:63:19
+     61|     const after = await read(last)
+     62|     console.log('F1b result:', result, '| edit kept:', after.includes(…
+     63|     expect(after).toContain('Mục sư vừa viết thêm trong Obsidian.')
+       |                   ^
+     64|   } finally { stop() }
+     65| }, 120_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  evidence/T-75/lists-review.test.ts > F2: a rename finished with Thử lại after a part-way stop leaves ONE log line
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ evidence/T-75/lists-review.test.ts:81:28
+     79|   for (let i = 0; i < 4; i++) expect(await read(rel(i))).toContain('te…
+     80|   expect(await read(LISTS.trang_thai.rel)).toContain('- Tín hữu chính …
+     81|   expect(await logLines()).toHaveLength(1)
+       |                            ^
+     82| })
+     83|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  evidence/T-75/lists-review.test.ts > F4: a list item that is not text survives a rename of another item
+AssertionError: expected '---\nmuc:\n  - Mục sư\n  - Trưởng lão…' to contain '2020'
+
+- Expected
++ Received
+
+- 2020
++ ---
++ muc:
++   - Mục sư
++   - Trưởng lão hội
++ an: []
++ ---
++
+
+ ❯ evidence/T-75/lists-review.test.ts:104:41
+    102|   const p = renameItem('chuc_vu', listRec, [], 'Trưởng lão', 'Trưởng l…
+    103|   await writeMany(store, p.items, p.logText, now)
+    104|   expect(await read(LISTS.chuc_vu.rel)).toContain('2020')
+       |                                         ^
+    105| })
+    106|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  evidence/T-75/lists-review.test.ts > F5: core renameItem refuses an empty or a taken new name by itself
+AssertionError: expected [Function] to throw an error
+ ❯ evidence/T-75/lists-review.test.ts:110:76
+    108|   await church(2)
+    109|   const people = listNotes(store, 'Người'), listRec = listNotes(store,…
+    110|   expect(() => renameItem('trang_thai', listRec, people, 'Tín hữu', ' …
+       |                                                                            ^
+    111|   expect(() => renameItem('trang_thai', listRec, people, 'Tín hữu', 'K…
+    112| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  00:08:44
+   Duration  11.02s (tests 96%, import 2%, transform 1%)
+

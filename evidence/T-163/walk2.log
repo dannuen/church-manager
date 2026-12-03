@@ -1,0 +1,47 @@
+unhovered deacon {
+  color: 'rgb(156, 69, 39)',
+  bg: 'rgb(251, 248, 243)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: 'Chấp sự',
+  cls: 'person-name deacon'
+}
+hovered deacon {
+  color: 'rgb(181, 84, 51)',
+  bg: 'rgb(246, 239, 229)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: 'Chấp sự',
+  cls: 'person-name deacon'
+}
+hovered plain {
+  color: 'rgb(181, 84, 51)',
+  bg: 'rgb(246, 239, 229)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: '',
+  cls: 'person-name'
+}
+focus ring [ true, 'rgb(181, 84, 51) solid 1.6px', 'none' ]
+Enter opened: [ 'Chấp sự (Nhiệm kỳ 2025-2027)' ]
+[ministry Thiếu nhi] marked=0 wronglyMarked=0 
+[ministry Thiếu niên] marked=0 wronglyMarked=0 
+[ministry Thanh niên] marked=2 wronglyMarked=0 
+    UNMARKED 1x BUTTON.person-name<TD. e.g. "Bùi Văn Long (1994)"
+[ministry Trung niên] marked=6 wronglyMarked=0 
+[ministry Cao niên] marked=3 wronglyMarked=0 
+    UNMARKED 1x BUTTON.person-name<TD. e.g. "Huỳnh Kim Yến (1954)"
+[ministry Ban Âm nhạc] marked=1 wronglyMarked=0 
+[ministry Ban Tiếp tân] marked=0 wronglyMarked=0 
+[history] marked=11 wronglyMarked=0 
+[after Nhiệm kỳ mới] marked=11 wronglyMarked=0 
+[people @1280] marked=11 wronglyMarked=0 
+    UNMARKED 2x BUTTON.person-name<TD.name e.g. "Bùi Văn Long (1994)"
+[people @3840] marked=11 wronglyMarked=0 
+    UNMARKED 2x BUTTON.person-name<TD.name e.g. "Bùi Văn Long (1994)"
+outside edit: removed Huỳnh Quốc An person-name | added Bùi Đức Hùng person-name deacon
+restored: person-name deacon | person-name
+console/page errors/network: none

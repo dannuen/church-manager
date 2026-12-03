@@ -1,0 +1,19 @@
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\empty |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+TILE Ban Chấp sự | Chưa có nhiệm kỳ | Xem tất cả
+PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Chưa có nhiệm kỳ nào.
+HIST Quay lại | Các đời Chấp sự | Chưa có ai trong nhiệm kỳ nào.
+defaults 2026-12 2028-12 checkboxes 0
+PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2026-2028 | Từ 2026-12 đến 2028-12 | Chưa có Thư ký | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Chưa có Chấp sự nào trong nhiệm kỳ này. | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2026-2028 · 2026-12 – 2028-12 · đang chạy
+[ 'Nhiệm kỳ 2026-2028.md' ] ---
+ten: Nhiệm kỳ 2026-2028
+tu: 2026-12
+den: 2028-12
+thanh_vien: []
+---
+
+- 2026-12-03 17:03 · Lập nhiệm kỳ: [[Nhiệm kỳ 2026-2028]]
+
+TILE Ban Chấp sự | Nhiệm kỳ 2026-2028 | Chưa có Thư ký | Chưa có Thủ quỹ | 0 Ủy viên | Xem tất cả
+chooser shown on restart 0
+TILE after restart Ban Chấp sự | Nhiệm kỳ 2026-2028 | Chưa có Thư ký | Chưa có Thủ quỹ | 0 Ủy viên | Xem tất cả
+PAGE after restart Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2026-2028 | Từ 2026-12 đến 2028-12 | Chưa có Thư ký | Chưa có Thủ quỹ | HỌ TÊN	VỊ TRÍ | Chưa có Chấp sự nào trong nhiệm kỳ này. | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2026-2028 · 2026-12 – 2028-12 · đang chạy

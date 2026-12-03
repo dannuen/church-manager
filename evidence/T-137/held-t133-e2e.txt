@@ -1,0 +1,86 @@
+
+Running 31 tests using 1 worker
+
+T133 cp | same field (a body line added) | 3000 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  1 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of same field (a body line added), 3000 ms before Lưu (5.0s)
+T133 cp | same field (a body line added) | 300 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  2 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of same field (a body line added), 300 ms before Lưu (2.3s)
+T133 cp | same field (a body line added) | 0 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  3 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of same field (a body line added), 0 ms before Lưu (2.1s)
+T133 cp | other field (mau changed) | 3000 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  4 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of other field (mau changed), 3000 ms before Lưu (5.0s)
+T133 cp | other field (mau changed) | 300 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  5 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of other field (mau changed), 300 ms before Lưu (2.3s)
+T133 cp | other field (mau changed) | 0 ms | extra presses to save: 1 | alerts: ["(closed)"]
+  ok  6 evidence\T-137\held-t133\probe.spec.ts:92:3 › 1 Chi phái Sửa ghi chú, outside edit of other field (mau changed), 0 ms before Lưu (2.0s)
+T133 fam | notes typed, outside adds a body line (same field) | 3000 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok  7 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside adds a body line (same field), 3000 ms before Lưu (5.0s)
+T133 fam | notes typed, outside adds a body line (same field) | 300 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok  8 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside adds a body line (same field), 300 ms before Lưu (2.4s)
+T133 fam | notes typed, outside adds a body line (same field) | 0 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok  9 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside adds a body line (same field), 0 ms before Lưu (2.0s)
+T133 fam | notes typed, outside changes dia_chi (other field) | 3000 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 10 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside changes dia_chi (other field), 3000 ms before Lưu (5.0s)
+T133 fam | notes typed, outside changes dia_chi (other field) | 300 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 11 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside changes dia_chi (other field), 300 ms before Lưu (2.3s)
+T133 fam | notes typed, outside changes dia_chi (other field) | 0 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 12 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, notes typed, outside changes dia_chi (other field), 0 ms before Lưu (2.0s)
+T133 fam | address typed, outside adds a body line (other field) | 3000 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 13 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside adds a body line (other field), 3000 ms before Lưu (5.0s)
+T133 fam | address typed, outside adds a body line (other field) | 300 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 14 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside adds a body line (other field), 300 ms before Lưu (2.2s)
+T133 fam | address typed, outside adds a body line (other field) | 0 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 15 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside adds a body line (other field), 0 ms before Lưu (2.1s)
+T133 fam | address typed, outside changes dia_chi (same field) | 3000 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 16 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside changes dia_chi (same field), 3000 ms before Lưu (5.0s)
+T133 fam | address typed, outside changes dia_chi (same field) | 300 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 17 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside changes dia_chi (same field), 300 ms before Lưu (2.3s)
+T133 fam | address typed, outside changes dia_chi (same field) | 0 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: true
+  ok 18 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, address typed, outside changes dia_chi (same field), 0 ms before Lưu (2.2s)
+T133 fam | nothing typed, outside changes dia_chi and the body (untouched boxes) | 3000 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: false
+  ok 19 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 3000 ms before Lưu (5.0s)
+T133 fam | nothing typed, outside changes dia_chi and the body (untouched boxes) | 300 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: false
+  ok 20 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 300 ms before Lưu (2.3s)
+T133 fam | nothing typed, outside changes dia_chi and the body (untouched boxes) | 0 ms | boxes at open {"note":"Ghi chú cũ.\n","addr":"3 Lý Thái Tổ"} | presses after the refusal: 1 ["(closed)"] | log has Sửa gia đình: false
+  ok 21 evidence\T-137\held-t133\probe.spec.ts:127:3 › 2 Family Sửa, nothing typed, outside changes dia_chi and the body (untouched boxes), 0 ms before Lưu (2.0s)
+T133 stale-at-open cp | box at open "Dòng một.\n" | alert: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line kept: true
+T133 stale-at-open fam | box at open "Ghi chú cũ.\n" | alert: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line kept: true
+  ok 22 evidence\T-137\held-t133\probe.spec.ts:151:1 › 3 outside edit, then the form is opened at once (page not yet refreshed), Lưu 3 s later: Chi phái and family (8.9s)
+T133 replace cp | form still there: 1 | typed kept: Gõ trong ứng dụng.
+T133 replace fam | form still there: 1 | typed kept: Gõ trong ứng dụng.
+  ok 23 evidence\T-137\held-t133\probe.spec.ts:183:1 › 4 outside save by rename-over while the form is open: Chi phái and family keep the typed text and refuse (5.5s)
+T133 deleted cp | form still there: 1 | typed: Gõ trong ứng dụng.
+T133 deleted cp | after Lưu: form 1, alert: Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới., page says: Chi phái này chưa có ghi chú, chỉ có trong liên kết của các gia đình.
+T133 deleted cp | note back | typed: Gõ trong ứng dụng.
+T133 deleted cp | note back | alert after Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+T133 deleted fam | form still there: 0 | page text: Quay lại Gia đình Không tìm thấy gia đình này. Có thể ghi chú đã được đổi tên hoặc xoá bên ngoài ứng dụng. Xem tất cả gi
+T133 deleted fam | note back | notes box: "Ghi chú cũ.\nBản mới ngoài.\n"
+T133 deleted fam | note back | alert after Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+  ok 24 evidence\T-137\held-t133\probe.spec.ts:212:1 › 5 note deleted outside while the form is open: nothing is created again; what happens to the typed text (11.6s)
+T133 broken cp | form: 0 | Lưu buttons: 0 | alert: Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.
+T133 broken cp | repaired | form: 1 | typed: "Gõ trong ứng dụng."
+T133 broken cp | repaired | alert after Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+T133 broken fam | form: 0 | Lưu buttons: 0
+T133 broken fam | repaired | form: 1 | boxes now: {"note":"Ghi chú cũ.\nSửa lại ngoài.\n","addr":"3 Lý Thái Tổ"} (typed was "Gõ trong ứng dụng." and "9 Pasteur")
+T133 broken fam | repaired | alert after Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+  ok 25 evidence\T-137\held-t133\probe.spec.ts:254:1 › 6 note made broken outside while the form is open, then repaired with new text: no write, and the typed text (10.8s)
+T133 lock Chi phái | alert after the first Lưu (file held): Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng. | form: 1
+T133 lock Chi phái | after the second Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | the outside-edit warning was ever shown: true
+  ok 26 evidence\T-137\held-t133\probe.spec.ts:304:3 › 7 FINDING Chi phái: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn (6.8s)
+T133 lock family | alert after the first Lưu (file held): Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng. | form: 1
+T133 lock family | after the second Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | the outside-edit warning was ever shown: true
+  ok 27 evidence\T-137\held-t133\probe.spec.ts:304:3 › 7 FINDING family: outside edit, then the first Lưu fails because another program holds the file, then Lưu again must still warn (7.2s)
+T133 person | 3000 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | file now: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+  ok 28 evidence\T-137\held-t133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 3000 ms before Lưu (5.3s)
+T133 person | 0 ms | after ONE Lưu: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. | outside line still in the file: true | file now: "Ghi chú chung của Mai.\nDòng thêm ngoài Ắ.\n"
+  ok 29 evidence\T-137\held-t133\probe.spec.ts:341:3 › 8 FINDING person page Sửa: notes typed, the same notes edited outside 0 ms before Lưu (2.3s)
+T133 picker Trưởng mới | typed broken name: Hãy chọn một người có trong danh sách Người.
+T133 picker Thêm thành viên | typed broken name: Hãy chọn một người có trong danh sách Người.
+T133 picker first member | typed broken name: Lưu enabled true, alert: Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.
+  ok 30 evidence\T-137\held-t133\probe.spec.ts:362:1 › 9 a broken-note person is in none of the three pickers; a typed broken name is refused; blank Thêm Chi phái says Hãy gõ tên. (2.8s)
+T133 view cp | window {"w":1266,"h":763} | outside text (.chiphai-body): {"top":1712,"bottom":1731,"windowHeight":738,"inView":false} | the box: {"top":324,"bottom":466,"windowHeight":738,"inView":true}
+T133 view fam | outside text (.family-body): {"top":1123,"bottom":1142,"windowHeight":738,"inView":false} | the box: {"top":444,"bottom":539,"windowHeight":738,"inView":true}
+  ok 31 evidence\T-137\held-t133\probe.spec.ts:411:1 › 10 after the refusal: where the outside text is on the screen (a Chi phái with 12 families, a family with 8 members) (7.7s)
+
+  31 passed (2.3m)
+exit 0

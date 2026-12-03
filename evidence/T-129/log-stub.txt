@@ -1,0 +1,17 @@
+person: Bùi Đức Hùng
+box before: "..\\..\\x.jpg"
+[inside file] box="trong-thu-muc.png" alert=""
+dialog options given: {"title":"Chọn ảnh","defaultPath":"C:\\Users\\danng\\AppData\\Local\\Temp\\t129\\church\\Hội Thánh Ân Điển\\Ảnh & Video","properties":["openFile"],"filters":[{"name":"Ảnh","extensions":["jpg","jpeg","png","gif","webp","bmp","heic"]}]}
+[subfolder file (accented)] box="Người/Nguyễn Văn An.jpg" alert=""
+[cancel] box="Người/Nguyễn Văn An.jpg" alert=""
+[outside file] box="Người/Nguyễn Văn An.jpg" alert="Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào."
+[NFD-named file] box="Bé Ngô NFD.png" alert=""
+  NFD pick -> box is NFC? true hex=42c3a9204e67c3b4204e46442e706e67
+[non-image name past filter (txt)] box="Bé Ngô NFD.png" alert=""
+typed ..\..\x.jpg, alert=""
+typed Người/Trần Thị Bé.PNG
+saved note anh line: anh: Người/Trần Thị Bé.PNG
+reopen Sửa: box="Người/Trần Thị Bé.PNG"
+after saving ..\..\x.jpg: anh: ..\..\x.jpg
+alert after traversal save: ""
+CONSOLE/PAGE ERRORS: []

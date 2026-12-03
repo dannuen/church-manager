@@ -1,0 +1,44 @@
+[6a] diff:
+@@ -12,2 +12,3 @@ trang_thai:
+     tu: "2021"
++zalo: "0912345678"
+ ---
+
+[6b] alerts ["Ghi chú này có lỗi, hãy sửa trong Obsidian"] | Lưu 0 | Sửa 0 | Đổi trạng thái 0 | Thêm mốc 0 | Tin Chúa 0
+[6b] page text: "Quay lại\nNgười\nHỏng Yaml\nGhi chú này có lỗi, hãy sửa trong Obsidian\nGhi chú riêng\n\nChỉ lưu trong Hub của Mục sư, không đi theo bàn giao.\n\nLưu ghi chú riêng"
+[6b] file unchanged: true
+[6b] private on broken:  true
+[6b] after fix outside, Sửa now: 1 alerts []
+[6c] alert: ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."] | form kept: 99 Trần Hưng Đạo | outside edit on disk: true | address on disk: false
+[6c] second Lưu -> file:
+---
+ho_ten: Sửa Ngoài
+trang_thai:
+  - ten: Tín hữu
+    tu: "2020"
+dia_chi: 99 Trần Hưng Đạo
+---
+Thân bài SỬA NGOÀI.
+
+[6d] Alt+Left: ask visible 1 | buttons ["Bỏ chữ chưa lưu?\n\nBạn đã gõ nhưng chưa bấm Lưu. Nếu rời trang này, chữ vừa gõ sẽ mất.\n\nỞ lại\nBỏ và rời đi"]
+[6d] after Ở lại value: CHƯA LƯU 123
+[6d] Quay lại ask: 1
+[6d] Escape -> ask gone 0 value kept: CHƯA LƯU 123
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Error: strict mode violation: getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tuần này' }) resolved to 2 elements:
+    1) <button class="rail-item" data-module="care-week" aria-label="Thăm tuần này">…</button> aka getByRole('button', { name: 'Thăm tuần này' })
+    2) <button class="rail-item" aria-label="Tuần này" data-module="roster-week">…</button> aka getByRole('button', { name: 'Tuần này', exact: true })
+
+Call log:
+[2m  - waiting for getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tuần này' })[22m
+
+    at F:\Church Manager App\evidence\T-99\scripts\d6.mjs:53:98 {
+  log: [
+    "  - waiting for getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tuần này' })"
+  ]
+}
+
+Node.js v26.12.1

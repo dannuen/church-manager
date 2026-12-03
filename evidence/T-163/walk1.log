@@ -1,0 +1,70 @@
+current 11 Vũ Thanh Chi; Bùi Văn Long; Huỳnh Kim Yến; Ngô Văn Quang (1987); Hoàng Đức Thắng (1988); Võ Mỹ Hạnh; Bùi Mỹ Phượng; Huỳnh Quốc An; Phan Thị Oanh (2000); Phan Văn Thắng; Trần Minh Phúc (1999)
+former 6 Lý Thanh Anh; Phạm Văn Bình (1942); Võ Thanh Phượng; Vũ Thanh Hạnh (1971); Võ Đức Vinh (1936); Hồ Ngọc Anh (1958)
+deacon Huỳnh Quốc An | family Gia đình Bùi Kim Nga | Chi phái 1
+[dashboard] marked=2 wronglyMarked=0 
+[people all] marked=11 wronglyMarked=0 
+    UNMARKED 2x BUTTON.person-name<TD.name e.g. "Bùi Văn Long (1994)"
+deacon style {
+  color: 'rgb(181, 84, 51)',
+  bg: 'rgb(246, 239, 229)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: 'Chấp sự',
+  cls: 'person-name deacon'
+}
+plain style Bùi Đức Hùng {
+  color: 'rgb(23, 43, 59)',
+  bg: 'rgb(251, 248, 243)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: '',
+  cls: 'person-name'
+}
+former in table Lý Thanh Anh {
+  color: 'rgb(23, 43, 59)',
+  bg: 'rgb(251, 248, 243)',
+  weight: '450',
+  deco: 'none',
+  size: '17px',
+  title: '',
+  cls: 'person-name'
+}
+current line: [ 'Chấp sự (Nhiệm kỳ 2025-2027)' ] 0
+[person current] marked=0 wronglyMarked=0 
+    UNMARKED 1x H3.<DIV. e.g. "Huỳnh Quốc An"
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Sửa | Đổi trạng thái | Thêm mốc | Trung niên | Gia đình Bùi Kim Nga | Lưu ghi chú riêng
+[family page] marked=1 wronglyMarked=0 
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Thêm thành viên | Đổi Chi phái | Sửa | Đổi tên | Bùi Kim Nga | Rời gia đình | Đỗ Thanh Linh (1992) | Rời gia đình | Huỳnh Quốc An | Rời gia đình | Phạm Thị Dung | Rời gia đình | Vũ Quốc Khoa | Rời gia đình | Lưu ghi chú riêng | Xem tất cả gia đình
+[families list] marked=0 wronglyMarked=0 
+    UNMARKED 13x TD.<TR. e.g. "Bùi Kim Nga, Đỗ Thanh Linh (1992), Huỳnh Quốc An, Phạm Thị Dung, Vũ Quốc Khoa"
+    UNMARKED 2x BUTTON.family-name<TD.name e.g. "Gia đình Bùi Văn Long"
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Lập gia đình mới | Gia đình Bùi Đức Hùng | Gia đình Bùi Đức Sơn | Gia đình Bùi Đức Thắng (1960) | Gia đình Bùi Hữu An | Gia đình Bùi Hữu Cường | Gia đình Bùi Hữu Hùng (1935) | Gia đình Bùi Hữu Hùng (2016) | Gia đình Bùi Hữu Nam | Gia đình Bùi Hữu Thắng | Gia đình Bùi Hữu Vinh | Gia đình Bùi Kim Nga | Gia đình Bùi Kim Oanh (1989) | Gia đình Bùi Mỹ Bích | Gia đình Bùi Mỹ Hà | Gia đình Bùi Ngọc Anh | Gia đình Bùi Ngọc Hà | Gia đình Bùi Ngọc Oanh | Gia đình Bùi Quốc Hải | Gia đình Bùi Quốc Vinh | Gia đình Bùi Thanh Hương | Gia đình Bùi Thị Dung | Gia đình Bùi Văn Long | Gia đình Dương Đức Khoa | Gia đình Dương Đức Phúc
+[chiphai list] marked=0 wronglyMarked=0 
+[chiphai page default] marked=3 wronglyMarked=0 
+    UNMARKED 1x BUTTON.person-name<LI. e.g. "Huỳnh Kim Yến (1954)"
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Lý Kim Bích | Đổi Trưởng Chi phái | Sửa ghi chú | Đổi tên | Trần Ngọc Hạnh | Theo gia đình | Theo người | Gia đình Bùi Đức Sơn | Bùi Đức Sơn | Lê Minh Vinh | Dương Mỹ Hạnh | Gia đình Bùi Kim Nga | Bùi Kim Nga | Đỗ Thanh Linh (1992) | Huỳnh Quốc An | Phạm Thị Dung | Vũ Quốc Khoa | Gia đình Bùi Ngọc Oanh | Bùi Ngọc Oanh | Đỗ Mỹ Dung | Đặng Thanh Lan | Gia đình Bùi Quốc Hải | Bùi Quốc Hải | Hồ Ngọc Yến | Ngô Thanh Hạnh
+[chiphai Theo người] marked=3 wronglyMarked=0 
+    UNMARKED 1x BUTTON.person-name<TD. e.g. "Huỳnh Kim Yến (1954)"
+former line: [ 'Từng là Chấp sự' ] current-line count 0
+former style {
+  color: 'rgb(23, 43, 59)',
+  bg: 'rgb(246, 240, 231)',
+  weight: '400',
+  deco: 'none',
+  size: '15px',
+  title: '',
+  cls: 'person-deacon-former'
+}
+[person former] marked=0 wronglyMarked=0 
+plain person lines 0
+[Ban ngành] marked=0 wronglyMarked=0 
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Thêm ban | Thiếu nhi | Thiếu niên | Thanh niên | Trung niên | Cao niên | Ban Âm nhạc | Ban Tiếp tân
+[Ban Chấp sự] marked=11 wronglyMarked=0 
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Nhiệm kỳ mới | Các đời Chấp sự | Thêm Chấp sự | Sửa ngày | Vũ Thanh Chi | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Huỳnh Kim Yến | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Bùi Văn Long | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Bùi Mỹ Phượng | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Hoàng Đức Thắng (1988) | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Huỳnh Quốc An | Đổi vị trí | Bỏ khỏi nhiệm kỳ | Ngô Văn Quang (1987) | Đổi vị trí | Bỏ khỏi nhiệm kỳ
+[Danh sách] marked=0 wronglyMarked=0 
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả | Quay lại | Lên | Xuống | Đổi tên | Ẩn | Lên | Xuống | Đổi tên | Ẩn | Thêm | Lên | Xuống | Đổi tên | Ẩn | Thêm | Lên | Xuống | Đổi tên | Ẩn | Lên | Xuống | Đổi tên | Ẩn | Thêm | Lên | Xuống
+[Trang chủ] marked=2 wronglyMarked=0 
+   buttons: Sửa bố cục | Bùi Quốc Hùng | Đặng Thanh Dung (1954) | Hoàng Mỹ Anh | Hồ Hữu Sơn | Huỳnh Ngọc Chi | Lê Đức Hùng (2006) | Lê Ngọc Phượng | Trần Minh Bình | Võ Mỹ Hà | Xem tất cả | Vũ Thanh Chi | Bùi Văn Long | Xem tất cả
+console/page errors/network: none

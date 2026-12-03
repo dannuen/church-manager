@@ -1,0 +1,12 @@
+
+Running 2 tests using 1 worker
+
+[1/2] tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note
+tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note
+filter change to Tất cả with the deacon mark (1000 rows): 14 ms (limit 200 ms)
+
+[2/2] tests\e2e\people.spec.ts:60:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule
+tests\e2e\people.spec.ts:60:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule
+filter change to Tất cả (1000 rows): 12 ms (limit 200 ms)
+
+  2 passed (21.8s)

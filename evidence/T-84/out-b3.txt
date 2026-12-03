@@ -1,0 +1,23 @@
+[no-change save] git status: "" | log tail: - 2026-11-29 02:40 · Sửa người Bùi Hữu An
+header text: "HA\nÔng Bùi Hữu An\n\n79 tuổi ·Tín hữutừ 1996"
+alerts []
+@@ -4 +4 @@ gioi_tinh: nam
+-ngay_sinh: 1947-03-02
++ngay_sinh: "1947"
+@@ -33,0 +34 @@ cach_gap: Bạn đồng nghiệp
++anh: Người/An.jpg
+
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('Trạng thái', { exact: true })[22m
+
+    at F:\Church Manager App\evidence\T-84\scripts\b3.mjs:25:53 {
+  log: [ "  - waiting for getByLabel('Trạng thái', { exact: true })" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.12.1

@@ -1,0 +1,65 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-126/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ evidence/T-126/probe.test.ts > 1 Chi phái good rename: links in families (old entries too), a document and an alias follow; only link lines and ten change; tu/den, unknown fields, CRLF kept 75ms
+RESTORE LOG LINES
+- 2026-11-29 09:30 · Sửa X
+- 2026-11-29 09:30 · Sửa X
+- 2026-11-29 09:30 · Sửa X
+- 2026-11-29 09:30 · Sửa X
+
+PART-WAY {"Chi phái/Chi phái 1.md":{"from":"Chi phái/Chi phái 1.md","to":"Chi phái/Chi phái Một.md","error":{"text":"Đã lưu một phần. Tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Ghi chép. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.","retry":true}}}
+ ✓ evidence/T-126/probe.test.ts > 2 family good rename: links follow, only the ten line changes 28ms
+ ✓ evidence/T-126/probe.test.ts > 3 refused names save nothing: blank, a name any note uses (any folder, other case, NFD), a link-only Chi phái, bad characters 38ms
+ ✓ evidence/T-126/probe.test.ts > 4 main refuses after ten was saved (a note made between the check and the rename): old ten is back byte for byte, file not moved 33ms
+CASE-ONLY {"to":"Chi phái/chi phái 1.md"} [ 'chi phái 1.md', 'Chi phái 2.md' ] {}
+CASE-ONLY family link line: [ '  - ten: "[[chi phái 1]]"\r' ]
+HAND "truong: \"[[An]]\"" page shows leader: null error: undefined
+SAVE -> written 
+FILE NOW
+---
+ten: Chi phái 1
+truong:
+  - nguoi: "[[Chi]]"
+    tu: 2026-11
+---
+
+HAND "truong:\n  nguoi: \"[[An]]\"\n  tu: 2015" page shows leader: null error: undefined
+SAVE -> written 
+FILE NOW
+---
+ten: Chi phái 1
+truong:
+  - nguoi: "[[Chi]]"
+    tu: 2026-11
+---
+
+ ✓ evidence/T-126/probe.test.ts > 5 part-way stop (a linking note is read-only): ten is new, file not moved, Thử lại finishes; typing the file name instead repairs ten 53ms
+ ✓ evidence/T-126/probe.test.ts > 6 a ten that differs from the file name: typing the file name repairs it; case-only and NFD-typed names 40ms
+ ✓ evidence/T-126/probe.test.ts > 7 Đổi Trưởng Chi phái and Sửa ghi chú through saveNote: old entry closed, tu/den/unknown fields/comment/CRLF kept 26ms
+GATHER [["Chi phái 1",1,["An"],true,null],["Chi phái 2",1,["Bình"],true,null],["Chi phái 9",1,["Chi"],false,null]]
+ ✓ evidence/T-126/probe.test.ts > 8 a hand-written truong that is not a list: what does Đổi Trưởng Chi phái save? 35ms
+ ✓ evidence/T-126/probe.test.ts > 9 broken Chi phái YAML and link-only Chi phái: listed, counted, read-only; Tạo ghi chú keeps a taken name 15ms
+ ✓ evidence/T-126/probe.test.ts > 10 dates: endsBefore at the shared precision 1ms
+BIG {
+  chiPhai: 8,
+  current: 281,
+  old: 0,
+  sumF: 281,
+  noCp: 0,
+  currentMembers: 1000,
+  peopleInChiPhai: 1000,
+  sumPeople: 1000
+}
+notes("") list + JSON in main, ms: [ 4, 4, 3, 3, 3 ] notes: 1293
+Chi phái rename in main (no window), ms: 245 { to: 'Chi phái/Chi phái Ba.md' } families now in it: 31
+ ✓ evidence/T-126/probe.test.ts > 11 the 1,000-person fake church: Chi phái counts match the families list; time of notes("") and of a Chi phái rename in main 1591ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  16:35:27
+   Duration  2.14s (tests 96%, import 2%, transform 1%)
+

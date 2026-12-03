@@ -1,0 +1,70 @@
+== step 1
+People Tất cả scrollTop=0 filter=["Tất cả"] rows=1000 {"marked":13,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+deacon Vũ Thanh Chi | rest rgb(156, 69, 39) none | hover rgb(156, 69, 39) underline | title "Chấp sự"
+former Lý Thanh Anh | rest rgb(23, 43, 59) none | hover rgb(23, 43, 59) underline | title null
+
+== steps 2-3 1600-mid
+ before scrollTop=14500 filter=["Tất cả"] rows=1000 "Hoàng Đức Thắng (1988)" y=702
+ opened scrollTop=0 line=["Chấp sự (Nhiệm kỳ 2025-2027)"] lineY=292 former=[]
+ step3 back scrollTop=14500 filter=["Trong"] rows=751 (scrollTop was 14500) "Hoàng Đức Thắng (1988)" y=-2938
+ step3 Tất cả again scrollTop=0 filter=["Tất cả"] rows=1000 "Hoàng Đức Thắng (1988)" y=15202
+== step 4 1600-mid
+ after rail Người scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3500 filter=["Tất cả"] rows=1000 "Bùi Văn Long" y=614
+ back scrollTop=3500 filter=["Trong"] rows=751 (was 3500) "Bùi Văn Long" y=-226 (was 614)
+
+== steps 2-3 1600-deep
+ before scrollTop=54500 filter=["Tất cả"] rows=1000 "Vũ Thanh Chi" y=574
+ opened scrollTop=0 line=["Chấp sự (Nhiệm kỳ 2025-2027)"] lineY=292 former=[]
+ step3 back scrollTop=41504 filter=["Trong"] rows=751 (scrollTop was 54500) "Vũ Thanh Chi" y=-206
+ step3 Tất cả again scrollTop=0 filter=["Tất cả"] rows=1000 "Vũ Thanh Chi" y=55074
+== step 4 1600-deep
+ after rail Người scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3500 filter=["Tất cả"] rows=1000 "Bùi Văn Long" y=614
+ back scrollTop=3500 filter=["Trong"] rows=751 (was 3500) "Bùi Văn Long" y=-226 (was 614)
+
+== steps 2-3 1280-mid
+ before scrollTop=22000 filter=["Tất cả"] rows=1000 "Huỳnh Kim Yến" y=314
+ opened scrollTop=0 line=["Chấp sự (Nhiệm kỳ 2025-2027)"] lineY=292 former=[]
+ step3 back scrollTop=22000 filter=["Trong"] rows=751 (scrollTop was 22000) "Huỳnh Kim Yến" y=-5062
+ step3 Tất cả again scrollTop=0 filter=["Tất cả"] rows=1000 "Huỳnh Kim Yến" y=22314
+== step 4 1280-mid
+ after rail Người scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3500 filter=["Tất cả"] rows=1000 "Bùi Văn Long" y=614
+ back scrollTop=3500 filter=["Trong"] rows=751 (was 3500) "Bùi Văn Long" y=-226 (was 614)
+
+== steps 2-3 1280-deep
+ before scrollTop=54500 filter=["Tất cả"] rows=1000 "Vũ Thanh Chi" y=574
+ opened scrollTop=0 line=["Chấp sự (Nhiệm kỳ 2025-2027)"] lineY=292 former=[]
+ step3 back scrollTop=41784 filter=["Trong"] rows=751 (scrollTop was 54500) "Vũ Thanh Chi" y=-486
+ step3 Tất cả again scrollTop=0 filter=["Tất cả"] rows=1000 "Vũ Thanh Chi" y=55074
+== step 4 1280-deep
+ after rail Người scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3500 filter=["Tất cả"] rows=1000 "Bùi Văn Long" y=614
+ back scrollTop=3500 filter=["Trong"] rows=751 (was 3500) "Bùi Văn Long" y=-226 (was 614)
+
+== step 2 former / never
+former Lý Thanh Anh top 0 current [] former [ 'Từng là Chấp sự' ]
+never Bùi Hữu An (1947) top 0 current [] former []
+
+== step 1 other places
+Gia đình list {"marked":13,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+family page Gia đình Bùi Kim Nga {"marked":3,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+Chưa tin Chúa text on page: [ 'Chưa tin Chúa: Bùi Kim Nga' ]
+Chi phái Theo người {"marked":5,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+dashboard {"marked":2,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+rail: [
+  'Trang chủ',
+  'Người',
+  'Gia đình',
+  'Chi phái',
+  'Ban ngành',
+  'Ban Chấp sự',
+  'Thăm tuần này',
+  'Tuần này',
+  'Tài chính',
+  'Danh sách'
+]
+Ban Chấp sự page {"marked":13,"wrong":0,"missed":0,"titles":["Chấp sự"]}
+
+console/page errors/network: none

@@ -1,0 +1,4 @@
+earlyEnd: null
+leave {"ban_nganh":[{"ten":"[[Thiếu niên]]","tu":"2027-06","den":"2027-03"},{"ten":"[[Thiếu niên]]","tu":"sau Tết","den":"2027-03"}]}
+move {"ban_nganh":[{"ten":"[[Thiếu niên]]","tu":"2027-06","den":"2027-03"},{"ten":"[[Thiếu niên]]","tu":"sau Tết","den":"2027-03"},{"ten":"[[Thanh niên]]","tu":"2027-03"}]}
+exit 1

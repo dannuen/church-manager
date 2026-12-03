@@ -1,0 +1,28 @@
+# rail items: ["Trang chủ","Người","Thăm tuần này","Tuần này","Tài chính"]
+# rail aria: ["Trang chủ","Người","Thăm tuần này","Tuần này","Tài chính"]
+# tab 0: focused=true outline=solid 1.6px rgb(181, 84, 51)
+# tab 1: focused=true outline=solid 1.6px rgb(181, 84, 51)
+# tab 2: focused=true outline=solid 1.6px rgb(181, 84, 51)
+# tab 3: focused=true outline=solid 1.6px rgb(181, 84, 51)
+# tab 4: focused=true outline=solid 1.6px rgb(181, 84, 51)
+# after Enter on last: Quay lại
+Tài chính
+
+Chưa có trang này.
+
+Về trang chủ
+# heading: Hội Thánh Tam Dân,Người | body: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Quay lại / Người / Chưa có trang này. / Về trang chủ
+# Nguoi aria-current: page
+# grid visible after Alt+Left: true
+# grid visible after Quay lai: true
+# Alt+Left on dashboard: grid true
+# rail Trang chủ: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Sửa bố cục / Người / 100 / NGƯỜI TRO
+# rail Người: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Quay lại / Người / Chưa có trang này
+# rail Thăm tuần này: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Quay lại / Thăm tuần này / Chưa có t
+# rail Tuần này: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Quay lại / Tuần này / Chưa có trang 
+# rail Tài chính: Trang chủ / Người / Thăm tuần này / Tuần này / Tài chính / Hội Thánh Tam Dân / Thứ Bảy, 28 tháng 11, 2026 / Đổi Hội Thánh / Quay lại / Tài chính / Chưa có trang
+# tiles before 3 after 3, Xong visible true
+# after dblclick+1 back, grid visible: true (history may need 2 backs)
+# after 2nd back grid: true
+# phone hscroll: false
+# Vault word on screen: false

@@ -1,0 +1,6 @@
+church files before: 1305 after: 1305
+church files changed, added or removed (content or mtime): []
+Hub files outside the church changed: []
+git status: ""
+RESULT: every church file has the same bytes and the same mtime
+exit=0

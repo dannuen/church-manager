@@ -1,0 +1,10 @@
+== chiphai.spec.ts: 8 changed lines
+== families.spec.ts: 10 changed lines
+== inside.ts: 6 changed lines
+== lists.spec.ts: 4 changed lines
+== lock.ts: 0 changed lines
+== nav.spec.ts: 4 changed lines
+== people.spec.ts: 8 changed lines
+== person.spec.ts: 8 changed lines
+== rename-t125.spec.ts: 4 changed lines
+== smoke.spec.ts: 4 changed lines

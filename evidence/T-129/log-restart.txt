@@ -1,0 +1,4 @@
+person: Bùi Đức Hùng
+box before: "..\\..\\x.jpg"
+after app restart, Sửa box="..\\..\\x.jpg"
+CONSOLE/PAGE ERRORS: []

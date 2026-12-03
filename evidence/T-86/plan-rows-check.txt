@@ -1,0 +1,12 @@
+head in errors.ts: True
+tail in errors.ts: True | , vì một ghi chú vừa được sửa bên ngoài ứng dụng. Hãy xem lại rồi bấm Thử lại để làm nốt.
+tail in errors.ts: True | , vì đã có một ghi chú mang tên mới. Hãy sửa họ tên (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu.
+tail in errors.ts: True | . Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.
+note_locked in errors.ts: True
+in PLAN.md | Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+in PLAN.md | Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.
+in PLAN.md | Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một ghi chú vừa được sửa bên ngoài ứng dụng. Hãy xem lại rồi bấm Thử lại để làm nốt.
+in PLAN.md | Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì đã có một ghi chú mang tên mới. Hãy sửa họ tên (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu.
+in PLAN.md | Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ. Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.
+in PLAN.md | Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở {notes}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.
+in PLAN.md | một ghi chú trong Hội Thánh

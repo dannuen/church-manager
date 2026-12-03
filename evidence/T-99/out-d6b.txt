@@ -1,0 +1,10 @@
+[6d] rail click ask: 1
+[6d] after Escape value: CHƯA LƯU 123
+[6d] rail Người ask: 1
+[6d] Huỷ asked? 1
+[6d] state after Huỷ/Alt+Left: ask 1 Địa chỉ field present 1
+[6d] now on: "Quay lại\nNgười\nTrong\nNgoài\nĐang đến\nĐã kết thúc\nTất cả\nThêm " | disk has CHƯA LƯU: false
+[6d] private unsaved + Quay lại ask: 1
+private kept: chưa lưu riêng
+[6d] nothing typed, Alt+Left asks? 0 | on: "Quay lại\nNgười\nTrong\nNgoài\nĐang đến\nĐã k"
+errs []

@@ -1,0 +1,90 @@
+
+Running 8 tests using 1 worker
+
+W1 file after:
+---
+ho_ten: Vô Cùng # tên
+diem: .inf
+dien_thoai: 0901234567
+email: [a@b.c]
+zalo: "0911"
+---
+Thân bài.
+
+  ok 1 evidence\T-89\t89.spec.ts:52:1 › W1: a person file that holds .inf: change only Zalo, and the phone, the comment and the flow list stay as written (1.4s)
+W2 box shows: "0901 111 111\nB: 2"
+W2 file after:
+---
+ho_ten: Không Nhãn
+dien_thoai:
+  - so: "0901 111 112"
+    ghi: số của mẹ
+  - nhan: B
+    so: "2"
+---
+
+  ok 2 evidence\T-89\t89.spec.ts:65:1 › W2: change only the number of a phone that has no label: its other key stays (1.4s)
+W3 box shows: "2010-05-20"
+W3 file after:
+---
+ho_ten: Ngày Trơn
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+---
+
+  ok 3 evidence\T-89\t89.spec.ts:81:1 › W3: change only the date of a custom date that has no name: it stays a date and keeps its other key (1.4s)
+T1 after Thử lại on a note changed outside: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1 | the note says: Gặp [[Lê Thị Mai]] tuần trước.
+T1 in the end: alerts: "" | Thử lại: 0 | the note says: Gặp [[Lê Thị Mai Anh]] tuần trước.
+  ok 4 evidence\T-89\t89.spec.ts:111:1 › T1 (note_changed): Thử lại right after the repaired note was changed again outside: the sentence and Thử lại stay, and the next Thử lại fixes the link (8.6s)
+T2 Thử lại 1 with the note held: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1
+T2 Thử lại 2 with the note held: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1
+T2 after leaving and opening the person again: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1
+T2 after Sửa + Lưu of Zalo: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1 | the note says: Gặp [[Lê Thị Mai]] tuần trước. | files: [ 'Lê Thị Mai Anh.md' ]
+T2 in the end: alerts: "" | Thử lại: 0 | the note says: Gặp [[Lê Thị Mai Anh]] tuần trước.
+  ok 5 evidence\T-89\t89.spec.ts:134:1 › T2 (note_locked; the page is left and opened again; another field is saved): the sentence and Thử lại stay until the link is fixed (9.8s)
+T3 Thử lại 1, answered by a fresh store: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1 | the note says: Gặp [[Lê Thị Mai]] tuần trước.
+T3 Thử lại 2, answered by a fresh store: alerts: "Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Hỏng Liên Kết. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại." | Thử lại: 1 | the note says: Gặp [[Lê Thị Mai]] tuần trước.
+  ok 6 evidence\T-89\t89.spec.ts:164:1 › T3 (not found): main has forgotten the unfinished rename, so Thử lại is answered "not found": the sentence and Thử lại stay while the link is dead (7.2s)
+T4 after the second rename: alerts: "" | Thử lại: 0 | the broken note says: Gặp [[Lê Thị Mai]] tuần trước. | files: [ 'Lê Thị Mai Anh Thư.md' ]
+  x  7 evidence\T-89\t89.spec.ts:182:1 › T4: a second, different rename while "links not fixed" is showing: the page does not go quiet while the first dead link is still there (3.4s)
+E1 typed then wiped: form open: 0 | asked: 0
+E1 Họ tên: after Escape, Escape: form open: 1 | text: "Nguyễn Văn Đang Gõ" | focus in the form: true
+E1 Điện thoại: after Escape, Escape: form open: 1 | text: "Nhà: 0901" | focus in the form: true
+E1 Địa chỉ: after Escape, Escape: form open: 1 | text: "12 Lý Thường Kiệt" | focus in the form: true
+E1 only the last text area typed: asked: 1
+  ok 8 evidence\T-89\t89.spec.ts:197:1 › E1: Escape on Thêm người asks before dropping typed text, in every box; with nothing typed it closes at once (1.7s)
+
+
+  1) evidence\T-89\t89.spec.ts:182:1 › T4: a second, different rename while "links not fixed" is showing: the page does not go quiet while the first dead link is still there 
+
+    Error: a dead link is left, so the page should still say so
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('alert')
+    Expected: 1
+    Received: 0
+    Timeout:  1000ms
+
+    Call log:
+      - a dead link is left, so the page should still say so getByRole('alert') with timeout 1000ms
+      - waiting for getByRole('alert')
+        11 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      191 |   console.log('T4 after the second rename: alerts:', JSON.stringify(await alerts(win)), '| Thử lại:', await retryBtn(win).count(), '| the broken note says:', await link(), '| files:', (await readdir(join(vault, 'Người'))).filter(f => f.startsWith('Lê Thị Mai')))
+      192 |   expect(await link()).toContain('[[Lê Thị Mai]]') // still a dead link: there is no Lê Thị Mai.md
+    > 193 |   await expect.soft(win.getByRole('alert'), 'a dead link is left, so the page should still say so').toHaveCount(1, { timeout: 1000 })
+          |                                                                                                     ^
+      194 | })
+      195 |
+      196 | // ---------- Escape on Thêm người ----------
+        at F:\Church Manager App\evidence\T-89\t89.spec.ts:193:101
+
+    Error Context: evidence\T-90\test-results-t89\t89-T4-a-second-different--8bb1d-st-dead-link-is-still-there\error-context.md
+
+  1 failed
+    evidence\T-89\t89.spec.ts:182:1 › T4: a second, different rename while "links not fixed" is showing: the page does not go quiet while the first dead link is still there 
+  7 passed (35.9s)

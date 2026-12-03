@@ -1,0 +1,78 @@
+
+Running 4 tests using 1 worker
+
+T131-WIN one-map truong, file after Lưu:
+---
+ten: Chi phái Tay
+# ghi chú tay
+mau: "đỏ"
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    tu: 2015
+    ly_do: bầu lại
+    den: 2026-11
+  - nguoi: "[[Lê Văn Mới]]"
+    tu: 2026-11
+so: 007
+---
+Thân bài.
+
+  ok 1 evidence\T-131\probe.spec.ts:66:1 › Chi phái page: a truong typed by hand as one map (CRLF, comment, unknown fields) shows as current with its date; an early date is refused; Đổi Trưởng keeps it (1.3s)
+T131-WIN truong: Lê Văn Cha -> [{"nguoi":"Lê Văn Cha","den":"2026-11"},{"nguoi":"[[Lê Văn Mới]]","tu":"2026-11"}]
+T131-WIN truong: 7 -> [{"nguoi":7,"den":"2026-11"},{"nguoi":"[[Lê Văn Mới]]","tu":"2026-11"}]
+T131-WIN truong: -> [{"nguoi":"[[Lê Văn Mới]]","tu":"2026-11"}]
+T131-WIN truong: "" -> [{"nguoi":"[[Lê Văn Mới]]","tu":"2026-11"}]
+  ok 2 evidence\T-131\probe.spec.ts:87:1 › Chi phái page: truong as plain text, a number, empty; each shown and kept (1.9s)
+T131-WIN family file after 3 saves:
+---
+ten: Gia đình Tay
+# giữ dòng này
+khoa_la: 007
+dia_chi: "3 Lý Thái Tổ"
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: "2019"
+    den: 2026-11
+  - ten: "[[Chi phái 3]]"
+    tu: 2026-11
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    den: 2026-12
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Con
+    tu: 2026-11
+cuoi: 0012
+---
+Ghi chú.
+
+  ok 3 evidence\T-131\probe.spec.ts:111:1 › Family page: chi_phai as one map and thanh_vien as one link (CRLF, comment, unknown fields): shown; Rời gia đình, Thêm thành viên and Đổi Chi phái keep both with their dates (1.5s)
+T131-BARE-WIN Chi phái page says: "Trưởng Chi phái: chưa có"
+T131-BARE-WIN Các Trưởng trước: "Các Trưởng trước Chưa có Trưởng trước."
+T131-BARE-WIN Chi phái file after Lưu:
+---
+ten: Chi phái Danh
+truong:
+  - "[[Lê Văn Cha]]"
+  - nguoi: "[[Lê Văn Mới]]"
+    tu: 2026-11
+---
+
+T131-BARE-WIN family page says: "Chưa có Chi phái" members: ["Lê Thị Ba"]
+T131-BARE-WIN family file after Lưu:
+---
+ten: Gia đình Danh
+chi_phai:
+  - "[[Chi phái 1]]"
+thanh_vien:
+  - "[[Lê Văn Cha]]"
+  - nguoi: "[[Lê Thị Ba]]"
+    vai: Con
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Con
+    tu: 2026-11
+---
+
+  ok 4 evidence\T-131\probe.spec.ts:158:1 › bare links inside real lists: what the pages show, and the file after Đổi Trưởng Chi phái, Đổi Chi phái and Thêm thành viên (1.4s)
+
+  4 passed (6.6s)
+exit 0

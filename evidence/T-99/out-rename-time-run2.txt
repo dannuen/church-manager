@@ -1,0 +1,2 @@
+saving text: ["Đang lưu…"]
+rename took ms 19063

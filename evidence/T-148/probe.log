@@ -1,0 +1,51 @@
+PASS 18th birthday today suggests Thanh niên
+PASS 18th birthday tomorrow still Thiếu niên
+PASS age 0, range 0-5
+PASS overlap 30 gives both
+PASS unknown birth undefined: no suggestion, not flagged
+PASS unknown birth "?": no suggestion, not flagged
+PASS unknown birth "": no suggestion, not flagged
+PASS unknown birth "khoảng 2000": no suggestion, not flagged
+PASS unknown birth "2008-13-01": no suggestion, not flagged
+PASS unknown birth "2008-02-30": no suggestion, not flagged
+PASS unknown birth null: no suggestion, not flagged
+PASS unknown birth [2008]: no suggestion, not flagged
+PASS unknown birth {"y":2008}: no suggestion, not flagged
+INFO future birth year age / flagged: [-64,1]
+PASS YAML number year 2008 flagged
+PASS outOfRange both sides, ends inside
+PASS broken person not listed
+PASS broken ministry flags nobody
+PASS bad range [17,12]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range ["12",""]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range [null,17]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range [-5,10]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range [0,999]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range ["12.0",17]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range [[12],17]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range [true,17]: kind tuoi, no range, nobody suggested/flagged
+PASS bad range ["mười","hai"]: kind tuoi, no range, nobody suggested/flagged
+INFO range [[12], 17] parsed (txt of list): null
+PASS two open: role is latest tu
+PASS two open: move closes both, keeps unknown keys, bare link, null
+PASS two open: gone from old, Ban viên in new
+PASS two open: leave removes membership
+PASS role reset from Trưởng ban
+PASS match "[[Thiếu niên]]" NFD=true: member, role NFC, move closes
+PASS match "[[Ban ngành/Thiếu niên|TN]]" NFD=false: member, role NFC, move closes
+PASS match "Thiếu niên" NFD=false: member, role NFC, move closes
+PASS match "Thiếu niên" NFD=true: member, role NFC, move closes
+PASS NFD ministry file name
+PASS NFD "Ban viên" never written
+PASS save "\n": no error, data equals move
+FAIL save "\n": untouched lines kept got=["  - ten: \"[[Thiếu niên]]\"   # cũ"] want=[]
+INFO saved file "\n": "---\nho_ten: Lê Thị Hồng\nngay_sinh: 2008-01-01\n# ghi chú tay\nla_lung: 007\nban_nganh:\n  - ten: \"[[Thiếu nhi]]\"\n    tu: 2015\n    den: 2020\n  - ten: \"[[Thiếu niên]]\" # cũ\n    vai: Thư ký\n    tu: 2020\n    den: 2026-12\n  - ten: \"[[Thanh niên]]\"\n    tu: 2026-12\n---\nThân bài.\n"
+PASS save "\r\n": no error, data equals move
+FAIL save "\r\n": untouched lines kept got=["  - ten: \"[[Thiếu niên]]\"   # cũ"] want=[]
+INFO saved file "\r\n": "---\r\nho_ten: Lê Thị Hồng\r\nngay_sinh: 2008-01-01\r\n# ghi chú tay\r\nla_lung: 007\r\nban_nganh:\r\n  - ten: \"[[Thiếu nhi]]\"\r\n    tu: 2015\r\n    den: 2020\r\n  - ten: \"[[Thiếu niên]]\" # cũ\r\n    vai: Thư ký\r\n    tu: 2020\r\n    den: 2026-12\r\n  - ten: \"[[Thanh niên]]\"\r\n    tu: 2026-12\r\n---\r\nThân bài.\r\n"
+PASS save form "ban_nganh: \"[[Thiếu niên]]\""
+PASS save form "ban_nganh: {ten: \"[[Thiếu niên]]\", tu: 2020}"
+PASS save form "ban_nganh: [{ten: \"[[Thiếu niên]]\"}]"
+PASS save form "ban_nganh:\n  ten: \"[[Thiếu niên]]\""
+failures: 2
+EXIT 0

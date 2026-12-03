@@ -1,0 +1,44 @@
+
+Running 4 tests using 1 worker
+
+  ok 1 evidence\T-123\t123.spec.ts:45:1 › hidden address box: saving another field keeps every other byte of the person file; family file untouched (3.7s)
+  ok 2 evidence\T-123\t123.spec.ts:69:1 › left and rejoined, two closed entries, ended family, NFD names, family with no thanh_vien: the right entries show (3.8s)
+T123-PAGE-TIME person="Nguyễn Văn Thắng" click-to-families-box=83ms
+  ok 3 evidence\T-123\t123.spec.ts:93:1 › time: opening a person on the 1,000-person church until the Gia đình box shows (3.4s)
+T123-RACE own dia_chi line after save: "dia_chi: 'GÕ NHẦM'"
+  x  4 evidence\T-123\t123.spec.ts:102:1 › PROBE address typed, then the person joins a family while the form is open: is the hidden text saved? (4.7s)
+
+
+  1) evidence\T-123\t123.spec.ts:102:1 › PROBE address typed, then the person joins a family while the form is open: is the hidden text saved? 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,10 +1,10 @@
+      ---    
+      ho_ten: Trần Thử Giữ    
+      ten_goi: Cũ    
+      khoa_la: 'giữ   nguyên'    
+    - dia_chi:   'Nhà riêng,  số 5'    
+    + dia_chi: 'GÕ NHẦM'    
+      ghi_chu_la:    
+        - a    
+        - {b: 1}    
+      trang_thai:    
+        - ten: Tín hữu    
+
+      115 |   const after = await readFile(file, 'utf8')
+      116 |   console.log('T123-RACE own dia_chi line after save: ' + JSON.stringify(after.split('\r\n').find(l => l.startsWith('dia_chi'))))
+    > 117 |   expect(after).toBe(KEEP) // the box was hidden when Lưu was pressed: the own address should be as it was
+          |                 ^
+      118 | })
+      119 |
+        at F:\Church Manager App\evidence\T-123\t123.spec.ts:117:17
+
+    Error Context: evidence\T-123\test-results\t123-PROBE-address-typed-t-fbea3-n-is-the-hidden-text-saved-\error-context.md
+
+  1 failed
+    evidence\T-123\t123.spec.ts:102:1 › PROBE address typed, then the person joins a family while the form is open: is the hidden text saved? 
+  3 passed (16.1s)

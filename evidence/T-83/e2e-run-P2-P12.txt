@@ -1,0 +1,66 @@
+
+Running 2 tests using 1 worker
+
+P2 file moved: true | the broken note still says: Gặp [[Lê Thị Mai]] tuần trước.
+P2 alerts on the page: 0 | Thử lại buttons: 0
+  x  1 evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button (4.7s)
+P12 heading: <img src=x onerror="window.__pwned=1"><b>đậm</b> Thử Chữ | timeline: 2020 <img src=x onerror="window.__pwned=1"><b>đậm</b>
+2015 <img src=x onerror="window.__pwned=1"><b>đậm</b> từ 2015
+  ok 2 evidence\T-83\t83.spec.ts:222:1 › P12: untrusted text shows as text (no HTML runs) in the name, note, milestone, private note and backlinks (2.2s)
+
+
+  1) evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button 
+
+    Error: the page says some links still use the old name
+
+    expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "vẫn dùng tên cũ"
+    Timeout: 1000ms
+    Error: element(s) not found
+
+    Call log:
+      - the page says some links still use the old name getByRole('alert') with timeout 1000ms
+      - waiting for getByRole('alert')
+
+
+      82 |   console.log('P2 alerts on the page:', await win.getByRole('alert').count(), '| Thử lại buttons:', await win.getByRole('button', { name: 'Thử lại' }).count())
+      83 |   // A link was left on the old name, so the page must say so (PLAN error table: links_not_fixed) and offer Thử lại.
+    > 84 |   await expect.soft(win.getByRole('alert'), 'the page says some links still use the old name').toContainText('vẫn dùng tên cũ', { timeout: 1000 })
+         |                                                                                                ^
+      85 |   await expect.soft(win.getByRole('button', { name: 'Thử lại' }), 'a Thử lại button to finish the links').toHaveCount(1, { timeout: 1000 })
+      86 | })
+      87 |
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:84:96
+
+    Error: a Thử lại button to finish the links
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: 'Thử lại' })
+    Expected: 1
+    Received: 0
+    Timeout:  1000ms
+
+    Call log:
+      - a Thử lại button to finish the links getByRole('button', { name: 'Thử lại' }) with timeout 1000ms
+      - waiting for getByRole('button', { name: 'Thử lại' })
+        11 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      83 |   // A link was left on the old name, so the page must say so (PLAN error table: links_not_fixed) and offer Thử lại.
+      84 |   await expect.soft(win.getByRole('alert'), 'the page says some links still use the old name').toContainText('vẫn dùng tên cũ', { timeout: 1000 })
+    > 85 |   await expect.soft(win.getByRole('button', { name: 'Thử lại' }), 'a Thử lại button to finish the links').toHaveCount(1, { timeout: 1000 })
+         |                                                                                                           ^
+      86 | })
+      87 |
+      88 | test('P3: adding a second phone keeps the first number as the file has it (leading 0)', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:85:107
+
+    Error Context: evidence\T-83\test-results\t83-P2-when-the-sentence-s-acedd-e-page-has-a-Thử-lại-button\error-context.md
+
+  1 failed
+    evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button 
+  1 passed (8.2s)

@@ -1,0 +1,19 @@
+tests/main/speed.test.ts run alone, in turn on 5be40d2 (before T-130) and a890cc7 (T-130)
+== 5be40d2 round 1
+warm load of 1000 people: 199 ms
+      Tests  5 passed (5)
+== a890cc7 round 1
+warm load of 1000 people: 214 ms
+      Tests  5 passed (5)
+== 5be40d2 round 2
+warm load of 1000 people: 210 ms
+      Tests  5 passed (5)
+== a890cc7 round 2
+warm load of 1000 people: 246 ms
+      Tests  5 passed (5)
+== 5be40d2 round 3
+warm load of 1000 people: 234 ms
+      Tests  5 passed (5)
+== a890cc7 round 3
+warm load of 1000 people: 262 ms
+      Tests  5 passed (5)

@@ -1,0 +1,742 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-95/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-95/explore.test.ts > X1 the boxes: a deleted line and a typed line
+
+===== X1a delete BOTH lines, type a new one (Cô Tư: 0933 333 333)
+--- before
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Di động # số cũ, đừng gọi
+    so: "0901 111 111" # của mẹ
+    ghi: mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+--- after
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Cô Tư # số cũ, đừng gọi
+    so: "0933 333 333" # của mẹ
+---
+
+
+===== X1b delete line 1, keep line 2, add a new line
+--- before
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Di động # số cũ, đừng gọi
+    so: "0901 111 111" # của mẹ
+    ghi: mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+--- after
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Nhà
+    so: "0282 222 222"
+  - nhan: Cô Tư # số cũ, đừng gọi
+    so: "0933 333 333" # của mẹ
+---
+
+
+===== X1c replace line 1 by a new line in the same place
+--- before
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Di động # số cũ, đừng gọi
+    so: "0901 111 111" # của mẹ
+    ghi: mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+--- after
+---
+ho_ten: A
+dien_thoai:
+  - nhan: Cô Tư # số cũ, đừng gọi
+    so: "0933 333 333" # của mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+
+
+===== X1d old line has no label; delete it and type a bare new number
+--- before
+---
+ho_ten: A
+dien_thoai:
+  - so: "0901 111 111" # của mẹ, đã mất
+    ghi: số của mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+--- after
+---
+ho_ten: A
+dien_thoai:
+  - so: "0933 333 333" # của mẹ, đã mất
+    ghi: số của mẹ
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+
+
+===== X1e dates: replace line 1 by a new named date
+--- before
+---
+ho_ten: A
+ngay_khac:
+  - ten: Cưới # đã ly hôn 2020
+    ngay: 2010-05-20
+    lap_lai: true
+  - ten: Báp-têm
+    ngay: 2015-04-05
+---
+--- after
+---
+ho_ten: A
+ngay_khac:
+  - ten: Tốt nghiệp # đã ly hôn 2020
+    ngay: 2022-06-01
+  - ten: Báp-têm
+    ngay: 2015-04-05
+---
+
+
+===== X1f deleted item had an anchor
+--- before
+---
+ho_ten: A
+dien_thoai:
+  - &m
+    nhan: Mẹ
+    so: "0901 111 111"
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+--- after
+---
+ho_ten: A
+dien_thoai:
+  - &m
+    nhan: Cô Tư
+    so: "0933 333 333"
+  - nhan: Nhà
+    so: "0282 222 222"
+---
+
+
+stdout | evidence/T-95/explore.test.ts > X2 comments around a deleted or changed key
+
+===== X2a delete the first key; a header comment sits right above it
+--- before
+---
+# HỒ SƠ - đừng xoá dòng này
+ten_goi: An
+ho_ten: A
+---
+--- after
+---
+ho_ten: A
+---
+
+
+===== X2b delete ten_goi; the comment above it belongs to the list before
+--- before
+---
+ho_ten: A
+con:
+  - "[[B]]"
+  # con nuôi: [[C]] (chưa có ghi chú)
+ten_goi: An
+---
+--- after
+REFUSED: note_has_error
+
+
+===== X2c change ten_goi; same file
+--- before
+---
+ho_ten: A
+con:
+  - "[[B]]"
+  # con nuôi: [[C]] (chưa có ghi chú)
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+con:
+  - "[[B]]"
+  # con nuôi: [[C]] (chưa có ghi chú)
+ten_goi: Hai
+---
+
+
+===== X2d delete the last key; a comment follows it
+--- before
+---
+ho_ten: A
+ten_goi: An
+# hết phần thông tin
+---
+--- after
+REFUSED: note_has_error
+
+
+===== X2e change the last key; a comment follows it
+--- before
+---
+ho_ten: A
+ten_goi: An
+# hết phần thông tin
+---
+--- after
+---
+ho_ten: A
+ten_goi: Hai
+
+# hết phần thông tin
+---
+
+
+===== X2f delete dia_chi; a section comment sits above it
+--- before
+---
+ho_ten: A
+
+# --- liên lạc ---
+dia_chi: 12 Lê Lợi
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+ten_goi: An
+---
+
+
+stdout | evidence/T-95/explore.test.ts > X3 line endings and the --- lines
+
+===== X3a first line CRLF, the rest LF; change ten_goi
+--- before
+---<CR>
+ho_ten: A
+ten_goi: An
+dia_chi: 12 Lê Lợi
+---
+Thân.
+--- after
+---<CR>
+ho_ten: A<CR>
+ten_goi: Hai<CR>
+dia_chi: 12 Lê Lợi<CR>
+---<CR>
+Thân.
+
+
+===== X3b first line LF, the rest CRLF; change ten_goi
+--- before
+---
+ho_ten: A<CR>
+ten_goi: An<CR>
+dia_chi: 12 Lê Lợi<CR>
+---<CR>
+Thân.<CR>
+--- after
+---
+ho_ten: A
+ten_goi: Hai
+dia_chi: 12 Lê Lợi
+---
+Thân.<CR>
+
+
+===== X3c CRLF file with ONE LF line; change ho_ten
+--- before
+---<CR>
+ho_ten: A<CR>
+ten_goi: An
+dia_chi: 12 Lê Lợi<CR>
+---<CR>
+Thân.<CR>
+--- after
+---<CR>
+ho_ten: B<CR>
+ten_goi: An<CR>
+dia_chi: 12 Lê Lợi<CR>
+---<CR>
+Thân.<CR>
+
+
+===== X3d spaces after the opening --- and a tab after the closing ---
+--- before
+---··
+ho_ten: A
+ten_goi: An
+---	
+Thân.
+--- after
+---
+ho_ten: A
+ten_goi: Hai
+---
+Thân.
+
+
+===== X3e blank line after the opening --- and before the closing ---
+--- before
+---
+
+ho_ten: A
+ten_goi: An
+
+---
+Thân.
+--- after
+---
+ho_ten: A
+ten_goi: Hai
+---
+Thân.
+
+
+===== X3f three blank lines and a spaces-only line between keys
+--- before
+---
+ho_ten: A
+
+
+
+ten_goi: An
+··
+dia_chi: x
+---
+Thân.
+--- after
+---
+ho_ten: A
+
+ten_goi: An
+
+dia_chi: y
+---
+Thân.
+
+
+===== X3g blank lines INSIDE a literal block of an untouched key
+--- before
+---
+ho_ten: A
+ghi_chu: |
+  một
+
+
+  hai
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+ghi_chu: |
+  một
+
+
+  hai
+ten_goi: Hai
+---
+
+
+===== X3h blank line inside a quoted text of an untouched key
+--- before
+---
+ho_ten: A
+ghi_chu: "một
+
+  hai"
+ten_goi: An
+---
+--- after
+REFUSED: note_has_error
+
+
+===== X3i blank line between two comment lines
+--- before
+---
+# đầu
+
+# hai
+ho_ten: A
+ten_goi: An
+---
+--- after
+---
+# đầu
+
+# hai
+ho_ten: A
+ten_goi: Hai
+---
+
+
+stdout | evidence/T-95/explore.test.ts > X4 inside a changed key: the other items
+
+===== X4 numbers written oddly
+--- before
+---
+ho_ten: A
+ds:
+  - a: 0901234567
+    b: 0x1F
+    c: 1.50
+    d: +84
+    e: 0o17
+    f: 1e3
+    g: .5
+    h: 007.0
+    i: 12345678901234567890
+    j: -0
+    k: 1.
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - a: 0901234567
+    b: 0x1F
+    c: 1.50
+    d: +84
+    e: 0o17
+    f: 1e3
+    g: .5
+    h: 007.0
+    i: 12345678901234567890
+    j: -0
+    k: 1.
+  - doi: mới
+---
+
+
+===== X4 .Inf / .NaN / ~ / Null / True / FALSE
+--- before
+---
+ho_ten: A
+ds:
+  - a: .Inf
+    b: .NaN
+    c: ~
+    d: Null
+    e: True
+    f: FALSE
+    g: -.INF
+    h: +.inf
+    i: NULL
+    j: TRUE
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - a: .inf
+    b: .nan
+    c: ~
+    d: Null
+    e: True
+    f: FALSE
+    g: -.inf
+    h: .inf
+    i: NULL
+    j: TRUE
+  - doi: mới
+---
+
+
+===== X4 flow item with odd spacing
+--- before
+---
+ho_ten: A
+ds:
+  - {a: 1,b: 2}
+  - [ x,y ]
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - {a: 1, b: 2}
+  - [x, y]
+  - doi: mới
+---
+
+
+===== X4 item with values lined up and a far comment
+--- before
+---
+ho_ten: A
+ds:
+  - nhan:   Nhà
+    so:     "0901"      # bàn
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - nhan: Nhà
+    so: "0901" # bàn
+  - doi: mới
+---
+
+
+===== X4 item with a 4-indent literal block and a folded block
+--- before
+---
+ho_ten: A
+ds:
+  - ghi: |
+        dòng một
+        dòng hai
+    tom: >
+      gấp một
+      gấp hai
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - ghi: |
+      dòng một
+      dòng hai
+    tom: >
+      gấp một gấp hai
+  - doi: mới
+---
+
+
+===== X4 item with a wrapped long plain value
+--- before
+---
+ho_ten: A
+ds:
+  - ghi: một hai ba
+      bốn năm
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - ghi: một hai ba bốn năm
+  - doi: mới
+---
+
+
+===== X4 explicit tags
+--- before
+---
+ho_ten: A
+ds:
+  - a: !!str 0123
+    b: !!int "7"
+    c: !!float 1
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - a: !!str "0123"
+    b: !!int 7
+    c: !!float "1"
+  - doi: mới
+---
+
+
+===== X4 quoted with escapes
+--- before
+---
+ho_ten: A
+ds:
+  - a: "x\ty"
+    b: "\u00e9"
+    c: 'it''s'
+    d: "a\/b"
+    e: "\x41"
+  - doi: cũ
+---
+--- after
+---
+ho_ten: A
+ds:
+  - a: "x\ty"
+    b: "é"
+    c: 'it''s'
+    d: "a/b"
+    e: "A"
+  - doi: mới
+---
+
+
+stdout | evidence/T-95/explore.test.ts > X5 keys named like JavaScript built-ins
+
+===== X5a change ten_goi
+--- before
+---
+ho_ten: A
+constructor: thợ xây
+toString: x
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+constructor: thợ xây
+toString: x
+ten_goi: Hai
+---
+
+
+===== X5b delete constructor
+--- before
+---
+ho_ten: A
+constructor: thợ xây
+toString: x
+ten_goi: An
+---
+--- after
+REFUSED: note_has_error
+
+
+===== X5c __proto__ key, change ten_goi
+--- before
+---
+ho_ten: A
+__proto__: x
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+__proto__: x
+ten_goi: Hai
+---
+
+
+===== X5d ADD a key named valueOf
+--- before
+---
+ho_ten: A
+ten_goi: An
+---
+--- after
+---
+ho_ten: A
+ten_goi: An
+valueOf: x
+---
+
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[lê thị mai]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[lê thị mai]]\"\n---\nThân: [[lê thị mai]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[LÊ THỊ MAI]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[LÊ THỊ MAI]]\"\n---\nThân: [[LÊ THỊ MAI]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai.md]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[Lê Thị Mai.md]]\"\n---\nThân: [[Lê Thị Mai.md]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Người/Lê Thị Mai]]" -> no warning, changed=["Ban/X.md"]
+   file after: "---\nban: \"[[Người/Lê Thị Mai Anh]]\"\n---\nThân: [[Người/Lê Thị Mai Anh]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai|chị Mai]]" -> no warning, changed=["Ban/X.md"]
+   file after: "---\nban: \"[[Lê Thị Mai Anh|chị Mai]]\"\n---\nThân: [[Lê Thị Mai Anh|chị Mai]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai#Tiểu sử]]" -> no warning, changed=["Ban/X.md"]
+   file after: "---\nban: \"[[Lê Thị Mai Anh#Tiểu sử]]\"\n---\nThân: [[Lê Thị Mai Anh#Tiểu sử]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai^abc]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[Lê Thị Mai^abc]]\"\n---\nThân: [[Lê Thị Mai^abc]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai ]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[Lê Thị Mai ]]\"\n---\nThân: [[Lê Thị Mai ]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[ Lê Thị Mai]]" -> no warning, changed=[]
+   file after: "---\nban: \"[[ Lê Thị Mai]]\"\n---\nThân: [[ Lê Thị Mai]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "![[Lê Thị Mai]]" -> no warning, changed=["Ban/X.md"]
+   file after: "---\nban: \"![[Lê Thị Mai Anh]]\"\n---\nThân: ![[Lê Thị Mai Anh]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[Mai](Lê%20Thị%20Mai.md)" -> no warning, changed=[]
+   file after: "---\nban: \"[Mai](Lê%20Thị%20Mai.md)\"\n---\nThân: [Mai](Lê%20Thị%20Mai.md)\n"
+
+stdout | evidence/T-95/explore.test.ts > X6 rename: link spellings Obsidian follows
+X6 "[[Lê Thị Mai]]" -> no warning, changed=["Ban/X.md"]
+   file after: "---\nban: \"[[Lê Thị Mai Anh]]\"\n---\nThân: [[Lê Thị Mai Anh]]\n"
+
+stdout | evidence/T-95/explore.test.ts > X7 rename: a linking note the guard refuses (a hand-typed "ngay_sinh: " line)
+X7 round 1: links_not_fixed ["Ban/X.md"]
+  files: ["Lê Thị Mai Anh.md"]
+  X after: "---\nngay_sinh: \nban: \"[[Lê Thị Mai]]\"\n---\nThân [[Lê Thị Mai]].\n"
+  Y after: "---\nban: \"[[Lê Thị Mai Anh]]\"\n---\n"
+  log:
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Y]]
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[X]]
+
+
+stdout | evidence/T-95/explore.test.ts > X7 rename: a linking note the guard refuses (a hand-typed "ngay_sinh: " line)
+X7 round 2: links_not_fixed ["Ban/X.md"]
+  files: ["Lê Thị Mai Anh.md"]
+  X after: "---\nngay_sinh: \nban: \"[[Lê Thị Mai]]\"\n---\nThân [[Lê Thị Mai]].\n"
+  Y after: "---\nban: \"[[Lê Thị Mai Anh]]\"\n---\n"
+  log:
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Y]]
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[X]]
+- 2026-11-29 11:40 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[X]]
+
+
+stdout | evidence/T-95/explore.test.ts > X8 batch: one refused file among three; what the error names
+X8 note_has_error notes=null
+  A unchanged: true  B unchanged: true  C unchanged: true
+  log: (no log)
+
+
+stdout | evidence/T-95/explore.test.ts > X9 speed: a status rename over the 1,000-person fake church (main only, no window)
+X9 files=751 written=751
+  build every text once (guard included): 226 ms (0.30 ms per file)
+  build + one more guard pass: 371 ms -> the guard alone is about 145 ms
+  writeMany in main, all files: 5241 ms (7.0 ms per file)
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  11:40:25
+   Duration  7.34s (tests 99%, import 1%)
+

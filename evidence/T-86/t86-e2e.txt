@@ -1,0 +1,422 @@
+
+Running 9 tests using 1 worker
+
+B1 phone box shows:
+Nhà: "cũ": 901234567
+Cơ quan: 028 3823 4567
+84901234567
+Dài: 999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+Nhiều dòng: 0901 111 111
+0902 222 222
+Điện thoại bàn: 0283 111
+15
+B1 email box shows:
+a:b@example.com
+ánh@example.com
+B1 date box shows:
+Lễ: kỷ niệm: 2010-05-20
+Năm: 2010
+Ngày "cưới": 05-06
+B1 "kept as in the file" notes: [
+  'Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): 0903 333 333',
+  'Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): 12345'
+]
+  ok 1 evidence\T-86\t86.spec.ts:75:1 › B1: change one other field (Zalo): the phone, email and date boxes keep every byte (1.4s)
+B2 file after:
+---
+ho_ten: Hộp Khó
+dien_thoai:
+  - 0903 333 333
+  - nhan: "Nhà: \"cũ\""
+    so: 0901234567
+    ghi: giữ nguyên # chú thích
+  - nhan: 'Cơ quan'
+    so: "028 3823 4567"
+  - so: +84901234567
+  - nhan: Dài
+    so: "9…(300)"
+  - nhan: Nhiều dòng
+    so: 0901 111 111
+  - so: 0902 222 222
+  - nhan: Điện thoại bàn
+    so: 0283 111
+  - so: 0o17
+    la: {x: 1}
+  - nhan: Di động
+    so: 0987 654 321
+email:
+  - 12345
+  - "a:b@example.com"
+  - ánh@example.com
+  - moi@example.com
+ngay_rieng:
+  - ten: "Lễ: kỷ niệm"
+    ngay: 2010-05-20
+  - ten: Năm
+    ngay: 2010
+    ghi_chu: 'có "nháy"'
+  - ten: 'Ngày "cưới"'
+    ngay: 05-06
+  - ten: Ngày cưới
+    ngay: 2015-06-01
+zalo: cũ
+trang_thai:
+  - ten: Tín hữu
+    tu: "2015"
+---
+
+  x  2 evidence\T-86\t86.spec.ts:92:1 › B2: add one line to each box: every old item is still there, as the file had it and in the same order (1.3s)
+B3 box shows: "Nhà: 901234567"
+B3 file after:
+---
+ho_ten: Số Bốn
+dien_thoai:
+  - nhan: Di động
+    so: "901234567"
+---
+
+  x  3 evidence\T-86\t86.spec.ts:116:1 › B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key (1.4s)
+B4 note under the phone box: [
+  'Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): 901234567',
+  'Ứng dụng giữ nguyên các mục này như trong tệp (sửa trong Obsidian nếu cần): 0123@example.com'
+]
+B4 file after:
+---
+ho_ten: Số Năm
+dien_thoai:
+  - 901234567
+  - nhan: Di động
+    so: 0987 654 321
+email: 0123@example.com
+---
+
+  x  4 evidence\T-86\t86.spec.ts:131:1 › B4: a phone that is one number, not a list (dien_thoai: 0901234567), keeps its leading 0 when a line is added (1.4s)
+R1 sentence: Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.
+R1 Hub private file under the old file name: "Chữ riêng đang gõ, chưa lưu"
+R1 asked on leaving with nothing unsaved: 0
+R1 after re-opening: Đã lưu một phần. Họ tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt. | Thử lại: 1
+R1 after Thử lại: alerts: "" | Thử lại: 0 | private box: "Chữ riêng đang gõ, chưa lưu thêm một câu nữa"
+R1 Hub private files: [ 'Lê Thị Mai Anh.md' ] | new one holds: "Chữ riêng đang gõ, chưa lưu"
+  ok 5 evidence\T-86\t86.spec.ts:145:1 › R1: a part-way rename keeps its sentence and Thử lại after leaving and re-opening the page; typed private text is never lost (3.7s)
+R2 after restart: alerts: "" | Thử lại: 0 | files: [ 'Lê Thị Mai.md' ]
+R2 after Sửa + Lưu: files: [ 'Lê Thị Mai.md' ] | Liên says: nguoi_cham_soc: "[[Lê Thị Mai]]"
+  x  6 evidence\T-86\t86.spec.ts:199:1 › R2: after a part-way rename and a restart of the app, the pastor can still finish the rename from the page (4.5s)
+R3 after Thử lại with the note held: alerts: "" | Thử lại buttons: 0 | the note says: Gặp [[Lê Thị Mai]] tuần trước.
+R3 no Thử lại button is left on the page; the note still says: Gặp [[Lê Thị Mai]] tuần trước.
+  x  7 evidence\T-86\t86.spec.ts:219:1 › R3: Thử lại after "links not fixed", while the repaired note is still held: the page still says what is left and still offers Thử lại (7.7s)
+N3 "." -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 ".." -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "CON" -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "con.txt" -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "LPT1" -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "Lê Thị Mai." -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "a:b" -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "a/b" -> Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.
+N3 "a\\b" -> Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.
+N3 "a*b" -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N3 "x × 121" -> Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.
+N3 "" -> Hãy gõ họ tên.
+N3 NFD name -> file is NFC: true | ho_ten is NFC: true | Liên: nguoi_cham_soc: "[[Lê Thị Mai Ánh]]"
+  ok 8 evidence\T-86\t86.spec.ts:249:1 › N3: the person page refuses the same names on a name edit, says why, and saves nothing (2.0s)
+N4 "" -> Hãy gõ họ tên.
+N4 "   " -> Hãy gõ họ tên.
+N4 ". " -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N4 " CON " -> Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+N4 "ế × 121" -> Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.
+N4 NFD name -> file is NFC: true | focus after save is on: Thêm người
+N4 Escape with typed text: form open: 0 | asked first: 0 | focus on: Thêm người
+N4 the name box after opening again: ""
+  ok 9 evidence\T-86\t86.spec.ts:274:1 › N4: Thêm người: empty and space names, an NFD name, 120 and 121 letters; Escape and focus (2.1s)
+
+
+  1) evidence\T-86\t86.spec.ts:92:1 › B2: add one line to each box: every old item is still there, as the file had it and in the same order 
+
+    Error: dien_thoai: old item {"nhan":"Nhiều dòng","so":"0901 111 111\n0902 222 222\n"} is still there
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      106 |   for (const k of ['dien_thoai', 'email', 'ngay_rieng']) {
+      107 |     const has = (x: unknown) => after[k].some(y => JSON.stringify(y) === JSON.stringify(x))
+    > 108 |     for (const x of before[k]) expect.soft(has(x), `${k}: old item ${JSON.stringify(x).replace(LONG, '9…')} is still there`).toBe(true)
+          |                                                                                                                              ^
+      109 |     expect.soft(after[k].filter(y => before[k].some(x => JSON.stringify(y) === JSON.stringify(x))).map(x => JSON.stringify(x)), `${k}: old items keep their order`).toEqual(before[k].map(x => JSON.stringify(x)))
+      110 |     expect.soft(after[k].length, `${k}: one item more`).toBe(before[k].length + 1)
+      111 |   }
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:108:126
+
+    Error: dien_thoai: old items keep their order
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 1
+
+      Array [
+    +   "\"0903 333 333\"",
+        "{\"nhan\":\"Nhà: \\\"cũ\\\"\",\"so\":901234567,\"ghi\":\"giữ nguyên\"}",
+        "{\"nhan\":\"Cơ quan\",\"so\":\"028 3823 4567\"}",
+        "{\"so\":84901234567}",
+        "{\"nhan\":\"Dài\",\"so\":\"999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999\"}",
+    -   "{\"nhan\":\"Nhiều dòng\",\"so\":\"0901 111 111\\n0902 222 222\\n\"}",
+        "{\"nhan\":\"Điện thoại bàn\",\"so\":\"0283 111\"}",
+    -   "\"0903 333 333\"",
+        "{\"so\":15,\"la\":{\"x\":1}}",
+      ]
+
+      107 |     const has = (x: unknown) => after[k].some(y => JSON.stringify(y) === JSON.stringify(x))
+      108 |     for (const x of before[k]) expect.soft(has(x), `${k}: old item ${JSON.stringify(x).replace(LONG, '9…')} is still there`).toBe(true)
+    > 109 |     expect.soft(after[k].filter(y => before[k].some(x => JSON.stringify(y) === JSON.stringify(x))).map(x => JSON.stringify(x)), `${k}: old items keep their order`).toEqual(before[k].map(x => JSON.stringify(x)))
+          |                                                                                                                                                                     ^
+      110 |     expect.soft(after[k].length, `${k}: one item more`).toBe(before[k].length + 1)
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:109:165
+
+    Error: dien_thoai: one item more
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 9
+    Received: 10
+
+      108 |     for (const x of before[k]) expect.soft(has(x), `${k}: old item ${JSON.stringify(x).replace(LONG, '9…')} is still there`).toBe(true)
+      109 |     expect.soft(after[k].filter(y => before[k].some(x => JSON.stringify(y) === JSON.stringify(x))).map(x => JSON.stringify(x)), `${k}: old items keep their order`).toEqual(before[k].map(x => JSON.stringify(x)))
+    > 110 |     expect.soft(after[k].length, `${k}: one item more`).toBe(before[k].length + 1)
+          |                                                         ^
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+      113 |   for (const line of block(HARD).split('\n').filter(Boolean)) expect.soft(text.includes(line + '\n'), `line kept: ${line.replace(LONG, '9…')}`).toBe(true)
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:110:57
+
+    Error: email: old items keep their order
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Array [
+    +   "12345",
+        "\"a:b@example.com\"",
+        "\"ánh@example.com\"",
+    -   "12345",
+      ]
+
+      107 |     const has = (x: unknown) => after[k].some(y => JSON.stringify(y) === JSON.stringify(x))
+      108 |     for (const x of before[k]) expect.soft(has(x), `${k}: old item ${JSON.stringify(x).replace(LONG, '9…')} is still there`).toBe(true)
+    > 109 |     expect.soft(after[k].filter(y => before[k].some(x => JSON.stringify(y) === JSON.stringify(x))).map(x => JSON.stringify(x)), `${k}: old items keep their order`).toEqual(before[k].map(x => JSON.stringify(x)))
+          |                                                                                                                                                                     ^
+      110 |     expect.soft(after[k].length, `${k}: one item more`).toBe(before[k].length + 1)
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:109:165
+
+    Error: line kept:     so: |
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+    > 113 |   for (const line of block(HARD).split('\n').filter(Boolean)) expect.soft(text.includes(line + '\n'), `line kept: ${line.replace(LONG, '9…')}`).toBe(true)
+          |                                                                                                                                                 ^
+      114 | })
+      115 |
+      116 | test('B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key', async () => {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:113:145
+
+    Error: line kept:       0901 111 111
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+    > 113 |   for (const line of block(HARD).split('\n').filter(Boolean)) expect.soft(text.includes(line + '\n'), `line kept: ${line.replace(LONG, '9…')}`).toBe(true)
+          |                                                                                                                                                 ^
+      114 | })
+      115 |
+      116 | test('B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key', async () => {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:113:145
+
+    Error: line kept:       0902 222 222
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      111 |   }
+      112 |   // Byte level: every old line of the three lists is still in the file.
+    > 113 |   for (const line of block(HARD).split('\n').filter(Boolean)) expect.soft(text.includes(line + '\n'), `line kept: ${line.replace(LONG, '9…')}`).toBe(true)
+          |                                                                                                                                                 ^
+      114 | })
+      115 |
+      116 | test('B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key', async () => {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:113:145
+
+    Error Context: evidence\T-86\test-results\t86-B2-add-one-line-to-eac-2d39b-ad-it-and-in-the-same-order\error-context.md
+
+  2) evidence\T-86\t86.spec.ts:116:1 › B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key 
+
+    Error: the number keeps its leading 0
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "0901234567"
+    Received string:    "---
+    ho_ten: Số Bốn
+    dien_thoai:
+      - nhan: Di động
+        so: \"901234567\"
+    ---
+    "
+
+      125 |   const text = await raw('Số Bốn.md')
+      126 |   console.log('B3 file after:\n' + text)
+    > 127 |   expect.soft(text, 'the number keeps its leading 0').toContain('0901234567')
+          |                                                       ^
+      128 |   expect.soft(text, 'the other key of that phone is kept').toContain('số của mẹ')
+      129 | })
+      130 |
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:127:55
+
+    Error: the other key of that phone is kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "số của mẹ"
+    Received string:    "---
+    ho_ten: Số Bốn
+    dien_thoai:
+      - nhan: Di động
+        so: \"901234567\"
+    ---
+    "
+
+      126 |   console.log('B3 file after:\n' + text)
+      127 |   expect.soft(text, 'the number keeps its leading 0').toContain('0901234567')
+    > 128 |   expect.soft(text, 'the other key of that phone is kept').toContain('số của mẹ')
+          |                                                            ^
+      129 | })
+      130 |
+      131 | test('B4: a phone that is one number, not a list (dien_thoai: 0901234567), keeps its leading 0 when a line is added', async () => {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:128:60
+
+    Error Context: evidence\T-86\test-results\t86-B3-changing-only-the-l-514c6-leading-0-and-its-other-key\error-context.md
+
+  3) evidence\T-86\t86.spec.ts:131:1 › B4: a phone that is one number, not a list (dien_thoai: 0901234567), keeps its leading 0 when a line is added 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "0901234567"
+    Received string:    "---
+    ho_ten: Số Năm
+    dien_thoai:
+      - 901234567
+      - nhan: Di động
+        so: 0987 654 321
+    email: 0123@example.com
+    ---
+    "
+
+      139 |   const text = await raw('Số Năm.md')
+      140 |   console.log('B4 file after:\n' + text)
+    > 141 |   expect(text).toContain('0901234567')
+          |                ^
+      142 | })
+      143 |
+      144 | // ---------- the pending rename ----------
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:141:16
+
+    Error Context: evidence\T-86\test-results\t86-B4-a-phone-that-is-one-f132a-ding-0-when-a-line-is-added\error-context.md
+
+  4) evidence\T-86\t86.spec.ts:199:1 › R2: after a part-way rename and a restart of the app, the pastor can still finish the rename from the page 
+
+    Error: the file has the new name
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      214 |   await win.waitForTimeout(2000)
+      215 |   console.log('R2 after Sửa + Lưu: files:', (await readdir(join(vault, 'Người'))).filter(f => f.startsWith('Lê Thị Mai')), '| Liên says:', (await raw('Đỗ Văn Liên.md')).split('\n')[2])
+    > 216 |   expect(await exists(file('Lê Thị Mai Anh.md')), 'the file has the new name').toBe(true)
+          |                                                                                ^
+      217 | })
+      218 |
+      219 | test('R3: Thử lại after "links not fixed", while the repaired note is still held: the page still says what is left and still offers Thử lại', async () => {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:216:80
+
+    Error Context: evidence\T-86\test-results\t86-R2-after-a-part-way-re-ca0c6-sh-the-rename-from-the-page\error-context.md
+
+  5) evidence\T-86\t86.spec.ts:219:1 › R3: Thử lại after "links not fixed", while the repaired note is still held: the page still says what is left and still offers Thử lại 
+
+    Error: a dead link is left, so the page must still say so
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('alert')
+    Expected: 1
+    Received: 0
+    Timeout:  1000ms
+
+    Call log:
+      - a dead link is left, so the page must still say so getByRole('alert') with timeout 1000ms
+      - waiting for getByRole('alert')
+        11 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      235 |   console.log('R3 after Thử lại with the note held: alerts:', JSON.stringify(await alerts(win)), '| Thử lại buttons:', await retryBtn(win).count(), '| the note says:', (await raw('Hỏng Liên Kết.md')).split('\n')[3])
+      236 |   expect(await raw('Hỏng Liên Kết.md')).toContain('[[Lê Thị Mai]]') // the link is still dead
+    > 237 |   await expect.soft(win.getByRole('alert'), 'a dead link is left, so the page must still say so').toHaveCount(1, { timeout: 1000 })
+          |                                                                                                   ^
+      238 |   await expect.soft(retryBtn(win), 'and still offer Thử lại').toHaveCount(1, { timeout: 1000 })
+      239 |   await chmod(file('Hỏng Liên Kết.md'), 0o666)
+      240 |   if (await retryBtn(win).count()) {
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:237:99
+
+    Error: and still offer Thử lại
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: 'Thử lại' })
+    Expected: 1
+    Received: 0
+    Timeout:  1000ms
+
+    Call log:
+      - and still offer Thử lại getByRole('button', { name: 'Thử lại' }) with timeout 1000ms
+      - waiting for getByRole('button', { name: 'Thử lại' })
+        11 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      236 |   expect(await raw('Hỏng Liên Kết.md')).toContain('[[Lê Thị Mai]]') // the link is still dead
+      237 |   await expect.soft(win.getByRole('alert'), 'a dead link is left, so the page must still say so').toHaveCount(1, { timeout: 1000 })
+    > 238 |   await expect.soft(retryBtn(win), 'and still offer Thử lại').toHaveCount(1, { timeout: 1000 })
+          |                                                               ^
+      239 |   await chmod(file('Hỏng Liên Kết.md'), 0o666)
+      240 |   if (await retryBtn(win).count()) {
+      241 |     await retryBtn(win).click(); await win.waitForTimeout(1500)
+        at F:\Church Manager App\evidence\T-86\t86.spec.ts:238:63
+
+    Error Context: evidence\T-86\test-results\t86-R3-Thử-lại-after-links-3f19a-ft-and-still-offers-Thử-lại\error-context.md
+
+  5 failed
+    evidence\T-86\t86.spec.ts:92:1 › B2: add one line to each box: every old item is still there, as the file had it and in the same order 
+    evidence\T-86\t86.spec.ts:116:1 › B3: changing only the label of a phone the file holds as a number keeps the number (its leading 0) and its other key 
+    evidence\T-86\t86.spec.ts:131:1 › B4: a phone that is one number, not a list (dien_thoai: 0901234567), keeps its leading 0 when a line is added 
+    evidence\T-86\t86.spec.ts:199:1 › R2: after a part-way rename and a restart of the app, the pastor can still finish the rename from the page 
+    evidence\T-86\t86.spec.ts:219:1 › R3: Thử lại after "links not fixed", while the repaired note is still held: the page still says what is left and still offers Thử lại 
+  4 passed (28.3s)
+exit 1

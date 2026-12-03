@@ -1,0 +1,25 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-67/probe.test.ts > P7 a name with a colon is refused and leaves nothing in the vault
+AssertionError: expected 'EINVAL: invalid argument, rename \'C:…' to be 'bad_path' // Object.is equality
+
+Expected: "bad_path"
+Received: "EINVAL: invalid argument, rename 'C:\Users\danng\AppData\Local\Temp\cm-t67-LdLngd\Người\.Mai: chị của An.md.d61429c0-923b-457d-a38d-dbd8a5f9a443.tmp' -> 'C:\Users\danng\AppData\Local\Temp\cm-t67-LdLngd\Người\Mai: chị của An.md'"
+
+ ❯ evidence/T-67/probe.test.ts:96:13
+     94|   await store.refresh()
+     95|   console.log('P7', r, await tree(dir), store.list('Người').map(f => f…
+     96|   expect(r).toBe('bad_path')
+       |             ^
+     97|   expect(await tree(dir)).toEqual(before)
+     98| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 skipped (7)
+   Start at  23:39:56
+   Duration  244ms (import 56%, tests 24%, transform 13%, worker 7%)
+

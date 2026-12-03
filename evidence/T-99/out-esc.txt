@@ -1,0 +1,6 @@
+A click Sửa, focus on BODY:Trang chủ
+Người
+Thăm | Escape -> open=true
+B focus in Địa chỉ (nothing typed), Escape -> open= false
+D focus on body, Escape -> open= true
+errs []

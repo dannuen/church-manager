@@ -1,0 +1,71 @@
+root=C:\Users\danng\AppData\Local\Temp\cm-t68-l0QKrO
+path "../x" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "../x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "..\\x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "/x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "C:/x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "C:\\x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "\\\\srv\\s\\x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "_log/x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote OK []
+path "_LOG/x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR exists
+path "_app/x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "x.txt" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "Người/x.txt" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "x" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+path "Người/Mai: chị.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t68-l0QKrO\church\Hội Thánh Ân Điển\Vaul
+path "Người/a.md:b.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t68-l0QKrO\church\Hội Thánh Ân Điển\Vaul
+path "Người/../../x.md" -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_path
+path "x.md " -> saveNote ERR bad_path | createNote ERR bad_path | writeMany ERR bad_path | renameNote ERR bad_name
+tree unchanged after all path tricks: false
+DIFF added ["church\\Hội Thánh Ân Điển\\Vault\\_log\\2026-11.md","church\\Hội Thánh Ân Điển\\Vault\\_log\\x.md"] / gone ["church\\Hội Thánh Ân Điển\\Vault\\Người\\Dương Hữu Phúc.md"]
+nfc!=nfd bytes: true
+createNote NFC: OK undefined
+createNote NFD (same name): ERR exists
+saveNote NFD (edit the NFC one): OK "written"
+files named Nguyễn Văn Ân on disk: 1 ["NFC"]
+content: "---\nho_ten: Nguyễn Văn Ân\nten_goi: Ân\n---\n"
+NFD file on disk listed as: ["Người/Trần Thị Hạnh.md"] isNFC=[true]
+saveNote NFC path onto the NFD disk file: OK "written"
+Hạnh files on disk after: 1 ["NFD"]
+createNote NFC onto NFD disk file: ERR exists
+keys before: ["ho_ten","ghi_chu_khac","gioi_tinh","mau_thich","dien_thoai"]
+save w/ ten_goi added: OK "written"
+keys after: ["ho_ten","ghi_chu_khac","gioi_tinh","mau_thich","dien_thoai","ten_goi"] unknown=viết trong Obsidian mau=["xanh","đỏ"]
+file text: "---\nho_ten: Lê Thị Obsidian\nghi_chu_khac: viết trong Obsidian\ngioi_tinh: nữ\nmau_thich:\n  - xanh\n  - đỏ\ndien_thoai:\n  - nhan: Di động\n    so: \"0901\"\nten_goi: Mai\n---\nThân bài\n"
+save same again -> OK "unchanged"
+edit gioi_tinh: OK "written"
+keys after edit: ["ho_ten","ghi_chu_khac","gioi_tinh","mau_thich","dien_thoai","ten_goi"]
+broken note error field: "Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó."
+saveNote on broken: ERR note_has_error
+broken file untouched: true
+writeMany w/ broken among good: ERR note_has_error
+good file not changed by refused batch: true
+stale save after outside edit: ERR note_changed
+outside edit kept: true
+person: Người/Dương Hữu Phúc.md
+savePrivate: OK undefined
+savePrivate (2nd, multi-line, NFD path): OK undefined
+hits for secret in WHOLE church package: []
+hits for secret in Hub: ["<root>\\Hub\\private\\baca9e91-9db3-43ae-8cd6-40b449e25e2d\\Người\\Dương Hữu Phúc.md"]
+Hub log: "- 2026-11-28 09:30 · Sửa ghi chú riêng: Người/Dương Hữu Phúc.md\n- 2026-11-28 09:30 · Sửa ghi chú riêng: Người/Dương Hữu Phúc.md\n"
+Hub log has note text: false
+church _log files: [] mentions private note? false
+readPrivate roundtrip: "BÍ-MẬT-ZEBRA-4417 kỷ luật vì lý do riêng\nZEBRA dòng hai"
+private tree: ["baca9e91-9db3-43ae-8cd6-40b449e25e2d","baca9e91-9db3-43ae-8cd6-40b449e25e2d\\Người","baca9e91-9db3-43ae-8cd6-40b449e25e2d\\Người\\Dương Hữu Phúc.md"]
+savePrivate path "../x": ERR bad_path
+savePrivate path "../x.md": ERR bad_path
+savePrivate path "/x.md": ERR bad_path
+savePrivate path "C:/x.md": ERR bad_path
+savePrivate path "Người/../../x.md": ERR bad_path
+savePrivate path "_log/x.md": ERR bad_path
+savePrivate path "_app/x.md": ERR bad_path
+savePrivate path "x.txt": ERR bad_path
+savePrivate path "Người/a: b.md": ERR bad_path
+savePrivate church id "..": ERR bad_path
+savePrivate church id "../x": ERR bad_path
+savePrivate church id "a/b": ERR bad_path
+savePrivate church id "": ERR bad_path
+privatePath ../x directly: ERR bad_path
+hub tree after refusals: ["_log","_log\\2026-11.md","private","private\\baca9e91-9db3-43ae-8cd6-40b449e25e2d","private\\baca9e91-9db3-43ae-8cd6-40b449e25e2d\\Người","private\\baca9e91-9db3-43ae-8cd6-40b449e25e2d\\Người\\Dương Hữu Phúc.md"]
+stray x files anywhere in root: []
+hits for secret in whole church package again: []

@@ -1,0 +1,121 @@
+// Error codes and their plain sentences (PLAN.md, "Error codes and their plain sentences"; Rules check 14).
+// Main turns every error into `cm:<code>|<note>|<note>`; the screens turn that back into a sentence. Raw text never shows.
+import { noteName } from '../../src/core/links'
+
+export type Plain = { text: string; retry: boolean }
+
+const OTHER: Plain = { text: 'Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.', retry: true }
+
+const CHURCH: Record<string, Plain> = {
+  not_a_package: { text: 'Thư mục này không phải là một Hội Thánh. Hãy chọn đúng thư mục "Hội Thánh <tên>" mà ứng dụng đã tạo, không chọn thư mục bên trong nó.', retry: false },
+  exists: { text: 'Đã có thư mục Hội Thánh với tên này. Hãy đặt tên khác hoặc chọn thư mục khác. Không có gì bị ghi đè.', retry: false },
+  onedrive: { text: 'Không thể tạo Hội Thánh trong OneDrive. Hãy chọn một thư mục ngoài OneDrive, ví dụ trong ổ C: hoặc D:.', retry: false },
+  bad_name: { text: 'Tên Hội Thánh không được trống, không kết thúc bằng dấu chấm và không có các ký tự \\ / : * ? " < > |. Hãy sửa tên rồi thử lại.', retry: false },
+  bad_path: { text: 'Không thể lưu ở chỗ này trong Hội Thánh. Hãy chọn thư mục khác. Không có gì thay đổi.', retry: false },
+  bad_list: { text: 'Không đọc được danh sách Hội Thánh trong thư mục Hub, nên ứng dụng không ghi đè lên nó. Hãy mở tệp _app\\churches.json trong thư mục Hub để sửa, hoặc chọn thư mục Hub khác.', retry: true },
+  note_has_error: { text: 'Ghi chú này đang bị lỗi nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy mở và sửa nó trong Obsidian, rồi thử lại.', retry: true },
+  note_changed: { text: 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.', retry: true },
+  not_found: { text: 'Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
+  photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
+}
+
+const NOTE: Record<string, Plain> = {
+  exists: { text: 'Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.', retry: false },
+  bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^ < > " ? * \\, dấu Tab hay ký tự ẩn khác. Hãy sửa tên rồi thử lại.', retry: false }
+}
+
+/** A person's name that cannot be a file name (core `personNameError`; T-81 findings 1-3). */
+export const PERSON_NAME: Record<'bad_name' | 'too_long', Plain> = {
+  bad_name: { text: 'Họ tên và chữ phân biệt không được có các ký tự : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.', retry: false },
+  too_long: { text: 'Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
+}
+
+// A new note from createNote (PLAN decision 2).
+const CREATE: Record<string, Plain> = {
+  exists: { text: 'Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.', retry: false },
+  ...PERSON_NAME
+}
+
+/** A family or Chi phái name (core `personNameError`, PLAN decision 9): says Tên, not Họ tên. */
+export const GROUP_NAME: Record<'bad_name' | 'too_long', Plain> = {
+  bad_name: { text: 'Tên không được có các ký tự / \\ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.', retry: false },
+  too_long: { text: 'Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
+}
+
+// A new family or Chi phái from createNote (PLAN decision 9).
+export const GROUP: Record<string, Plain> = {
+  exists: { text: 'Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.', retry: false },
+  ...GROUP_NAME
+}
+
+const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
+  note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
+  // The rename DID happen; only some links are left (never say it failed).
+  // T-96: the guard refused; the note is fine. `n` is the first note refused, `k` how many.
+  note_unsafe: (n, k = 1) => ({ text: k > 1
+    ? `Chưa lưu gì. Ứng dụng không lưu được ${k} ghi chú một cách an toàn (ghi chú đầu tiên là ${n}), vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa các ghi chú này trong Obsidian.`
+    : `Chưa lưu gì. Ứng dụng không lưu được ghi chú ${n ?? 'này'} một cách an toàn, vì muốn lưu thì phải đổi cả những phần bạn không sửa. Chữ bạn vừa gõ vẫn còn đây. Nếu cần, hãy sửa ghi chú này trong Obsidian.`, retry: false }),
+  links_not_fixed: n => ({ text: `Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: ${n ?? ''}. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.`, retry: true })
+}
+
+// T-98: after a rename, notes the write guard refused (`?` before the path; no file name has `?`). Thử lại can never fix them.
+const UNSAFE_LINKS = (u: string) => `ứng dụng không sửa được liên kết trong ${u} một cách an toàn, vì muốn sửa thì phải đổi cả những phần khác của ghi chú, nên ghi chú vẫn dùng tên cũ. Hãy mở và sửa tên cũ thành tên mới trong Obsidian.`
+function linksNotFixed(list: string[]): Plain {
+  const left = list.filter(n => !n.startsWith('?')).map(noteName), unsafe = list.filter(n => n.startsWith('?')).map(n => noteName(n.slice(1)))
+  if (!unsafe.length) return WITH_NOTES.links_not_fixed(left.length ? left.join(', ') : null)
+  if (!left.length) return { text: `Ghi chú đã được đổi tên. Nhưng ${UNSAFE_LINKS(unsafe.join(', '))}`, retry: false }
+  return { text: `${WITH_NOTES.links_not_fixed(left.join(', ')).text} Ngoài ra, ${UNSAFE_LINKS(unsafe.join(', '))}`, retry: true }
+}
+
+const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(CREATE), ...Object.keys(WITH_NOTES)])
+
+/** Main process: an Error whose message carries only a known code (and note paths), never raw text. */
+export function encodeError(e: unknown): Error {
+  const code = e instanceof Error && CODES.has(e.message) ? e.message : 'other'
+  const notes: unknown = (e as any)?.notes
+  const unsafe: unknown = (e as any)?.unsafe
+  const ok = (n: unknown): n is string => typeof n === 'string' && !n.includes('|')
+  const list = [...(Array.isArray(notes) ? notes.filter(ok) : []), ...(Array.isArray(unsafe) ? unsafe.filter(ok).map(n => '?' + n) : [])]
+  return new Error(['cm:' + code, ...list].join('|'))
+}
+
+/** Screens: the plain sentence for any error. `kind` picks the note wording for codes shared with church actions. */
+/** A save error from main: was it the outside-edit refusal (note_changed)? Only then may a form take the newer copy as its base (T-136). */
+export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof Error ? e.message : '')
+
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' = 'church'): Plain {
+  const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  if (!m) return OTHER
+  const code = m[1], notes = m[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
+  const list = m[2] ? m[2].slice(1).split('|').map(noteName) : []
+  if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
+  if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
+  if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+}
+
+/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */
+export function plainManyError(e: unknown, total: number): Plain {
+  const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  const left = m?.[2] ? m[2].slice(1).split('|') : []
+  if (!left.length || left.length >= total) return plainError(e, 'note')
+  // note_changed: main names the changed note first, then the ones not reached.
+  if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
+  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
+}
+
+/** An end date before the start of the entry it closes (T-121 finding 3): Rời gia đình, Đổi Chi phái, Đổi Trưởng Chi phái. */
+export const EARLY_END = (since: string): Plain => ({ text: `Ngày này sớm hơn ngày bắt đầu (từ ${since}). Hãy gõ một ngày từ ${since} trở về sau.`, retry: false })
+
+/** A name change whose file rename stopped after `ho_ten` was saved (T-83 finding 1): say what was saved and that Thử lại finishes it. */
+/** `label`: what was saved, `Tên` for a family or Chi phái (T-107). */
+export function plainRenameError(e: unknown, label = 'Họ tên'): Plain {
+  const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  const notes = m?.[2] ? m[2].slice(1).split('|').map(noteName).join(', ') : null
+  const head = `Đã lưu một phần. ${label} mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ`
+  if (m?.[1] === 'links_not_fixed') return plainError(e, 'note')
+  if (m?.[1] === 'note_locked') return { text: `${head}, vì một chương trình khác đang mở ${notes ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
+  if (m?.[1] === 'note_changed') return { text: `${head}, vì một ghi chú vừa được sửa bên ngoài ứng dụng. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
+  if (m?.[1] === 'exists') return { text: `${head}, vì đã có một ghi chú mang tên mới. Hãy sửa ${label.toLowerCase()} (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu.`, retry: false }
+  return { text: `${head}. Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.`, retry: true }
+}

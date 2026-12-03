@@ -1,0 +1,77 @@
+
+Running 6 tests using 1 worker
+
+W1 LF alerts on the page: ""
+W1 file after:
+---
+tieu_de: Ban chấp sự # giữ
+~: "[[Lê Thị Mai Anh]]"
+ban:
+  2023: "[[Lê Thị Mai Anh]]"
+  null: "[[Lê Thị Mai Anh]]"
+ma: 007
+---
+Ghi chú.
+W1 log:
+- 2026-11-29 13:24 · Sửa người Lê Thị Mai
+- 2026-11-29 13:24 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:24 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Ban chấp sự]]
+
+  ok 1 evidence\T-93\t93.spec.ts:46:3 › W1 LF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so (2.8s)
+W1 CRLF alerts on the page: ""
+W1 file after:
+---<CR>
+tieu_de: Ban chấp sự # giữ<CR>
+~: "[[Lê Thị Mai Anh]]"<CR>
+ban:<CR>
+  2023: "[[Lê Thị Mai Anh]]"<CR>
+  null: "[[Lê Thị Mai Anh]]"<CR>
+ma: 007<CR>
+---<CR>
+Ghi chú.<CR>
+W1 log:
+- 2026-11-29 13:24 · Sửa người Lê Thị Mai
+- 2026-11-29 13:24 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 13:24 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Ban chấp sự]]
+
+  ok 2 evidence\T-93\t93.spec.ts:46:3 › W1 CRLF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so (2.5s)
+W2 LF box before: ["Di động: 901234567","Nhà: 281234567"]
+W2 LF alerts: ""
+W2 file after:
+---
+ho_ten: Hai Số
+dien_thoai:
+  - nhan: Nhà riêng
+    so: 0281234567 # bàn
+    ghi: mẹ
+ma: 007
+---
+Thân bài.
+
+  ok 3 evidence\T-93\t93.spec.ts:65:3 › W2 LF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) (1.6s)
+W2 CRLF box before: ["Di động: 901234567","Nhà: 281234567"]
+W2 CRLF alerts: ""
+W2 file after:
+---<CR>
+ho_ten: Hai Số<CR>
+dien_thoai:<CR>
+  - nhan: Nhà riêng<CR>
+    so: 0281234567 # bàn<CR>
+    ghi: mẹ<CR>
+ma: 007<CR>
+---<CR>
+Thân bài.<CR>
+
+  ok 4 evidence\T-93\t93.spec.ts:65:3 › W2 CRLF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) (1.8s)
+W3 files: ["Lê Văn Đôi.md"]
+W3 log lines: ["- 2026-11-29 13:24 · Thêm người Lê Văn Đôi"]
+W3 alerts: ""
+  ok 5 evidence\T-93\t93.spec.ts:83:1 › W3: Thêm người: a double click on Lưu makes one file and one log line; Escape and Huỷ with typed text ask first (3.5s)
+W4 header: "36 tuổi · Tín hữu từ 2015"
+W4 Lưu disabled right after the clicks: [false,false]
+W4 log lines: ["- 2026-11-29 13:25 · Sửa người Có Tuổi"]
+W4 alerts: ""
+  ok 6 evidence\T-93\t93.spec.ts:109:1 › W4: Sửa: Lưu is greyed while a save runs (the file is slow to write), one log line; the header reads "… tuổi · Tín hữu từ 2015" (2.1s)
+
+  6 passed (14.7s)
+exit 0

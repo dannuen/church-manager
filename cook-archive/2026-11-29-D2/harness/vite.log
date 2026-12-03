@@ -1,0 +1,481 @@
+1:47:12 PM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[2m1:47:14 PM[22m [36m[1m[vite][22m[39m [34m[2m(ssr)[22m[39m Re-optimizing dependencies because vite config has changed
+[2m1:47:14 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
+
+  [32m[1mVITE[22m v8.4.0[39m  [2mready in [0m[1m4484[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5199[22m/[39m
+1:47:24 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:48:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:47:24 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:64:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:47:24 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:65:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:47:24 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:47:24 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:47:24 PM [vite-plugin-svelte] src/renderer/components/PrivateNote.svelte:14:28 This reference only captures the initial value of `rel`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m1:48:40 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:48:48 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:50:06 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PeoplePage.svelte[22m
+[2m1:50:09 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:50:38 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:51:28 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:51:28 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Art.svelte[22m
+[2m1:51:32 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Art.svelte[22m
+[2m1:51:32 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:51:59 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PeoplePage.svelte[22m
+[2m1:51:59 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:52:21 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:52:21 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:52:42 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:54:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:54:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:54:49 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:55:08 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:55:31 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m1:55:31 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m1:56:20 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:56:44 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:64:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:65:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m1:57:26 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:66:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:26 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m1:57:26 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m1:57:27 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+1:57:28 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:66:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:28 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:67:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:28 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+1:57:28 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m1:57:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:58:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:58:26 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:58:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m1:59:04 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:00:05 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:01:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:02:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:02:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:02:55 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:03:09 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:04:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:04:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:04:50 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:04:54 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:06:22 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:06:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:07:41 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:08:01 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:09:33 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:10:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:11:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:11:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:12:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:13:26 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:13:57 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:13:59 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:15:02 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:15:44 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:16:57 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m2:17:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:17:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m2:54:25 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:03:23 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/modules/PeopleTile.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PersonForm.svelte[22m
+[2m3:11:30 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:13:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte[22m
+[2m3:13:21 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte[22m
+[2m3:15:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Frame.svelte, /src/renderer/Page.svelte, /src/renderer/Grid.svelte, /src/renderer/modules/Placeholder.svelte[22m
+[2m3:15:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Icon.svelte[22m
+[2m3:15:13 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Frame.svelte[22m
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:15:13 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:15:23 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Frame.svelte, /src/renderer/Page.svelte, /src/renderer/Grid.svelte, /src/renderer/modules/Placeholder.svelte[22m
+[2m3:15:28 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:15:48 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:24:20 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte[22m
+[2m3:24:41 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte[22m
+[2m3:24:54 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte[22m
+[2m3:24:55 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte[22m
+[2m3:25:03 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:25:03 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:25:03 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte[22m
+[2m3:25:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:36:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+[2m3:36:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+[2m3:36:09 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ListsPage.svelte[22m
+[2m3:36:48 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte[22m
+[2m3:38:56 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+3:40:57 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:156:4 `<div>` with a keydown handler must have an ARIA role
+https://svelte.dev/e/a11y_no_static_element_interactions
+[2m3:40:57 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:40:57 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:00 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:54:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:42:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:14 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:42:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte[22m
+[2m3:42:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte[22m
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+3:42:15 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:42:22 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:46:48 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m3:52:34 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:53:23 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+3:53:23 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+3:53:23 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m3:53:23 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+[2m3:53:25 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:00:22 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:03:25 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Frame.svelte, /src/renderer/Page.svelte, /src/renderer/Grid.svelte, /src/renderer/modules/Placeholder.svelte[22m
+[2m4:03:25 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Icon.svelte[22m
+[2m4:03:25 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Frame.svelte[22m
+4:03:26 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:03:26 PM [vite-plugin-svelte] src/renderer/pages/ChiPhaiListPage.svelte:44:2 Non-interactive element `<form>` should not be assigned mouse or keyboard event listeners
+https://svelte.dev/e/a11y_no_noninteractive_element_interactions
+4:03:26 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:54:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:03:28 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:04:07 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/App.svelte, /src/renderer/modules/PeopleTile.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PersonForm.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:04:12 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:07:37 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiListPage.svelte[22m
+[2m4:07:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+4:12:58 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:55:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:12:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:12:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+4:13:10 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:10 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:10 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:10 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:10 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:13:10 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:13:10 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+4:13:11 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:11 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:11 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:13:11 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:13:29 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+[2m4:13:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+4:13:43 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:55:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:13:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:13:43 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+4:14:51 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:54:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:51 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:14:51 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/shared/errors.ts[22m
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:55:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:14:53 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:14:53 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:15:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:16:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:16:15 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+4:16:16 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:54:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:16 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:54:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:16:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+[2m4:16:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:16:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:16:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:16:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:16:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+[2m4:16:17 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/shared/errors.ts[22m
+4:16:17 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:17 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:17 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:17 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:17 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:55:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:18 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:53:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:16:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:16:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamilyPage.svelte[22m
+[2m4:16:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/PersonPage.svelte[22m
+4:16:18 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:18 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:18 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:16:18 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:16:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:16:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:33:18 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/Start.svelte, /src/renderer/Grid.svelte, /src/renderer/pages/ListsPage.svelte, /src/renderer/pages/PersonPage.svelte, /src/renderer/pages/PeoplePage.svelte, /src/renderer/components/PrivateNote.svelte, /src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:33:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:68:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:71:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:34:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:70:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:72:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:36 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:72:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:34:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+4:34:41 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:69:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:41 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:70:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:41 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:72:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:34:41 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:72:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:34:41 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/PersonForm.svelte[22m
+[2m4:34:48 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/theme.css[22m
+[2m4:34:50 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m
+[2m4:36:10 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mevidence/T-126/build-3155cca/out/renderer/index.html[22m
+[2m4:36:19 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mevidence/T-126/build-3155cca/out/renderer/index.html[22m
+[2m4:43:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/records.ts[22m
+[2m4:43:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+[2m4:43:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+[2m4:43:47 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+[2m4:43:52 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:52 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:43:52 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte[22m
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:43:59 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:43:59 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte[22m
+[2m4:44:14 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+[2m4:44:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/records.ts[22m
+[2m4:44:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2msrc/core/lists.ts[22m
+[2m4:44:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/pages/FamiliesPage.svelte, /src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte, /src/renderer/pages/PersonPage.svelte[22m
+[2m4:44:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte, /src/renderer/pages/FamilyPage.svelte, /src/renderer/pages/ChiPhaiListPage.svelte, /src/renderer/pages/ChiPhaiPage.svelte[22m
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:45 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+4:44:58 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+[2m4:44:58 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/renderer/components/FamilyForm.svelte[22m
+[2m4:45:00 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mpage reload [39m[2mout/renderer/index.html[22m

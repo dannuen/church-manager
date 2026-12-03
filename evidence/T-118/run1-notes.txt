@@ -1,0 +1,24 @@
+vault C:\Users\danng\AppData\Local\Temp\cm-t118-run-r2DjdB\Hub\Hội Thánh Tam Dân\Vault
+count: 281 gia đình
+rows: 281
+table headers: Gia đình | Chi phái | Thành viên | Địa chỉ
+first row: Gia đình Bùi Đức Hùng Chi phái 8 Bùi Đức Hùng 188 đường Lý Thường Kiệt, Phường 1
+family files: 281
+regions: Người | Thăm tuần này | Tuần này | Tài chính | Chưa có gia đình | Gia đình cũ
+headings: Hội Thánh Tam Dân | Gia đình | Chưa có gia đình | Gia đình cũ
+search "tran": rows=88
+search "TRẦN": rows=88
+search "nguyen": rows=105
+search "Nguyễn": rows=105
+search "tr an": rows=125
+search "le loi": rows=43
+search "zzz": rows=0
+search NFD "Trần": rows=88
+sections:
+Người :: Người 751 người trong Hội Thánh Thân hữu: 111 Sinh nhật tuần này Đặng Hữu HảiĐỗ Quốc QuangHoàng Thị OanhHoàng Văn AnNgô
+Thăm tuần này ::  Thăm tuần này Sắp có 
+Tuần này ::  Tuần này Sắp có T2T3T4T5T6T7CN 
+Tài chính ::  Tài chính Sắp có 
+Chưa có gia đình :: Chưa có gia đình Mọi người trong Hội Thánh đều đã có gia đình.
+Gia đình cũ :: Gia đình cũ Chưa có gia đình nào mà mọi thành viên đã rời đi.
+LOG: []

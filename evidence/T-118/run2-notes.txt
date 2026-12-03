@@ -1,0 +1,48 @@
+form text: Lập gia đình mới Tên gia đình Chi phái Chọn Chi phái Chi phái 1 Chi phái 2 Chi phái 3 Chi phái 4 Chi phái 5 Chi phái 6 Chi phái 7 Chi phái 8 Địa chỉ Thành viên đầu tiên Vai trò Chủ hộ Vợ Chồng Con Cha Mẹ Ông Bà Cháu Khác Từ ngày Ghi chú chung Lưu Huỷ
+form labels: Tên gia đình | Chi phái 
+Chọn Chi phái
+Chi phái 1
+Chi phái 2
+Chi phái 3
+Chi phái 4
+Chi phái 5
+Chi phái 6
+Chi phái 7
+Chi phái 8 | Địa chỉ | Thành viên đầu tiên  | Vai trò 
+Chủ hộ
+Vợ
+Chồng
+Con
+Cha
+Mẹ
+Ông
+Bà
+Cháu
+Khác | Từ ngày | Ghi chú chung
+focus on name: true
+Lưu disabled initially: true
+tab order: INPUT: -> SELECT:Chọn Chi phái
+Chi ph -> INPUT: -> INPUT: -> SELECT:Chủ hộ
+Vợ
+Chồng
+Con
+ -> INPUT: -> TEXTAREA: -> BUTTON:Huỷ -> BUTTON:Gia đình Bùi Đức Hùn -> BUTTON:Gia đình Bùi Đức Sơn -> BUTTON:Gia đình Bùi Đức Thắ -> BUTTON:Gia đình Bùi Hữu An
+focus ring (outline/box-shadow) on focused: none 2.4px rgb(23, 43, 59) | rgb(241, 221, 210) 0px 0px 0px 3px
+person used: Bùi Hữu An (1947)
+empty name: Lưu disabled=true
+whitespace name: Lưu disabled=true
+name slash ["Gia/đình"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: []
+name backslash ["Giađình"]: disabled=false alert="" 1 new file(s); newest: ["Giađình.md"]
+name colon ["Gia: đình"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name dotdot [".."]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name traversal ["../Người/Hack"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name trailing dots ["Gia đình..."]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name reserved CON ["CON"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name brackets ["Gia [đình]"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name hash ["Gia # đình"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name star ["Gia*"]: disabled=false alert="Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấ" 0 new file(s); newest: ["Giađình.md"]
+name very long ["Gia đình Nguyễn Nguyễn Nguyễn Nguyễn Ngu"]: disabled=false alert="Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại." 0 new file(s); newest: ["Giađình.md"]
+name 300 A ["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"]: disabled=false alert="Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại." 0 new file(s); newest: ["Giađình.md"]
+name padded ["  Gia đình Khoảng Trắng  "]: disabled=false alert="" 1 new file(s); newest: ["Gia đình Khoảng Trắng.md","Giađình.md"]
+files added during bad names: ["Gia đình Khoảng Trắng.md","Giađình.md"]
+LOG: []

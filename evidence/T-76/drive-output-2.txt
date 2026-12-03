@@ -1,0 +1,15 @@
+people tile before 751
+C empty alert: Hãy gõ một tên.
+C taken alert: Đã có “Thân hữu” trong danh sách trạng thái. Hãy chọn tên khác.
+C git status: [] new log lines 0
+C after Escape box visible: false Khách still listed true
+D Khách Ẩn disabled: true
+D Ngoài: after hiding Liên hệ, Ẩn Thân hữu disabled: true
+E before: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- Khách,trong:,- Tân tín hữu,- Tín hữu,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh,- Dứt phép thông công
+E after Xuống: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- Khách,trong:,- Tín hữu,- Tân tín hữu,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh,- Dứt phép thông công
+E after Lên: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- Khách,trong:,- Tân tín hữu,- Tín hữu,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh,- Dứt phép thông công
+E first Lên disabled: true | last Xuống (Tín hữu) disabled: true | Khách Lên/Xuống disabled: true true
+E log: ["- 2026-11-29 01:01 · Ẩn trạng thái Liên hệ","- 2026-11-29 01:01 · Hiện trạng thái Liên hệ","- 2026-11-29 01:01 · Đổi thứ tự trạng thái nhóm Trong","- 2026-11-29 01:01 · Đổi thứ tự trạng thái nhóm Trong"] git status: ["?? _log/"]
+K rename box focused after Enter on button: true outline of box: none/rgb(241, 221, 210) 0px 0px 0px
+K Escape closes: true
+X case-variant rename "thân hữu" next to "Thân hữu": alert=  renamed= true

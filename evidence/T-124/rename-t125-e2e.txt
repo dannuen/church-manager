@@ -1,0 +1,8 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 rename-t125.spec.ts:62:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused (2.5s)
+  ok 2 rename-t125.spec.ts:106:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused (2.0s)
+  ok 3 rename-t125.spec.ts:133:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one (2.8s)
+
+  3 passed (7.9s)

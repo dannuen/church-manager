@@ -1,0 +1,16 @@
+today Sun Nov 29 2026 | week days (MM-DD): 11-23 11-24 11-25 11-26 11-27 11-28 11-29
+TILE TEXT: Người | 751 | NGƯỜI TRONG HỘI THÁNH | Thân hữu: 111 | Sinh nhật tuần này | Đặng Hữu Hải | Đỗ Quốc Quang | Hoàng Thị Oanh | Hoàng Văn An | Ngô Văn Quang | Phan Kim Chi | Trần Đức Bình | Xem tất cả
+EXPECTED from files: inside 751 thân hữu 111 birthdays 7 ["Hoàng Thị Oanh","Hoàng Văn An","Ngô Văn Quang","Phan Kim Chi","Trần Đức Bình","Đặng Hữu Hải","Đỗ Quốc Quang"]
+TILE names (buttons): ["Hoàng Thị Oanh","Hoàng Văn An","Ngô Văn Quang","Phan Kim Chi","Trần Đức Bình","Đặng Hữu Hải","Đỗ Quốc Quang"]
+outside edit: set ngay_sinh of Bùi Hữu An (1947).md to 1980-11-29
+tile followed after ms: 533
+TILE names now: ["Bùi Hữu An (1947)","Hoàng Thị Oanh","Hoàng Văn An","Ngô Văn Quang","Phan Kim Chi","Trần Đức Bình","Đặng Hữu Hải","Đỗ Quốc Quang"]
+EXPECTED now: birthdays 8 | tile count 8 | match: true
+after moving out of week: ["Hoàng Thị Oanh","Hoàng Văn An","Ngô Văn Quang","Phan Kim Chi","Trần Đức Bình","Đặng Hữu Hải","Đỗ Quốc Quang"] | still listed: false
+restored; names: ["Hoàng Thị Oanh","Hoàng Văn An","Ngô Văn Quang","Phan Kim Chi","Trần Đức Bình","Đặng Hữu Hải","Đỗ Quốc Quang"] | git status: " M Vault/_log/2026-11.md\n"
+clicked Hoàng Thị Oanh -> h: ["Hội Thánh Ân Điển","Người","Hoàng Thị Oanh","Liên hệ","Công việc","Hội Thánh","Ngày đáng nhớ","Dòng thời gian","Ghi chú","Liên kết đến đây"]
+Xem tất cả -> People page rows 751
+width [406,406]
+add form scrollW/innerW [406,406]
+dashboard scrollW/innerW [406,406]
+errs []

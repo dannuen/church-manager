@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+filter change to Tất cả with the deacon mark (1000 rows): 12 ms (limit 200 ms)
+  ok 1 tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note (8.2s)
+  ok 2 tests\e2e\deacon-mark.spec.ts:110:1 › a term note edited outside the app moves the mark at once: a new current deacon is marked, a removed one is not (9.4s)
+
+  2 passed (18.4s)

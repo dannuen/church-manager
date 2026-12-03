@@ -1,0 +1,5 @@
+   × 1,000 people load warm in under 1 s 5995ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+ Test Files  1 failed | 27 passed (28)
+      Tests  1 failed | 187 passed (188)

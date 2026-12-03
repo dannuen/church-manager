@@ -1,0 +1,13 @@
+count: 282 gia đình rows=282
+Gia đình cũ text: Gia đình cũ Gia đình Cũ Đã Đi
+Chưa có text: Chưa có gia đình Gia Đình Trùng Lập gia đình một người Lê Một Mình Lập gia đình một người Người Đã Đi Lập gia đình một người
+prefill: name=Gia đình Lê Một Mình addr=12 Lê Lợi member=Lê Một Mình role=Chủ hộ chi=
+Lưu disabled: true
+after save count: 282 gia đình -> 283 gia đình; person still in none=0
+file: --- / ten: Gia đình Lê Một Mình / dia_chi: 12 Lê Lợi / chi_phai: /   - ten: "[[Chi phái 5]]" /     tu: 2026-11 / thanh_vien: /   - nguoi: "[[Lê Một Mình]]" /     vai: Chủ hộ /     tu: 2026-11 / --- / 
+collision one-person: alert=Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.
+Khách Thân Hữu in Chưa có? 0 ; Người Đã Đi in Chưa có? 1
+new file while open: count 283 gia đình -> 284 gia đình; row visible=1
+broken edit while open: count -> 283 gia đình; Ghi chú có lỗi region=1; none text=Chưa có gia đình Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi (xem phần Ghi chú có lỗi). Hãy sửa các ghi chú đó trong Obsidian trước.
+repaired edit: count -> 284 gia đình; broken region=0
+LOG: []

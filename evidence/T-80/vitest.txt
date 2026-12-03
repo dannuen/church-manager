@@ -1,0 +1,101 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 C:/Users/danng/AppData/Local/Temp/claude/182a1cc58a576659/680d129c-8c87-4e1c-b1cb-1d02f98c3f84/scratchpad/t80
+
+ ✓ tests/core/week.test.ts > weekOf > Monday to Sunday, ISO dates, ISO week key 3ms
+ ✓ tests/core/week.test.ts > weekOf > a Monday and a Sunday stay in their own week 0ms
+ ✓ tests/core/week.test.ts > weekOf > a week across the new year belongs to the year of its Thursday 0ms
+ ✓ tests/core/week.test.ts > weekOf > weekDays gives the 7 dates 0ms
+stdout | tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses
+files in Người: 2
+
+ ✓ tests/t80.test.ts > search > folds accents, case, đ and NFD on both sides 2ms
+ ✓ tests/t80.test.ts > search > does not match by accident 0ms
+ ✓ tests/t80.test.ts > week and birthdays > Monday and Sunday are in, the days next to them are out 1ms
+ ✓ tests/t80.test.ts > week and birthdays > today is a Sunday or a Monday 1ms
+ ✓ tests/t80.test.ts > week and birthdays > across a year end 0ms
+ ✓ tests/t80.test.ts > week and birthdays > unknown and partial birth dates do not crash and are not listed 1ms
+ ✓ tests/t80.test.ts > week and birthdays > odd frontmatter does not crash parsePerson or the table columns 0ms
+ ✓ tests/t80.test.ts > week and birthdays > 29 February in a leap year 0ms
+ × tests/t80.test.ts > week and birthdays > FINDING 1: a person born on 29 February has a birthday in a year without one 5ms
+   → expected +0 to be 1 // Object.is equality
+ ✓ tests/t80.test.ts > Thêm người never overwrites > same name (NFC, NFD, other letter case), with and without a year 38ms
+ ✓ tests/t80.test.ts > Thêm người never overwrites > a stale list on the screen: the bridge still refuses 10ms
+ × tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses 15ms
+   → expected 'created' to be 'exists' // Object.is equality
+ ✓ tests/t80.test.ts > Thêm người never overwrites > forbidden characters are refused and leave nothing behind 16ms
+stdout | tests/t80.test.ts > Thêm người never overwrites > FINDING 2: a name with "/" stays a person file in Người/
+made: [ 'Lê Thị Mai/Hoa', '../Lê Thị Mai', '../Danh sách/Lê Thị Mai' ] new on disk: [
+  'Danh sách/Lê Thị Mai.md',
+  'Lê Thị Mai.md',
+  'Người/Lê Thị Mai',
+  'Người/Lê Thị Mai/Hoa.md'
+]
+
+ × tests/t80.test.ts > Thêm người never overwrites > FINDING 2: a name with "/" stays a person file in Người/ 19ms
+   → expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/t80.test.ts > week and birthdays > FINDING 1: a person born on 29 February has a birthday in a year without one
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/t80.test.ts:83:20
+     81|     let listed = 0
+     82|     for (let d = new Date(2027, 0, 4); d.getFullYear() === 2027; d = n…
+     83|     expect(listed).toBe(1)
+       |                    ^
+     84|   })
+     85| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/t80.test.ts > Thêm người never overwrites > FINDING 3: stale list, the file on disk is NFD, the new name differs by letter case: the bridge refuses
+AssertionError: expected 'created' to be 'exists' // Object.is equality
+
+Expected: "exists"
+Received: "created"
+
+ ❯ tests/t80.test.ts:133:15
+    131|     expect(await original()).toBe(AN) // not overwritten
+    132|     console.log('files in Người:', (await readdir(join(dir, 'Người')))…
+    133|     expect(r).toBe('exists')
+       |               ^
+    134|   })
+    135|   it('forbidden characters are refused and leave nothing behind', asyn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/t80.test.ts > Thêm người never overwrites > FINDING 2: a name with "/" stays a person file in Người/
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/t80.test.ts:149:91
+    147|     const extra = (await tree()).filter(f => !before.includes(f))
+    148|     console.log('made:', made, 'new on disk:', extra)
+    149|     expect(extra.filter(f => f.endsWith('.md')).every(f => /^Người\/[^…
+       |                                                                                           ^
+    150|   })
+    151| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 15 passed (18)
+   Start at  00:32:13
+   Duration  429ms (tests 39%, import 36%, transform 18%, worker 7%)
+

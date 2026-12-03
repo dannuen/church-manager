@@ -1,0 +1,53 @@
+
+Running 5 tests using 1 worker
+
+OBS fam region "GIA ĐÌNH\n\nGia đình Hà"
+OBS fam buttons ["Gia đình Hà"]
+OBS past region "GIA ĐÌNH TRƯỚC ĐÂY\n\nChưa có."
+OBS facts "ĐỊA CHỈ\n7 Hà Nội Ê |  |  | "
+OBS own addr boxes 0
+OBS family addr text "Địa chỉ của Gia đình Hà: 7 Hà Nội Ê. Hãy sửa địa chỉ ở trang của gia đình."
+OBS file after save "---\nho_ten: Hà Thử Một\ndia_chi: Nhà riêng Ắ\nghi_chu_khac: giữ nguyên # chú thích\ntrang_thai:\n  - ten: Tín hữu\n    tu: \"2010\"\nten_goi: Anh Một Ơ\n---\n"
+OBS after leave fam "GIA ĐÌNH\n\nChưa có gia đình."
+OBS after leave past "GIA ĐÌNH TRƯỚC ĐÂY\nGia đình Hà · Chủ hộ · từ 2018 · đến 2024-05"
+OBS after leave facts "ĐỊA CHỈ\nNhà riêng Ắ |  | TÊN GỌI\nAnh Một Ơ | "
+OBS own addr box after leave 1
+OBS own addr value "Nhà riêng Ắ"
+OBS errs []
+  ok 1 probe.spec.ts:52:1 › 1 current family link, end membership on the family page, then Gia đình trước đây; own dia_chi kept (5.1s)
+OBS before fam "GIA ĐÌNH\n\nGia đình Kim A"
+OBS after hand edit (no reload) fam "GIA ĐÌNH\n\nĐang ở 2 gia đình:\nGia đình Kim A\n,\nGia đình Kim B"
+OBS alert ["Đang ở 2 gia đình:\nGia đình Kim A\n,\nGia đình Kim B"]
+OBS buttons ["Gia đình Kim A","Gia đình Kim B"]
+OBS rows Gia đình Kim A ["Kim Thử Hai\tChủ hộ\t\t\tTín hữu\tRời gia đình"]
+OBS rows Gia đình Kim B ["Người Khác Kim\tChủ hộ\t\t\tTín hữu\tRời gia đình","Kim Thử Hai\tCon\t\t\tTín hữu\tRời gia đình"]
+OBS addr boxes 0
+OBS family text "Địa chỉ của Gia đình Kim A: 1 Kim A. Hãy sửa địa chỉ ở trang của gia đình."
+OBS file "---\nho_ten: Kim Thử Hai\ndia_chi: Nhà cũ Kim\ntrang_thai:\n  - ten: Tín hữu\n    tu: \"2010\"\nten_goi: Kim Hai\n---\n"
+OBS errs []
+  ok 2 probe.spec.ts:97:1 › 2 two families via hand edit while app open; both family pages list the person (9.0s)
+OBS own box before "5 Lâm Cũ"
+OBS own box after family appears 0
+OBS family text "Địa chỉ của Gia đình Lâm: 9 Lâm Mới. Hãy sửa địa chỉ ở trang của gia đình."
+OBS alerts []
+OBS file "---\nho_ten: Lâm Thử Ba\ndia_chi: 5 Lâm Cũ\ntrang_thai:\n  - ten: Tín hữu\n    tu: \"2010\"\nten_goi: Lâm Ba\n---\n"
+OBS errs []
+  ok 3 probe.spec.ts:130:1 › 3 T-125: form open (no family) then a family file starts listing the person; save must not touch dia_chi (9.7s)
+OBS boxes 0
+OBS alerts []
+OBS file "---\nho_ten: Mạc Thử Bốn\ndia_chi: 6 Mạc Cũ\ntrang_thai:\n  - ten: Tín hữu\n    tu: \"2010\"\nten_goi: Mạc Bốn\n---\n"
+OBS errs []
+  ok 4 probe.spec.ts:152:1 › 4 T-125: typed into own address box, then a family starts listing the person: typed text not saved (9.7s)
+OBS no family "GIA ĐÌNH\n\nChưa có gia đình."
+OBS no family past "GIA ĐÌNH TRƯỚC ĐÂY\n\nChưa có."
+OBS own box (no family) "1 Ninh"
+OBS broken fam "GIA ĐÌNH\n\nGia đình: ghi chú có lỗi Gia đình Ninh Lỗi"
+OBS broken buttons ["Gia đình Ninh Lỗi"]
+OBS broken: own boxes 1
+OBS broken: fam text null
+OBS broken saved file "---\nho_ten: Ninh Thử Lỗi\ndia_chi: 2 Ninh\ntrang_thai:\n  - ten: Tín hữu\n    tu: \"2010\"\nten_goi: Ninh Lỗi\n---\n"
+OBS fixed fam "GIA ĐÌNH\n\nGia đình Ninh Lỗi"
+OBS errs []
+  ok 5 probe.spec.ts:171:1 › 5 no family, broken family note, reverse: family emptied while form open (40.6s)
+
+  5 passed (1.2m)

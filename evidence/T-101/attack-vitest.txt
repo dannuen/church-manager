@@ -1,0 +1,108 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-95/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D11 through the form: empty the Điện thoại box; the comment line above the key is NOT deleted
+D11 after:
+---
+ho_ten: A
+# --- liên lạc (đừng xoá) ---
+dien_thoai: []
+dia_chi: 12 Lê Lợi
+---
+
+
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change Tên gọi 10ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change Tên gọi 2ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change Tên gọi 2ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change Tên gọi 3ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change Tên gọi 2ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change Tên gọi 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change ONLY the body (the top part is not touched at all) 1ms
+ ✓ evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F7 clear Tên gọi when a comment of the list above sits before it 2ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D1 clear a field: the comment line above it is NOT deleted 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D2 clear the first field: the header comment is NOT deleted 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D3 a CRLF file with one LF line: the untouched LF line keeps its ending 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D4 first line LF, the rest CRLF: untouched lines keep CRLF 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D5 first line CRLF, the rest LF: untouched lines keep LF 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D6 add a phone to a list not indented under its key: the old phone lines are unchanged 3ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D7 change one phone: another phone of the same list keeps its own text (lined-up values, a far comment) 2ms
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D8 replace a phone line by a new one: the deleted phone's comments do not land on the new phone 7ms
+   → expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' not to contain '# số cũ, đừng gọi'
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D11 through the form: empty the Điện thoại box; the comment line above the key is NOT deleted 3ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D9 three blank lines between two keys stay three 1ms
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D10 spaces after the opening --- stay 1ms
+ × evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G1 an untouched ITEM inside a changed list lost its comment and its quotes: must be refused 2ms
+   → expected true to be false // Object.is equality
+ ✓ evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G2 a comment line between an untouched key and a changed key was deleted: must be refused 1ms
+ ✓ evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G3 every untouched line of a CRLF file with one LF line had its ending changed: must be refused 0ms
+ ✓ evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G4 blank lines between untouched keys were removed: must be refused 1ms
+ ✓ evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G5 control: an untouched top-level key lost its quotes: refused 0ms
+stdout | evidence/T-95/attack.test.ts > S: the 1,000-person fake church, as made, as CRLF, as NFD: ordinary saves are never refused and change only their own lines > S1 sweep
+S1 file variants=4016 saves=17552 refused=0 problems=0
+
+
+ ✓ evidence/T-95/attack.test.ts > S: the 1,000-person fake church, as made, as CRLF, as NFD: ordinary saves are never refused and change only their own lines > S1 sweep 8707ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D8 replace a phone line by a new one: the deleted phone's comments do not land on the new phone
+AssertionError: expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' not to contain '# số cũ, đừng gọi'
+
+- Expected
++ Received
+
+- # số cũ, đừng gọi
++ ---
++ ho_ten: A
++ dien_thoai:
++   - nhan: Cô Tư # số cũ, đừng gọi
++     so: "0933 333 333" # của mẹ
++   - nhan: Nhà
++     so: "0282 222 222"
++ ---
++
+
+ ❯ evidence/T-95/attack.test.ts:81:21
+     79|     const out = formSave(raw, 'dien_thoai', 'phones', b => 'Cô Tư: 093…
+     80|     expect(out).not.toContain('ghi: mẹ') // the hidden key is gone, as…
+     81|     expect(out).not.toContain('# số cũ, đừng gọi')
+       |                     ^
+     82|     expect(out).not.toContain('# của mẹ')
+     83|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G1 an untouched ITEM inside a changed list lost its comment and its quotes: must be refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-95/attack.test.ts:104:125
+    102|   test('G1 an untouched ITEM inside a changed list lost its comment an…
+    103|     const old = '---\nho_ten: A\nds:\n  - a: "x" # quan trọng\n  - doi…
+    104|     expect(g(old, d => ({ ...d, ds: [{ a: 'x' }, { doi: 'mới' }] }), '…
+       |                                                                                                                             ^
+    105|   })
+    106|   test('G2 a comment line between an untouched key and a changed key w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+   Start at  13:22:46
+   Duration  8.95s (tests 99%)
+
+exit 1

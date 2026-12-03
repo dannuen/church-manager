@@ -1,0 +1,21 @@
+== 1600: from another page, rail Người
+ arrived scrollTop=0 filter=["Trong"] rows=751
+ before scrollTop=3000 filter=["Trong"] rows=751 "Bùi Văn Long" y=274
+ back scrollTop=3000 filter=["Trong"] rows=751 (was 3000) "Bùi Văn Long" y=274 (was 274)
+== 1600: after Tất cả, leave to Trang chủ, back to Người
+ arrived scrollTop=0 filter=["Trong"] rows=751
+== 1600: after Tất cả, rail Người, click Trong
+ arrived scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3000 filter=["Trong"] rows=751 "Bùi Văn Long" y=274
+ back scrollTop=3000 filter=["Trong"] rows=751 (was 3000) "Bùi Văn Long" y=274 (was 274)
+== 1280: from another page, rail Người
+ arrived scrollTop=0 filter=["Trong"] rows=751
+ before scrollTop=3000 filter=["Trong"] rows=751 "Bùi Văn Long" y=274
+ back scrollTop=3000 filter=["Trong"] rows=751 (was 3000) "Bùi Văn Long" y=274 (was 274)
+== 1280: after Tất cả, leave to Trang chủ, back to Người
+ arrived scrollTop=0 filter=["Trong"] rows=751
+== 1280: after Tất cả, rail Người, click Trong
+ arrived scrollTop=0 filter=["Tất cả"] rows=1000
+ before scrollTop=3000 filter=["Trong"] rows=751 "Bùi Văn Long" y=274
+ back scrollTop=3000 filter=["Trong"] rows=751 (was 3000) "Bùi Văn Long" y=274 (was 274)
+errors: none

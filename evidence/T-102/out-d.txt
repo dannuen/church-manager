@@ -1,0 +1,14 @@
+baseline git status: "" | HEAD: 9485af4 after-tile
+opened person heading: ["Hội Thánh Ân Điển","Người","Bùi Đức Hùng","Liên hệ","Công việc","Hội Thánh","Ngày đáng nhớ","Dòng thời gian","Ghi chú","Liên kết đến đây"]
+run 1 errs []
+git status after run 1 (click through, no save): ""
+person for save-no-change: "page" ["Người"]
+after Lưu with no change: alerts [] | form closed: true
+run 2 errs []
+git status after run 2 (save with no change): ""
+log tail: - 2026-11-29 13:31 · Sửa ngoài ứng dụng: [[Bùi Hữu An (1947)]]
+- 2026-11-29 13:31 · Sửa ngoài ứng dụng: [[Bùi Hữu An (1947)]]
+git status after real change: " M \"Vault/Ng\\306\\260\\341\\273\\235i/B\\303\\271i \\304\\220\\341\\273\\251c H\\303\\271ng.md\"\n M Vault/_log/2026-11.md\n"
+--- "a/Vault/Ng\306\260\341\273\235i/B\303\271i \304\220\341\273\251c H\303\271ng.md"	
++++ "b/Vault/Ng\306\260\341\273\235i/B\303\271i \304\220\341\273\251c H\303\271ng.md"	
++zalo: "0912345678"

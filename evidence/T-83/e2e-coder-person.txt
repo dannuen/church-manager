@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 tests\e2e\person.spec.ts:52:1 › Tin Chúa on a Thân hữu, only for a Thân hữu; Đổi trạng thái keeps the old entry; the unknown field keeps its place (2.3s)
+  ok 2 tests\e2e\person.spec.ts:91:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows (2.3s)
+  ok 3 tests\e2e\person.spec.ts:126:1 › a broken person file shows the warning, read-only, with no Lưu or Sửa (1.9s)
+  ok 4 tests\e2e\person.spec.ts:135:1 › unsaved typed text: Alt+← and Quay lại ask first; Ở lại keeps it, Bỏ và rời đi leaves (2.6s)
+  ok 5 tests\e2e\person.spec.ts:171:1 › every spec §6.2 field is editable; untouched and unknown keys stay (2.3s)
+  ok 6 tests\e2e\person.spec.ts:201:1 › an Obsidian edit just before Lưu: plain sentence, typed text kept, the edit kept, a second Lưu keeps both (2.9s)
+
+  6 passed (15.1s)

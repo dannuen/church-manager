@@ -1,0 +1,47 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 C:/Users/danng/AppData/Local/Temp/claude/182a1cc58a576659/77ceb32a-4e8f-4599-a8c9-4876c045c7c8/scratchpad/cm3155
+
+ ❯ tests/core/note-guard-t94.test.ts (10 tests | 1 failed) 178ms
+   × the guard over every proof file: its own text always passes; an added key and a rename pass whenever the library keeps the text 27ms
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 1055 ms
+
+ ❯ tests/main/speed.test.ts (5 tests | 1 failed) 14594ms
+   × 1,000 people load warm in under 1 s 6844ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/note-guard-t94.test.ts > the guard over every proof file: its own text always passes; an added key and a rename pass whenever the library keeps the text
+Error: ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\claude\182a1cc58a576659\77ceb32a-4e8f-4599-a8c9-4876c045c7c8\scratchpad\cm3155\evidence\T-83\t83.test.ts'
+ ❯ fixtures tests/core/note-guard-t94.test.ts:88:17
+     86|   const out = new Set<string>()
+     87|   for (const f of PROOFS) {
+     88|     const src = readFileSync(f, 'utf8')
+       |                 ^
+     89|     for (const m of src.matchAll(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\$]|\\.|…
+     90|       let s: string
+ ❯ tests/core/note-guard-t94.test.ts:107:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+AssertionError: expected 1054.7714000000005 to be less than 1000
+ ❯ tests/main/speed.test.ts:22:14
+     20|   const ms = performance.now() - t0
+     21|   console.log(`warm load of 1000 people: ${ms.toFixed(0)} ms`)
+     22|   expect(ms).toBeLessThan(1000)
+       |              ^
+     23|   expect(s.list('Người').length).toBe(1000)
+     24| }, 60_000)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 47 passed (49)
+      Tests  2 failed | 387 passed (389)
+   Start at  16:39:27
+   Duration  17.85s (tests 92%, import 4%, transform 3%, worker 1%)
+

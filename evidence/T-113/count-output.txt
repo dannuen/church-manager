@@ -1,0 +1,33 @@
+== people 1000
+PASS  people files: 1000
+PASS  Chi phái notes (want 8, Chi phái 1..8): 8 [Chi phái 1, Chi phái 2, Chi phái 3, Chi phái 4, Chi phái 5, Chi phái 6, Chi phái 7, Chi phái 8]
+PASS  Chi phái each with a current Trưởng: 8/8
+PASS  families (want 250..450 when 1000 people): 281
+PASS  Inside people: 751
+PASS  Inside people not in exactly one current family: 0
+PASS  people in 2+ current families (any status): 0
+PASS  families with a past member (want >=20 when 1000 people): 44
+PASS  families with no open Chi phái: 0
+PASS  unresolved links: 0
+== people 0
+PASS  people files: 0
+PASS  Chi phái notes (want 8, Chi phái 1..8): 8 [Chi phái 1, Chi phái 2, Chi phái 3, Chi phái 4, Chi phái 5, Chi phái 6, Chi phái 7, Chi phái 8]
+FAIL  Chi phái each with a current Trưởng: 0/8
+PASS  families (want 250..450 when 1000 people): 0
+PASS  Inside people: 0
+PASS  Inside people not in exactly one current family: 0
+PASS  people in 2+ current families (any status): 0
+PASS  families with a past member (want >=20 when 1000 people): 0
+PASS  families with no open Chi phái: 0
+PASS  unresolved links: 0
+== people 1
+PASS  people files: 1
+PASS  Chi phái notes (want 8, Chi phái 1..8): 8 [Chi phái 1, Chi phái 2, Chi phái 3, Chi phái 4, Chi phái 5, Chi phái 6, Chi phái 7, Chi phái 8]
+PASS  Chi phái each with a current Trưởng: 8/8
+PASS  families (want 250..450 when 1000 people): 1
+PASS  Inside people: 0
+PASS  Inside people not in exactly one current family: 0
+PASS  people in 2+ current families (any status): 0
+PASS  families with a past member (want >=20 when 1000 people): 0
+PASS  families with no open Chi phái: 0
+PASS  unresolved links: 0

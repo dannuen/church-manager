@@ -1,0 +1,94 @@
+
+Running 4 tests using 1 worker
+
+OBS add unknown person: Hãy chọn một người có trong danh sách Người.
+OBS add current member: Lê Văn Cha đang là thành viên của gia đình này. Hãy chọn người khác.
+OBS add current member lowercase: Hãy chọn một người có trong danh sách Người.
+OBS add date "0000": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: \"0000\""]}}
+OBS add date "  2026  ": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: \"2026\""]}}
+OBS add date "2099": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: \"2099\""]}}
+OBS add date "2099-01-01": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: 2099-01-01"]}}
+OBS add date "1800": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: \"1800\""]}}
+OBS add date "2026-1": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "2026-12-31": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: 2026-12-31"]}}
+OBS add date "2026-12-04": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: 2026-12-04"]}}
+OBS add date "١٢٣٤": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "2026/12": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS log changed by refused: false
+OBS errs: []
+  ok 1 evidence\T-122\probe.spec.ts:92:1 › 2 Thêm thành viên: refusal, odd dates, double click (19.6s)
+OBS rename to "": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "   ": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "chi phái 2": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Lê Văn Mới": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Gia đình Lạ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "GIA ĐÌNH LẠ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Gia đình A:B": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "Chức vụ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Lê Văn Cha": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename same name form open: 0
+OBS rename same name: {"unchanged":true,"log":""}
+OBS Ghi chép: Thăm [[Gia đình Lê Mới Ẩ]] và [[Chi phái 1]] tuần sau.
+
+OBS renamed file diff: {"removed":["ten: Gia đình Lê Văn Cha"],"added":["ten: Gia đình Lê Mới Ẩ"]}
+OBS old file exists: false
+OBS log: --2026-12.md
+- 2026-12-03 00:27 · Sửa gia đình [[Gia đình Lê Mới Ẩ]]
+- 2026-12-03 00:27 · Đổi tên Gia đình Lê Văn Cha → Gia đình Lê Mới Ẩ
+- 2026-12-03 00:27 · Đổi tên Gia đình Lê Văn Cha → Gia đình Lê Mới Ẩ trong [[Ghi chép]]
+- 2026-12-03 00:27 · Đổi tên Gia đình Lê Văn Cha → Gia đình Lê Mới Ẩ trong [[2026-12]]
+
+OBS errs: []
+  ok 2 evidence\T-122\probe.spec.ts:188:1 › 6 rename family: refusals, then rename; links and log; then Chi phái rename then family rename (finding 4) x3 (7.9s)
+OBS Khách shows in unbelievers: Chưa tin Chúa: Lê Thị Con, Lê Văn Khách
+OBS re-add: alert: 
+OBS re-add: rows: ["Lê Văn ChaChủ hộ51Tín hữuRời gia đình","Lê Văn KháchCon8Lớp 3KháchRời gia đình","Lê Thị ConCon10Lớp 5Thân hữuRời gia đình"]
+OBS re-add: past: Thành viên cũ Lê Thị Con · Con · từ 2016 · đến 2024-05
+OBS re-add file: ["  - nguoi: \"[[Lê Thị Con]]\"","    vai: Con","    den: 2024-05","    vai: Con","  - nguoi: \"[[Lê Thị Con]]\"","    vai: Con","    tu: \"2025\""]
+OBS move options include current?: false
+  x  3 evidence\T-122\probe.spec.ts:319:1 › 12 more: re-add a former member, same Chi phái, no chi_phai, keyboard, double-click rename, new note made outside, long text (35.3s)
+OBS stress round 1: {"alerts":[],"heading":"Gia đình P1"}
+OBS stress round 2: {"alerts":[],"heading":"Gia đình P2"}
+OBS stress round 3: {"alerts":[],"heading":"Gia đình P3"}
+OBS stress round 4: {"alerts":[],"heading":"Gia đình P4"}
+OBS stress round 5: {"alerts":[],"heading":"Gia đình P5"}
+OBS stress round 6: {"alerts":[],"heading":"Gia đình P6"}
+OBS errs: []
+  ok 4 evidence\T-122\probe.spec.ts:371:1 › 13 finding-4 stress: Chi phái rename then immediate family rename, no waits, 6 rounds, family stays open (11.9s)
+
+
+  1) evidence\T-122\probe.spec.ts:319:1 › 12 more: re-add a former member, same Chi phái, no chi_phai, keyboard, double-click rename, new note made outside, long text 
+
+    TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('.page[data-page="family"]').getByRole('form', { name: 'Đổi Chi phái' }).getByLabel('Chi phái mới')
+        - locator resolved to <select>…</select>
+      - attempting select option action
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+        - waiting 20ms
+        2 × waiting for element to be visible and enabled
+          - did not find some options
+        - retrying select option action
+          - waiting 100ms
+        59 × waiting for element to be visible and enabled
+           - did not find some options
+         - retrying select option action
+           - waiting 500ms
+
+
+      334 |   const m = page.getByRole('form', { name: 'Đổi Chi phái' })
+      335 |   obs('move options include current?', (await m.getByLabel('Chi phái mới').locator('option').allTextContents()).includes('Chi phái 1'))
+    > 336 |   await m.getByLabel('Chi phái mới').selectOption('Chi phái 1'); await m.getByRole('button', { name: 'Lưu' }).click(); await w.waitForTimeout(500)
+          |                                      ^
+      337 |   obs('move to same Chi phái', { alert: await alertText(m).catch(() => ''), chi_phai: (await rd('Gia đình Lê Văn Cha')).split('\n').slice(3, 12) })
+      338 |   if (await m.count()) await m.getByRole('button', { name: 'Huỷ' }).click()
+      339 |   // keyboard: Tab through the page; Escape closes forms
+        at F:\Church Manager App\evidence\T-122\probe.spec.ts:336:38
+
+    Error Context: evidence\T-122\test-results\probe-12-more-re-add-a-for-3ca3c-note-made-outside-long-text\error-context.md
+
+  1 failed
+    evidence\T-122\probe.spec.ts:319:1 › 12 more: re-add a former member, same Chi phái, no chi_phai, keyboard, double-click rename, new note made outside, long text 
+  3 passed (1.3m)

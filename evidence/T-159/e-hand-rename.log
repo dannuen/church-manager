@@ -1,0 +1,93 @@
+
+## E1 chosen term broken outside while dates form open
+before Lưu: Lưu buttons 1 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+after Lưu: form still open 1 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+OK   nothing written
+
+## E1 chosen term broken outside while add form open
+before Lưu: Lưu buttons 1 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+after Lưu: form still open 1 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+OK   nothing written
+
+## E1 chosen term broken outside while pos form open
+before Lưu: Lưu buttons 1 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+after Lưu: form still open 0 alerts [
+  'Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.'
+]
+OK   nothing written
+
+## E2 only term deleted while Thêm open, then it comes back
+page after delete: "Quay lại\nBan Chấp sự\nNhiệm kỳ mới Các đời Chấp sự\n\nChưa có nhiệm kỳ nào."
+page after return: "Quay lại\nBan Chấp sự\nNhiệm kỳ mới Các đời Chấp sự\nKỳ A\n\nTừ 2026-07 đến 2027-10\n\nChưa có Thủ quỹ\n\nThêm Chấp sự\nSửa ngày\nTrang vừa chuyển sang nhiệm kỳ khác vì có sửa bên ngoài ứng dụng. Chưa có gì được lưu. Hãy xem lại rồi làm lại.\nHỌ TÊN\tVỊ TRÍ\tVIỆC\nAn Một\tThư ký\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nGhi chú\n\nChưa có ghi chú.\n\nCác nhiệm kỳ\nKỳ A · 2026-07 – 2027-10 · đang chạy"
+
+## E3 CRLF, comments, unknown keys, plain links, quoted/unquoted: exact diffs
+rows [ 'Chi BaỦy viên' ]
+OK   add: only two lines added, rest byte for byte
+OK   remove: back to the exact original
+FAIL dates: only den changed :: "---\r\n# đầu tệp\r\nten: Kỳ tay\r\ntu: 2026-07\r\nden: \"2027-11\" # hết hạn\r\nkhoa_la:\r\n  - x\r\nthanh_vien:\r\n  - \"[[An Một]]\"   # viết tay\r\n  - '[[Bình Hai]]'\r\n  - nguoi: \"[[Chi Ba]]\"\r\n    vi_tri: Ủy viên\r\n    ghi_them: giữ\r\n  - 42\r\n---\r\nThân bài.\r\n"
+FAIL position: only vi_tri changed :: "---\r\n# đầu tệp\r\nten: Kỳ tay\r\ntu: 2026-07\r\nden: \"2027-11\" # hết hạn\r\nkhoa_la:\r\n  - x\r\nthanh_vien:\r\n  - \"[[An Một]]\"   # viết tay\r\n  - '[[Bình Hai]]'\r\n  - nguoi: \"[[Chi Ba]]\"\r\n    vi_tri: Thư ký\r\n    ghi_them: giữ\r\n  - 42\r\n---\r\nThân bài.\r\n"
+
+## E4 thanh_vien written as one plain link
+rows [ 'An MộtỦy viên' ]
+---
+ten: Kỳ một
+tu: "2001-01"
+den: "2003-01"
+thanh_vien:
+  - nguoi: "[[An Một]]"
+  - nguoi: "[[Bình Hai]]"
+    vi_tri: Ủy viên
+---
+
+OK   plain link kept
+
+## E5 year change onto a name used by a person note, letter case differs
+alerts [
+  'Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè.'
+]
+OK   nothing saved
+
+## E6 part-way rename (a linking note is read-only), Thử lại
+title Nhiệm kỳ 2011-2013 alerts [
+  'Đã lưu một phần. Ngày nhiệm kỳ mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở An Một. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.'
+] terms [ 'Kỳ A.md', 'Kỳ một.md', 'Kỳ tay.md', 'Nhiệm kỳ 2011-2013.md' ]
+[
+  '- 2026-12-03 18:54 · Sửa ngoài ứng dụng: [[nhiệm kỳ 2015-2017]]',
+  '- 2026-12-03 18:54 · Sửa ngoài ứng dụng: [[An Một]]',
+  '- 2026-12-03 18:54 · Sửa ngày [[Nhiệm kỳ 2011-2013]]: 2012-01 → 2014-01'
+]
+second change: title Nhiệm kỳ 2011-2013 alerts [
+  'Đã lưu một phần. Ngày nhiệm kỳ mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì một chương trình khác đang mở An Một. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.'
+] terms [ 'Kỳ A.md', 'Kỳ một.md', 'Kỳ tay.md', 'Nhiệm kỳ 2011-2013.md' ]
+after Thử lại: title Nhiệm kỳ 2012-2014 alerts [] terms [ 'Kỳ A.md', 'Kỳ một.md', 'Kỳ tay.md', 'Nhiệm kỳ 2012-2014.md' ]
+Nhiệm kỳ 2012-2014.md "---\nten: Nhiệm kỳ 2012-2014\ntu: \"2013-01\"\nden: \"2015-01\"\nthanh_vien: []\n---\n"
+person link ---
+ho_ten: An Một
+ghi: "[[Nhiệm kỳ 2012-2014]]"
+---
+
+
+## E7 term file itself read-only: save says why, keeps form
+alerts [
+  'Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.'
+] form open 1 log lines added 0
+console/page errors (e-hand): []
+non-file requests (e-hand): []
+
+## F1
+title Nhiệm kỳ 2025-2027
+title now Nhiệm kỳ 2010-2012 alerts [] terms [ 'Kỳ khác.md', 'Nhiệm kỳ 2010-2012.md' ]
+OK   opens under new name
+OK   no false message
+console/page errors (f-rename-noarg): []
+non-file requests (f-rename-noarg): []

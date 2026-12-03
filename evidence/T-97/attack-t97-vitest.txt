@@ -1,0 +1,407 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-97/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1a empty top part: change only the body 19ms
+   → expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---\n---\nGặp [[Lê Thị B]].\nThêm.\n' // Object.is equality
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1b empty top part, CRLF: change only the body 3ms
+   → expected '---\r\n{}\r\n---\r\nGặp [[Lê Thị B]].…' to be '---\r\n---\r\nGặp [[Lê Thị B]].\nThêm…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1c only blank lines: change only the body 3ms
+   → expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---\n\n\n---\nGặp [[Lê Thị B]].\nThêm…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1d only a comment: change only the body 3ms
+   → expected '---\n# mẫu ghi chú nhóm\n\n{}\n---\nG…' to be '---\n# mẫu ghi chú nhóm\n---\nGặp [[L…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1e --- lines that end in spaces: change only the body 3ms
+   → expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---  \n--- \nGặp [[Lê Thị B]].\nThêm.…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1f in the app: renaming a person rewrites the top part of a linked note that has an empty top part, and says all links are fixed 35ms
+   → expected '---\n{}\n---\nGặp [[Lê Thị C]].\n' to be '---  \n---\nGặp [[Lê Thị C]].\n' // Object.is equality
+ × evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2a JSON top part (Obsidian reads it): change only the body 11ms
+   → expected 'REFUSED: note_unsafe' to be '---\n{"ho_ten": "A", "tags": ["a","b"…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2b a |+ text as the last field, blank lines after it: change only the body 8ms
+   → expected 'REFUSED: note_unsafe' to be '---\nho_ten: A\nghi_chu: |+\n  a\n\n\…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2c every field indented two spaces: add a field 9ms
+   → expected 'REFUSED: note_unsafe' not to match /^REFUSED/
+ × evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2d a top part with only a comment: add a field 4ms
+   → expected 'REFUSED: note_unsafe' to be '---\n# mẫu\nnghe: may\n---\n' // Object.is equality
+stdout | evidence/T-97/attack.test.ts > 3 (optional): after a rename, a note the guard refused gets a sentence with advice that cannot work > 3a the note is fine, yet the sentence offers Thử lại, which can never succeed
+sentence: Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Họp. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại.
+
+ × evidence/T-97/attack.test.ts > 3 (optional): after a rename, a note the guard refused gets a sentence with advice that cannot work > 3a the note is fine, yet the sentence offers Thử lại, which can never succeed 39ms
+   → Thử lại is offered but fails every time: expected true to be false // Object.is equality
+ × evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4a list not indented under its key, blank line between phones: delete the first phone; the other phone keeps its own lines 7ms
+   → expected '---\nho_ten: A\ndien_thoai:\n  \n  - …' to contain '\n- nhan: Di động\n  so: "0912 345 67…'
+ × evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4b empty a list: the comment lines that sat between its items are kept 4ms
+   → expected '---\nho_ten: A\ncon: []\nx: 1\n---\n' to contain '# đầu'
+ × evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4c a link fixed inside one item: the other fields of that item keep their own spacing 4ms
+   → expected '---\nho_ten: A\nmoc:\n  - voi: "[[C]]…' to be '---\nho_ten: A\nmoc:\n  - voi: "[[C]]…' // Object.is equality
+ × evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4d clear the only field: no {} line is left 3ms
+   → expected '---\n{}\n---\nThân.\n' not to contain '{}'
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1a empty top part: change only the body
+AssertionError: expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---\n---\nGặp [[Lê Thị B]].\nThêm.\n' // Object.is equality
+
+- Expected
++ Received
+
+  ---
++ {}
+  ---
+  Gặp [[Lê Thị B]].
+  Thêm.
+
+
+ ❯ evidence/T-97/attack.test.ts:34:29
+     32|   for (const [name, front] of tops) test(`${name}: change only the bod…
+     33|     const raw = front + 'Gặp [[Lê Thị B]].\n'
+     34|     expect(save(raw, body)).toBe(raw + 'Thêm.\n')
+       |                             ^
+     35|   })
+     36|   test('1f in the app: renaming a person rewrites the top part of a li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1b empty top part, CRLF: change only the body
+AssertionError: expected '---\r\n{}\r\n---\r\nGặp [[Lê Thị B]].…' to be '---\r\n---\r\nGặp [[Lê Thị B]].\nThêm…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
++ {}
+  ---
+  Gặp [[Lê Thị B]].
+  Thêm.
+
+
+ ❯ evidence/T-97/attack.test.ts:34:29
+     32|   for (const [name, front] of tops) test(`${name}: change only the bod…
+     33|     const raw = front + 'Gặp [[Lê Thị B]].\n'
+     34|     expect(save(raw, body)).toBe(raw + 'Thêm.\n')
+       |                             ^
+     35|   })
+     36|   test('1f in the app: renaming a person rewrites the top part of a li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1c only blank lines: change only the body
+AssertionError: expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---\n\n\n---\nGặp [[Lê Thị B]].\nThêm…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+-
+-
++ {}
+  ---
+  Gặp [[Lê Thị B]].
+  Thêm.
+
+
+ ❯ evidence/T-97/attack.test.ts:34:29
+     32|   for (const [name, front] of tops) test(`${name}: change only the bod…
+     33|     const raw = front + 'Gặp [[Lê Thị B]].\n'
+     34|     expect(save(raw, body)).toBe(raw + 'Thêm.\n')
+       |                             ^
+     35|   })
+     36|   test('1f in the app: renaming a person rewrites the top part of a li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1d only a comment: change only the body
+AssertionError: expected '---\n# mẫu ghi chú nhóm\n\n{}\n---\nG…' to be '---\n# mẫu ghi chú nhóm\n---\nGặp [[L…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- # mẫu ghi chú nhóm
++ # mẫu ghi chú nhóm
++
++ {}
+  ---
+  Gặp [[Lê Thị B]].
+  Thêm.
+
+
+ ❯ evidence/T-97/attack.test.ts:34:29
+     32|   for (const [name, front] of tops) test(`${name}: change only the bod…
+     33|     const raw = front + 'Gặp [[Lê Thị B]].\n'
+     34|     expect(save(raw, body)).toBe(raw + 'Thêm.\n')
+       |                             ^
+     35|   })
+     36|   test('1f in the app: renaming a person rewrites the top part of a li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1e --- lines that end in spaces: change only the body
+AssertionError: expected '---\n{}\n---\nGặp [[Lê Thị B]].\nThêm…' to be '---  \n--- \nGặp [[Lê Thị B]].\nThêm.…' // Object.is equality
+
+- Expected
++ Received
+
+- ---  
++ ---
++ {}
+- --- 
++ ---
+  Gặp [[Lê Thị B]].
+  Thêm.
+
+
+ ❯ evidence/T-97/attack.test.ts:34:29
+     32|   for (const [name, front] of tops) test(`${name}: change only the bod…
+     33|     const raw = front + 'Gặp [[Lê Thị B]].\n'
+     34|     expect(save(raw, body)).toBe(raw + 'Thêm.\n')
+       |                             ^
+     35|   })
+     36|   test('1f in the app: renaming a person rewrites the top part of a li…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 1 (must-fix): a top part with no field is rewritten when only the body changes > 1f in the app: renaming a person rewrites the top part of a linked note that has an empty top part, and says all links are fixed
+AssertionError: expected '---\n{}\n---\nGặp [[Lê Thị C]].\n' to be '---  \n---\nGặp [[Lê Thị C]].\n' // Object.is equality
+
+- Expected
++ Received
+
+- ---  
++ ---
++ {}
+  ---
+  Gặp [[Lê Thị C]].
+
+
+ ❯ evidence/T-97/attack.test.ts:42:62
+     40|     const store = new VaultStore(dir); await store.load()
+     41|     await renameNote(store, 'Người/Lê Thị B.md', 'Người/Lê Thị C.md') …
+     42|     expect(await readFile(join(dir, 'Nhóm/Họp.md'), 'utf8')).toBe('---…
+       |                                                              ^
+     43|   })
+     44| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2a JSON top part (Obsidian reads it): change only the body
+AssertionError: expected 'REFUSED: note_unsafe' to be '---\n{"ho_ten": "A", "tags": ["a","b"…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- {"ho_ten": "A", "tags": ["a","b"]}
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_unsafe
+
+ ❯ evidence/T-97/attack.test.ts:51:104
+     49|     ['2b a |+ text as the last field, blank lines after it', '---\nho_…
+     50|   ]
+     51|   for (const [name, raw] of files) test(`${name}: change only the body…
+       |                                                                                                        ^
+     52|   test('2c every field indented two spaces: add a field', () => {
+     53|     const raw = '---\n  ho_ten: A\n  ten_goi: An\n---\n'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2b a |+ text as the last field, blank lines after it: change only the body
+AssertionError: expected 'REFUSED: note_unsafe' to be '---\nho_ten: A\nghi_chu: |+\n  a\n\n\…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ghi_chu: |+
+-   a
+-
+-
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_unsafe
+
+ ❯ evidence/T-97/attack.test.ts:51:104
+     49|     ['2b a |+ text as the last field, blank lines after it', '---\nho_…
+     50|   ]
+     51|   for (const [name, raw] of files) test(`${name}: change only the body…
+       |                                                                                                        ^
+     52|   test('2c every field indented two spaces: add a field', () => {
+     53|     const raw = '---\n  ho_ten: A\n  ten_goi: An\n---\n'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2c every field indented two spaces: add a field
+AssertionError: expected 'REFUSED: note_unsafe' not to match /^REFUSED/
+
+- Expected:
+/^REFUSED/
+
++ Received:
+"REFUSED: note_unsafe"
+
+ ❯ evidence/T-97/attack.test.ts:54:65
+     52|   test('2c every field indented two spaces: add a field', () => {
+     53|     const raw = '---\n  ho_ten: A\n  ten_goi: An\n---\n'
+     54|     expect(save(raw, (d, b) => [{ ...d, nghe: 'may' }, b])).not.toMatc…
+       |                                                                 ^
+     55|   })
+     56|   test('2d a top part with only a comment: add a field', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 2 (optional): a good file is refused although only the body changes > 2d a top part with only a comment: add a field
+AssertionError: expected 'REFUSED: note_unsafe' to be '---\n# mẫu\nnghe: may\n---\n' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- # mẫu
+- nghe: may
+- ---
+-
++ REFUSED: note_unsafe
+
+ ❯ evidence/T-97/attack.test.ts:58:61
+     56|   test('2d a top part with only a comment: add a field', () => {
+     57|     const raw = '---\n# mẫu\n---\n'
+     58|     expect(save(raw, (d, b) => [{ ...d, nghe: 'may' }, b])).toBe('---\…
+       |                                                             ^
+     59|   })
+     60| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 3 (optional): after a rename, a note the guard refused gets a sentence with advice that cannot work > 3a the note is fine, yet the sentence offers Thử lại, which can never succeed
+AssertionError: Thử lại is offered but fails every time: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-97/attack.test.ts:74:101
+     72|     const again = await renameNote(store, 'Người/Lê Thị B.md', 'Người/…
+     73|     console.log('sentence:', plainError(encodeError(again), 'note').te…
+     74|     expect(plainError(encodeError(again), 'note').retry, 'Thử lại is o…
+       |                                                                                                     ^
+     75|   })
+     76| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4a list not indented under its key, blank line between phones: delete the first phone; the other phone keeps its own lines
+AssertionError: expected '---\nho_ten: A\ndien_thoai:\n  \n  - …' to contain '\n- nhan: Di động\n  so: "0912 345 67…'
+
+- Expected
++ Received
+
+-
+- - nhan: Di động
++ ---
++ ho_ten: A
++ dien_thoai:
++   
++   - nhan: Di động
+-   so: "0912 345 678"
++     so: "0912 345 678"
++ x: 1
++ ---
+
+
+ ❯ evidence/T-97/attack.test.ts:81:65
+     79|   test('4a list not indented under its key, blank line between phones:…
+     80|     const raw = '---\nho_ten: A\ndien_thoai:\n- nhan: Nhà\n  so: 09012…
+     81|     expect(save(raw, (d, b) => (d.dien_thoai.shift(), [d, b]))).toCont…
+       |                                                                 ^
+     82|   })
+     83|   test('4b empty a list: the comment lines that sat between its items …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4b empty a list: the comment lines that sat between its items are kept
+AssertionError: expected '---\nho_ten: A\ncon: []\nx: 1\n---\n' to contain '# đầu'
+
+- Expected
++ Received
+
+- # đầu
++ ---
++ ho_ten: A
++ con: []
++ x: 1
++ ---
++
+
+ ❯ evidence/T-97/attack.test.ts:86:17
+     84|     const raw = '---\nho_ten: A\ncon:\n  # đầu\n  - "[[B]]"\n  # giữa\…
+     85|     const out = save(raw, (d, b) => [{ ...d, con: [] }, b])
+     86|     expect(out).toContain('# đầu'); expect(out).toContain('# giữa')
+       |                 ^
+     87|   })
+     88|   test('4c a link fixed inside one item: the other fields of that item…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4c a link fixed inside one item: the other fields of that item keep their own spacing
+AssertionError: expected '---\nho_ten: A\nmoc:\n  - voi: "[[C]]…' to be '---\nho_ten: A\nmoc:\n  - voi: "[[C]]…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: A
+  moc:
+    - voi: "[[C]]"
+-     ghi:  "x"   # c
++     ghi: "x" # c
+  ---
+
+
+ ❯ evidence/T-97/attack.test.ts:90:67
+     88|   test('4c a link fixed inside one item: the other fields of that item…
+     89|     const raw = '---\nho_ten: A\nmoc:\n  - voi: "[[B]]"\n    ghi:  "x"…
+     90|     expect(save(raw, (d, b) => (d.moc[0].voi = '[[C]]', [d, b]))).toBe…
+       |                                                                   ^
+     91|   })
+     92|   test('4d clear the only field: no {} line is left', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  evidence/T-97/attack.test.ts > 4 (optional): layout inside a CHANGED field, not checked by the guard > 4d clear the only field: no {} line is left
+AssertionError: expected '---\n{}\n---\nThân.\n' not to contain '{}'
+
+- Expected
++ Received
+
++ ---
+  {}
++ ---
++ Thân.
++
+
+ ❯ evidence/T-97/attack.test.ts:93:75
+     91|   })
+     92|   test('4d clear the only field: no {} line is left', () => {
+     93|     expect(save('---\nten_goi: An\n---\nThân.\n', (d, b) => [{}, b])).…
+       |                                                                           ^
+     94|   })
+     95| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed (15)
+   Start at  12:19:00
+   Duration  632ms (tests 37%, transform 30%, import 29%, worker 4%)
+
+exit 1

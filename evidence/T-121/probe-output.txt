@@ -1,0 +1,182 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-121/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > Thêm thành viên / Rời gia đình / Đổi Chi phái on a hand-written CRLF file
+ADD {"gone":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"\r","    vai: Cháu\r","    tu: 2026-11\r"]}
+
+stdout | evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > Thêm thành viên / Rời gia đình / Đổi Chi phái on a hand-written CRLF file
+LEAVE {"gone":[],"added":["    den: 2026-11-29\r"]}
+
+stdout | evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > Thêm thành viên / Rời gia đình / Đổi Chi phái on a hand-written CRLF file
+MOVE {"gone":[],"added":["    den: 2026-11\r","  - ten: \"[[Chi phái 2]]\"\r"]}
+FINAL
+---
+ten: Gia đình Lê Văn Cha
+# ghi chú của Mục sư, đừng xoá
+dia_chi: "3 Lý Thái Tổ"
+ma_so: 007
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: 2010
+    ghi_chu: chuyển từ Hà Nội
+    den: 2026-11
+  - ten: "[[Chi phái 2]]"
+    tu: 2026-11
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: 2010
+  - nguoi: "[[Lê Thị Con]]"
+    vai: Con
+    tu: '2016-03'
+    la: giữ nguyên
+    den: 2026-11-29
+  - nguoi: "[[Lê Văn Cũ]]"
+    vai: Con
+    tu: 2011
+    den: 2019-06
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Cháu
+    tu: 2026-11
+the: [a, b]
+---
+Ghi chú chung.
+
+MEMBERS [{"person":"Lê Văn Cha","role":"Chủ hộ","since":"2010"},{"person":"Lê Văn Mới","role":"Cháu","since":"2026-11"}] PAST [{"person":"Lê Thị Con","role":"Con","since":"2016-03","until":"2026-11-29"},{"person":"Lê Văn Cũ","role":"Con","since":"2011","until":"2019-06"}] CP Chi phái 2
+
+stdout | evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > a full date written by hand without quotes (den: 2024-05-01) still counts as left
+UNQUOTED {"ten":"Gia đình C","thanh_vien":[{"nguoi":"[[Lê Văn Cha]]","vai":"Con","tu":"2020-01-15","den":"2024-05-01"}]} [] [{"person":"Lê Văn Cha","role":"Con","since":"2020-01-15","until":"2024-05-01"}]
+
+stdout | evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > odd dates the page lets through: future den, a move dated before the open entry
+FUTURE LEAVE [] [{"person":"Lê Văn Mới","role":"Con","since":"2001","until":"2005"},{"person":"Lê Văn Mới","role":"Chủ hộ","since":"2020","until":"2031-01"}]
+EARLY MOVE [{"ten":"[[Chi phái 2]]","tu":"2020","den":"2019"},{"ten":"[[Chi phái 1]]","tu":"2019"}] Chi phái 1
+
+ ✓ evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > Thêm thành viên / Rời gia đình / Đổi Chi phái on a hand-written CRLF file 119ms
+ ✓ evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > a full date written by hand without quotes (den: 2024-05-01) still counts as left 21ms
+ ✓ evidence/T-121/probe.test.ts > write guard: one family save changes only its own lines > odd dates the page lets through: future den, a move dated before the open entry 21ms
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > every link follows (bare, path, heading, alias), CRLF kept, private note follows, logs hold no private text
+VAULT LOG
+- 2026-11-29 09:30 · Sửa gia đình [[Gia đình An Lạc]]
+- 2026-11-29 09:30 · Đổi tên Gia đình Lê Văn Cha → Gia đình An Lạc
+- 2026-11-29 09:30 · Đổi tên Gia đình Lê Văn Cha → Gia đình An Lạc trong [[Ghi chép]]
+- 2026-11-29 09:30 · Đổi tên Gia đình Lê Văn Cha → Gia đình An Lạc trong [[2026-11]]
+
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > main renameNote refuses a taken name: same folder, case, NFD, a Chi phái, a person, a list note
+MAIN renameNote to "a:b": ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t121-Mb9245\Gia đình\Gia đình Lê Văn Cha.md' -> 'C:\Users\danng\AppData\Local\Temp\cm-t121-Mb9245\Gia đình\a:b.md'
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > main renameNote refuses a taken name: same folder, case, NFD, a Chi phái, a person, a list note
+MAIN renameNote to "": bad_name
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > main renameNote refuses a taken name: same folder, case, NFD, a Chi phái, a person, a list note
+MAIN renameNote to " ": bad_name
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > main renameNote refuses a taken name: same folder, case, NFD, a Chi phái, a person, a list note
+MAIN renameNote to "a/../b": bad_path
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a name main refuses after the page check passed leaves ten changed
+AFTER REFUSED RENAME {"gone":["ten: Gia đình Lê Văn Cha\r"],"added":["ten: Chức vụ\r"]} - 2026-11-29 09:30 · Sửa gia đình [[Gia đình Lê Văn Cha]]
+
+
+stdout | evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a blank new name; main takes ten: "" before renameNote refuses
+AFTER BLANK RENAME bad_name {"gone":["ten: Gia đình Lê Văn Cha\r"],"added":["ten: \"\"\r"]} [
+  'Chi phái',
+  'Chi phái/Chi phái 1.md',
+  'Chi phái/Chi phái 2.md',
+  'Danh sách',
+  'Danh sách/Chức vụ.md',
+  'Danh sách/Vai trò gia đình.md',
+  'Gia đình',
+  'Gia đình/Gia đình B.md',
+  'Gia đình/Gia đình Lê Văn Cha.md',
+  'Người',
+  'Người/Lê Thị Con.md',
+  'Người/Lê Văn Cha.md',
+  'Người/Lê Văn Cũ.md',
+  'Người/Lê Văn Mới.md',
+  'Tài liệu',
+  'Tài liệu/Ghi chép.md',
+  '_log',
+  '_log/2026-11.md'
+]
+
+ ✓ evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > every link follows (bare, path, heading, alias), CRLF kept, private note follows, logs hold no private text 79ms
+ ✓ evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > main renameNote refuses a taken name: same folder, case, NFD, a Chi phái, a person, a list note 25ms
+ × evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a name main refuses after the page check passed leaves ten changed 26ms
+   → expected '---\r\nten: Chức vụ\r\n# ghi chú của …' to be '---\r\nten: Gia đình Lê Văn Cha\r\n# …' // Object.is equality
+ × evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a blank new name; main takes ten: "" before renameNote refuses 21ms
+   → expected '---\r\nten: ""\r\n# ghi chú của Mục s…' to be '---\r\nten: Gia đình Lê Văn Cha\r\n# …' // Object.is equality
+stdout | evidence/T-121/probe.test.ts > Vai trò gia đình rename on the Lists page (one saveMany) > a broken family note stops nothing and is left with the old role
+BROKEN SKIPPED [
+  'Gia đình/Gia đình B.md',
+  'Gia đình/Gia đình Lê Văn Cha.md',
+  'Danh sách/Vai trò gia đình.md'
+]
+
+ ✓ evidence/T-121/probe.test.ts > Vai trò gia đình rename on the Lists page (one saveMany) > family files change only their vai lines (past entries too), one log line, other files untouched 60ms
+ ✓ evidence/T-121/probe.test.ts > Vai trò gia đình rename on the Lists page (one saveMany) > a broken family note stops nothing and is left with the old role 17ms
+ ✓ evidence/T-121/probe.test.ts > a broken family note is read-only in main too 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a name main refuses after the page check passed leaves ten changed
+AssertionError: expected '---\r\nten: Chức vụ\r\n# ghi chú của …' to be '---\r\nten: Gia đình Lê Văn Cha\r\n# …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  ---
+- ten: Gia đình Lê Văn Cha
++ ten: Chức vụ
+  # ghi chú của Mục sư, đừng xoá
+  dia_chi: "3 Lý Thái Tổ"
+  ma_so: 007
+  chi_phai:
+    - ten: "[[Chi phái 1]]"
+
+ ❯ evidence/T-121/probe.test.ts:168:27
+    166|     await expect(renameNote(store, F, to(name), now)).rejects.toThrow(…
+    167|     console.log('AFTER REFUSED RENAME', JSON.stringify(diff(MESSY, awa…
+    168|     expect(await read(F)).toBe(MESSY) // "Không có gì thay đổi" would …
+       |                           ^
+    169|   })
+    170|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evidence/T-121/probe.test.ts > family rename (saveNote ten, then renameNote) > PAGE REPLAY: a blank new name; main takes ten: "" before renameNote refuses
+AssertionError: expected '---\r\nten: ""\r\n# ghi chú của Mục s…' to be '---\r\nten: Gia đình Lê Văn Cha\r\n# …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  ---
+- ten: Gia đình Lê Văn Cha
++ ten: ""
+  # ghi chú của Mục sư, đừng xoá
+  dia_chi: "3 Lý Thái Tổ"
+  ma_so: 007
+  chi_phai:
+    - ten: "[[Chi phái 1]]"
+
+ ❯ evidence/T-121/probe.test.ts:176:27
+    174|     const res = await renameNote(store, F, to(''), now).then(() => 'RE…
+    175|     console.log('AFTER BLANK RENAME', res, JSON.stringify(diff(MESSY, …
+    176|     expect(await read(F)).toBe(MESSY)
+       |                           ^
+    177|   })
+    178| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  15:55:39
+   Duration  705ms (tests 75%, transform 12%, import 11%, worker 2%)
+

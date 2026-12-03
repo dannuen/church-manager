@@ -1,0 +1,147 @@
+
+## A1 empty church: tile and page
+OK   tile says Chưa có nhiệm kỳ
+OK   page says Chưa có nhiệm kỳ nào.
+OK   no edit buttons with no term
+
+## A2 add three people through Người
+
+## A3 first term by keyboard only
+OK   focus in Từ tháng
+OK   first term made
+OK   both missing lines
+file: "---\nten: Nhiệm kỳ 2026-2028\ntu: 2026-12\nden: 2028-12\nthanh_vien: []\n---\n"
+
+## A4 add Thư ký by keyboard, then Thủ quỹ, then Ủy viên
+Enter on Vị trí did not submit; Tab to Lưu
+STEP-ERROR A4 add Thư ký by keyboard, then Thủ quỹ, then Ủy viên locator.waitFor: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('.page[data-page="bcs"]').getByRole('form', { name: 'Thêm Chấp sự' }) to be detached[22m | [2m    19 × locator resolved to visible <form class="bcs-form" aria-label="Thêm Chấp sự">…</form>[22m | 
+
+## A5 restart keeps it; tile shows it; deacon history lists three
+FAIL tile after restart :: "Ban Chấp sự\n\nNhiệm kỳ 2026-2028\n\nChưa có Thư ký\nChưa có Thủ quỹ\n\n0 Ủy viên\n\nXem tất cả"
+FAIL three rows after restart
+FAIL history has three
+OK   restart wrote nothing
+console/page errors (a-empty): []
+non-file requests (a-empty): []
+
+## B1-2 tile and page on the fake church
+tile: "Ban Chấp sự\n\nNhiệm kỳ 2025-2027\n\nNhiệm kỳ sắp hết\n\nThư ký: Hoàng Mỹ Yến\nThủ quỹ: Lê Hữu An\n\n9 Ủy viên\n\nXem tất cả"
+OK   tile content
+OK   sắp hết on the tile when due (term ends 2027-01)
+page: "Quay lại\nBan Chấp sự\nNhiệm kỳ mới Các đời Chấp sự\nNhiệm kỳ 2025-2027\n\nTừ 2025-01 đến 2027-01\n\nNhiệm kỳ sắp hết (đến 2027-01)\n\nThêm Chấp sự\nSửa ngày\nHỌ TÊN\tVỊ TRÍ\tVIỆC\nHoàng Mỹ Yến\tThư ký\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nLê Hữu An\tThủ quỹ\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nBùi Hữu Khoa\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nDương Hữu Bình\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nDương Minh Phúc\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nĐặng Kim Mai\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nĐặng Minh Bình\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nĐỗ Đức Quang\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nHoàng Thị Thảo\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nLý Kim Anh\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nNguyễn Kim Chi\tỦy viên\tĐổi vị trí Bỏ khỏi nhiệm kỳ\nGhi chú\n\nChưa có ghi chú.\n\nCác nhiệm kỳ\nNhiệm kỳ 2025-2027 · 2025-01 – 2027-01 · đang chạy\nNhiệm kỳ 2023-2025 · 2023-01 – 2025-01\nNhiệm kỳ 2021-2023 · 2021-01 – 2023-01"
+rows [
+  'Hoàng Mỹ YếnThư ký',
+  'Lê Hữu AnThủ quỹ',
+  'Bùi Hữu KhoaỦy viên',
+  'Dương Hữu BìnhỦy viên',
+  'Dương Minh PhúcỦy viên',
+  'Đặng Kim MaiỦy viên',
+  'Đặng Minh BìnhỦy viên',
+  'Đỗ Đức QuangỦy viên',
+  'Hoàng Thị ThảoỦy viên',
+  'Lý Kim AnhỦy viên',
+  'Nguyễn Kim ChiỦy viên'
+]
+
+## B3-5 Nhiệm kỳ mới copies; page stays on running term; history
+defaults 2027-01 2029-01 TỪ THÁNG
+ĐẾN THÁNG
+Chép Chấp sự từ Nhiệm kỳ 2025-2027
+Lưu
+Huỷ
+OK   new term shown
+OK   one new file after double click
+OK   one log line
+OK   old term untouched
+OK   still the running term
+history first rows [
+  'Bùi Hữu KhoaNhiệm kỳ 2027-2029, Nhiệm kỳ 2025-2027, Nhiệm kỳ 2023-2025',
+  'Dương Hữu BìnhNhiệm kỳ 2027-2029, Nhiệm kỳ 2025-2027',
+  'Dương Minh PhúcNhiệm kỳ 2027-2029, Nhiệm kỳ 2025-2027',
+  'Đặng Kim MaiNhiệm kỳ 2027-2029, Nhiệm kỳ 2025-2027, Nhiệm kỳ 2023-2025, Nhiệm kỳ 2021-2023'
+]
+
+## B6 Sửa ngày month only, then years with rename
+OK   only the tu line changed
+OK   one log line for month change
+OK   focus on Sửa ngày
+OK   renamed term shown
+OK   file renamed
+OK   both links follow
+OK   focus on the term name
+alerts []
+log tail:
+- 2026-12-03 18:49 · Lập nhiệm kỳ: [[Nhiệm kỳ 2027-2029]]
+- 2026-12-03 18:49 · Sửa ngày [[Nhiệm kỳ 2026-2028]]: 2025-03 → 2027-01
+- 2026-12-03 18:49 · Sửa ngoài ứng dụng: [[Liên Kết Thử]]
+- 2026-12-03 18:50 · Sửa ngày [[Nhiệm kỳ 2026-2028]]: 2026-01 → 2028-01
+- 2026-12-03 18:50 · Đổi tên Nhiệm kỳ 2025-2027 → Nhiệm kỳ 2026-2028
+- 2026-12-03 18:50 · Đổi tên Nhiệm kỳ 2025-2027 → Nhiệm kỳ 2026-2028 trong [[2026-12]]
+- 2026-12-03 18:50 · Đổi tên Nhiệm kỳ 2025-2027 → Nhiệm kỳ 2026-2028 trong [[Liên Kết Thử]]
+
+OK   hand-named term keeps its name
+
+## B7 add Thư ký displaces; refusals
+OK   refused ""
+  -> Hãy chọn một người có trong danh sách Người.
+OK   refused "   "
+  -> Hãy chọn một người có trong danh sách Người.
+OK   refused "phạm thị mới thêm"
+  -> Hãy chọn một người có trong danh sách Người.
+OK   refused "Không Có Ai"
+  -> Hãy chọn một người có trong danh sách Người.
+OK   refused "<img src=x onerror=alert(1)>"
+  -> Hãy chọn một người có trong danh sách Người.
+OK   refused "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  -> Hãy chọn một người có trong danh sách Người.
+old Thư ký row Hoàng Mỹ YếnThư ký rows [
+  'Phạm Thị Mới ThêmThư ký',
+  'Lê Hữu AnThủ quỹ',
+  'Bùi Hữu KhoaỦy viên',
+  'Dương Hữu BìnhỦy viên',
+  'Dương Minh PhúcỦy viên',
+  'Đặng Kim MaiỦy viên',
+  'Đặng Minh BìnhỦy viên',
+  'Đỗ Đức QuangỦy viên',
+  'Hoàng Mỹ YếnỦy viên',
+  'Hoàng Thị ThảoỦy viên',
+  'Lý Kim AnhỦy viên',
+  'Nguyễn Kim ChiỦy viên'
+]
+OK   added once (NFD typed, padded)
+FAIL one Thư ký
+OK   one log line
+log tail: [
+  '- 2026-12-03 18:50 · Thêm Chấp sự [[Phạm Thị Mới Thêm]] vào [[Nhiệm kỳ 2026-2028]]: Thư ký ([[Hoàng Mỹ Yến]] thành Ủy viên)'
+]
+
+## B8 Đổi vị trí; same position; Escape
+same position -> Phạm Thị Mới Thêm đang là Thư ký trong nhiệm kỳ này. Hãy chọn vị trí khác.
+OK   nothing written
+OK   focus back on row button
+OK   position changed
+OK   one log line
+OK   focus on same person button
+OK   Chưa có Thư ký shows again
+
+## B9 Bỏ: Huỷ, Escape, Bỏ
+question: Bỏ Phạm Thị Mới Thêm khỏi Nhiệm kỳ 2026-2028? Các nhiệm kỳ khác vẫn giữ người này.
+
+Bỏ
+Huỷ
+OK   focus on Huỷ
+OK   Enter on Huỷ writes nothing
+OK   Escape writes nothing
+OK   double click on row button writes nothing
+after dblclick: question open = 1 focus BODY  Trang chủNgườiGia đìnhChi pháiBan ngànhB
+Escape after dblclick closes question: false
+OK   one row less
+OK   one log line
+OK   focus falls back
+OK   other terms still there
+
+## B reload keeps data
+title after reload Nhiệm kỳ 2026-2028 rows 11
+OK   file same after reload
+console/page errors (b-guide): []
+non-file requests (b-guide): []

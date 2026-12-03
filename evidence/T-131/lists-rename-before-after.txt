@@ -1,0 +1,19 @@
+The 1,000-person rename (tests/e2e/lists.spec.ts), run alone, in turn on a build of 5be40d2 (before T-130) and of a890cc7 (T-130). Same test file, same machine, same minutes.
+== 5be40d2 round 1
+rename of 751 people: 3199 ms
+  1 passed (8.4s)
+== a890cc7 round 1
+rename of 751 people: 3465 ms
+  1 passed (9.5s)
+== 5be40d2 round 2
+rename of 751 people: 2317 ms
+  1 passed (8.6s)
+== a890cc7 round 2
+rename of 751 people: 2841 ms
+  1 passed (9.1s)
+== 5be40d2 round 3
+rename of 751 people: 2348 ms
+  1 passed (8.3s)
+== a890cc7 round 3
+rename of 751 people: 2202 ms
+  1 passed (7.9s)
