@@ -71,10 +71,13 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 5. Leave the app open past Monday 00:00 (the test moves the screens' clock to next Monday with `window.__setToday`).
 - You should see: the tile starts again at `0/3` (`3` is the number you set in step 1) without restarting (the real clock is checked every minute), and a name moved with `Để tuần sau` can come back. When the week's number is reached the tile says "Đã đủ số lần thăm tuần này."; with nobody to visit, "Chưa có ai để thăm.". With `Tính theo` `Gia đình`, a family is one row (its name opens the family page). (Seen in `tests/e2e/care-week.spec.ts`.)
 
-### Plan 6, US3: Three small fixes (planned)
-- Ban Chấp sự tile: when every term has ended it says "Chưa có nhiệm kỳ nào đang chạy", the same as the page (and "Chưa có nhiệm kỳ nào." when there is no term at all).
-- `Quay lại` from a person keeps the People filter and search you had (for example `Tất cả`). Until this is built, step 3 of "The deacon mark" below is still true.
-- `Sửa ngày` on a term whose earlier rename stopped part-way gives the file the right name for its new years; no term file is left with a name that differs from its years.
+### Plan 6, US3: Three small fixes
+1. With only ended terms in `Ban Chấp sự`, look at the dashboard, then click `Ban Chấp sự` in the rail.
+- You should see: the tile and the page both say "Chưa có nhiệm kỳ nào đang chạy". With no term at all, both say "Chưa có nhiệm kỳ nào.". (Seen in `tests/e2e/bcs.spec.ts`.)
+2. Click `Người`, `Tất cả`, scroll down, open a person, click `Quay lại`.
+- You should see: `Tất cả` still pressed and the same row in view. Going away by the rail and back to `Người` keeps the filter and the search text too, until you leave the church. (Seen in `tests/e2e/deacon-mark.spec.ts`.)
+3. Take a term file whose rename stopped part-way (file `Nhiệm kỳ 2025-2027.md`, but `ten: Nhiệm kỳ 2026-2028`, months 2026-01 to 2028-01), open it, `Sửa ngày` to 2027-01 and 2029-01, `Lưu`.
+- You should see: only `Nhiệm kỳ 2027-2029.md` in the folder, with `ten: Nhiệm kỳ 2027-2029`; no term file has a name that differs from its `ten`. (Seen in `tests/e2e/bcs.spec.ts` and `tests/core/bcs-edit.test.ts`.)
 
 ### Plan 5: The deacon mark
 The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
@@ -83,7 +86,7 @@ The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
 2. Scroll down and click a current deacon's name.
 - You should see: their page start at the top, even when the name was far down the list. Under the name: "Chấp sự (Nhiệm kỳ 2025-2027)". A former deacon's page shows a small "Từng là Chấp sự" instead; anyone else shows neither.
 3. Click `Quay lại`.
-- You should see: the People list again. It may not be at the same row, and the filter may be back on `Trong`, so click `Tất cả` again if you need everyone.
+- You should see: the People list again, `Tất cả` still pressed, at the same row.
 4. In Obsidian, take a deacon out of the current term (or add one) and save.
 - You should see: the mark follow at once, without restarting the app.
 
@@ -91,7 +94,7 @@ The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
 ### Plan 5: Ban Chấp sự
 The fake church has 3 terms, `Nhiệm kỳ 2021-2023`, `2023-2025` and `2025-2027` (counted from today: in 2027 they move on by two years), each with 9 to 11 deacons, a Thư ký and a Thủ quỹ; 2 to 4 people change between terms.
 1. Look at the dashboard (a new church, or a church whose layout was never changed).
-- You should see: a `Ban Chấp sự` tile with the current term's name, `Thư ký: <tên>`, `Thủ quỹ: <tên>` (or "Chưa có Thư ký" / "Chưa có Thủ quỹ"), "<n> Ủy viên", and "Nhiệm kỳ sắp hết" from the month before the term ends. With no term it says "Chưa có nhiệm kỳ". A church whose layout was saved before keeps it: click `Sửa bố cục`, make `Tài chính` 1×1, then `Thêm ô`, `Ban Chấp sự`.
+- You should see: a `Ban Chấp sự` tile with the current term's name, `Thư ký: <tên>`, `Thủ quỹ: <tên>` (or "Chưa có Thư ký" / "Chưa có Thủ quỹ"), "<n> Ủy viên", and "Nhiệm kỳ sắp hết" from the month before the term ends. With no term at all it says "Chưa có nhiệm kỳ nào."; with terms but none running, "Chưa có nhiệm kỳ nào đang chạy" (the page's own sentences). A church whose layout was saved before keeps it: click `Sửa bố cục`, make `Tài chính` 1×1, then `Thêm ô`, `Ban Chấp sự`.
 2. Click `Xem tất cả` on the tile (or `Ban Chấp sự` in the rail).
 - You should see: the current term's name, "Từ <tháng> đến <tháng>", the members by position (Thư ký, Phó thư ký, Phó thư ký 2, Thủ quỹ, Phó thủ quỹ, Phó thủ quỹ 2, then Ủy viên by name), "Nhiệm kỳ sắp hết (đến <tháng>)" when due, "Chưa có Thư ký" / "Chưa có Thủ quỹ" when a position is empty, the notes, and `Các nhiệm kỳ` (every term, newest first; click one to see it). With no running term it shows the latest one and "Chưa có nhiệm kỳ nào đang chạy"; with no term at all, "Chưa có nhiệm kỳ nào.". When two terms both run today it warns "Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này…" and shows the one that started last. A term whose months are not `YYYY-MM` says "Ngày chưa đúng, hãy bấm Sửa ngày" (step 6); a broken term note says "Ghi chú có lỗi…".
 3. Click `Nhiệm kỳ mới`.

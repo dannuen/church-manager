@@ -113,10 +113,11 @@ export function setPosition(data: Record<string, unknown>, person: string, posit
 export const removeDeacon = (data: Record<string, unknown>, person: string): Record<string, unknown> =>
   ({ ...data, thanh_vien: rawMembers(data).filter(x => whoOf(x) !== nfc(person)) })
 
-/** Sửa ngày (decision 13): the new file name when the old one is app-made and the years change, else null. */
-export function renamedTerm(name: string, oldFrom: string, oldTo: string, from: string, to: string): string | null {
-  const next = termName(from, to)
-  return nfc(name) === termName(oldFrom, oldTo) && next !== termName(oldFrom, oldTo) ? next : null
+/** Sửa ngày (decision 13, plan 6 decision 16c): the name for the new months when the term is app-named, else null.
+ *  App-named = the file name OR its `ten` is the old months' name (a stuck rename leaves the new `ten` on the old file). */
+export function renamedTerm(name: string, ten: string, oldFrom: string, oldTo: string, from: string, to: string): string | null {
+  const old = termName(oldFrom, oldTo)
+  return nfc(name) === old || nfc(ten) === old ? termName(from, to) : null
 }
 
 /** current = members of the current term; former = members of any readable term that has ended, minus current. */
