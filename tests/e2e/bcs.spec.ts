@@ -167,3 +167,34 @@ test('an empty church: no term yet; Nhiệm kỳ mới from this month makes a t
   await expect(win.locator('.tile[data-module="bcs"] .bcs-term')).toHaveText(name)
   await expect(win.locator('.tile[data-module="bcs"]')).toContainText('Chưa có Thư ký')
 })
+
+// T-154 findings, fixed in T-156: a hand-edited duplicate must not stop the tile or Các đời Chấp sự (Svelte each_key_duplicate).
+async function launchWatched(): Promise<{ win: Page; errs: string[] }> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  const errs: string[] = []
+  win.on('pageerror', e => errs.push(String(e))); win.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
+  await expect(win.locator('.grid')).toBeVisible()
+  return { win, errs }
+}
+
+test('the same person written twice as Thư ký: the tile still shows the term', async () => {
+  await w('Nhiệm kỳ đôi', termFile('Nhiệm kỳ đôi', addMonths(-5), addMonths(10), [['An Một', 'Thư ký'], ['An Một', 'Thư ký'], ['Ba Hai', 'Thủ quỹ']]))
+  const { win, errs } = await launchWatched()
+  const tile = win.locator('.tile[data-module="bcs"]')
+  await expect(tile.locator('.bcs-term')).toHaveText('Nhiệm kỳ đôi')
+  await expect(tile).toContainText('Thủ quỹ: Ba Hai')
+  expect(errs).toEqual([])
+})
+
+test('a copy of a term in a sub-folder (same name): Các đời Chấp sự still opens', async () => {
+  const raw = termFile('Nhiệm kỳ đôi', addMonths(-5), addMonths(10), [['An Một', 'Thư ký'], ['Ba Hai', 'Thủ quỹ']])
+  await w('Nhiệm kỳ đôi', raw)
+  await mkdir(join(vault, 'Ban Chấp sự', 'cũ'))
+  await writeFile(join(vault, 'Ban Chấp sự', 'cũ', 'Nhiệm kỳ đôi.md'), raw)
+  const { win, errs } = await launchWatched()
+  await rail(win).getByRole('button', { name: 'Ban Chấp sự' }).click()
+  await win.getByRole('button', { name: 'Các đời Chấp sự' }).click()
+  await expect(win.locator('.bcs-history tbody tr')).toHaveCount(2)
+  expect(errs).toEqual([])
+})

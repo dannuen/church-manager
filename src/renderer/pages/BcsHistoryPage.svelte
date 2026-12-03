@@ -21,7 +21,7 @@
       {#each rows as r (r.person)}
         <tr>
           <td><PersonName name={r.person} /></td>
-          <td class="bcs-history-terms">{#each r.terms as t, i (t)}{i ? ', ' : ''}<button class="bcs-term-name" onclick={() => go('bcs', t)}>{t}</button>{/each}</td>
+          <td class="bcs-history-terms">{#each r.terms as t, i (i)}{i ? ', ' : ''}<button class="bcs-term-name" onclick={() => go('bcs', t)}>{t}</button>{/each}</td>
         </tr>
       {/each}
     </tbody>
