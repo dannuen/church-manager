@@ -14,6 +14,7 @@ import MinistryPage from '../pages/MinistryPage.svelte'
 import BcsTile from './BcsTile.svelte'
 import BcsPage from '../pages/BcsPage.svelte'
 import BcsHistoryPage from '../pages/BcsHistoryPage.svelte'
+import CarePage from '../pages/CarePage.svelte'
 
 export type Module = {
   id: string
@@ -45,6 +46,8 @@ registerPage('chiphai-list', 'Chi phái', 'chiphai-list', ChiPhaiListPage)
 registerPage('ministries', 'Ban ngành', 'ministries', MinistriesPage)
 // Ban Chấp sự: tile and page (arg = a term's note name, optional; plan 5 decision 15).
 registerModule({ id: 'bcs', title: 'Ban Chấp sự', icon: 'bcs', tile: BcsTile, page: BcsPage })
+// Thăm viếng (plan 6): arg = a person or family note name, optional; it opens the visit form for it (decision 8).
+registerPage('care', 'Thăm viếng', 'care', CarePage)
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })

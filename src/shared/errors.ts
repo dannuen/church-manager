@@ -71,7 +71,13 @@ export const GONE_FROM = (who: string, where: string): Plain => ({ text: `${who}
 /** Thêm ban and Sửa độ tuổi: not two whole numbers 0 to 150 in order (plan 5 decision 3). */
 export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
 
-const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
+/** Ghi lần thăm (plan 6 decision 4): the date is not a real YYYY-MM-DD day, or it is after today. */
+export const VISIT_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm-tháng-ngày, ví dụ 2026-12-03.', retry: false }
+export const VISIT_FUTURE: Plain = { text: 'Ngày này chưa tới. Chỉ ghi lần thăm đã đi; hãy gõ hôm nay hoặc một ngày trước đó.', retry: false }
+/** Đánh dấu cần thăm (plan 6 decision 7): Khác with no reason, or a reason over 200 letters. */
+export const FLAG_REASON: Plain = { text: 'Hãy gõ lý do cần thăm, tối đa 200 chữ cái.', retry: false }
+
+const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
   // T-96: the guard refused; the note is fine. `n` is the first note refused, `k` how many.

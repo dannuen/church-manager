@@ -144,12 +144,12 @@ test('lastVisits: future, unreal or missing dates and links with no note are bad
   const people = [person('An', 'Tín hữu')]
   const visits = [
     visit('2027-01-01', '[[An]]', 'future'), visit('2026-12-04', '[[An]]', 'tomorrow'), visit('2026-02-30', '[[An]]', 'unreal'),
-    visit('3/12/2026', '[[An]]', 'format'), visit(undefined, '[[An]]', 'none'), visit('2026-11-01', '[[Không có]]', 'nonote'),
+    visit('3/12/2026', '[[An]]', 'format'), visit('2026-1-2', '[[An]]', 'short'), visit(undefined, '[[An]]', 'none'), visit('2026-11-01', '[[Không có]]', 'nonote'),
     visit('2026-11-01', 'An', 'nolink'), visit('2026-12-03', '[[An]]', 'today')
   ]
   const { map, bad } = lastVisits(visits, people, [], 'nguoi', today)
   expect(map.get('An')).toBe('2026-12-03')
-  expect(bad).toEqual(['future', 'tomorrow', 'unreal', 'format', 'none', 'nonote', 'nolink'].map(n => `Thăm viếng/${n}.md`))
+  expect(bad).toEqual(['future', 'tomorrow', 'unreal', 'format', 'short', 'none', 'nonote', 'nolink'].map(n => `Thăm viếng/${n}.md`))
 })
 
 test('lastVisits: names match in NFC', () => {

@@ -8,6 +8,7 @@ const root = join(__dirname, '../../src/renderer')
 // Pages that save without keeping text from an earlier copy, with the reason.
 const EXEMPT: Record<string, string> = {
   'pages/ListsPage.svelte': 'each change is built from the copy on screen at Lưu; only the typed new name comes from the box',
+  'components/CareFlag.svelte': 'plan 6 decision 7: the flag is built from the copy on screen at Lưu (its mtimeMs); only the typed reason comes from the box',
 }
 
 const svelteFiles = (dir: string): string[] =>

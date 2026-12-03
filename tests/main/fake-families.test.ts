@@ -38,7 +38,7 @@ test('a 1,000-person fake church has 8 Chi phái, 250-450 families, every Inside
   const families = famRecs.map(parseFamily)
   for (const f of families) {
     expect(f.rec.error).toBeUndefined()
-    expect(Object.keys(f.rec.data)).toEqual(['ten', 'dia_chi', 'chi_phai', 'thanh_vien'])
+    expect(Object.keys(f.rec.data).filter(k => k !== 'can_tham')).toEqual(['ten', 'dia_chi', 'chi_phai', 'thanh_vien'])
     expect(f.rec.data.ten).toBe(f.name)
     expect((f.rec.data.chi_phai as unknown[]).length).toBeGreaterThan(0)
     expect(f.chiPhai).toMatch(/^Chi phái [1-8]$/)

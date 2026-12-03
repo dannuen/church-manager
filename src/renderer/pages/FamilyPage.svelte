@@ -13,6 +13,8 @@
   import PersonName from '../components/PersonName.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
   import PrivateNote from '../components/PrivateNote.svelte'
+  import CareFlag from '../components/CareFlag.svelte'
+  import VisitList from '../components/VisitList.svelte'
   import { parseFamily, notYetBelievers, addMember, endMember, moveChiPhai, endsBefore, openSince, type Member } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { parsePerson, ageAndGrade } from '../../core/people'
@@ -223,6 +225,13 @@
     </table>
     {#if unbelievers.length}<p class="family-unbelievers">{'Chưa tin Chúa: '}{#each unbelievers as n, i (`${n}|${i}`)}{i ? ', ' : ''}<PersonName name={n} />{/each}</p>{/if}
 
+    <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the family or a current member, newest first. -->
+    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} /></section>
+    <section class="family-visits" aria-label="Các lần thăm">
+      <h4>Các lần thăm</h4>
+      <div class="form-actions"><button onclick={() => go('care', f.name)}>Ghi lần thăm</button></div>
+      <VisitList names={[f.name, ...f.members.map(m => m.person)]} />
+    </section>
     <section class="family-past" aria-label="Thành viên cũ">
       <h4>Thành viên cũ</h4>
       {#if f.past.length}
