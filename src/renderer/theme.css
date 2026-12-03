@@ -1175,4 +1175,11 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .care-week-actions button { height: 34px; padding: 0 12px; font-size: 13px; }
 @container (min-width: 620px) {
   .tile[data-module='care-week'] .care-week { margin-left: calc(38% + 26px); padding-top: 26px; }
+  /* T-190: Xem tất cả sits beside the cover column too, so the painting never hides its label. */
+  .tile[data-module='care-week'] .see-all { margin-left: calc(38% + 26px); }
+}
+/* T-190: in a short narrow tile (1280 × 680) a thinner band leaves room for one whole row above Xem tất cả. */
+@container (max-height: 300px) and (max-width: 619px) {
+  .tile[data-module='care-week'] .hero-art.hero-band { height: 64px; }
+  .tile[data-module='care-week'] .care-week { padding-top: 6px; }
 }

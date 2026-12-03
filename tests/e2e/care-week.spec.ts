@@ -131,3 +131,48 @@ test('Đủ số lần thăm, an empty pool, and Gia đình mode counts the fami
   win = await launch()
   await expect(tile(win)).toContainText('Chưa có ai để thăm.')
 })
+
+// T-190 (T-189 findings 1, 3, 4): nothing on the tile hides Xem tất cả or the first row's buttons, at 1280 to 3840 and as 2×1;
+// after Để tuần sau by keyboard the focus stays in the tile.
+const uncovered = (win: Page) => tile(win).evaluate(t => {
+  const hit = (x: Element) => {
+    const rg = document.createRange(); rg.selectNodeContents(x); const q = rg.getBoundingClientRect()
+    const top = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)
+    return top === x || x.contains(top) ? 'visible' : `covered by ${(top as Element)?.className ?? top?.tagName}`
+  }
+  const [a, b] = [...t.querySelectorAll('.care-week-list li:first-child .care-week-actions button')]
+  return { seeAll: hit(t.querySelector('.see-all')!), ghi: hit(a), later: hit(b) }
+})
+const all = { seeAll: 'visible', ghi: 'visible', later: 'visible' }
+async function size(win: Page, w: number, h: number) {
+  await app!.evaluate(({ BrowserWindow }, s) => { const b = BrowserWindow.getAllWindows()[0]; b.unmaximize(); b.setContentSize(s[0], s[1]) }, [w, h])
+  await win.setViewportSize({ width: w, height: h })
+  await win.waitForFunction(w => Math.abs(window.innerWidth - w) <= 2, w)
+  await win.waitForTimeout(200) // container queries settle
+}
+
+test('Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau', async () => {
+  const win = await launch()
+  for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+    await size(win, w, h)
+    expect({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+    if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+  }
+  await size(win, 1920, 1000)
+  await win.getByRole('button', { name: 'Sửa bố cục' }).click()
+  await win.getByRole('button', { name: 'Bỏ ô Tuần này' }).click() // frees the cell on its right
+  await tile(win).getByRole('button', { name: 'Cỡ 2×1 cho ô Thăm tuần này' }).click()
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await expect(tile(win)).toHaveAttribute('data-w', '2')
+  expect(await uncovered(win)).toEqual(all)
+  await win.screenshot({ path: 'evidence/T-190/tile-2x1-1920.png' })
+
+  // Keyboard: Enter on Để tuần sau for Bình; Dũng moves up and the focus lands on his Để tuần sau.
+  await tile(win).getByRole('button', { name: `Để tuần sau: ${BINH}` }).focus()
+  await win.keyboard.press('Enter')
+  await expect(rows(win).nth(0)).toContainText(DUNG)
+  await expect(tile(win).getByRole('button', { name: `Để tuần sau: ${DUNG}` })).toBeFocused()
+  // The last name skipped: the focus goes to the next row there, or to Xem tất cả when none is left.
+  await win.keyboard.press('Enter')
+  await expect(tile(win).locator(':focus')).toHaveCount(1)
+})

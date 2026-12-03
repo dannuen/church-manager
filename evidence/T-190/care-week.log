@@ -1,0 +1,7 @@
+
+Running 3 tests using 1 worker
+
+[1/3] tests\e2e\care-week.spec.ts:55:1 › 0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuần sau swaps in the next name; next Monday starts at 0/2
+[2/3] tests\e2e\care-week.spec.ts:105:1 › Đủ số lần thăm, an empty pool, and Gia đình mode counts the family
+[3/3] tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau
+  3 passed (7.9s)
