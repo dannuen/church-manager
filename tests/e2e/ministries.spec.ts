@@ -315,3 +315,66 @@ test('Safe saves: a broken ministry is read only; an Obsidian edit while a form 
   expect(n.body).toContain('Ghi chú thêm ngoài Ắ.')
   await expect.poll(logText).toContain('Sửa độ tuổi [[Thiếu niên]]: 12–19')
 })
+
+// T-151 (T-150 F1 and other findings 1, 2): Chuyển never ends an entry before it starts; focus never drops to the page.
+test('Chuyển refuses an end before a future start; focus returns after Thêm ban, Thêm người and Chuyển; Escape cancels the choice', async () => {
+  const later = `${Y + 1}-06`
+  await writeFile(join(vault, 'Người', 'Lâm Văn Tương Lai.md'), P('Lâm Văn Tương Lai', born(20), E('Thiếu niên', later)))
+  const win = await openList()
+  const list = win.locator('.page[data-page="ministries"]')
+  await list.getByRole('button', { name: 'Thêm ban' }).click()
+  await win.keyboard.press('Escape')
+  await expect(list.getByRole('button', { name: 'Thêm ban' })).toBeFocused()
+  await list.getByRole('button', { name: 'Thêm ban' }).click()
+  await list.getByRole('form', { name: 'Thêm ban' }).getByLabel('Tên ban').fill('Ban Thăm viếng')
+  await list.getByRole('form', { name: 'Thêm ban' }).getByLabel('Loại ban').selectOption('chuc_nang')
+  await list.getByRole('form', { name: 'Thêm ban' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(list.getByRole('button', { name: 'Thêm ban' })).toBeFocused()
+
+  let page = await openMinistry(win, 'Thiếu niên')
+  const add = page.getByRole('button', { name: 'Thêm người' })
+  await add.click()
+  await win.keyboard.press('Escape')
+  await expect(add).toBeFocused()
+  await add.click()
+  await page.getByRole('form', { name: 'Thêm người' }).getByLabel('Người').fill('Lâm Văn Mười Hai')
+  await page.getByRole('form', { name: 'Thêm người' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(add).toBeFocused()
+
+  // F1: one target, so Chuyển saves at once; this month is before the start: refused, nothing written.
+  const file = join(vault, 'Người', 'Lâm Văn Tương Lai.md')
+  const before = await readFile(file, 'utf8')
+  const alert = page.getByRole('region', { name: 'Không còn trong độ tuổi' })
+  await alert.locator('li', { hasText: 'Lâm Văn Tương Lai' }).getByRole('button', { name: 'Chuyển' }).click()
+  await expect(page.getByRole('alert')).toHaveText(`Ngày này sớm hơn ngày bắt đầu (từ ${later}). Hãy gõ một ngày từ ${later} trở về sau.`)
+  expect(await readFile(file, 'utf8')).toBe(before)
+  expect(await logText()).not.toContain('Chuyển [[Lâm Văn Tương Lai]]')
+
+  // Two targets: the choice opens with focus in it; Escape cancels it back to Chuyển; after the move focus is on Thêm người.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Thiếu nhi')
+  const a2 = page.getByRole('region', { name: 'Không còn trong độ tuổi' })
+  await a2.getByRole('button', { name: 'Chuyển', exact: true }).click()
+  await expect(a2.getByRole('button', { name: 'Chuyển sang Ban Ba Mươi' })).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(a2.getByRole('button', { name: /^Chuyển sang / })).toHaveCount(0)
+  await expect(a2.getByRole('button', { name: 'Chuyển', exact: true })).toBeFocused()
+  expect(await ban('Lâm Văn Ba Hai')).toEqual([{ ten: '[[Thiếu nhi]]', tu: '2000' }])
+  await a2.getByRole('button', { name: 'Chuyển', exact: true }).click()
+  await a2.getByRole('button', { name: 'Chuyển sang Ban Ba Mươi' }).click()
+  await expect(a2).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Thêm người' })).toBeFocused()
+})
+
+// T-151 (T-150 F2, PLAN decision 8): a person in a broken age-ministry note gets no suggestion.
+test('Person page: no suggestion while the person is in a ministry whose note is broken', async () => {
+  await writeFile(join(vault, 'Ban ngành', 'Ban Mười Mấy.md'), '---\nten: Ban Mười Mấy\nloai: tuoi\ntuoi_tu: 10\ntuoi_den: 15\n---\n')
+  await writeFile(join(vault, 'Ban ngành', 'Thiếu niên.md'), '---\nten: "Thiếu niên\nloai: tuoi\n---\n')
+  const win = await openList()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.locator('.people-table').getByRole('button', { name: 'Lâm Văn Mười Lăm', exact: true }).click()
+  const sec = win.locator('.page[data-page="person"]').getByRole('region', { name: 'Ban ngành' })
+  await expect(sec.locator('li')).toHaveText(['Thiếu niên · Thư ký · từ 2020'])
+  await expect(sec.locator('.person-suggest')).toHaveCount(0)
+  await expect(sec.getByRole('button', { name: /^Thêm vào/ })).toHaveCount(0)
+})

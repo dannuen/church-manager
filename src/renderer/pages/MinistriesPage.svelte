@@ -25,10 +25,10 @@
 
   let adding = $state(false), name = $state(''), kind = $state<'tuoi' | 'chuc_nang'>('tuoi'), from = $state(''), to = $state('')
   let busy = $state(false), error = $state<Plain | null>(null)
-  let opener: HTMLElement | null = null
+  let addBtn = $state<HTMLElement | null>(null) // drawn again when the form closes (T-150, WCAG 2.4.3), so focus the new one
   const focus = (el: HTMLElement) => el.focus()
-  function open(e: MouseEvent) { opener = e.currentTarget as HTMLElement; name = ''; kind = 'tuoi'; from = ''; to = ''; error = null; adding = true }
-  async function close() { adding = false; error = null; await tick(); opener?.focus() }
+  function open() { name = ''; kind = 'tuoi'; from = ''; to = ''; error = null; adding = true }
+  async function close() { adding = false; error = null; await tick(); addBtn?.focus() }
 
   async function add(e: SubmitEvent) {
     e.preventDefault()
@@ -71,7 +71,7 @@
 {/snippet}
 
 <div class="ministries-bar">
-  {#if !adding}<button class="primary" onclick={open}>Thêm ban</button>{/if}
+  {#if !adding}<button class="primary" onclick={open} bind:this={addBtn}>Thêm ban</button>{/if}
 </div>
 
 {#if adding}

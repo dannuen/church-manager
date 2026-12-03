@@ -3,7 +3,7 @@
 import { nfc } from './links'
 import { entries, linkTo, type NoteRec } from './records'
 import { isObj, txt, openEntry, ageAndGrade, type Person } from './people'
-import { personOf } from './families'
+import { personOf, endsBefore } from './families'
 
 export const ROLES_AGE = ['Trưởng ban', 'Phó ban', 'Thư ký', 'Thủ quỹ', 'Ủy viên']
 export const ROLES_FUNCTIONAL = ['Trưởng ban']
@@ -50,6 +50,14 @@ export function membersOf(m: Ministry, people: Person[]): MinistryMember[] {
 export const suggest = (age: number | null, ministries: Ministry[]): Ministry[] =>
   age === null ? [] : ministries.filter(m => holds(m, age))
 
+/** Decision 8: no suggestion while the person has a current entry in an age ministry (readable range or not) or in a
+ *  broken ministry note (its kind cannot be read, so it may be an age ministry; T-150 F2). */
+export function ageSuggestion(data: Data, age: number | null, ministries: Ministry[]): Ministry[] {
+  const byName = new Map(ministries.map(m => [m.name, m]))
+  const blocks = currentMinistries(data).some(c => { const m = byName.get(c.ministry); return !!m && (m.kind === 'tuoi' || !!m.rec.error) })
+  return blocks ? [] : suggest(age, ministries)
+}
+
 /** Current members of an age ministry whose age is known and outside its range. */
 export function outOfRange(m: Ministry, people: Person[], today: Date): Person[] {
   if (!hasRange(m)) return []
@@ -64,11 +72,18 @@ const entry = (ministry: string, role: string, since: string): Entry => {
   return { ten: linkTo(ministry), ...(vai && vai !== DEFAULT_ROLE ? { vai } : {}), ...(since.trim() ? { tu: since.trim() } : {}) }
 }
 
+/** The open entry's `tu` when `until` is before it (an end before the start, T-150 F1), else null. */
+export function earlyEnd(data: Data, ministry: string, until: string): string | null {
+  const e = open(data, ministry)
+  return e && endsBefore(until.trim(), txt(e.tu)) ? txt(e.tu) : null
+}
+
 /** Sets `den` on every open entry of this ministry (so the person really leaves); other entries stay the same objects. */
 function close(data: Data, ministry: string, until: string): Data {
   const all = list(data)
   const hit = (e: unknown) => inMinistry(ministry)(e) && txt(e.den) === ''
   if (!all.some(hit)) return data
+  if (earlyEnd(data, ministry, until)) throw new Error('cm:early_end') // the pages check first and show EARLY_END
   return { ...data, ban_nganh: all.map(e => (hit(e) ? { ...(e as Entry), den: until.trim() } : e)) }
 }
 

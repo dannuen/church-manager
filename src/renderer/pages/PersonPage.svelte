@@ -18,7 +18,7 @@
   import { parsePartialDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
-  import { parseMinistry, suggest, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
+  import { parseMinistry, ageSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
   import { plainError, changed, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
@@ -39,8 +39,7 @@
   const minis = $derived(bans.list.map(parseMinistry))
   const kindOf = (name: string) => minis.find(m => m.name === name)
   const curMin = $derived(rec && !rec.error ? currentMinistries(rec.data) : [])
-  const inAgeMinistry = $derived(curMin.some(c => kindOf(c.ministry)?.kind === 'tuoi'))
-  const sugg = $derived(p && ag?.age != null && !inAgeMinistry && p.group !== 'ket_thuc' ? suggest(ag.age, minis) : [])
+  const sugg = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? ageSuggestion(rec.data, ag?.age ?? null, minis) : [])
   async function addTo(m: Ministry) {
     if (!rec) return
     const mo = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
