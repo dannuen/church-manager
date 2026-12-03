@@ -1113,3 +1113,10 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .bcs-form input[list]::-webkit-calendar-picker-indicator { display: none !important; }
 .bcs-form input[type='checkbox'] { accent-color: var(--accent); width: 18px; height: 18px; }
 .bcs-form label.check { min-height: 44px; }
+
+/* Page header on the page column (DF leftover): on every page the church name and Đổi Hội Thánh share the page's gutters,
+   so at 2560-3840 they sit on the centred column's edges, not the window's. The page area is the window minus the rail
+   and the 12px column gap; the dashboard keeps its full-width header over its full-width tiles. */
+.frame { --gutter: max(var(--inset), calc((100vw - var(--rail) - 12px - var(--page-max)) / 2)); }
+.frame:has(.page) .titles { padding-left: var(--gutter); }
+.frame:has(.page) .leave { margin-right: var(--gutter); }

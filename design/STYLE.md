@@ -111,7 +111,7 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 
 ## Rules
 
-- Full screen (CONSTITUTION 14): a page never sets its own width; it lives in the `--page-max` column. Wide content fills that column (tables at 100%, cards with auto-fit), long text columns get a width share so no line passes about 100 letters.
+- Full screen (CONSTITUTION 14): a page never sets its own width; it lives in the `--page-max` column. The header (church name, Đổi Hội Thánh) on every page uses the same gutters (`--gutter` on `.frame`), so it sits on that column's edges at every width; the dashboard's header spans its full-width tiles. Wide content fills that column (tables at 100%, cards with auto-fit), long text columns get a width share so no line passes about 100 letters.
 
 - No raw colour, font, size or shadow in a component: add a variable here first.
 - Tracked caps only for short labels, never for sentences or buttons.

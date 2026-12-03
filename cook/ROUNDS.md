@@ -67,3 +67,7 @@ Critic D (fresh Opus, images only, r23): form alignment 7, hierarchy 6, tables/e
 Acted on (r24): two fills while Nhiệm kỳ mới is open (Thêm Chấp sự turns sand); term title 32px, room under the form; column widths fixed so empty and full tables match; last header over the numbers; datalist arrow hidden; checkbox in the accent, aligned to the boxes.
 Not acted on: header at the window edges at 3840 (DF layout, open follow-up); bcs-empty card vs table pattern (a term is not a table row; test pins the text); "Các đời Chấp sự" darker in bcs-new (hover from the harness click); ISO months and repeated end date (logic/text, tests pin them); wide gaps in tables at 3840 (shared table fills the column, CONSTITUTION 14).
 Measured: check-p5 OK at all five widths (r24). Before: cook/stills/r20/. After: cook/stills/r24/. Side by side: cook/compare/r24/.
+
+# Header on the page column (DF leftover, approved by the user via the starting session)
+## Round 25 (r25, before): shoot-head.mjs: header OFF the page column at 2560, 3072, 3840 on every page (title at x=148, column at 458/714/1098; Đổi Hội Thánh at the window edge).
+## Round 26 (r26): one shared rule: `.frame` gets `--gutter` (the page column's gutter: window minus rail and column gap, less --page-max, halved, at least --inset); on pages the titles and Đổi Hội Thánh use it. Dashboard header unchanged (its tiles fill the window). shoot-head: OK at 1280, 1920, 2560, 3072, 3840 on 7 pages.
