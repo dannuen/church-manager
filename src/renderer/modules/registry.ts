@@ -11,6 +11,9 @@ import ChiPhaiListPage from '../pages/ChiPhaiListPage.svelte'
 import ChiPhaiPage from '../pages/ChiPhaiPage.svelte'
 import MinistriesPage from '../pages/MinistriesPage.svelte'
 import MinistryPage from '../pages/MinistryPage.svelte'
+import BcsTile from './BcsTile.svelte'
+import BcsPage from '../pages/BcsPage.svelte'
+import BcsHistoryPage from '../pages/BcsHistoryPage.svelte'
 
 export type Module = {
   id: string
@@ -40,6 +43,8 @@ registerModule({ id: 'people', title: 'Người', icon: 'N', tile: PeopleTile, p
 registerPage('families', 'Gia đình', 'families', FamiliesPage)
 registerPage('chiphai-list', 'Chi phái', 'chiphai-list', ChiPhaiListPage)
 registerPage('ministries', 'Ban ngành', 'ministries', MinistriesPage)
+// Ban Chấp sự: tile and page (arg = a term's note name, optional; plan 5 decision 15).
+registerModule({ id: 'bcs', title: 'Ban Chấp sự', icon: 'bcs', tile: BcsTile, page: BcsPage })
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
@@ -52,3 +57,5 @@ registerPage('family', 'Gia đình', 'families', FamilyPage, false)
 registerPage('chiphai', 'Chi phái', 'chiphai-list', ChiPhaiPage, false)
 // One ministry; the rail marks Ban ngành.
 registerPage('ministry', 'Ban ngành', 'ministries', MinistryPage, false)
+// Các đời Chấp sự; the rail marks Ban Chấp sự.
+registerPage('bcs-history', 'Các đời Chấp sự', 'bcs', BcsHistoryPage, false)

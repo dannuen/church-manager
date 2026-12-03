@@ -7,7 +7,8 @@ export const DEFAULT_LAYOUT: Layout = {
     { module: 'people', col: 0, row: 0, w: 1, h: 1 },
     { module: 'care-week', col: 1, row: 0, w: 1, h: 1 },
     { module: 'roster-week', col: 2, row: 0, w: 1, h: 2 },
-    { module: 'money', col: 0, row: 1, w: 2, h: 1 }
+    { module: 'money', col: 0, row: 1, w: 1, h: 1 },
+    { module: 'bcs', col: 1, row: 1, w: 1, h: 1 } // plan 5 decision 16: the grid was full, so money gave up a cell
   ]
 }
 

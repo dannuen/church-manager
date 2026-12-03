@@ -60,6 +60,30 @@ async function fakeMinistries(vault: string, files: [string, Record<string, unkn
   for (const [data, list] of ban) data.ban_nganh = list // the last key (PLAN decision 2)
 }
 
+// Plan 5 deacon terms (PLAN decision 20): 3 terms anchored on today, from their own stream.
+async function fakeTerms(vault: string, files: [string, Record<string, unknown>][], today: Date): Promise<void> {
+  const r = mulberry32(20261201)
+  const lists = readStatusLists(undefined)
+  const pool = files.map(([name, data]) => ({ name, p: parsePerson({ rel: `Người/${name}.md`, name, data, body: '', mtimeMs: 0 }, lists) }))
+    .filter(x => isInside(x.p) && (ageAndGrade(x.p, today).age ?? 0) >= 25).map(x => x.name)
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+  if (pool.length < 20) return // too few grown-up members for 3 terms (a tiny test church)
+  const y0 = today.getFullYear() - ((today.getFullYear() - 2025) % 2 + 2) % 2
+  let next = 0, members: string[] = []
+  for (const y of [y0 - 4, y0 - 2, y0]) {
+    const size = 9 + Math.floor(r() * 3)
+    // 2 to 4 people change between terms; the first term starts fresh.
+    if (members.length) members = members.slice(2 + Math.floor(r() * 3))
+    while (members.length < size) members.push(pool[next++])
+    members = members.slice(0, size)
+    const phos = Math.floor(r() * 3) // 0-2 optional positions
+    const ten = `Nhiệm kỳ ${y}-${y + 2}`
+    const thanh_vien = members.map((nguoi, i) => ({ nguoi: `[[${nguoi}]]`, vi_tri: ['Thư ký', 'Thủ quỹ', ...['Phó thư ký', 'Phó thủ quỹ'].slice(0, phos)][i] ?? 'Ủy viên' }))
+    await writeFile(join(vault, 'Ban Chấp sự', `${ten}.md`), serializeNote(null, { ten, tu: `${y}-01`, den: `${y + 2}-01`, thanh_vien }, ''), 'utf8')
+    members = [...members.slice(1), members[0]] // positions move round a little between terms
+  }
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -123,6 +147,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     if (k < 0.78 && r2() < 0.3) data.moc = [{ loai: 'Báp-têm', ngay: (data.trang_thai as { tu: string }[]).at(-1)!.tu.slice(0, 4) }]
   }
   await fakeMinistries(vault, files, today)
+  await fakeTerms(vault, files, today)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
 
   // Families and Chi phái (plan 4) from a third stream, so people and statuses stay the same as before.

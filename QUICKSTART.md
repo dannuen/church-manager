@@ -27,9 +27,22 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 so far (Ban ngành); all of these are built.
+The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 so far (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới` and `Các đời Chấp sự`); all of these are built.
 
-This Goal (plan 5) will still add the Ban Chấp sự page with its terms (`Ban Chấp sự` in the rail and a new dashboard tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`) and a mark on current deacons' names. These are not built yet: there are no steps for them below, and each build Task adds its steps here when it is built.
+This Goal (plan 5) will still add editing a term (`Sửa ngày`, `Thêm Chấp sự`, `Đổi vị trí`, `Bỏ khỏi nhiệm kỳ`) and a mark on current deacons' names. These are not built yet: there are no steps for them below, and each build Task adds its steps here when it is built.
+
+### Plan 5: Ban Chấp sự
+The fake church has 3 terms, `Nhiệm kỳ 2021-2023`, `2023-2025` and `2025-2027` (counted from today: in 2027 they move on by two years), each with 9 to 11 deacons, a Thư ký and a Thủ quỹ; 2 to 4 people change between terms.
+1. Look at the dashboard (a new church, or a church whose layout was never changed).
+- You should see: a `Ban Chấp sự` tile with the current term's name, `Thư ký: <tên>`, `Thủ quỹ: <tên>` (or "Chưa có Thư ký" / "Chưa có Thủ quỹ"), "<n> Ủy viên", and "Nhiệm kỳ sắp hết" from the month before the term ends. With no term it says "Chưa có nhiệm kỳ". A church whose layout was saved before keeps it: click `Sửa bố cục`, make `Tài chính` 1×1, then `Thêm ô`, `Ban Chấp sự`.
+2. Click `Xem tất cả` on the tile (or `Ban Chấp sự` in the rail).
+- You should see: the current term's name, "Từ <tháng> đến <tháng>", the members by position (Thư ký, Phó thư ký, Phó thư ký 2, Thủ quỹ, Phó thủ quỹ, Phó thủ quỹ 2, then Ủy viên by name), "Nhiệm kỳ sắp hết (đến <tháng>)" when due, "Chưa có Thư ký" / "Chưa có Thủ quỹ" when a position is empty, the notes, and `Các nhiệm kỳ` (every term, newest first; click one to see it). With no running term it shows the latest one and "Chưa có nhiệm kỳ nào đang chạy"; with no term at all, "Chưa có nhiệm kỳ nào.". When two terms both run today it warns "Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này…" and shows the one that started last. A term whose months are not `YYYY-MM` says "Ngày chưa đúng, hãy bấm Sửa ngày" (`Sửa ngày` comes with term editing); a broken term note says "Ghi chú có lỗi…".
+3. Click `Nhiệm kỳ mới`.
+- You should see: `Từ tháng` filled with the latest term's end, `Đến tháng` two years later, and a ticked box `Chép Chấp sự từ <nhiệm kỳ>`. Click `Lưu`: a new file `Ban Chấp sự\Nhiệm kỳ <YYYY>-<YYYY>.md` with the same deacons and positions, the page shows it (focus on its name), and the log has `Lập nhiệm kỳ: [[<nhiệm kỳ>]]`. Earlier terms are not changed. A month like `2027-13` says "Tháng chưa đúng…"; an end not after the start says "Tháng kết thúc phải sau tháng bắt đầu…"; a name already used says "Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên…"; nothing is saved. Escape or `Huỷ` closes the form and the focus goes back to `Nhiệm kỳ mới`.
+4. Click `Ban Chấp sự` in the rail again.
+- You should see: still the running term; the new one shows here by itself once its first month comes.
+5. Click `Các đời Chấp sự`.
+- You should see: every person who was ever in a term, once, with their terms newest first; the people of the newest term first. Click a name to open the person, or a term to open it.
 
 ### Plan 5: Ministries (Ban ngành)
 The fake church has 5 age ministries (`Thiếu nhi` 6–11, `Thiếu niên` 12–17, `Thanh niên` 18–35, `Trung niên` 36–59, `Cao niên` 60–120) and 2 functional ones (`Ban Âm nhạc`, `Ban Tiếp tân`); 80 % of the church's people with a known age are in an age ministry, and 3 of them are in a ministry too young for them.

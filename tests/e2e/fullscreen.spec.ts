@@ -92,6 +92,8 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Một Chi phái', async () => { await win.locator('.chiphai-name').first().click(); await expect(win.locator('.page[data-page="chiphai"]')).toBeVisible() }],
     ['Ban ngành', async () => { await rail.getByRole('button', { name: 'Ban ngành' }).click(); await expect(win.locator('.ministry-name').first()).toBeVisible() }],
     ['Một ban', async () => { await win.locator('.ministry-name').nth(1).click(); await expect(win.locator('.ministry-members')).toBeVisible() }],
+    ['Ban Chấp sự', async () => { await rail.getByRole('button', { name: 'Ban Chấp sự' }).click(); await expect(win.locator('.bcs-members')).toBeVisible() }],
+    ['Các đời Chấp sự', async () => { await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await expect(win.locator('.bcs-history')).toBeVisible() }],
     ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
   ]
 

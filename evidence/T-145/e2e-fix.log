@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+[1/4] tests\e2e\bcs.spec.ts:58:1 › tile and page show the current term by position, the reminder and a missing Thủ quỹ; Các đời Chấp sự lists everyone once
+[2/4] tests\e2e\bcs.spec.ts:96:1 › Nhiệm kỳ mới makes the next term with the same members; the page switches to a term once it has started; two running terms warn
+[3/4] tests\e2e\bcs.spec.ts:151:1 › an empty church: no term yet; Nhiệm kỳ mới from this month makes a term that lacks Thư ký and Thủ quỹ
+[4/4] tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up
+  4 passed (39.3s)
+EXIT 0

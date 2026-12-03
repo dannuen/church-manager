@@ -49,21 +49,21 @@ test('open a church, live people tile, edit with undo, layout kept after restart
 
   await win.getByRole('button', { name: 'Sửa bố cục' }).click()
   await win.getByRole('button', { name: 'Bỏ ô Tài chính' }).click()
-  await expect(win.locator('.tile')).toHaveCount(3)
-  await win.getByRole('button', { name: 'Hoàn tác' }).click()
   await expect(win.locator('.tile')).toHaveCount(4)
-  // money is 2x1 at the bottom left: 3x1 would cover roster-week, so that size is not offered
+  await win.getByRole('button', { name: 'Hoàn tác' }).click()
+  await expect(win.locator('.tile')).toHaveCount(5)
+  // money is 1x1 at the bottom left (plan 5 decision 16): 3x1 would cover bcs and roster-week, so that size is not offered
   await expect(win.getByRole('button', { name: 'Cỡ 3×1 cho ô Tài chính' })).toBeDisabled()
 
   await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
   await win.getByRole('button', { name: 'Xong' }).click()
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
   await app.close()
 
   app = await launch() // reopens the last church straight away
   win = await app.firstWindow()
   await expect(win.locator('.tile[data-module="people"] .big')).toHaveText(String(inside + 1))
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
   await expect(win.locator('.tile[data-module="care-week"]')).toHaveCount(0)
 })
 
@@ -164,7 +164,7 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   const app = await launch()
   const win = await app.firstWindow()
   await win.getByRole('button', { name: 'Tam Dân' }).click()
-  await expect(win.locator('.tile')).toHaveCount(4)
+  await expect(win.locator('.tile')).toHaveCount(5)
   expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
 
   // Edit mode with nothing changed: leaves at once.
@@ -192,7 +192,7 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   // Escape = stay: the edit is still there, still in edit mode.
   await win.keyboard.press('Escape')
   await expect(ask).toHaveCount(0)
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
   await expect(win.getByRole('button', { name: 'Xong' })).toBeVisible()
 
   // The stay button by keyboard.
@@ -200,7 +200,7 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   await expect(ask.getByRole('button', { name: 'Ở lại' })).toBeFocused()
   await win.keyboard.press('Enter')
   await expect(ask).toHaveCount(0)
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
 
   // Leave: start screen, nothing saved.
   await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
@@ -209,7 +209,7 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   expect(await win.locator('body').innerText()).not.toMatch(/vault/i)
   await expect(readFile(saved, 'utf8')).rejects.toThrow()
   await win.getByRole('button', { name: 'Tam Dân' }).click()
-  await expect(win.locator('.tile')).toHaveCount(4)
+  await expect(win.locator('.tile')).toHaveCount(5)
   await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
 })
 
@@ -217,7 +217,7 @@ test('the leave question follows the edit state: Xong and Hoàn tác close it, E
   const app = await launch()
   const win = await app.firstWindow()
   await win.getByRole('button', { name: 'Tam Dân' }).click()
-  await expect(win.locator('.tile')).toHaveCount(4)
+  await expect(win.locator('.tile')).toHaveCount(5)
   const ask = win.getByRole('alertdialog', { name: 'Bỏ thay đổi bố cục?' })
   const leave = win.getByRole('button', { name: 'Đổi Hội Thánh' })
 
@@ -227,7 +227,7 @@ test('the leave question follows the edit state: Xong and Hoàn tác close it, E
   await leave.click()
   await ask.getByRole('button', { name: 'Ở lại' }).click()
   await expect(ask).toHaveCount(0)
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
 
   // Escape with focus outside the question still closes it (= stay).
   await leave.click()
@@ -236,7 +236,7 @@ test('the leave question follows the edit state: Xong and Hoàn tác close it, E
   await expect(ask.getByRole('button', { name: 'Ở lại' })).not.toBeFocused()
   await win.keyboard.press('Escape')
   await expect(ask).toHaveCount(0)
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
 
   // Hoàn tác with the question open: nothing unsaved left, so it closes.
   await leave.click()

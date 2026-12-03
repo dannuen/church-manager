@@ -1,11 +1,12 @@
 import { fits, moveTile, resizeTile, addTile, removeTile, DEFAULT_LAYOUT, type Layout } from '../../src/core/layout'
 
-test('default layout: people, care-week, roster-week (1x2), money (2x1)', () => {
+test('default layout: people, care-week, roster-week (1x2), money and bcs (1x1 each; plan 5 decision 16)', () => {
   expect(DEFAULT_LAYOUT.tiles).toEqual([
     { module: 'people', col: 0, row: 0, w: 1, h: 1 },
     { module: 'care-week', col: 1, row: 0, w: 1, h: 1 },
     { module: 'roster-week', col: 2, row: 0, w: 1, h: 2 },
-    { module: 'money', col: 0, row: 1, w: 2, h: 1 }
+    { module: 'money', col: 0, row: 1, w: 1, h: 1 },
+    { module: 'bcs', col: 1, row: 1, w: 1, h: 1 }
   ])
 })
 
@@ -26,7 +27,7 @@ test('move off the grid gives null', () => {
 })
 
 test('move into an empty cell works, into a taken cell does not', () => {
-  const l = removeTile(DEFAULT_LAYOUT, 3) // free row 1, cols 0-1
+  const l = removeTile(removeTile(DEFAULT_LAYOUT, 4), 3) // free row 1, cols 0-1
   const r = moveTile(l, 1, 0, 1)
   expect(r!.tiles[1]).toEqual({ module: 'care-week', col: 1, row: 1, w: 1, h: 1 })
   expect(moveTile(DEFAULT_LAYOUT, 1, 0, 1)).toBeNull()
@@ -37,9 +38,9 @@ test('move into an empty cell works, into a taken cell does not', () => {
 test('add puts a 1x1 tile in the first empty cell, and gives null on a full grid', () => {
   expect(addTile(DEFAULT_LAYOUT, 'people')).toBeNull() // default fills all 6 cells
   const one = addTile(removeTile(DEFAULT_LAYOUT, 3), 'money')
-  expect(one!.tiles[3]).toEqual({ module: 'money', col: 0, row: 1, w: 1, h: 1 })
+  expect(one!.tiles[4]).toEqual({ module: 'money', col: 0, row: 1, w: 1, h: 1 })
   const first = addTile(removeTile(DEFAULT_LAYOUT, 0), 'care-week')
-  expect(first!.tiles[3]).toEqual({ module: 'care-week', col: 0, row: 0, w: 1, h: 1 })
+  expect(first!.tiles[4]).toEqual({ module: 'care-week', col: 0, row: 0, w: 1, h: 1 })
 })
 
 test('fits rejects w 3 at col 1, rows past the grid, and overlaps except the ignored tile', () => {
@@ -53,6 +54,6 @@ test('fits rejects w 3 at col 1, rows past the grid, and overlaps except the ign
 })
 
 test('remove drops only that tile', () => {
-  expect(removeTile(DEFAULT_LAYOUT, 2).tiles.map(t => t.module)).toEqual(['people', 'care-week', 'money'])
-  expect(DEFAULT_LAYOUT.tiles).toHaveLength(4)
+  expect(removeTile(DEFAULT_LAYOUT, 2).tiles.map(t => t.module)).toEqual(['people', 'care-week', 'money', 'bcs'])
+  expect(DEFAULT_LAYOUT.tiles).toHaveLength(5)
 })
