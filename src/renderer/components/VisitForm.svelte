@@ -114,7 +114,7 @@
       <label><span>Đi cùng</span><input bind:value={withName} list="visit-goers" placeholder="Gõ tên rồi bấm Thêm"
         onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); addGoer() } }} /></label>
       <datalist id="visit-goers">{#each people.list.filter(r => !r.error && nfc(r.name) !== nfc(who.trim())) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
-      <button type="button" onclick={addGoer}>Thêm</button>
+      <button type="button" onclick={() => addGoer()}>Thêm</button>
       {#if goers.length}
         <ul class="visit-goers">{#each goers as g (g)}<li>{g} <button type="button" aria-label={`Bỏ ${g}`} onclick={() => (goers = goers.filter(x => x !== g))}>Bỏ</button></li>{/each}</ul>
       {/if}

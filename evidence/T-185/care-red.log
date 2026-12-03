@@ -1,0 +1,67 @@
+
+Running 2 tests using 1 worker
+
+[1/2] tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence
+  1) tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('form', { name: 'Ghi lần thăm' }).getByRole('alert')
+    Expected: "Hãy chọn một người có trong danh sách Người."
+    Received: "[object PointerEvent]"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByRole('form', { name: 'Ghi lần thăm' }).getByRole('alert') with timeout 5000ms
+      - waiting for getByRole('form', { name: 'Ghi lần thăm' }).getByRole('alert')
+        14 × locator resolved to <div role="alert" class="alert wide">[object PointerEvent]</div>
+           - unexpected value "[object PointerEvent]"
+
+
+      320 |   const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+      321 |   await form.getByRole('button', { name: 'Thêm' }).click()
+    > 322 |   await expect(form.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
+          |                                         ^
+      323 |   await form.getByLabel('Đi cùng').fill('Người Lạ')
+      324 |   await form.getByRole('button', { name: 'Thêm' }).click()
+      325 |   await expect(form.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
+        at F:\Church Manager App\tests\e2e\care.spec.ts:322:41
+
+    Error Context: test-results\care-clicking-Thêm-with-an-5f8b3-name-shows-a-plain-sentence\error-context.md
+
+
+[2/2] tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways
+  2) tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways 
+
+    Error: at 1280
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "Nguyễn Văn An",
+    +   "từ 2026-12-04",
+    +   "Ghi lần thăm",
+    +   "Trần Thị Bình",
+    +   "từ 2026-12-04",
+    +   "Ghi lần thăm",
+    + ]
+
+      419 |       return out
+      420 |     }))
+    > 421 |     expect(broken, `at ${w}`).toEqual([])
+          |                               ^
+      422 |     expect(await noSideScroll(), `at ${w}`).toBe(true)
+      423 |   }
+      424 |   await openPerson(win, AN)
+        at F:\Church Manager App\tests\e2e\care.spec.ts:421:31
+
+    Error Context: test-results\care-a-200-letter-reason-o-c0e09-or-scroll-the-page-sideways\error-context.md
+
+
+  2 failed
+    tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence 
+    tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways 

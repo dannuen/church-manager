@@ -312,6 +312,20 @@ test('a companion typed in Đi cùng but not added with Thêm is saved; an unkno
   expect((await read(`Thăm viếng/${TODAY} ${AN}.md`)).data.nguoi_di).toEqual([`[[${BINH}]]`])
 })
 
+// T-185 (T-184 finding A): clicking Thêm with an empty or unknown name shows the sentence, not "[object PointerEvent]".
+test('clicking Thêm with an empty or unknown name shows a plain sentence', async () => {
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByRole('button', { name: 'Thêm' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
+  await form.getByLabel('Đi cùng').fill('Người Lạ')
+  await form.getByRole('button', { name: 'Thêm' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
+  await expect(form.locator('.visit-goers')).toHaveCount(0)
+})
+
 // T-183 (T-180 finding 2): the visit form asks before typed text is dropped, as the person edit form does.
 test('a half-typed visit form asks before it is dropped by the rail, Huỷ or Escape; an untouched one closes at once', async () => {
   const win = await launch()
@@ -383,6 +397,30 @@ test('a 200-letter reason or short note with no spaces does not squeeze the tabl
   expect((await name.locator('.person-name').boundingBox())!.height).toBeLessThan(40)
   const note = win.locator('.care-visits .visit-note')
   expect(await note.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  // T-185 (T-184 finding C): with the long reason in the table, every other name, date and button stays on one line, 1280 to 3840 wide.
+  await writeFile(join(vault, 'Người', `${BINH}.md`), person(BINH, `can_tham:\n  ly_do: Bệnh\n  tu: "${TODAY}"\n`))
+  await expect(win.locator('.care-flagged tbody tr')).toHaveCount(2)
+  for (const w of [1280, 1920, 2560, 3840]) {
+    await app!.evaluate(({ BrowserWindow }, w) => {
+      const bw = BrowserWindow.getAllWindows()[0]
+      bw.maximize()
+      bw.webContents.setZoomFactor(bw.getContentSize()[0] / w)
+    }, w)
+    await win.waitForFunction(w => Math.abs(window.innerWidth - w) <= 2, w)
+    await win.waitForTimeout(150)
+    // Each text in a cell other than Lý do: its line boxes all share one top, so it is on one line.
+    const broken = await win.locator('.care-flagged tbody td:not(.care-reason)').evaluateAll(tds => tds.flatMap(td => {
+      const walk = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), out: string[] = []
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent!.trim()) continue
+        const g = document.createRange(); g.selectNodeContents(n)
+        if (new Set([...g.getClientRects()].map(r => Math.round(r.top))).size > 1) out.push(n.textContent!.trim())
+      }
+      return out
+    }))
+    expect(broken, `at ${w}`).toEqual([])
+    expect(await noSideScroll(), `at ${w}`).toBe(true)
+  }
   await openPerson(win, AN)
   await expect(win.locator('.care-flag-line')).toContainText(long.slice(0, 20))
   expect(await noSideScroll()).toBe(true)

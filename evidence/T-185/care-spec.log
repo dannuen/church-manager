@@ -1,0 +1,15 @@
+
+Running 11 tests using 1 worker
+
+[1/11] tests\e2e\care.spec.ts:71:1 › flag Bệnh, then Ghi lần thăm clears it; a second visit the same day makes (2) and Giữ đánh dấu keeps the flag
+[2/11] tests\e2e\care.spec.ts:147:1 › the family page shows family and member visits newest first, and its own flag; the care page lists the family
+[3/11] tests\e2e\care.spec.ts:172:1 › a future date is refused and saves nothing; a hand-written future or broken visit is listed with a warning and not counted
+[4/11] tests\e2e\care.spec.ts:207:1 › a held person file stops Ghi lần thăm with nothing saved; Lưu again writes one visit and one log line
+[5/11] tests\e2e\care.spec.ts:239:1 › an unsaved private note on the visit form or the family page asks before it is dropped
+[6/11] tests\e2e\care.spec.ts:285:1 › with every Loại thăm hidden, Lưu is refused with a plain sentence and nothing is saved
+[7/11] tests\e2e\care.spec.ts:298:1 › a companion typed in Đi cùng but not added with Thêm is saved; an unknown one is refused and nothing is saved
+[8/11] tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence
+[9/11] tests\e2e\care.spec.ts:330:1 › a half-typed visit form asks before it is dropped by the rail, Huỷ or Escape; an untouched one closes at once
+[10/11] tests\e2e\care.spec.ts:374:1 › bad visit rows name the file to fix
+[11/11] tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways
+  11 passed (26.4s)
