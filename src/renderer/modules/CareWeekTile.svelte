@@ -5,6 +5,7 @@
   import Art from '../Art.svelte'
   import PersonName from '../components/PersonName.svelte'
   import { useNotes } from '../data.svelte'
+  import { tick } from 'svelte'
   import { go } from '../nav.svelte'
   import { clock } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
@@ -30,11 +31,17 @@
 
   let error = $state<Plain | null>(null)
   // Để tuần sau: only this week's skips are kept (PLAN Data section); the rest of `care` stays as it is in the file.
-  async function skip(name: string) {
+  let box: HTMLElement
+  async function skip(name: string, i: number) {
     const key = weekOf(clock.now).key
     const kept = Object.fromEntries(Object.entries(settings.skipped).filter(([, k]) => k === key))
     error = null
     try { await settingsStore.set('care', { skipped: { ...kept, [name]: key } }) } catch (e) { error = plainError(e) }
+    // The pressed button is gone with its row: keep the keyboard in the tile (WCAG 2.4.3), on the row now in its place.
+    await tick()
+    if (document.activeElement && document.activeElement !== document.body) return // the user already moved on
+    const later = box.querySelectorAll<HTMLElement>('.care-week-actions button:last-child')
+    ;(later[i] ?? later[later.length - 1] ?? box.closest('.tile')?.querySelector<HTMLElement>('.see-all'))?.focus()
   }
 </script>
 
@@ -42,7 +49,7 @@
 <div class="tile-head">
   <h2 class="tile-title"><span class="chip"><Icon name="care" size={18} /></span>{title}</h2>
 </div>
-<div class="care-week">
+<div class="care-week" bind:this={box}>
   {#if !ready}
     <p aria-live="polite">…</p>
   {:else}
@@ -54,7 +61,7 @@
       <p class="muted">Chưa có ai để thăm.</p>
     {:else}
       <ul class="care-week-list">
-        {#each plan.suggestions as s (s.name)}
+        {#each plan.suggestions as s, i (s.name)}
           <li>
             <span class="care-week-who">
               {#if s.kind === 'gia_dinh'}<button class="family-name" onclick={() => go('family', s.name)}>{s.name}</button>{:else}<PersonName name={s.name} />{/if}
@@ -62,7 +69,7 @@
             </span>
             <span class="care-week-actions">
               <button aria-label={`Ghi lần thăm: ${s.name}`} onclick={() => go('care', s.name)}>Ghi lần thăm</button>
-              <button aria-label={`Để tuần sau: ${s.name}`} onclick={() => skip(s.name)}>Để tuần sau</button>
+              <button aria-label={`Để tuần sau: ${s.name}`} onclick={() => skip(s.name, i)}>Để tuần sau</button>
             </span>
           </li>
         {/each}

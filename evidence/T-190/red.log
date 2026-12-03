@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+[1/1] tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau
+  1) tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "ghi": "visible",
+    +   "ghi": "covered by see-all",
+        "h": 680,
+    -   "later": "visible",
+    +   "later": "covered by see-all",
+        "seeAll": "visible",
+        "w": 1280,
+      }
+
+      156 |   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+      157 |     await size(win, w, h)
+    > 158 |     expect({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+          |                                                 ^
+      159 |     if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+      160 |   }
+      161 |   await size(win, 1920, 1000)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:158:49
+
+    Error Context: test-results\care-week-Xem-tất-cả-and-t-f5277--the-tile-after-Để-tuần-sau\error-context.md
+
+
+  1 failed
+    tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau 

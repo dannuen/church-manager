@@ -1,0 +1,16 @@
+
+Running 12 tests using 1 worker
+
+[1/12] tests\e2e\care-week.spec.ts:55:1 › 0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuần sau swaps in the next name; next Monday starts at 0/2
+[2/12] tests\e2e\care-week.spec.ts:105:1 › Đủ số lần thăm, an empty pool, and Gia đình mode counts the family
+[3/12] tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau
+[4/12] tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up
+[5/12] tests\e2e\smoke.spec.ts:35:1 › open a church, live people tile, edit with undo, layout kept after restart
+[6/12] tests\e2e\smoke.spec.ts:70:1 › create church: a double click makes one church; a raw error shows a plain sentence
+[7/12] tests\e2e\smoke.spec.ts:99:1 › the window stays on the app page and opens no other window (T-46)
+[8/12] tests\e2e\smoke.spec.ts:116:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47)
+[9/12] tests\e2e\smoke.spec.ts:141:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50)
+[10/12] tests\e2e\smoke.spec.ts:162:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53)
+[11/12] tests\e2e\smoke.spec.ts:216:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57)
+[12/12] tests\e2e\smoke.spec.ts:258:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53)
+  12 passed (58.4s)

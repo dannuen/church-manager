@@ -1,0 +1,148 @@
+
+Running 1 test using 1 worker
+
+[1/1] tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau
+  1) tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "ghi": "visible",
+    +   "ghi": "covered by see-all",
+        "h": 680,
+    -   "later": "visible",
+    +   "later": "covered by see-all",
+        "seeAll": "visible",
+        "w": 1280,
+      }
+
+      156 |   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+      157 |     await size(win, w, h)
+    > 158 |     expect.soft({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+          |                                                      ^
+      159 |     if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+      160 |   }
+      161 |   await size(win, 1920, 1000)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:158:54
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "ghi": "visible",
+        "h": 1360,
+        "later": "visible",
+    -   "seeAll": "visible",
+    +   "seeAll": "covered by tile-title",
+        "w": 2560,
+      }
+
+      156 |   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+      157 |     await size(win, w, h)
+    > 158 |     expect.soft({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+          |                                                      ^
+      159 |     if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+      160 |   }
+      161 |   await size(win, 1920, 1000)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:158:54
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "ghi": "visible",
+        "h": 1650,
+        "later": "visible",
+    -   "seeAll": "visible",
+    +   "seeAll": "covered by tile-title",
+        "w": 3072,
+      }
+
+      156 |   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+      157 |     await size(win, w, h)
+    > 158 |     expect.soft({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+          |                                                      ^
+      159 |     if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+      160 |   }
+      161 |   await size(win, 1920, 1000)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:158:54
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "ghi": "visible",
+        "h": 2080,
+        "later": "visible",
+    -   "seeAll": "visible",
+    +   "seeAll": "covered by tile-title",
+        "w": 3840,
+      }
+
+      156 |   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
+      157 |     await size(win, w, h)
+    > 158 |     expect.soft({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
+          |                                                      ^
+      159 |     if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+      160 |   }
+      161 |   await size(win, 1920, 1000)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:158:54
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "ghi": "visible",
+        "later": "visible",
+    -   "seeAll": "visible",
+    +   "seeAll": "covered by tile-title",
+      }
+
+      165 |   await win.getByRole('button', { name: 'Xong' }).click()
+      166 |   await expect(tile(win)).toHaveAttribute('data-w', '2')
+    > 167 |   expect.soft(await uncovered(win)).toEqual(all)
+          |                                     ^
+      168 |   await win.screenshot({ path: 'evidence/T-190/tile-2x1-1920.png' })
+      169 |
+      170 |   // Keyboard: Enter on Để tuần sau for Bình; Dũng moves up and the focus lands on his Để tuần sau.
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:167:37
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  locator('.tile[data-module="care-week"]').getByRole('button', { name: 'Để tuần sau: Phạm Văn Dũng' })
+    Expected: focused
+    Received: inactive
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeFocused" locator('.tile[data-module="care-week"]').getByRole('button', { name: 'Để tuần sau: Phạm Văn Dũng' }) with timeout 5000ms
+      - waiting for locator('.tile[data-module="care-week"]').getByRole('button', { name: 'Để tuần sau: Phạm Văn Dũng' })
+        14 × locator resolved to <button aria-label="Để tuần sau: Phạm Văn Dũng">Để tuần sau</button>
+           - unexpected value "inactive"
+
+
+      172 |   await win.keyboard.press('Enter')
+      173 |   await expect(rows(win).nth(0)).toContainText(DUNG)
+    > 174 |   await expect(tile(win).getByRole('button', { name: `Để tuần sau: ${DUNG}` })).toBeFocused()
+          |                                                                                 ^
+      175 |   // The last name skipped: the focus goes to the next row there, or to Xem tất cả when none is left.
+      176 |   await win.keyboard.press('Enter')
+      177 |   await expect(tile(win).locator(':focus')).toHaveCount(1)
+        at F:\Church Manager App\tests\e2e\care-week.spec.ts:174:81
+
+    Error Context: test-results\care-week-Xem-tất-cả-and-t-f5277--the-tile-after-Để-tuần-sau\error-context.md
+
+
+  1 failed
+    tests\e2e\care-week.spec.ts:154:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau 
