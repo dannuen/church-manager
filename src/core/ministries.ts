@@ -1,0 +1,87 @@
+// Ministry rules: kind and age range, dated membership on the person (`ban_nganh`), suggestion and age alert (spec §6.5, plan 5).
+// Pure core (CONSTITUTION rule 11).
+import { nfc } from './links'
+import { entries, linkTo, type NoteRec } from './records'
+import { isObj, txt, openEntry, ageAndGrade, type Person } from './people'
+import { personOf } from './families'
+
+export const ROLES_AGE = ['Trưởng ban', 'Phó ban', 'Thư ký', 'Thủ quỹ', 'Ủy viên']
+export const ROLES_FUNCTIONAL = ['Trưởng ban']
+export const DEFAULT_ROLE = 'Ban viên'
+
+export type Ministry = { rec: NoteRec; name: string; kind: 'tuoi' | 'chuc_nang'; from?: number; to?: number }
+export type MinistryMember = { person: Person; role: string; since?: string }
+
+type Data = Record<string, unknown>
+type Entry = Record<string, unknown>
+
+const whole = (v: unknown): number | null => (/^\d+$/.test(txt(v)) ? Number(txt(v)) : null)
+
+/** `loai: tuoi` is an age ministry, anything else functional. A missing or bad range (decision 3) leaves the range out. */
+export function parseMinistry(rec: NoteRec): Ministry {
+  const m: Ministry = { rec, name: nfc(rec.name), kind: txt(rec.data.loai) === 'tuoi' ? 'tuoi' : 'chuc_nang' }
+  const from = whole(rec.data.tuoi_tu), to = whole(rec.data.tuoi_den)
+  if (m.kind === 'tuoi' && from !== null && to !== null && to <= 150 && from <= to) Object.assign(m, { from, to })
+  return m
+}
+
+const hasRange = (m: Ministry): m is Ministry & { from: number; to: number } => m.kind === 'tuoi' && m.from !== undefined && !m.rec.error
+const holds = (m: Ministry, age: number) => hasRange(m) && m.from <= age && age <= m.to
+
+const list = (data: Data): unknown[] => entries(data, 'ban_nganh', 'ten')
+const inMinistry = (name: string) => (e: unknown): e is Entry => isObj(e) && personOf(e.ten) === nfc(name)
+const open = (data: Data, name: string): Entry | null => openEntry(list(data).filter(inMinistry(name)))
+
+/** Current members (decision 1): the person's open entry with the latest `tu` for this ministry. Broken person notes are in none. */
+export function membersOf(m: Ministry, people: Person[]): MinistryMember[] {
+  const out: MinistryMember[] = []
+  for (const person of people) {
+    if (person.rec.error) continue
+    const e = open(person.rec.data, m.name)
+    if (!e) continue
+    const mm: MinistryMember = { person, role: nfc(txt(e.vai)) || DEFAULT_ROLE }
+    if (txt(e.tu)) mm.since = txt(e.tu)
+    out.push(mm)
+  }
+  return out
+}
+
+/** Age ministries whose range holds `age` (both ends included); [] for an unknown age (decision 10). */
+export const suggest = (age: number | null, ministries: Ministry[]): Ministry[] =>
+  age === null ? [] : ministries.filter(m => holds(m, age))
+
+/** Current members of an age ministry whose age is known and outside its range. */
+export function outOfRange(m: Ministry, people: Person[], today: Date): Person[] {
+  if (!hasRange(m)) return []
+  return membersOf(m, people).map(x => x.person).filter(p => {
+    const age = ageAndGrade(p, today).age
+    return age !== null && !holds(m, age)
+  })
+}
+
+const entry = (ministry: string, role: string, since: string): Entry => {
+  const vai = nfc(role.trim())
+  return { ten: linkTo(ministry), ...(vai && vai !== DEFAULT_ROLE ? { vai } : {}), ...(since.trim() ? { tu: since.trim() } : {}) }
+}
+
+/** Sets `den` on every open entry of this ministry (so the person really leaves); other entries stay the same objects. */
+function close(data: Data, ministry: string, until: string): Data {
+  const all = list(data)
+  const hit = (e: unknown) => inMinistry(ministry)(e) && txt(e.den) === ''
+  if (!all.some(hit)) return data
+  return { ...data, ban_nganh: all.map(e => (hit(e) ? { ...(e as Entry), den: until.trim() } : e)) }
+}
+
+// `{ ...data, ban_nganh }` keeps the key where it is, or adds it last (decision 2).
+const append = (data: Data, e: Entry): Data => ({ ...data, ban_nganh: [...list(data), e] })
+
+/** Appends `{ ten, vai?, tu? }`; no `vai` for Ban viên. The page refuses a person already in the ministry (decision 6). */
+export const joinMinistry = (data: Data, ministry: string, role: string, since: string): Data => append(data, entry(ministry, role, since))
+
+export const leaveMinistry = (data: Data, ministry: string, until: string): Data => close(data, ministry, until)
+
+/** Closes the old ministry and opens the new one on `date`, role back to Ban viên (decision 7). */
+export const moveMinistry = (data: Data, from: string, to: string, date: string): Data => append(close(data, from, date), entry(to, '', date))
+
+/** Closes the open entry (`den = since`) and appends the new role (decision 6). */
+export const setRole = (data: Data, ministry: string, role: string, since: string): Data => append(close(data, ministry, since), entry(ministry, role, since))

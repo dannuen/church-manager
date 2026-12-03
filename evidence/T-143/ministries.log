@@ -1,0 +1,26 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ tests/core/ministries.test.ts > roles: the build plan lists 2ms
+ ✓ tests/core/ministries.test.ts > parseMinistry: loai tuoi is an age ministry; anything else is functional 1ms
+ ✓ tests/core/ministries.test.ts > parseMinistry: a bad age range reads as no range (decision 3) 1ms
+ ✓ tests/core/ministries.test.ts > suggest: age ministries whose range holds the age, both ends included 0ms
+ ✓ tests/core/ministries.test.ts > suggest: never a functional, rangeless or broken ministry 0ms
+ ✓ tests/core/ministries.test.ts > membersOf: current entries matched by note name; role defaults to Ban viên 1ms
+ ✓ tests/core/ministries.test.ts > membersOf: the open entry with the latest tu gives the role; NFD links match; broken notes are in no ministry 0ms
+ ✓ tests/core/ministries.test.ts > outOfRange: a member aged 18 in Thiếu niên is flagged; unknown age never (review focus 1) 0ms
+ ✓ tests/core/ministries.test.ts > outOfRange: nobody for a functional or rangeless ministry; overlap does not flag a fitting member (review focus 2) 0ms
+ ✓ tests/core/ministries.test.ts > moveMinistry: closes the old entry, appends the new one with the role back to Ban viên 0ms
+ ✓ tests/core/ministries.test.ts > joinMinistry: appends; ban_nganh goes last in a file without it (decision 2); Ban viên is never written 0ms
+ ✓ tests/core/ministries.test.ts > joinMinistry: a hand-written single entry is kept as an entry 0ms
+ ✓ tests/core/ministries.test.ts > leaveMinistry: sets den on that ministry's open entries only 0ms
+ ✓ tests/core/ministries.test.ts > setRole: closes the open entry and appends the new role; same month allowed; Ban viên drops vai (decision 6) 0ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  15:37:26
+   Duration  179ms (transform 36%, import 32%, worker 16%, tests 15%)
+
