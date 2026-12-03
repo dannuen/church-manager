@@ -27,7 +27,7 @@
     <ul class="bcs-heads">
       {#each ['Thư ký', 'Thủ quỹ'] as p (p)}
         {@const who = holders(p)}
-        <li>{#if who.length}<span>{p}:</span> {#each who as n (n)}<PersonName name={n} />{/each}{:else}<span class="bcs-missing">Chưa có {p}</span>{/if}</li>
+        <li>{#if who.length}<span>{p}:</span> {#each who as n, i (i)}<PersonName name={n} />{/each}{:else}<span class="bcs-missing">Chưa có {p}</span>{/if}</li>
       {/each}
     </ul>
     <p class="bcs-count">{holders(DEFAULT_POSITION).length} Ủy viên</p>
