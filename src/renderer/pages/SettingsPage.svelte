@@ -3,10 +3,9 @@
   // Section Thăm viếng: how many visits a week and whether the rotation counts people or families. Later plans add sections.
   import { settingsStore } from '../churchSettings.svelte'
   import { careSettings, type CareMode } from '../../core/care'
-  import { isObj } from '../../core/people'
   import { plainError, PER_WEEK, SETTINGS_MOVED, type Plain } from '../../shared/errors'
 
-  let perWeek = $state<number | null>(null)
+  let perWeek = $state('')
   let mode = $state<CareMode>('nguoi')
   let filled = $state(false), busy = $state(false), saved = $state(false)
   let error = $state<Plain | null>(null)
@@ -16,17 +15,18 @@
   $effect(() => {
     if (!settingsStore.loaded || filled) return
     const c = careSettings(settingsStore.get('care', null))
-    perWeek = c.perWeek; mode = c.mode; filled = true
+    perWeek = String(c.perWeek); mode = c.mode; filled = true
   })
 
   async function save(e: SubmitEvent) {
     e.preventDefault()
     saved = false
-    if (typeof perWeek !== 'number' || !Number.isInteger(perWeek) || perWeek < 1 || perWeek > 20) { error = PER_WEEK; return }
-    // Keys inside care that this form does not show (the week's skips, later ones) stay as they are.
-    const old = settingsStore.get<unknown>('care', null)
+    // Digits only: a number box would read 1,5 as 15 (T-188 finding 2).
+    const n = /^\s*\d{1,2}\s*$/.test(perWeek) ? Number(perWeek) : 0
+    if (n < 1 || n > 20) { error = PER_WEEK; return }
+    // The store lays this over the file's own care map, so keys this form does not show (the week's skips) stay.
     busy = true; error = null
-    try { await settingsStore.set('care', { ...(isObj(old) ? old : {}), perWeek, mode }); saved = true }
+    try { await settingsStore.set('care', { perWeek: n, mode }); saved = true }
     catch (err) { error = plainError(err) }
     finally { busy = false }
   }
@@ -40,7 +40,7 @@
     <!-- A row per setting: what it is on the left, the control on the right. -->
     <div class="settings-row">
       <label for="care-per-week">Số lần thăm mỗi tuần</label>
-      <input id="care-per-week" type="number" min="1" max="20" step="1" bind:value={perWeek} disabled={!filled} oninput={() => { saved = false }} />
+      <input id="care-per-week" type="text" inputmode="numeric" autocomplete="off" bind:value={perWeek} disabled={!filled} oninput={() => { saved = false }} />
     </div>
     <div class="settings-row" role="radiogroup" aria-labelledby="care-mode-label">
       <span id="care-mode-label">Tính theo</span>

@@ -2,6 +2,7 @@
 import type { Component } from 'svelte'
 import PeopleTile from './PeopleTile.svelte'
 import Placeholder from './Placeholder.svelte'
+import CareWeekTile from './CareWeekTile.svelte'
 import ListsPage from '../pages/ListsPage.svelte'
 import PeoplePage from '../pages/PeoplePage.svelte'
 import PersonPage from '../pages/PersonPage.svelte'
@@ -24,6 +25,8 @@ export type Module = {
   tile?: Component<{ title: string; w?: number; h?: number }>
   /** The module's own page, opened from the rail or the tile's Xem tất cả. */
   page?: Component<{ arg?: string }>
+  /** The page the tile's Xem tất cả opens when it is not the module's own (plan 6 decision 9). */
+  see?: string
   /** Shown in the rail; default true. */
   rail?: boolean
 }
@@ -49,7 +52,8 @@ registerPage('ministries', 'Ban ngành', 'ministries', MinistriesPage)
 registerModule({ id: 'bcs', title: 'Ban Chấp sự', icon: 'bcs', tile: BcsTile, page: BcsPage })
 // Thăm viếng (plan 6): arg = a person or family note name, optional; it opens the visit form for it (decision 8).
 registerPage('care', 'Thăm viếng', 'care', CarePage)
-registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
+// The live tile keeps its id (saved layouts use it); Xem tất cả opens Thăm viếng, so it is not in the rail (decision 9).
+registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'care', tile: CareWeekTile, see: 'care', rail: false })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
 registerPage('lists', 'Danh sách', 'lists', ListsPage)

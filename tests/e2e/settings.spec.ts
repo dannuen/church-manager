@@ -35,7 +35,7 @@ async function openSettings(win: Page) {
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Cài đặt' }).click()
   await expect(win.locator('.page[data-page="settings"] h2')).toHaveText('Cài đặt')
 }
-const perWeek = (win: Page) => win.getByRole('spinbutton', { name: 'Số lần thăm mỗi tuần' })
+const perWeek = (win: Page) => win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })
 
 test('Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a restart, in the Hub and not in the vault', async () => {
   let win = await launch()
@@ -64,7 +64,7 @@ test('Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a
 test('a number outside 1 to 20 is refused with a plain sentence and nothing is saved', async () => {
   const win = await launch()
   await openSettings(win)
-  for (const n of ['0', '21', '2.5', '']) {
+  for (const n of ['0', '21', '2.5', '', '1,5', '-3', 'ba']) {
     await perWeek(win).fill(n)
     await win.getByRole('button', { name: 'Lưu' }).click()
     await expect(win.getByRole('alert')).toHaveText('Số lần thăm mỗi tuần chưa đúng. Hãy gõ một số nguyên từ 1 đến 20.')
@@ -117,4 +117,48 @@ test('keys the page does not show stay in the file after Lưu', async () => {
   await expect(win.getByRole('status')).toHaveText('Đã lưu.')
   expect(JSON.parse(await readFile(join(settingsDir(), `${id}.json`), 'utf8')))
     .toEqual({ sau_nay: { x: 'giữ' }, care: { perWeek: 6, mode: 'nguoi', skipped: { 'Nguyễn Văn An': '2026-W49' } } })
+})
+
+test('a file that breaks while the app is open is moved aside on Lưu and the page says so (T-187 finding 1)', async () => {
+  const win = await launch()
+  await openSettings(win)
+  await expect(perWeek(win)).toHaveValue('2')
+  const broken = '{ "care": '
+  await mkdir(settingsDir(), { recursive: true })
+  await writeFile(join(settingsDir(), `${id}.json`), broken)
+  await perWeek(win).fill('4')
+  await win.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByRole('status')).toHaveText('Đã lưu.')
+  const moved = (await readdir(settingsDir())).find(f => f.startsWith(`${id}.broken-`))!
+  expect(await readFile(join(settingsDir(), moved), 'utf8')).toBe(broken)
+  await expect(win.getByRole('alert')).toContainText(`ứng dụng đã cất nó sang ${moved}`)
+  expect(JSON.parse(await readFile(join(settingsDir(), `${id}.json`), 'utf8')).care).toMatchObject({ perWeek: 4 })
+})
+
+test('after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4)', async () => {
+  // A folder where the file should be: the read fails and the page shows the defaults.
+  await mkdir(join(settingsDir(), `${id}.json`), { recursive: true })
+  const win = await launch()
+  await openSettings(win)
+  await expect(win.getByRole('alert')).toHaveCount(1)
+  await expect(perWeek(win)).toHaveValue('2')
+  await win.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByRole('status')).toHaveCount(0)
+  expect((await readdir(join(settingsDir(), `${id}.json`)))).toEqual([]) // still the folder, nothing written
+  // The file comes back with a skip in it: Lưu changes perWeek and mode and keeps the skip.
+  await rm(join(settingsDir(), `${id}.json`), { recursive: true })
+  await writeFile(join(settingsDir(), `${id}.json`), JSON.stringify({ care: { perWeek: 6, mode: 'gia_dinh', skipped: { 'Nguyễn Văn An': '2026-W49' } } }))
+  await perWeek(win).fill('3')
+  await win.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByRole('status')).toHaveText('Đã lưu.')
+  expect(JSON.parse(await readFile(join(settingsDir(), `${id}.json`), 'utf8')))
+    .toEqual({ care: { perWeek: 3, mode: 'nguoi', skipped: { 'Nguyễn Văn An': '2026-W49' } } })
+})
+
+test('a radio button is a small round control, not a 44px box (T-188 finding 1)', async () => {
+  const win = await launch()
+  await openSettings(win)
+  const box = (await win.getByRole('radio', { name: 'Người' }).boundingBox())!
+  expect(box.height).toBeLessThan(24)
+  expect(Math.abs(box.width - box.height)).toBeLessThan(2)
 })
