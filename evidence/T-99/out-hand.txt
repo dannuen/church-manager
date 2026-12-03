@@ -1,0 +1,88 @@
+
+===== Tay Một: change Tên gọi -> "Một nhỏ"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"+ten_goi: Một nhỏ"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Một
+
+===== Tay Một: change Địa chỉ -> "99 Hai Bà Trưng"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"-dia_chi: 12 Lê Lợi  "
+"+dia_chi: 99 Hai Bà Trưng"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Một
+
+===== Tay Một: change Điện thoại -> "Nhà: 0901234567\nDi động: 0988 111 222"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"+- nhan: Di động"
+"+  so: 0988 111 222"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Một
+
+===== Tay Hai: change Tên gọi -> "Hai nhỏ"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"+ten_goi: Hai nhỏ"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Hai
+
+===== Tay Hai: change Địa chỉ -> "Chỗ mới"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"-dia_chi: Số 12 đường Lê Lợi,"
+"-  phường Bến Nghé, quận 1,"
+"-  thành phố Hồ Chí Minh"
+"+dia_chi: Chỗ mới"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Hai
+
+===== Tay Ba CRLF: change Tên gọi -> "Ba nhỏ"
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"+ten_goi: Ba nhỏ\r"
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Ba CRLF
+
+===== Tay Ba CRLF: change Ghi chú chung -> "Thân bài mới một.\nThân bài mới hai."
+Sửa count 1 | alerts []
+alerts after Lưu: [] | form still open: 0
+diff:
+"-Thân bài một.\r"
+"-Thân bài hai.\r"
+"+Thân bài mới một."
+"+Thân bài mới hai."
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Ba CRLF
+
+===== Tay Bốn Rỗng: change Tên gọi -> "Bốn nhỏ"
+Sửa count 1 | alerts []
+alerts after Lưu: ["Hãy gõ họ tên."] | form still open: 1
+diff:
+
+git log tail: - 2026-11-29 12:42 · Sửa người Tay Ba CRLF
+
+===== Tay Sáu Trống: change Zalo -> "0912345678"
+OPEN FAIL locator.click: Timeout 30000ms exceeded.
+
+CRLF file: lines with bare LF: 1
+
+===== Tay Năm Alias (guard refusal, QUICKSTART step 11)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true })[22m
+
+    at openPerson (F:\Church Manager App\evidence\T-99\scripts\lib.mjs:24:93)
+    at async file:///F:/Church%20Manager%20App/evidence/T-99/scripts/hand99.mjs:49:1 {
+  log: [
+    "  - waiting for locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.12.1

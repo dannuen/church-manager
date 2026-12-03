@@ -1,0 +1,28 @@
+export default async ({ win, rail, wait, shot, scan, buttons, styles, cur, former, D, F, CP }) => {
+  const person = win.locator('.page[data-page="person"]'), table = win.locator('.people-table')
+  const btn = (s, n) => s.getByRole('button', { name: n, exact: true }).first()
+  const find = async n => { await rail('Người'); await win.getByRole('searchbox', { name: 'Tìm người' }).fill(n); await wait() }
+  await scan('dashboard'); await shot('01-dashboard')
+  await rail('Người'); await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click(); await scan('people all')
+  const plain = (await table.locator('tbody .person-name:not(.deacon)').first().innerText())
+  await btn(table, D).scrollIntoViewIfNeeded(); await btn(table, D).hover(); await wait(); await shot('02-people-table-marked')
+  console.log('deacon style', await styles(btn(table, D))); await win.mouse.move(0, 0)
+  console.log('plain style', plain, await styles(btn(table, plain)))
+  console.log('former in table', former[0], await styles(btn(table, former[0])))
+  await find(D); await shot('03-people-search-deacon'); await btn(table, D).click(); await wait()
+  console.log('current line:', await person.locator('.person-deacon').allInnerTexts(), await person.locator('.person-deacon-former').count())
+  await shot('04-person-current-line'); await scan('person current')
+  await buttons()
+  await btn(person, F).click(); await scan('family page'); await shot('05-family-members'); await buttons()
+  await rail('Gia đình'); await scan('families list'); await shot('06-families-list'); await buttons()
+  await rail('Chi phái'); await scan('chiphai list'); await shot('07-chiphai-list')
+  await win.locator('.chiphai-table').getByRole('button', { name: CP, exact: true }).click(); await scan('chiphai page default'); await shot('08-chiphai-default'); await buttons()
+  await win.getByRole('button', { name: 'Theo người', exact: true }).click(); await scan('chiphai Theo người'); await shot('09-chiphai-theo-nguoi')
+  await find(former[0]); await btn(table, former[0]).click(); await wait()
+  console.log('former line:', await person.locator('.person-deacon-former').allInnerTexts(), 'current-line count', await person.locator('.person-deacon').count())
+  console.log('former style', await styles(person.locator('.person-deacon-former')))
+  await shot('10-person-former-line'); await scan('person former')
+  await find(plain); await btn(table, plain).click(); await wait()
+  console.log('plain person lines', await person.locator('.person-deacon, .person-deacon-former').count()); await shot('11-person-plain')
+  for (const p of ['Ban ngành', 'Ban Chấp sự', 'Danh sách', 'Trang chủ']) { await rail(p); await scan(p); await shot('12-' + p); await buttons() }
+}

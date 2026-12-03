@@ -1,0 +1,792 @@
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-97/dbg.test.ts > nested
+## L1 delete first item
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[C]]"
+
+  # giữa
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- gone ["  - \"[[B]]\"   # cả\n"] came []
+## L2 delete middle item
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- gone ["  - \"[[C]]\"\n"] came []
+## L3 delete last item
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  # cuối
+x: 1
+---
+--- gone ["  - \"[[D]]\" # út\n"] came []
+## L4 swap first and last
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[D]]" # út
+
+  # giữa
+  - "[[C]]"
+  - "[[B]]"   # cả
+  # cuối
+x: 1
+---
+--- gone [] came []
+## L5 add at front
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[Z]]"
+
+  # giữa
+  - "[[B]]"   # cả
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- gone [] came ["  - \"[[Z]]\"\n"]
+## L6 empty the list
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con: []
+  # cuối
+x: 1
+---
+--- gone ["con:\n","  # đầu\n","  - \"[[B]]\"   # cả\n","\n","  # giữa\n","  - \"[[C]]\"\n","  - \"[[D]]\" # út\n"] came ["con: []\n"]
+## L7 list becomes one text
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con: "[[B]]"
+  # cuối
+x: 1
+---
+--- gone ["con:\n","  # đầu\n","  - \"[[B]]\"   # cả\n","\n","  # giữa\n","  - \"[[C]]\"\n","  - \"[[D]]\" # út\n"] came ["con: \"[[B]]\"\n"]
+## L8 change middle
+--- old
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+  # đầu
+  - "[[B]]"   # cả
+
+  # giữa
+  - "[[C2]]"
+  - "[[D]]" # út
+  # cuối
+x: 1
+---
+--- gone ["  - \"[[C]]\"\n"] came ["  - \"[[C2]]\"\n"]
+## M1 change deep number
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam: 1983
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- gone ["    nam:   1982\n"] came ["    nam: 1983\n"]
+## M2 delete vo
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- gone ["  vo:\n","    ten: \"[[B]]\" # vợ\n","    # sinh 1982\n","    nam:   1982\n"] came []
+## M3 delete con
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- gone ["  con:\n","    - ten: C\n","      tuoi:   5 # nhỏ\n","    - ten: D\n"] came []
+## M4 add key in vo
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+    nghe: may
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- gone [] came ["    nghe: may\n"]
+## M5 change child 2 name
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: E
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- gone ["    - ten: D\n"] came ["    - ten: E\n"]
+## M6 change block text
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 3
+x: 1
+---
+--- gone ["    dòng 2\n"] came ["    dòng 3\n"]
+## M7 delete ghi (last, block)
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+x: 1
+---
+--- gone ["  ghi: |\n","    dòng 1\n","\n","    dòng 2\n"] came []
+## M8 map becomes text
+--- old
+---
+ho_ten: A
+gia_dinh:   # nhà
+  vo:
+    ten: "[[B]]" # vợ
+    # sinh 1982
+    nam:   1982
+  # các con
+  con:
+    - ten: C
+      tuoi:   5 # nhỏ
+    - ten: D
+  ghi: |
+    dòng 1
+
+    dòng 2
+x: 1
+---
+--- new
+---
+ho_ten: A
+gia_dinh: không
+x: 1
+---
+--- gone ["gia_dinh:   # nhà\n","  vo:\n","    ten: \"[[B]]\" # vợ\n","    # sinh 1982\n","    nam:   1982\n","  # các con\n","  con:\n","    - ten: C\n","      tuoi:   5 # nhỏ\n","    - ten: D\n","  ghi: |\n","    dòng 1\n","\n","    dòng 2\n"] came ["gia_dinh: không\n"]
+## U1 unindented: change 2nd label
+--- old
+---
+ho_ten: A
+dien_thoai:
+- nhan: Nhà   # bàn
+  so: 0901234567
+
+- nhan: Di động
+  so: "0912 345 678"
+x: 1
+---
+--- new
+---
+ho_ten: A
+dien_thoai:
+- nhan: Nhà   # bàn
+  so: 0901234567
+
+- nhan: Zalo
+  so: "0912 345 678"
+x: 1
+---
+--- gone ["- nhan: Di động\n"] came ["- nhan: Zalo\n"]
+## U2 unindented: delete 1st
+--- old
+---
+ho_ten: A
+dien_thoai:
+- nhan: Nhà   # bàn
+  so: 0901234567
+
+- nhan: Di động
+  so: "0912 345 678"
+x: 1
+---
+--- new
+---
+ho_ten: A
+dien_thoai:
+  
+  - nhan: Di động
+    so: "0912 345 678"
+x: 1
+---
+--- gone ["- nhan: Nhà   # bàn\n","  so: 0901234567\n","\n","- nhan: Di động\n","  so: \"0912 345 678\"\n"] came ["  \n","  - nhan: Di động\n","    so: \"0912 345 678\"\n"]
+## U3 unindented: add
+--- old
+---
+ho_ten: A
+dien_thoai:
+- nhan: Nhà   # bàn
+  so: 0901234567
+
+- nhan: Di động
+  so: "0912 345 678"
+x: 1
+---
+--- new
+---
+ho_ten: A
+dien_thoai:
+- nhan: Nhà   # bàn
+  so: 0901234567
+
+- nhan: Di động
+  so: "0912 345 678"
+- nhan: Mới
+  so: "0999"
+x: 1
+---
+--- gone [] came ["- nhan: Mới\n","  so: \"0999\"\n"]
+## T1 change key with comment
+--- old
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: 1
+---
+--- new
+---
+ho_ten: A
+ten_goi: Hai # gọi
+# trước x
+x: 1
+---
+--- gone ["ten_goi: An # gọi\n"] came ["ten_goi: Hai # gọi\n"]
+## T2 text becomes list
+--- old
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: 1
+---
+--- new
+---
+ho_ten: A
+ten_goi:
+  - An # gọi
+  - Hai
+# trước x
+x: 1
+---
+--- gone ["ten_goi: An # gọi\n"] came ["ten_goi:\n","  - An # gọi\n","  - Hai\n"]
+## T3 text becomes multi-line
+--- old
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: 1
+---
+--- new
+---
+ho_ten: A
+ten_goi: | # gọi
+  An
+  Hai
+# trước x
+x: 1
+---
+--- gone ["ten_goi: An # gọi\n"] came ["ten_goi: | # gọi\n","  An\n","  Hai\n"]
+## T4 text needs quotes
+--- old
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: 1
+---
+--- new
+---
+ho_ten: A
+ten_goi: "a: b # c" # gọi
+# trước x
+x: 1
+---
+--- gone ["ten_goi: An # gọi\n"] came ["ten_goi: \"a: b # c\" # gọi\n"]
+## T5 x to null
+--- old
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: 1
+---
+--- new
+---
+ho_ten: A
+ten_goi: An # gọi
+# trước x
+x: null
+---
+--- gone ["x: 1\n"] came ["x: null\n"]
+## C1 crlf 4-indent add
+--- old
+---
+ho_ten: A
+con:
+    - "[[B]]"
+    - "[[C]]"
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+    - "[[B]]"
+    - "[[C]]"
+    - "[[Z]]"
+x: 1
+---
+--- gone [] came ["    - \"[[Z]]\"\r\n"]
+## C2 crlf add map key
+--- old
+---
+ho_ten: A
+con:
+    - "[[B]]"
+    - "[[C]]"
+x: 1
+---
+--- new
+---
+ho_ten: A
+con:
+    - "[[B]]"
+    - "[[C]]"
+x: 1
+moi:
+  a: 1
+  b:
+    - 1
+    - 2
+---
+--- gone [] came ["moi:\r\n","  a: 1\r\n","  b:\r\n","    - 1\r\n","    - 2\r\n"]
+## NB1 no body, add body
+--- old
+---
+ho_ten: A
+------ new
+---
+ho_ten: A
+---
+Xin chào
+--- gone ["---"] came ["Xin chào\n"]
+## NB2 no body, set
+--- old
+---
+ho_ten: A
+------ new
+---
+ho_ten: B
+------ gone ["ho_ten: A\n"] came ["ho_ten: B\n"]
+## P1 no top part, add key
+--- old
+Chỉ có thân bài [[B]].
+--- new
+---
+a: 1
+---
+Chỉ có thân bài [[B]].
+--- gone [] came ["---\n","a: 1\n","---\n"]
+## P2 no top part with BOM CRLF, add key
+--- old
+﻿Dòng 1
+Dòng 2
+--- new
+﻿---
+a: 1
+---
+Dòng 1
+Dòng 2
+--- gone ["﻿Dòng 1\r\n"] came ["﻿---\r\n","a: 1\r\n","---\r\n","Dòng 1\r\n"]
+## Dt1 date untouched, add
+--- old
+---
+ho_ten: A
+ngay: 2020-01-01
+moc:
+  - ngay: 2021-02-03
+    viec: x
+---
+--- new
+---
+ho_ten: A
+ngay: 2020-01-01
+moc:
+  - ngay: 2021-02-03
+    viec: x
+k: 1
+---
+--- gone [] came ["k: 1\n"]
+## Dt2 moc add
+--- old
+---
+ho_ten: A
+ngay: 2020-01-01
+moc:
+  - ngay: 2021-02-03
+    viec: x
+---
+--- new
+---
+ho_ten: A
+ngay: 2020-01-01
+moc:
+  - ngay: 2021-02-03
+    viec: x
+  - ngay: 2022-01-01
+    viec: y
+---
+--- gone [] came ["  - ngay: 2022-01-01\n","    viec: y\n"]
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:17:46
+   Duration  525ms (import 42%, tests 35%, transform 17%, worker 6%)
+

@@ -1,0 +1,36 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-120/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 F:/Church Manager App
+
+open quote error = Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó. {"current":["Gia đình Lê Văn Bình"],"old":[],"broken":["Gia đình Trần Văn Hùng"],"alone":[]}
+tab indent error = Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó. {"current":["Gia đình Lê Văn Bình"],"old":[],"broken":["Gia đình Trần Văn Hùng"],"alone":[]}
+not UTF-8 error = not_utf8 {"current":["Gia đình Lê Văn Bình"],"old":[],"broken":["Gia đình Trần Văn Hùng"],"alone":[]}
+front matter never closed error = Phần thông tin ở đầu tệp (giữa hai dòng ---) bị lỗi, nên ứng dụng không sửa tệp này. Hãy mở tệp trong Obsidian và sửa phần đó. {"current":["Gia đình Lê Văn Bình"],"old":[],"broken":["Gia đình Trần Văn Hùng"],"alone":[]}
+ ✓ evidence/T-120/probe.test.ts > broken family note > control: no broken note, the one person with no family is offered 35ms
+ ✓ evidence/T-120/probe.test.ts > broken family note > open quote: only in broken; not current, not old; nobody offered 11ms
+ ✓ evidence/T-120/probe.test.ts > broken family note > tab indent: only in broken; not current, not old; nobody offered 10ms
+ ✓ evidence/T-120/probe.test.ts > broken family note > not UTF-8: only in broken; not current, not old; nobody offered 10ms
+ ✓ evidence/T-120/probe.test.ts > broken family note > front matter never closed: only in broken; not current, not old; nobody offered 10ms
+ ✓ evidence/T-120/probe.test.ts > broken family note > the file is fixed again: back to current, and the offer returns 15ms
+RECORD outside-made person, then family of that name: created
+RECORD family named like link-only Chi phái (main only): created
+RECORD person named Chi phái 1: created | family named 2026-11 (a log file name): exists
+ ✓ evidence/T-120/probe.test.ts > broken family note > a broken family note keeps its name: a new family with that name is refused, the broken file is untouched 14ms
+ ✓ evidence/T-120/probe.test.ts > name used by a note in another folder > refused in main for every spelling; nothing written, no stray file, no log line 16ms
+ ✓ evidence/T-120/probe.test.ts > name used by a note in another folder > Tạo ghi chú for a link-only Chi phái is still possible; a free family name too 21ms
+ ✓ evidence/T-120/probe.test.ts > name used by a note in another folder > RECORD: a note made outside the app in another folder after the store read 10ms
+ ✓ evidence/T-120/probe.test.ts > name used by a note in another folder > RECORD: main alone, family named like a link-only Chi phái 10ms
+ ✓ evidence/T-120/probe.test.ts > name used by a note in another folder > RECORD: a new person named like a Chi phái or a family; a family named like a log file 14ms
+TIMING files=1295 notes=1293 creates=50
+TIMING person create (no scan): mean 2.71 ms, median 2.49 ms, max 13.24 ms
+TIMING family create (scan):    mean 2.98 ms, median 2.87 ms, max 3.99 ms
+TIMING scan line alone (200 runs): mean 0.42 ms, median 0.40 ms, max 0.69 ms
+ ✓ evidence/T-120/probe.test.ts > createNote vault scan, 1,000-person fake church > milliseconds per family create 1233ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  15:31:13
+   Duration  1.61s (tests 95%, import 3%, transform 2%)
+

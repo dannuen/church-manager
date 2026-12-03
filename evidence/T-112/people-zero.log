@@ -1,0 +1,22 @@
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-112/people-zero.test.ts > makeFakeChurch with 0 people does not crash and still makes 8 Chi phái notes
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ makeFakeChurch scripts/fake-church.ts:124:54
+    122|   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình'…
+    123|   for (const [k, ten] of CP.entries()) {
+    124|     const now = `[[${files[Math.floor(r3() * people)][0]}]]`
+       |                                                      ^
+    125|     const truong = k % 3 === 0 && people > 0
+    126|       ? [{ nguoi: `[[${files[Math.floor(r3() * people)][0]}]]`, tu: '2…
+ ❯ evidence/T-112/people-zero.test.ts:10:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:10:50
+   Duration  269ms (transform 50%, import 25%, tests 20%, worker 5%)
+

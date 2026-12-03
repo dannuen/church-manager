@@ -1,0 +1,49 @@
+current 11 | former 6
+deacon Huỳnh Quốc An | family Gia đình Bùi Kim Nga | Chi phái 1
+
+== check 8 / People table
+{"marked":11,"wrong":0,"missed":0,"plainText":0,"ex":[]}
+title: Chấp sự | former marked: false
+current current-line: [ 'Chấp sự (Nhiệm kỳ 2025-2027)' ] former-line: []
+former current-line: [] former-line: [ 'Từng là Chấp sự' ]
+never current-line: [] former-line: []
+
+== check 8 / family member table
+{"marked":1,"wrong":0,"missed":0,"plainText":0,"ex":[]} D marked: true
+
+== check 8 / Chi phái Theo người
+{"marked":3,"wrong":0,"missed":0,"plainText":0,"ex":[]} D marked: true
+
+== finding 1 / families list
+{"marked":11,"wrong":0,"missed":0,"plainText":2,"ex":["Gia đình Bùi Văn Long","Gia đình Võ Mỹ Hạnh"]} rows 281
+
+== finding 3 / hover
+deacon rest: rgb(156, 69, 39) none | hover: rgb(156, 69, 39) underline
+non-deacon rest: rgb(23, 43, 59) none | hover: rgb(23, 43, 59) underline
+
+== finding 2 + Quay lại, width 1600
+[People default filter, mid] list scrollTop=4319 clicked "Dương Hữu Phúc" at y=355 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=4319 "Dương Hữu Phúc" now at y=null (was 355) filter on: ["Trong"] rows=751
+[People Tất cả, mid] list scrollTop=12000 clicked "Đỗ Kim Hà (1964)" at y=346 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=12000 "Đỗ Kim Hà (1964)" now at y=-2566 (was 346) filter on: ["Trong"] rows=751
+[People Tất cả, bottom] list scrollTop=55448 clicked "Vũ Thị Linh" at y=354 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=41504 "Vũ Thị Linh" now at y=null (was 354) filter on: ["Trong"] rows=751
+[Families list, mid] list scrollTop=5000 clicked "Gia đình Hoàng Ngọc Hương" at y=375 -> opened scrollTop=0 heading y=270 
+   Quay lại(button) -> scrollTop=5000 "Gia đình Hoàng Ngọc Hương" now at y=375 (was 375) rows=281
+
+== finding 2 + Quay lại, width 1280
+[People default filter, mid] list scrollTop=4000 clicked "Dương Mỹ Oanh" at y=338 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=4000 "Dương Mỹ Oanh" now at y=338 (was 338) filter on: ["Trong"] rows=751
+[People Tất cả, mid] list scrollTop=12000 clicked "Đỗ Kim Hà (1964)" at y=346 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=12000 "Đỗ Kim Hà (1964)" now at y=-2566 (was 346) filter on: ["Trong"] rows=751
+[People Tất cả, bottom] list scrollTop=55448 clicked "Vũ Thị Linh" at y=354 -> opened scrollTop=0 heading y=212 
+   Quay lại(button) -> scrollTop=41504 "Vũ Thị Linh" now at y=null (was 354) filter on: ["Trong"] rows=751
+[Families list, mid] list scrollTop=5000 clicked "Gia đình Đỗ Thanh Linh" at y=367 -> opened scrollTop=0 heading y=270 
+   Quay lại(button) -> scrollTop=5000 "Gia đình Đỗ Thanh Linh" now at y=367 (was 367) rows=281
+[People default, keyboard Enter / Alt+Left] list scrollTop=4000 clicked "Dương Mỹ Oanh" at y=338 -> opened scrollTop=0 heading y=212 
+   Quay lại(keys) -> scrollTop=4000 "Dương Mỹ Oanh" now at y=338 (was 338) filter on: ["Trong"] rows=751
+
+[QUICKSTART 1-2] deacon "Vũ Thanh Chi" list scrollTop=54527 y=547 -> opened scrollTop=0 line y=292.20001220703125
+   Quay lại -> scrollTop=41504 "Vũ Thanh Chi" now at y=-206 (was 547) rows=751
+
+console/page errors/network: none

@@ -1,0 +1,25 @@
+import { setup, launch, openFamilies, shot, rec, R, EV, readdir, readFile, writeFile, join } from './common.mts'
+const { vault, userData } = await setup()
+const { app, win, log } = await launch(userData, { width: 1280, height: 900 })
+await win.waitForTimeout(1500)
+await openFamilies(win)
+await win.getByRole('button', { name: 'Lập gia đình mới' }).click()
+const form = win.getByRole('region', { name: 'Lập gia đình mới' })
+const save = form.getByRole('button', { name: 'Lưu' })
+const st = async (tag: string) => rec(tag + ': disabled=' + await save.isDisabled() + ' ' + await save.evaluate(e => { const s = getComputedStyle(e); return `bg=${s.backgroundColor} color=${s.color} opacity=${s.opacity} cursor=${s.cursor}` }))
+await form.getByLabel('Tên gia đình').fill('Gia đình Kiểu Dáng'); await form.getByLabel('Chi phái').selectOption('Chi phái 3')
+const M = 'Bùi Hữu An (1947)'
+for (const [v, t] of [['Bùi Hữu An', 'plain exact'], [M, 'with year'], [M.normalize('NFD'), 'NFD'], [M.toLowerCase(), 'lowercase'], ['bui huu an (1947)', 'no accents']] as const) {
+  await form.getByLabel('Thành viên đầu tiên').fill(v); await st(t)
+}
+await form.getByLabel('Thành viên đầu tiên').fill(M)
+await win.mouse.move(0, 0); await shot(win, '50-enabled-save')
+await form.getByLabel('Ghi chú chung').fill('Ghi chú: có dấu hai chấm\n---\nvà dòng ba: "ngoặc"')
+await form.getByLabel('Địa chỉ').fill('Số 5: "Lê Lợi" # [x]')
+await save.click(); await win.waitForTimeout(800)
+rec('file with tricky text:\n' + await readFile(join(vault, 'Gia đình', 'Gia đình Kiểu Dáng.md'), 'utf8'))
+rec('row: ' + (await win.locator('.families-table tr', { hasText: 'Kiểu Dáng' }).innerText()).replace(/\s+/g, ' '))
+rec('Broken region count: ' + await win.getByRole('region', { name: 'Ghi chú có lỗi' }).count())
+rec('LOG: ' + JSON.stringify(log))
+await app.close()
+await writeFile(EV + '/run7-notes.txt', R.join('\n'))

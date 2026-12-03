@@ -1,0 +1,8 @@
+--- after all runs: git diff 7184d75 -- src tests scripts:
+--- git status of src tests scripts out and earlier evidence folders:
+?? evidence/T-126/
+?? evidence/T-131/
+?? evidence/T-133/
+?? evidence/T-134/
+?? evidence/T-137/
+--- end

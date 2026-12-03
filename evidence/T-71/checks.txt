@@ -1,0 +1,19 @@
+T-71 review of commit 91d7e7e, run 2026-11-28 by the Reviewer.
+
+1. python ~/.claude/agent-team/scripts/scan.py "F:/Church Manager App"
+   PASS: secrets: no secret patterns found (grep fallback; gitleaks not installed)
+   PASS: dependency audit: npm audit: no high or critical issues
+   PASS: localhost-only bind: no 0.0.0.0 / all-interfaces bind found (heuristic)
+
+2. npx playwright test tests/e2e/nav.spec.ts --reporter=list --output <scratchpad>/pw-T71
+   (against out/ built 23:37:05, after the last renderer edit 23:35:49)
+   ok 1 tests\e2e\nav.spec.ts:25:1 > rail goes to a page, Alt+Left and Quay lai go back, every rail item is a focusable button (2.6s)
+   1 passed (3.6s)
+   After the run: no cm-e2e-* folder left in %TEMP%; git status shows no file changed by this run.
+
+3. node -e "console.log(require('os').tmpdir())"  ->  C:\Users\danng\AppData\Local\Temp  (no "OneDrive" in the path)
+   scripts/fake-church.ts:25-34,43: refuseOneDrive(pkg) runs before anything is made (path text and real path).
+
+4. grep -rn "@html|innerHTML|insertAdjacentHTML|outerHTML" src/renderer  ->  no match
+5. grep -rni "vault" src/renderer  ->  only code names and comments (onVaultChange, data.svelte.ts:1 comment); no screen text
+6. grep -rn "<style" src/renderer  ->  no match (no component styles); lines added to theme.css use var(--inset), var(--accent) only

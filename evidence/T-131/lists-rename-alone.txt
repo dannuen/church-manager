@@ -1,0 +1,24 @@
+
+Running 1 test using 1 worker
+
+rename of 751 people: 4429 ms
+  ok 1 F:\Church Manager App\tests\e2e\lists.spec.ts:34:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (10.3s)
+
+  1 passed (10.9s)
+run 1 exit 0
+
+Running 1 test using 1 worker
+
+rename of 751 people: 5222 ms
+  ok 1 F:\Church Manager App\tests\e2e\lists.spec.ts:34:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (13.0s)
+
+  1 passed (13.7s)
+run 2 exit 0
+
+Running 1 test using 1 worker
+
+rename of 751 people: 5346 ms
+  ok 1 F:\Church Manager App\tests\e2e\lists.spec.ts:34:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (12.5s)
+
+  1 passed (13.2s)
+run 3 exit 0

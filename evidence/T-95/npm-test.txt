@@ -1,0 +1,17 @@
+
+> church-manager@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  38 passed (38)
+      Tests  279 passed (279)
+   Start at  11:39:53
+   Duration  12.05s (tests 92%, import 7%, worker 1%, transform 1%)
+
+exit 0

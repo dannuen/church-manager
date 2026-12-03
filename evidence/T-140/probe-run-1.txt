@@ -1,0 +1,181 @@
+
+Running 12 tests using 1 worker
+
+T140 person-same-default ALERT {"top":468,"bottom":534,"left":176,"right":1191,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":406,"bottom":444,"left":176,"right":237,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 person-same-default FILE AFTER 2nd LUU:
+---
+ho_ten: Lê Thị Mai
+mau: xanh   # ghi tay
+dia_chi: 3 Lý Thái Tổ
+trang_thai:
+  - ten: Khách
+    tu: "2012"
+    den: "2015"
+  - ten: Tín hữu
+    tu: "2015"
+moc:
+  - loai: Báp-têm
+    ngay: "2016"
+---
+Chữ mục sư gõ person-same-default ắ ế ộ.
+  ok  1 evidence\T-140\probe.spec.ts:98:3 › person-same-default: warning next to Lưu, whole sentence, second Lưu saves typed text (5.8s)
+T140 person-diff-default ALERT {"top":468,"bottom":534,"left":176,"right":1191,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":406,"bottom":444,"left":176,"right":237,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 person-diff-default FILE AFTER 2nd LUU:
+---
+ho_ten: Lê Thị Mai
+mau: xanh   # ghi tay
+dia_chi: 99 ĐỊA CHỈ NGOÀI
+trang_thai:
+  - ten: Khách
+    tu: "2012"
+    den: "2015"
+  - ten: Tín hữu
+    tu: "2015"
+moc:
+  - loai: Báp-têm
+    ngay: "2016"
+---
+Chữ mục sư gõ person-diff-default ắ ế ộ.
+  ok  2 evidence\T-140\probe.spec.ts:98:3 › person-diff-default: warning next to Lưu, whole sentence, second Lưu saves typed text (6.0s)
+T140 family-same-default ALERT {"top":374,"bottom":440,"left":148,"right":1219,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 family-same-default FILE AFTER 2nd LUU:
+---
+ten: Gia đình Lê Văn Cha
+dia_chi: 1 Đường Cũ
+chi_phai:
+  - ten: "[[Chi phái Tay]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2015"
+---
+Chữ mục sư gõ family-same-default ắ ế ộ.
+  ok  3 evidence\T-140\probe.spec.ts:98:3 › family-same-default: warning next to Lưu, whole sentence, second Lưu saves typed text (6.4s)
+T140 family-diff-default ALERT {"top":374,"bottom":440,"left":148,"right":1219,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 family-diff-default FILE AFTER 2nd LUU:
+---
+ten: Gia đình Lê Văn Cha
+dia_chi: 77 ĐỊA CHỈ NGOÀI
+chi_phai:
+  - ten: "[[Chi phái Tay]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2015"
+---
+Chữ mục sư gõ family-diff-default ắ ế ộ.
+  ok  4 evidence\T-140\probe.spec.ts:98:3 › family-diff-default: warning next to Lưu, whole sentence, second Lưu saves typed text (6.1s)
+T140 chiphai-same-default ALERT {"top":470,"bottom":536,"left":148,"right":1219,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":556,"bottom":594,"left":148,"right":209,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 chiphai-same-default FILE AFTER 2nd LUU:
+---
+ten: Chi phái Tay
+mau: xanh   # ghi tay
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    tu: "2018"
+---
+Chữ mục sư gõ chiphai-same-default ắ ế ộ.
+  ok  5 evidence\T-140\probe.spec.ts:98:3 › chiphai-same-default: warning next to Lưu, whole sentence, second Lưu saves typed text (6.6s)
+T140 chiphai-diff-default ALERT {"top":470,"bottom":536,"left":148,"right":1219,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":556,"bottom":594,"left":148,"right":209,"vw":1266,"vh":738,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 chiphai-diff-default FILE AFTER 2nd LUU:
+---
+ten: Chi phái Tay
+mau: đỏ   # ghi tay NGOÀI
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    tu: "2018"
+---
+Chữ mục sư gõ chiphai-diff-default ắ ế ộ.
+  ok  6 evidence\T-140\probe.spec.ts:98:3 › chiphai-diff-default: warning next to Lưu, whole sentence, second Lưu saves typed text (6.2s)
+T140 person-same-1200x900 ALERT {"top":549,"bottom":615,"left":176,"right":1125,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":487,"bottom":525,"left":176,"right":237,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 person-same-1200x900 FILE AFTER 2nd LUU:
+---
+ho_ten: Lê Thị Mai
+mau: xanh   # ghi tay
+dia_chi: 3 Lý Thái Tổ
+trang_thai:
+  - ten: Khách
+    tu: "2012"
+    den: "2015"
+  - ten: Tín hữu
+    tu: "2015"
+moc:
+  - loai: Báp-têm
+    ngay: "2016"
+---
+Chữ mục sư gõ person-same-1200x900 ắ ế ộ.
+  ok  7 evidence\T-140\probe.spec.ts:98:3 › person-same-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.3s)
+T140 person-diff-1200x900 ALERT {"top":549,"bottom":615,"left":176,"right":1125,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":487,"bottom":525,"left":176,"right":237,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 person-diff-1200x900 FILE AFTER 2nd LUU:
+---
+ho_ten: Lê Thị Mai
+mau: xanh   # ghi tay
+dia_chi: 99 ĐỊA CHỈ NGOÀI
+trang_thai:
+  - ten: Khách
+    tu: "2012"
+    den: "2015"
+  - ten: Tín hữu
+    tu: "2015"
+moc:
+  - loai: Báp-têm
+    ngay: "2016"
+---
+Chữ mục sư gõ person-diff-1200x900 ắ ế ộ.
+  ok  8 evidence\T-140\probe.spec.ts:98:3 › person-diff-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.4s)
+T140 family-same-1200x900 ALERT {"top":374,"bottom":440,"left":148,"right":1153,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 family-same-1200x900 FILE AFTER 2nd LUU:
+---
+ten: Gia đình Lê Văn Cha
+dia_chi: 1 Đường Cũ
+chi_phai:
+  - ten: "[[Chi phái Tay]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2015"
+---
+Chữ mục sư gõ family-same-1200x900 ắ ế ộ.
+  ok  9 evidence\T-140\probe.spec.ts:98:3 › family-same-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.0s)
+T140 family-diff-1200x900 ALERT {"top":374,"bottom":440,"left":148,"right":1153,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 family-diff-1200x900 FILE AFTER 2nd LUU:
+---
+ten: Gia đình Lê Văn Cha
+dia_chi: 77 ĐỊA CHỈ NGOÀI
+chi_phai:
+  - ten: "[[Chi phái Tay]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2015"
+---
+Chữ mục sư gõ family-diff-1200x900 ắ ế ộ.
+  ok 10 evidence\T-140\probe.spec.ts:98:3 › family-diff-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.5s)
+T140 chiphai-same-1200x900 ALERT {"top":486,"bottom":552,"left":148,"right":1153,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 chiphai-same-1200x900 FILE AFTER 2nd LUU:
+---
+ten: Chi phái Tay
+mau: xanh   # ghi tay
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    tu: "2018"
+---
+Chữ mục sư gõ chiphai-same-1200x900 ắ ế ộ.
+  ok 11 evidence\T-140\probe.spec.ts:98:3 › chiphai-same-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.2s)
+T140 chiphai-diff-1200x900 ALERT {"top":486,"bottom":552,"left":148,"right":1153,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(23, 43, 59)"} | LUU {"top":572,"bottom":610,"left":148,"right":209,"vw":1200,"vh":900,"onTop":true,"clipped":false,"overflow":"visible","color":"rgb(255, 248, 241)"} | alerts on page: 1 | text: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.
+T140 chiphai-diff-1200x900 FILE AFTER 2nd LUU:
+---
+ten: Chi phái Tay
+mau: đỏ   # ghi tay NGOÀI
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    tu: "2018"
+---
+Chữ mục sư gõ chiphai-diff-1200x900 ắ ế ộ.
+  ok 12 evidence\T-140\probe.spec.ts:98:3 › chiphai-diff-1200x900: warning next to Lưu, whole sentence, second Lưu saves typed text (6.1s)
+
+  12 passed (1.3m)

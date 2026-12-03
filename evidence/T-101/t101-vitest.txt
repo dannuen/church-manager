@@ -1,0 +1,30 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-101/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ evidence/T-101/t101.test.ts > B0 clean batch: every written file is exactly the guard-checked text of its own old bytes; one log line; no tmp file 358ms
+ ✓ evidence/T-101/t101.test.ts > B1 outside edit lands between the first pass and that file's write (cache not refreshed): never written over; part-way; Thử lại finishes with one log line 282ms
+ ✓ evidence/T-101/t101.test.ts > B2 outside edit between the passes that main has already read (watcher caught up): refused by mtime, not built from the stale first-pass text 151ms
+ ✓ evidence/T-101/t101.test.ts > B3 a file changed to the SAME bytes it had (touch) between the passes is still written correctly 176ms
+ ✓ evidence/T-101/t101.test.ts > B4 a second save of one note runs at a tick of the batch: both edits survive or one is refused; no text is lost or mixed 265ms
+stdout | evidence/T-101/t101.test.ts > B5 the same batch started twice (double click): files end right, exactly one log line, nothing torn
+B5 results 60 note_changed undefined undefined
+
+ ✓ evidence/T-101/t101.test.ts > B5 the same batch started twice (double click): files end right, exactly one log line, nothing torn 352ms
+stdout | evidence/T-101/t101.test.ts > B6 a watcher-style refresh running through the whole batch: no file wrong, no false "Sửa ngoài ứng dụng" line
+B6 result 60
+
+stdout | evidence/T-101/t101.test.ts > B7 CRLF and mixed bodies, 4,000 random edits: top part byte for byte, untouched lines keep their ending, the text is the typed text, body sent back unchanged writes nothing
+B7 saves checked 4000 problems 0 []
+
+ ✓ evidence/T-101/t101.test.ts > B6 a watcher-style refresh running through the whole batch: no file wrong, no false "Sửa ngoài ứng dụng" line 258ms
+ ✓ evidence/T-101/t101.test.ts > B7 CRLF and mixed bodies, 4,000 random edits: top part byte for byte, untouched lines keep their ending, the text is the typed text, body sent back unchanged writes nothing 305ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:26:05
+   Duration  2.35s (tests 96%, transform 2%, import 2%)
+
+exit 0

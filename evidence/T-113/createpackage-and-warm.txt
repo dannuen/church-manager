@@ -1,0 +1,14 @@
+createPackage -> C:\Users\danng\AppData\Local\Temp\cm-t113-fEs3tR\Hội Thánh Thử Nghiệm Tester
+Chi phái 1.md raw:
+---
+ten: Chi phái 1
+truong: []
+---
+
+store lists Chi phái: [ undefined ] undefined
+openPackage ok: Thử Nghiệm Tester
+warm load 0: 304 ms, people=1000, families=281, chiphai=8
+warm load 1: 263 ms, people=1000, families=281, chiphai=8
+warm load 2: 276 ms, people=1000, families=281, chiphai=8
+warm load 3: 331 ms, people=1000, families=281, chiphai=8
+warm load 4: 320 ms, people=1000, families=281, chiphai=8

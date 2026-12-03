@@ -1,0 +1,19 @@
+ Test Files  28 passed (28)
+      Tests  188 passed (188)
+   × savePrivate writes under <hub>/private/<id>/ and never into the package or the log text 64ms
+   × readPrivate gives the saved text, or empty text when there is none 19ms
+   × privatePath refuses paths that leave the private folder, and bad church ids 50ms
+   × privatePath refuses Windows-forbidden characters and a folder ending in a space or dot 29ms
+   × movePrivate follows a rename, logs it, and never overwrites 18ms
+   × a character Windows forbids gives bad_name before any folder is made 126ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/main/bridge.test.ts > a character Windows forbids gives bad_name before any folder is made
+ FAIL  tests/main/private.test.ts > savePrivate writes under <hub>/private/<id>/ and never into the package or the log text
+ FAIL  tests/main/private.test.ts > readPrivate gives the saved text, or empty text when there is none
+ FAIL  tests/main/private.test.ts > privatePath refuses paths that leave the private folder, and bad church ids
+ FAIL  tests/main/private.test.ts > privatePath refuses Windows-forbidden characters and a folder ending in a space or dot
+ FAIL  tests/main/private.test.ts > movePrivate follows a rename, logs it, and never overwrites
+ Test Files  2 failed | 26 passed (28)
+      Tests  6 failed | 182 passed (188)
+ Test Files  28 passed (28)
+      Tests  186 passed (186)

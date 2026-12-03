@@ -1,0 +1,125 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-131/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > one link 49ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > one link, single quotes 26ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > one link with alias 20ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > one block map with dates and an unknown key 20ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > one flow map 22ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > plain text, no link 20ms
+ ✓ evidence/T-131/probe.test.ts > 1 truong: every single form keeps its entry and its dates through Đổi Trưởng Chi phái (twice); nothing else in the file changes > a number 21ms
+stdout | evidence/T-131/probe.test.ts > 3 an inline comment on the hand-written line: what happens to it (printed, not asserted)
+T131-COMMENT before: "truong: \"[[An]]\" # trưởng đầu tiên" 
+after:
+---
+ten: Chi phái 1
+# ghi chú tay
+mau: "đỏ"
+truong:
+  - nguoi: "[[An]]"
+    den: 2026-11
+  - nguoi: "[[Bình]]"
+    tu: 2026-11
+so: 007
+---
+Thân bài.
+
+
+stdout | evidence/T-131/probe.test.ts > 3 an inline comment on the hand-written line: what happens to it (printed, not asserted)
+T131-COMMENT before: "truong:\n  nguoi: \"[[An]]\" # người sáng lập\n  tu: 2015" 
+after:
+---
+ten: Chi phái 1
+# ghi chú tay
+mau: "đỏ"
+truong:
+  - nguoi: "[[An]]" # người sáng lập
+    tu: 2015
+    den: 2026-11
+  - nguoi: "[[Bình]]"
+    tu: 2026-11
+so: 007
+---
+Thân bài.
+
+
+ ✓ evidence/T-131/probe.test.ts > 2 truong empty (`truong:`, `truong: ""`, `truong: []`, no key): no Trưởng shown, the save writes only the new one, other lines stay 65ms
+ ✓ evidence/T-131/probe.test.ts > 3 an inline comment on the hand-written line: what happens to it (printed, not asserted) 30ms
+ ✓ evidence/T-131/probe.test.ts > 4 chi_phai: every single form shows as the family's Chi phái and is kept, with dates, by Đổi Chi phái > one link 14ms
+ ✓ evidence/T-131/probe.test.ts > 4 chi_phai: every single form shows as the family's Chi phái and is kept, with dates, by Đổi Chi phái > one block map with dates and an unknown key 14ms
+ ✓ evidence/T-131/probe.test.ts > 4 chi_phai: every single form shows as the family's Chi phái and is kept, with dates, by Đổi Chi phái > plain text 16ms
+ ✓ evidence/T-131/probe.test.ts > 4 chi_phai: every single form shows as the family's Chi phái and is kept, with dates, by Đổi Chi phái > a number 14ms
+ ✓ evidence/T-131/probe.test.ts > 4 chi_phai: every single form shows as the family's Chi phái and is kept, with dates, by Đổi Chi phái > empty values: no Chi phái shown; the save writes only the new one 46ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > one link 21ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > one block map with dates and an unknown key 21ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > plain text 20ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > a number 18ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > Rời gia đình first, on the untouched single form (link and map): the entry is closed, not dropped 32ms
+ ✓ evidence/T-131/probe.test.ts > 5 thanh_vien: every single form shows as a current member and is kept, with dates, by Thêm thành viên and Rời gia đình > Rời gia đình of somebody else: a single-form file is not rewritten 9ms
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > truong: ["[[An]]"] then Đổi Trưởng Chi phái (twice): the bare item stays in the file
+T131-BARE truong "truong:\n  - \"[[An]]\"" | shown before: null | leaders before: 0 | file after 2 saves: ["[[An]]",{"nguoi":"[[Chi]]","tu":"2026-11","den":"2027-01"},{"nguoi":"[[Bình]]","tu":"2027-01"}] | leaders shown after: ["Chi","Bình"]
+
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > truong: ["[[An]]"] then Đổi Trưởng Chi phái (twice): the bare item stays in the file
+T131-BARE truong "truong: [\"[[An]]\"]" | shown before: null | leaders before: 0 | file after 2 saves: ["[[An]]",{"nguoi":"[[Chi]]","tu":"2026-11","den":"2027-01"},{"nguoi":"[[Bình]]","tu":"2027-01"}] | leaders shown after: ["Chi","Bình"]
+
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > truong: ["[[An]]"] then Đổi Trưởng Chi phái (twice): the bare item stays in the file
+T131-BARE truong "truong: [[An]]" | shown before: null | leaders before: 0 | file after 2 saves: [["An"],{"nguoi":"[[Chi]]","tu":"2026-11","den":"2027-01"},{"nguoi":"[[Bình]]","tu":"2027-01"}] | leaders shown after: ["Chi","Bình"]
+
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > truong: ["[[An]]"] then Đổi Trưởng Chi phái (twice): the bare item stays in the file
+T131-BARE truong "truong:\n  - \"[[An]]\"\n  - nguoi: \"[[Bình]]\"\n    tu: 2020" | shown before: Bình | leaders before: 1 | file after 2 saves: ["[[An]]",{"nguoi":"[[Bình]]","tu":2020,"den":"2026-11"},{"nguoi":"[[Chi]]","tu":"2026-11","den":"2027-01"},{"nguoi":"[[Bình]]","tu":"2027-01"}] | leaders shown after: ["Bình","Chi","Bình"]
+
+ ✓ evidence/T-131/probe.test.ts > 6 renames keep a single-form entry: Chi phái rename follows a one-link chi_phai; person rename follows a one-link truong and thanh_vien; Vai trò rename 58ms
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > chi_phai and thanh_vien lists of bare links: Đổi Chi phái, Thêm thành viên, Rời gia đình, Vai trò rename keep every bare item
+T131-BARE family shows chiPhai: null | members: ["Chi"] | ended: false
+
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > chi_phai and thanh_vien lists of bare links: Đổi Chi phái, Thêm thành viên, Rời gia đình, Vai trò rename keep every bare item
+T131-BARE family file after 4 saves:
+---
+ten: Gia đình Lê
+# giữ dòng này
+khoa_la: 007
+dia_chi: "3 Lý Thái Tổ"
+chi_phai:
+  - "[[Chi phái 1]]"
+  - ten: "[[Chi phái 2]]"
+    tu: 2026-11
+la: [1, 2]
+thanh_vien:
+  - "[[An]]"
+  - "[[Bình]]"
+  - nguoi: "[[Chi]]"
+    vai: Con cái
+    den: 2026-12
+  - nguoi: "[[An]]"
+    vai: Con cái
+    tu: 2026-11
+cuoi: 0012
+---
+Ghi chú.
+
+
+stdout | evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > a family whose members are all bare links: where the screens put it (printed)
+T131-BARE all-bare family: current 0 old 1 broken 0
+
+stdout | evidence/T-131/probe.test.ts > 8 odd single values: a text with two links, an empty map, true (printed; the text must stay in the file)
+T131-ODD "thanh_vien: \"[[An]], [[Bình]]\"" | members shown: [{"person":"An","role":""}] | after Thêm: [{"nguoi":"[[An]], [[Bình]]"},{"nguoi":"[[Chi]]","vai":"Con","tu":"2026-11"}]
+
+stdout | evidence/T-131/probe.test.ts > 8 odd single values: a text with two links, an empty map, true (printed; the text must stay in the file)
+T131-ODD "thanh_vien: {}" | members shown: [{"person":"","role":""}] | after Thêm: [{},{"nguoi":"[[Chi]]","vai":"Con","tu":"2026-11"}]
+
+stdout | evidence/T-131/probe.test.ts > 8 odd single values: a text with two links, an empty map, true (printed; the text must stay in the file)
+T131-ODD "thanh_vien: true" | members shown: [{"person":"","role":""}] | after Thêm: [{"nguoi":true},{"nguoi":"[[Chi]]","vai":"Con","tu":"2026-11"}]
+
+ ✓ evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > truong: ["[[An]]"] then Đổi Trưởng Chi phái (twice): the bare item stays in the file 76ms
+ ✓ evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > chi_phai and thanh_vien lists of bare links: Đổi Chi phái, Thêm thành viên, Rời gia đình, Vai trò rename keep every bare item 32ms
+ ✓ evidence/T-131/probe.test.ts > 7 a bare link inside a real list (what Obsidian's List property writes) > a family whose members are all bare links: where the screens put it (printed) 8ms
+ ✓ evidence/T-131/probe.test.ts > 8 odd single values: a text with two links, an empty map, true (printed; the text must stay in the file) 40ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  00:10:10
+   Duration  942ms (tests 87%, import 9%, transform 3%, worker 1%)
+

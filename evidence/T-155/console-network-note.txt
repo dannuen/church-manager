@@ -1,0 +1,2 @@
+console-network.log is empty after the final runs of s1-s7: no console message, page error, non-file request or failed request in the renderer.
+The listener was checked first with s8.mjs, which captured: [listener-check] console.log listener check: capture works

@@ -1,0 +1,58 @@
+
+Running 3 tests using 1 worker
+
+T126-NOTES-ALL notes=1293 round trips in the window, ms: 10, 13, 10, 11, 11, 12, 11
+T126-TIME chi-phai-rename=920ms families-in-files=31 count-before="31 gia đình · 120 người" count-right-after="31 gia đình · 120 người"
+T126-TIME family-rename=201ms
+T126-TIME person-rename=100ms old="Bùi Hữu Hùng (2016)"
+T126-ROW after person rename: ["Thử Đổi Tên Người","Chủ hộ","10","Lớp 5","Thân hữu","Rời gia đình"]
+  ok 1 evidence\T-126\probe.spec.ts:42:1 › 1,000 people: time of notes("") in the window; Chi phái, family and person rename under 3 s; nothing stale after each (6.9s)
+T126-HAND page says: "Trưởng Chi phái: chưa có"
+T126-HAND alerts: []
+T126-HAND file after Lưu:
+---
+ten: Chi phái Tay
+truong:
+  - nguoi: "[[Lê Văn Mới]]"
+    tu: 2026-11
+---
+
+T126-HAND Các Trưởng trước: "Các Trưởng trước Chưa có Trưởng trước."
+  x  2 evidence\T-126\probe.spec.ts:132:1 › FINDING 1: Đổi Trưởng Chi phái on a note whose truong was written by hand as one link: the old Trưởng must not be lost (2.8s)
+T126-DATE "2021-05" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2020" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2021-05-31" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2021-13" -> Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.
+T126-DATE "31/12/2026" -> Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.
+  ok 3 evidence\T-126\probe.spec.ts:156:1 › broken Chi phái YAML: read-only page, families still shown; link-only Chi phái: Tạo ghi chú; early date refused (2.8s)
+
+
+  1) evidence\T-126\probe.spec.ts:132:1 › FINDING 1: Đổi Trưởng Chi phái on a note whose truong was written by hand as one link: the old Trưởng must not be lost 
+
+    Error: the hand-written Trưởng is still in the file
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "Lê Văn Cha"
+    Received string:    "---
+    ten: Chi phái Tay
+    truong:
+      - nguoi: \"[[Lê Văn Mới]]\"
+        tu: 2026-11
+    ---
+    "
+
+      151 |   console.log('T126-HAND Các Trưởng trước: ' + JSON.stringify(await cp.getByRole('region', { name: 'Các Trưởng trước' }).textContent()))
+      152 |   // Either the save is refused (file as it was), or the old Trưởng is kept in the file.
+    > 153 |   expect(after, 'the hand-written Trưởng is still in the file').toContain('Lê Văn Cha')
+          |                                                                 ^
+      154 | })
+      155 |
+      156 | test('broken Chi phái YAML: read-only page, families still shown; link-only Chi phái: Tạo ghi chú; early date refused', async () => {
+        at F:\Church Manager App\evidence\T-126\probe.spec.ts:153:65
+
+    Error Context: evidence\T-126\test-results\probe-FINDING-1-Đổi-Trưởng-284a9-old-Trưởng-must-not-be-lost\error-context.md
+
+  1 failed
+    evidence\T-126\probe.spec.ts:132:1 › FINDING 1: Đổi Trưởng Chi phái on a note whose truong was written by hand as one link: the old Trưởng must not be lost 
+  2 passed (13.6s)

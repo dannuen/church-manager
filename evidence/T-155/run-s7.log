@@ -1,0 +1,42 @@
+done buttons [ 'Xong' ]
+after add Ban Chấp sự | Nhiệm kỳ 2025-2027 | Nhiệm kỳ sắp hết | Thư ký: Hoàng Mỹ Yến | Thủ quỹ: Lê Hữu An | 9 Ủy viên | Xem tất cả
+[ 1024, 640 ] Xem tất cả heights [ 'people:38', 'care-week:', 'roster-week:', 'money:', 'bcs:18' ]
+[ 1366, 700 ] Xem tất cả heights [ 'people:38', 'care-week:', 'roster-week:', 'money:', 'bcs:24' ]
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\fake |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+tabs to tile 25 BUTTON see-all "Xem tất cả"
+Enter -> bcs focus BODY  "Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ng"
+Enter term -> Nhiệm kỳ 2023-2025 focus BODY  "Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ng"
+Alt+Left -> Nhiệm kỳ 2025-2027
+contrast [
+  '.bcs-title 12.83',
+  '.bcs-months 12.83',
+  '.bcs-soon 13.72',
+  '.bcs-terms .muted 4.03',
+  '.bcs-members th 8.00',
+  '.bcs-position 8.00',
+  'button.primary 4.66',
+  '.bcs-notes .muted 4.03'
+]
+headings [
+  'H1 Hội Thánh Ân Điển',
+  'H2 Người',
+  'H3 Sinh nhật tuần này',
+  'H2 Thăm tuần này',
+  'H2 Tuần này',
+  'H2 Tài chính',
+  'H2 Ban Chấp sự',
+  'H2 Ban Chấp sự',
+  'H3 Nhiệm kỳ 2025-2027',
+  'H4 Ghi chú',
+  'H3 Các nhiệm kỳ'
+]
+soon/missing live roles []
+zoom200 hscroll 540/540

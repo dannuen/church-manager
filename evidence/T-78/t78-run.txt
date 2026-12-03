@@ -1,0 +1,79 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-78/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+A: {
+  '"../x.md"': 'bad_path',
+  '"../../x.md"': 'bad_path',
+  '"Người/../x.md"': 'bad_path',
+  '"Người/../Danh sách/x.md"': 'bad_path',
+  '"Người/sub/x.md"': 'bad_path',
+  '"Người/sub/../x.md"': 'bad_path',
+  '"Người\\\\x.md"': 'bad_path',
+  '"Người/a\\\\b.md"': 'bad_path',
+  '"..\\\\x.md"': 'bad_path',
+  '"Người\\\\..\\\\x.md"': 'bad_path',
+  '"Người/../x.md"': 'bad_path',
+  '"Người/sub/x.md"': 'bad_path',
+  '"NGƯỜI/sub/x.md"': 'bad_path',
+  '"NGƯỜI/sub/x.md"': 'bad_path',
+  '"người/sub/x.md"': 'bad_path',
+  '"Người/./x.md"': 'bad_path',
+  '"Người//x.md"': 'bad_path',
+  '"./Người/sub/x.md"': 'bad_path',
+  '"Người /sub/x.md"': 'bad_path',
+  '"Người./sub/x.md"': 'bad_path',
+  '"/x.md"': 'bad_path',
+  '"C:/x.md"': 'bad_path',
+  '"Người/x.md:s.md"': 'bad_path',
+  '"_app/x.md"': 'bad_path',
+  '"_log/x.md"': 'bad_path',
+  '"Người/../_app/x.md"': 'bad_path'
+}
+ ✓ evidence/T-78/t78.test.ts > A: the bridge creates nothing outside Người/ and nothing below it 40ms
+ ✓ evidence/T-78/t78.test.ts > B: core refuses a name that is a path 2ms
+C log: - 2026-11-29 09:30 · Thêm chức vụ A
+- 2026-11-29 09:30 · Thêm chức vụ B
+- 2026-11-29 09:30 · Thêm người Mới
+- 2026-11-29 09:30 · Sửa Mới
+
+ ✓ evidence/T-78/t78.test.ts > C: a save right after the app’s own write is not refused, also after the watcher has seen that write 2471ms
+ ✓ evidence/T-78/t78.test.ts > D: a note made by Thêm người is covered: an Obsidian edit main has read is not written over 52ms
+ ✓ evidence/T-78/t78.test.ts > E: private save refuses when the file is not the text the screen read 17ms
+G: saved 299 | error note_changed | notes 2 | text: Đã lưu một phần. Ghi chú Người 299 vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.
+H: {
+  '2026': [
+    '2-23', '2-24',
+    '2-25', '2-26',
+    '2-27', '2-28',
+    '3-1'
+  ],
+  '2027': [
+    '2-22', '2-23',
+    '2-24', '2-25',
+    '2-26', '2-27',
+    '2-28'
+  ],
+  '2028': [
+    '2-28', '2-29',
+    '3-1',  '3-2',
+    '3-3',  '3-4',
+    '3-5'
+  ],
+  '2100': [
+    '2-22', '2-23',
+    '2-24', '2-25',
+    '2-26', '2-27',
+    '2-28'
+  ]
+}
+ ✓ evidence/T-78/t78.test.ts > G: the part-way sentence shows only when some files were saved (real mid-batch edit, no watcher) 2625ms
+ ✓ evidence/T-78/t78.test.ts > H: 29 February: once on the 28 February week in a year without one, once in a leap year 21ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  00:51:12
+   Duration  5.48s (tests 98%, import 1%)
+

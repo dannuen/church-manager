@@ -1,0 +1,1236 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-91/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+ RUN  v5.1.2 F:/Church Manager App
+## inf_forms add LF: DIFF
+--- want ---
+---
+a: .inf
+b: -.inf
+c: .nan
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: .inf
+b: -.inf
+c: .nan
+d: .inf
+e: .inf
+f: .nan
+g: .nan
+h: .inf
+i: -.inf
+zalo: "0911"
+---
+Thân.
+## inf_forms change LF: DIFF
+--- want ---
+---
+a: .inf
+b: -.inf
+c: .nan
+d: .Inf
+e: .INF
+f: .NaN
+g: .NAN
+h: +.inf
+i: -.Inf
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: .inf
+b: -.inf
+c: .nan
+d: .inf
+e: .inf
+f: .nan
+g: .nan
+h: .inf
+i: -.inf
+zalo: "0911"
+---
+Thân.
+## numbers add LF: OK byte-exact
+## numbers change LF: OK byte-exact
+## bools_nulls add LF: OK byte-exact
+## bools_nulls change LF: OK byte-exact
+## anchors_untouched add LF: OK byte-exact
+## anchors_untouched change LF: OK byte-exact
+## merge add LF: OK byte-exact
+## merge change LF: OK byte-exact
+## comments add LF: DIFF
+--- want ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b:   2     # nhiều cách
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+  # cuối d
+#không cách
+e: 1 #sát
+# cuối tệp
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b: 2 # nhiều cách
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+  # cuối d
+  #không cách
+e: 1 #sát
+zalo: "0911"
+# cuối tệp
+---
+Thân.
+## comments change LF: DIFF
+--- want ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b:   2     # nhiều cách
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+  # cuối d
+#không cách
+e: 1 #sát
+# cuối tệp
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+# đầu
+# hai
+a: 1 # sau a
+# trước b
+b: 2 # nhiều cách
+c: [a, b] # ngang
+d:
+  # trong d
+  - x # x
+  # giữa
+  - y
+  # cuối d
+  #không cách
+e: 1 #sát
+# cuối tệp
+zalo: "0911"
+---
+Thân.
+## spacing add LF: DIFF
+--- want ---
+---
+a:    1
+b:  "x"   
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+f: {x: 1,y: 2}
+g: [ ]
+h: { }
+i:<TAB>1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+b: "x"
+c: [a, b]
+d: [a, b]
+e: {x: 1, y: 2}
+f: {x: 1, y: 2}
+g: []
+h: {}
+i: 1
+zalo: "0911"
+---
+Thân.
+## spacing change LF: DIFF
+--- want ---
+---
+a:    1
+b:  "x"   
+c: [ a , b ]
+d: [a,b]
+e: { x: 1 , y: 2 }
+f: {x: 1,y: 2}
+g: [ ]
+h: { }
+i:<TAB>1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+b: "x"
+c: [a, b]
+d: [a, b]
+e: {x: 1, y: 2}
+f: {x: 1, y: 2}
+g: []
+h: {}
+i: 1
+zalo: "0911"
+---
+Thân.
+## indent add LF: DIFF
+--- want ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+c:
+    k: 1
+    l:
+        - z
+d:
+  -   nhan: A
+      so: 1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a:
+  - x
+  - y
+b:
+  - x
+  - y
+c:
+  k: 1
+  l:
+    - z
+d:
+  - nhan: A
+    so: 1
+zalo: "0911"
+---
+Thân.
+## indent change LF: DIFF
+--- want ---
+---
+a:
+- x
+- y
+b:
+    - x
+    - y
+c:
+    k: 1
+    l:
+        - z
+d:
+  -   nhan: A
+      so: 1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a:
+  - x
+  - y
+b:
+  - x
+  - y
+c:
+  k: 1
+  l:
+    - z
+d:
+  - nhan: A
+    so: 1
+zalo: "0911"
+---
+Thân.
+## multiline add LF: DIFF
+--- want ---
+---
+a: |
+  dòng 1
+  dòng 2
+b: >
+  gấp một
+  gấp hai
+  đoạn hai
+c: |-
+  x
+d: |+
+  y
+e: >-
+  dài dài
+  nữa
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+h: 'đơn
+  nối'
+i: |2
+    thụt
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: |
+  dòng 1
+  dòng 2
+b: >
+  gấp một gấp hai
+  đoạn hai
+c: |-
+  x
+d: |+
+  y
+e: >-
+  dài dài nữa
+f: chữ trơn nối dòng
+g: "kép nối dòng"
+h: 'đơn nối'
+i: |2
+    thụt
+zalo: "0911"
+---
+Thân.
+## multiline change LF: DIFF
+--- want ---
+---
+a: |
+  dòng 1
+  dòng 2
+b: >
+  gấp một
+  gấp hai
+  đoạn hai
+c: |-
+  x
+d: |+
+  y
+e: >-
+  dài dài
+  nữa
+f: chữ trơn
+  nối dòng
+g: "kép
+  nối dòng"
+h: 'đơn
+  nối'
+i: |2
+    thụt
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: |
+  dòng 1
+  dòng 2
+b: >
+  gấp một gấp hai
+  đoạn hai
+c: |-
+  x
+d: |+
+  y
+e: >-
+  dài dài nữa
+f: chữ trơn nối dòng
+g: "kép nối dòng"
+h: 'đơn nối'
+i: |2
+    thụt
+zalo: "0911"
+---
+Thân.
+## quotes: READ-ONLY (broken at read)
+## quotes: READ-ONLY (broken at read)
+## tags add LF: DIFF
+--- want ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+d: !!float 1
+e: !!binary aGk=
+f: !!set {a, b}
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: !!str "123"
+b: !!int 7
+c: !x y
+d: !!float "1"
+e: !!binary aGk=
+f: !!set {a, b}
+zalo: "0911"
+---
+Thân.
+## tags change LF: DIFF
+--- want ---
+---
+a: !!str 123
+b: !!int "7"
+c: !x y
+d: !!float 1
+e: !!binary aGk=
+f: !!set {a, b}
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: !!str "123"
+b: !!int 7
+c: !x y
+d: !!float "1"
+e: !!binary aGk=
+f: !!set {a, b}
+zalo: "0911"
+---
+Thân.
+## nfd add LF: OK byte-exact
+## nfd change LF: OK byte-exact
+## flow_multi add LF: DIFF
+--- want ---
+---
+a: [a,
+  b,
+  c]
+b: {x: 1,
+  y: 2}
+c: [
+  a, # c
+  b
+]
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: [a, b, c]
+b: {x: 1, y: 2}
+c:
+  [
+    a, # c
+    b
+  ]
+zalo: "0911"
+---
+Thân.
+## flow_multi change LF: DIFF
+--- want ---
+---
+a: [a,
+  b,
+  c]
+b: {x: 1,
+  y: 2}
+c: [
+  a, # c
+  b
+]
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: [a, b, c]
+b: {x: 1, y: 2}
+c:
+  [
+    a, # c
+    b
+  ]
+zalo: "0911"
+---
+Thân.
+## docend add LF: DIFF
+--- want ---
+---
+a: 1
+...
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+zalo: "0911"
+...
+---
+Thân.
+## docend: READ-ONLY (broken at read)
+## empty_and_colon add LF: OK byte-exact
+## empty_and_colon change LF: OK byte-exact
+## long add LF: DIFF
+--- want ---
+---
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài 
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "
+zalo: "0911"
+---
+Thân.
+## long change LF: DIFF
+--- want ---
+---
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài 
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "
+zalo: "0911"
+---
+Thân.
+## dates add LF: OK byte-exact
+## dates change LF: OK byte-exact
+## trailing_ws add LF: DIFF
+--- want ---
+---
+a: 1  
+b: x<TAB>
+c:  
+d: [a]  
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+b: x
+c:
+d: [a]
+zalo: "0911"
+---
+Thân.
+## trailing_ws change LF: DIFF
+--- want ---
+---
+a: 1  
+b: x<TAB>
+c:  
+d: [a]  
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+b: x
+c:
+d: [a]
+zalo: "0911"
+---
+Thân.
+## blank_end add LF: DIFF
+--- want ---
+---
+a: 1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+zalo: "0911"
+---
+Thân.
+## blank_end change LF: DIFF
+--- want ---
+---
+a: 1
+zalo: "0911"
+---
+Thân.
+--- got ---
+---
+a: 1
+zalo: "0911"
+---
+Thân.
+## seq_of_seq add LF: OK byte-exact
+## seq_of_seq change LF: OK byte-exact
+## key_null: READ-ONLY (broken at read)
+## key_null: READ-ONLY (broken at read)
+## inf_forms add CRLF: DIFF
+--- want ---
+---<CR>
+a: .inf<CR>
+b: -.inf<CR>
+c: .nan<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: .inf<CR>
+b: -.inf<CR>
+c: .nan<CR>
+d: .inf<CR>
+e: .inf<CR>
+f: .nan<CR>
+g: .nan<CR>
+h: .inf<CR>
+i: -.inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## inf_forms change CRLF: DIFF
+--- want ---
+---<CR>
+a: .inf<CR>
+b: -.inf<CR>
+c: .nan<CR>
+d: .Inf<CR>
+e: .INF<CR>
+f: .NaN<CR>
+g: .NAN<CR>
+h: +.inf<CR>
+i: -.Inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: .inf<CR>
+b: -.inf<CR>
+c: .nan<CR>
+d: .inf<CR>
+e: .inf<CR>
+f: .nan<CR>
+g: .nan<CR>
+h: .inf<CR>
+i: -.inf<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## numbers add CRLF: OK byte-exact
+## numbers change CRLF: OK byte-exact
+## bools_nulls add CRLF: OK byte-exact
+## bools_nulls change CRLF: OK byte-exact
+## anchors_untouched add CRLF: OK byte-exact
+## anchors_untouched change CRLF: OK byte-exact
+## merge add CRLF: OK byte-exact
+## merge change CRLF: OK byte-exact
+## comments add CRLF: DIFF
+--- want ---
+---<CR>
+# đầu<CR>
+<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+<CR>
+<CR>
+# trước b<CR>
+b:   2     # nhiều cách<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+  # cuối d<CR>
+#không cách<CR>
+e: 1 #sát<CR>
+# cuối tệp<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+# đầu<CR>
+<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+<CR>
+# trước b<CR>
+b: 2 # nhiều cách<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+  # cuối d<CR>
+  #không cách<CR>
+e: 1 #sát<CR>
+zalo: "0911"<CR>
+<CR>
+# cuối tệp<CR>
+---<CR>
+Thân.<CR>
+## comments change CRLF: DIFF
+--- want ---
+---<CR>
+# đầu<CR>
+<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+<CR>
+<CR>
+# trước b<CR>
+b:   2     # nhiều cách<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+  # cuối d<CR>
+#không cách<CR>
+e: 1 #sát<CR>
+# cuối tệp<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+# đầu<CR>
+<CR>
+# hai<CR>
+a: 1 # sau a<CR>
+<CR>
+# trước b<CR>
+b: 2 # nhiều cách<CR>
+c: [a, b] # ngang<CR>
+d:<CR>
+  # trong d<CR>
+  - x # x<CR>
+  # giữa<CR>
+  - y<CR>
+  # cuối d<CR>
+  #không cách<CR>
+e: 1 #sát<CR>
+# cuối tệp<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## spacing add CRLF: DIFF
+--- want ---
+---<CR>
+a:    1<CR>
+b:  "x"   <CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+f: {x: 1,y: 2}<CR>
+g: [ ]<CR>
+h: { }<CR>
+i:<TAB>1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+b: "x"<CR>
+c: [a, b]<CR>
+d: [a, b]<CR>
+e: {x: 1, y: 2}<CR>
+f: {x: 1, y: 2}<CR>
+g: []<CR>
+h: {}<CR>
+i: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## spacing change CRLF: DIFF
+--- want ---
+---<CR>
+a:    1<CR>
+b:  "x"   <CR>
+c: [ a , b ]<CR>
+d: [a,b]<CR>
+e: { x: 1 , y: 2 }<CR>
+f: {x: 1,y: 2}<CR>
+g: [ ]<CR>
+h: { }<CR>
+i:<TAB>1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+b: "x"<CR>
+c: [a, b]<CR>
+d: [a, b]<CR>
+e: {x: 1, y: 2}<CR>
+f: {x: 1, y: 2}<CR>
+g: []<CR>
+h: {}<CR>
+i: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## indent add CRLF: DIFF
+--- want ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+c:<CR>
+    k: 1<CR>
+    l:<CR>
+        - z<CR>
+d:<CR>
+  -   nhan: A<CR>
+      so: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a:<CR>
+  - x<CR>
+  - y<CR>
+b:<CR>
+  - x<CR>
+  - y<CR>
+c:<CR>
+  k: 1<CR>
+  l:<CR>
+    - z<CR>
+d:<CR>
+  - nhan: A<CR>
+    so: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## indent change CRLF: DIFF
+--- want ---
+---<CR>
+a:<CR>
+- x<CR>
+- y<CR>
+b:<CR>
+    - x<CR>
+    - y<CR>
+c:<CR>
+    k: 1<CR>
+    l:<CR>
+        - z<CR>
+d:<CR>
+  -   nhan: A<CR>
+      so: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a:<CR>
+  - x<CR>
+  - y<CR>
+b:<CR>
+  - x<CR>
+  - y<CR>
+c:<CR>
+  k: 1<CR>
+  l:<CR>
+    - z<CR>
+d:<CR>
+  - nhan: A<CR>
+    so: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## multiline add CRLF: DIFF
+--- want ---
+---<CR>
+a: |<CR>
+  dòng 1<CR>
+  dòng 2<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+<CR>
+  đoạn hai<CR>
+c: |-<CR>
+  x<CR>
+d: |+<CR>
+  y<CR>
+<CR>
+e: >-<CR>
+  dài dài<CR>
+  nữa<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+h: 'đơn<CR>
+  nối'<CR>
+i: |2<CR>
+    thụt<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: |<CR>
+  dòng 1<CR>
+  dòng 2<CR>
+b: ><CR>
+  gấp một gấp hai<CR>
+<CR>
+  đoạn hai<CR>
+c: |-<CR>
+  x<CR>
+d: |+<CR>
+  y<CR>
+<CR>
+e: >-<CR>
+  dài dài nữa<CR>
+f: chữ trơn nối dòng<CR>
+g: "kép nối dòng"<CR>
+h: 'đơn nối'<CR>
+i: |2<CR>
+    thụt<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## multiline change CRLF: DIFF
+--- want ---
+---<CR>
+a: |<CR>
+  dòng 1<CR>
+  dòng 2<CR>
+b: ><CR>
+  gấp một<CR>
+  gấp hai<CR>
+<CR>
+  đoạn hai<CR>
+c: |-<CR>
+  x<CR>
+d: |+<CR>
+  y<CR>
+<CR>
+e: >-<CR>
+  dài dài<CR>
+  nữa<CR>
+f: chữ trơn<CR>
+  nối dòng<CR>
+g: "kép<CR>
+  nối dòng"<CR>
+h: 'đơn<CR>
+  nối'<CR>
+i: |2<CR>
+    thụt<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: |<CR>
+  dòng 1<CR>
+  dòng 2<CR>
+b: ><CR>
+  gấp một gấp hai<CR>
+<CR>
+  đoạn hai<CR>
+c: |-<CR>
+  x<CR>
+d: |+<CR>
+  y<CR>
+<CR>
+e: >-<CR>
+  dài dài nữa<CR>
+f: chữ trơn nối dòng<CR>
+g: "kép nối dòng"<CR>
+h: 'đơn nối'<CR>
+i: |2<CR>
+    thụt<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## quotes: READ-ONLY (broken at read)
+## quotes: READ-ONLY (broken at read)
+## tags add CRLF: DIFF
+--- want ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+d: !!float 1<CR>
+e: !!binary aGk=<CR>
+f: !!set {a, b}<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: !!str "123"<CR>
+b: !!int 7<CR>
+c: !x y<CR>
+d: !!float "1"<CR>
+e: !!binary aGk=<CR>
+f: !!set {a, b}<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## tags change CRLF: DIFF
+--- want ---
+---<CR>
+a: !!str 123<CR>
+b: !!int "7"<CR>
+c: !x y<CR>
+d: !!float 1<CR>
+e: !!binary aGk=<CR>
+f: !!set {a, b}<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: !!str "123"<CR>
+b: !!int 7<CR>
+c: !x y<CR>
+d: !!float "1"<CR>
+e: !!binary aGk=<CR>
+f: !!set {a, b}<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## nfd add CRLF: OK byte-exact
+## nfd change CRLF: OK byte-exact
+## flow_multi add CRLF: DIFF
+--- want ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+b: {x: 1,<CR>
+  y: 2}<CR>
+c: [<CR>
+  a, # c<CR>
+  b<CR>
+]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: [a, b, c]<CR>
+b: {x: 1, y: 2}<CR>
+c:<CR>
+  [<CR>
+    a, # c<CR>
+    b<CR>
+  ]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## flow_multi change CRLF: DIFF
+--- want ---
+---<CR>
+a: [a,<CR>
+  b,<CR>
+  c]<CR>
+b: {x: 1,<CR>
+  y: 2}<CR>
+c: [<CR>
+  a, # c<CR>
+  b<CR>
+]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: [a, b, c]<CR>
+b: {x: 1, y: 2}<CR>
+c:<CR>
+  [<CR>
+    a, # c<CR>
+    b<CR>
+  ]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## docend add CRLF: DIFF
+--- want ---
+---<CR>
+a: 1<CR>
+...<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+zalo: "0911"<CR>
+...<CR>
+---<CR>
+Thân.<CR>
+## docend: READ-ONLY (broken at read)
+## empty_and_colon add CRLF: OK byte-exact
+## empty_and_colon change CRLF: OK byte-exact
+## long add CRLF: DIFF
+--- want ---
+---<CR>
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài <CR>
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài<CR>
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## long change CRLF: DIFF
+--- want ---
+---<CR>
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài <CR>
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài dài<CR>
+b: "kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép kép "<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## dates add CRLF: OK byte-exact
+## dates change CRLF: OK byte-exact
+## trailing_ws add CRLF: DIFF
+--- want ---
+---<CR>
+a: 1  <CR>
+b: x<TAB><CR>
+c:  <CR>
+d: [a]  <CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+b: x<CR>
+c:<CR>
+d: [a]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## trailing_ws change CRLF: DIFF
+--- want ---
+---<CR>
+a: 1  <CR>
+b: x<TAB><CR>
+c:  <CR>
+d: [a]  <CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+b: x<CR>
+c:<CR>
+d: [a]<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## blank_end add CRLF: DIFF
+--- want ---
+---<CR>
+a: 1<CR>
+<CR>
+<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## blank_end change CRLF: DIFF
+--- want ---
+---<CR>
+a: 1<CR>
+<CR>
+<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+--- got ---
+---<CR>
+a: 1<CR>
+<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân.<CR>
+## seq_of_seq add CRLF: OK byte-exact
+## seq_of_seq change CRLF: OK byte-exact
+## key_null: READ-ONLY (broken at read)
+## key_null: READ-ONLY (broken at read)
+ Test Files  1 passed (1)
+      Tests  84 passed (84)
+   Start at  02:25:00
+   Duration  339ms (tests 45%, import 29%, transform 22%, worker 4%)

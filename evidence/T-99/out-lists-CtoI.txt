@@ -1,0 +1,32 @@
+people tile before 751
+A git status: []
+A log: []
+C empty alert: Hãy gõ một tên.
+C taken alert: Đã có “Thân hữu” trong danh sách trạng thái. Hãy chọn tên khác.
+C taken lowercase+spaces alert: 
+C git status: ["M \"Ng\\306\\260\\341\\273\\235i/B\\303\\271i H\\341\\273\\257u Nam.md\"","M \"Ng\\306\\260\\341\\273\\235i/B\\303\\271i \\304\\220\\341\\273\\251c T\\303\\242m (1953).md\"","M \"Ng\\306\\260\\341\\273\\235i/D\\306\\260\\306\\241ng Qu\\341\\273\\221c T\\303\\242m.md\""] new log lines 0
+C after Escape box visible: false
+D Khách Ẩn disabled: true
+D after hiding Liên hệ, Ẩn Thân hữu disabled: true
+E before: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- thân hữu,trong:,- Tân tín hữu,- Tín hữu chính thức,- Mới A2,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh
+E after Xuống Tân tín hữu: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- thân hữu,trong:,- Tín hữu chính thức,- Tân tín hữu,- Mới A2,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh
+E after Lên Tân tín hữu: nhom:,ngoai:,- Liên hệ,- Thân hữu,dang_den:,- thân hữu,trong:,- Tân tín hữu,- Tín hữu chính thức,- Mới A2,ket_thuc:,- Nghỉ nhóm,- Chuyển Hội Thánh
+E Lên of first disabled: true | Xuống of last in Trong disabled: false
+E new log lines: ["- 2026-11-29 12:41 · Đổi tên trạng thái Khách → thân hữu","- 2026-11-29 12:41 · Ẩn trạng thái Liên hệ","- 2026-11-29 12:41 · Hiện trạng thái Liên hệ","- 2026-11-29 12:41 · Đổi thứ tự trạng thái nhóm Trong","- 2026-11-29 12:41 · Đổi thứ tự trạng thái nhóm Trong"]
+F1 immediate alert: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+Thử lại
+F1 outside edit kept: true | renamed in file? false
+F1 retry ok, both kept: true
+F2 screen shows outside item: true | rename box still open: true
+F2 after long wait: outside kept true | renamed true | alert: 
+G number item shown on screen: true
+G file after rename: "---\nmuc:\n  - Mục sư\n  - Truyền đạo viên\n  - Trưởng lão X\n  - Ngoài App 3\n  - \"2020\"\n  - Mới B2\nan: []\n---\n"
+G 2020 kept: true
+H long item added: true
+H double-click add -> occurrences of "Đôi lần": 1
+H duplicate add alert: Đã có “Đôi lần” trong danh sách loại thăm. Hãy chọn tên khác.
+H blank add alert: Hãy gõ một tên.
+I overflow at phone width (scrollWidth, innerWidth): [376,376]
+I after reload, rename persists: true
+console errors/warnings: []
+final git status ["M \"Danh s\\303\\241ch/Ch\\341\\273\\251c v\\341\\273\\245.md\"","M \"Danh s\\303\\241ch/Lo\\341\\272\\241i th\\304\\203m.md\"","M _log/2026-11.md"]

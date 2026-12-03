@@ -1,0 +1,27 @@
+before break :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+after break :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+
+Gợi ý: Ban Mười Mấy
+
+Thêm vào ban
+after add :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+Ban Mười Mấy · Ban viên · từ 2026-12
+file :: ---
+ho_ten: Ngô Văn Ban Hỏng
+ngay_sinh: "2012-01-01"
+trang_thai:
+  - ten: Tín hữu
+    tu: "2015"
+ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: "2024"
+  - ten: "[[Ban Mười Mấy]]"
+    tu: 2026-12
+---
+
+after repair :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+Ban Mười Mấy · Ban viên · từ 2026-12

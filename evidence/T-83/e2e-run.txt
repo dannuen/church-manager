@@ -1,0 +1,416 @@
+
+Running 12 tests using 1 worker
+
+P1 sentence after the first Lưu: Chưa có gì thay đổi. Một chương trình khác đang mở Đỗ Văn Liên. Hãy đóng chương trình đó rồi thử lại.
+P1 ho_ten in the file after the first Lưu: Lê Thị Mai Anh
+P1 form still open after the second Lưu: 0
+P1 ho_ten now: Lê Thị Mai Anh
+  x   1 evidence\T-83\t83.spec.ts:53:1 › P1: a rename stopped by a locked note can be finished with a second Lưu (4.2s)
+P2 file moved: true | the broken note still says: Gặp [[Lê Thị Mai]] tuần trước.
+P2 alerts on the page: 0 | Thử lại buttons: 0
+  x   2 evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button (4.4s)
+P3 phone shown on the page: Điện thoại
+Nhà: 901234567
+P3 file after:
+---
+ho_ten: Số Một
+dien_thoai:
+  - nhan: Nhà
+    so: "901234567"
+  - nhan: Di động
+    so: 0987 654 321
+trang_thai:
+  - ten: Khách
+    tu: 2026-11
+---
+
+  x   3 evidence\T-83\t83.spec.ts:88:1 › P3: adding a second phone keeps the first number as the file has it (leading 0) (1.4s)
+P4 phone box shows: "" | email box shows: ""
+P4 file after:
+---
+ho_ten: Số Hai
+dien_thoai:
+  - nhan: Di động
+    so: 0987 654 321
+email:
+  - moi@example.com
+trang_thai:
+  - ten: Khách
+    tu: 2026-11
+---
+
+  x   4 evidence\T-83\t83.spec.ts:102:1 › P4: typing a phone for a person whose phones are plain text lines does not delete them (1.8s)
+P5 data after: {"ho_ten":"Không Trạng Thái","dia_chi":"12 Lý Thường Kiệt","trang_thai":[{"ten":"Khách","tu":"2026-11"}]}
+  x   5 evidence\T-83\t83.spec.ts:118:1 › P5: editing the address of a person with no status adds no status (1.7s)
+P6 asked first: 0 | private box now: ""
+  x   6 evidence\T-83\t83.spec.ts:131:1 › P6: typed private text that is not saved yet survives a rename of the person (or the page asks first) (7.3s)
+P7 asked "Bỏ chữ chưa lưu?" with nothing typed: 1
+P7 untouched NFD address kept as it was: false
+  x   7 evidence\T-83\t83.spec.ts:146:1 › P7: a name stored in NFD does not make an untouched form count as typed text (1.6s)
+P8 gioi_tinh after: "Nam"
+  ok  8 evidence\T-83\t83.spec.ts:167:1 › P8: a gender written as "Nam" is not wiped by saving another field (1.5s)
+P9 dien_thoai after: [{"nhan":"Mới","so":"0902 222 222","ghi":"đã bỏ số này"}]
+  x   9 evidence\T-83\t83.spec.ts:179:1 › P9: deleting the first phone line does not move its other keys to the next phone (2.0s)
+P10 ngay_rieng after: [{"ten":"Lễ","ngay":"kỷ niệm: 2010-05-20"},{"ten":"Ngày cưới","ngay":"2015-06-01"}]
+  x  10 evidence\T-83\t83.spec.ts:191:1 › P10: a custom date whose name has a colon keeps its name when another line is added (1.8s)
+P11 Tab stops: TEXTAREA | Lưu ghi chú riêng | Trang chủ | Người | Thăm tuần này | Tuần này | Tài chính | Danh sách | Đổi Hội Thánh | Quay lại
+  ok 11 evidence\T-83\t83.spec.ts:204:1 › P11: a broken file has no control named Lưu, Sửa, Đổi trạng thái or Thêm mốc, by mouse or keyboard (2.3s)
+P12 heading: <img src=x onerror="window.__pwned=1"><b>đậm</b> Thử Chữ | timeline: 2020 <img src=x onerror="window.__pwned=1"><b>đậm</b>
+2015 <img src=x onerror="window.__pwned=1"><b>đậm</b> từ 2015
+  ok 12 evidence\T-83\t83.spec.ts:222:1 › P12: untrusted text shows as text (no HTML runs) in the name, note, milestone, private note and backlinks (1.9s)
+
+
+  1) evidence\T-83\t83.spec.ts:53:1 › P1: a rename stopped by a locked note can be finished with a second Lưu 
+
+    Error: the file has the new name after the retry
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      66 |   console.log('P1 form still open after the second Lưu:', await win.getByLabel('Họ tên').count())
+      67 |   console.log('P1 ho_ten now:', (await data('Lê Thị Mai.md').catch(() => ({ ho_ten: '(file moved)' }))).ho_ten)
+    > 68 |   expect(await exists(file('Lê Thị Mai Anh.md')), 'the file has the new name after the retry').toBe(true)
+         |                                                                                                ^
+      69 |   expect(await raw('Đỗ Văn Liên.md')).toContain('[[Lê Thị Mai Anh]]')
+      70 | })
+      71 |
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:68:96
+
+    Error Context: evidence\T-83\test-results\t83-P1-a-rename-stopped-by-8dc2e--finished-with-a-second-Lưu\error-context.md
+
+  2) evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button 
+
+    Error: the page says some links still use the old name
+
+    expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alert')
+    Expected substring: "vẫn dùng tên cũ"
+    Timeout: 1000ms
+    Error: element(s) not found
+
+    Call log:
+      - the page says some links still use the old name getByRole('alert') with timeout 1000ms
+      - waiting for getByRole('alert')
+
+
+      82 |   console.log('P2 alerts on the page:', await win.getByRole('alert').count(), '| Thử lại buttons:', await win.getByRole('button', { name: 'Thử lại' }).count())
+      83 |   // A link was left on the old name, so the page must say so (PLAN error table: links_not_fixed) and offer Thử lại.
+    > 84 |   await expect.soft(win.getByRole('alert'), 'the page says some links still use the old name').toContainText('vẫn dùng tên cũ', { timeout: 1000 })
+         |                                                                                                ^
+      85 |   await expect.soft(win.getByRole('button', { name: 'Thử lại' }), 'a Thử lại button to finish the links').toHaveCount(1, { timeout: 1000 })
+      86 | })
+      87 |
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:84:96
+
+    Error: a Thử lại button to finish the links
+
+    expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: 'Thử lại' })
+    Expected: 1
+    Received: 0
+    Timeout:  1000ms
+
+    Call log:
+      - a Thử lại button to finish the links getByRole('button', { name: 'Thử lại' }) with timeout 1000ms
+      - waiting for getByRole('button', { name: 'Thử lại' })
+        11 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      83 |   // A link was left on the old name, so the page must say so (PLAN error table: links_not_fixed) and offer Thử lại.
+      84 |   await expect.soft(win.getByRole('alert'), 'the page says some links still use the old name').toContainText('vẫn dùng tên cũ', { timeout: 1000 })
+    > 85 |   await expect.soft(win.getByRole('button', { name: 'Thử lại' }), 'a Thử lại button to finish the links').toHaveCount(1, { timeout: 1000 })
+         |                                                                                                           ^
+      86 | })
+      87 |
+      88 | test('P3: adding a second phone keeps the first number as the file has it (leading 0)', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:85:107
+
+    Error Context: evidence\T-83\test-results\t83-P2-when-the-sentence-s-acedd-e-page-has-a-Thử-lại-button\error-context.md
+
+  3) evidence\T-83\t83.spec.ts:88:1 › P3: adding a second phone keeps the first number as the file has it (leading 0) 
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "0901234567"
+    Received string:    "---
+    ho_ten: Số Một
+    dien_thoai:
+      - nhan: Nhà
+        so: \"901234567\"
+      - nhan: Di động
+        so: 0987 654 321
+    trang_thai:
+      - ten: Khách
+        tu: 2026-11
+    ---
+    "
+
+       97 |   const text = await raw('Số Một.md')
+       98 |   console.log('P3 file after:\n' + text)
+    >  99 |   expect(text).toContain('0901234567')
+          |                ^
+      100 | })
+      101 |
+      102 | test('P4: typing a phone for a person whose phones are plain text lines does not delete them', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:99:16
+
+    Error Context: evidence\T-83\test-results\t83-P3-adding-a-second-pho-e0396--the-file-has-it-leading-0-\error-context.md
+
+  4) evidence\T-83\t83.spec.ts:102:1 › P4: typing a phone for a person whose phones are plain text lines does not delete them 
+
+    Error: old phone 1 kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "0901 234 567"
+    Received string:    "---
+    ho_ten: Số Hai
+    dien_thoai:
+      - nhan: Di động
+        so: 0987 654 321
+    email:
+      - moi@example.com
+    trang_thai:
+      - ten: Khách
+        tu: 2026-11
+    ---
+    "
+
+      111 |   const text = await raw('Số Hai.md')
+      112 |   console.log('P4 file after:\n' + text)
+    > 113 |   expect.soft(text, 'old phone 1 kept').toContain('0901 234 567')
+          |                                         ^
+      114 |   expect.soft(text, 'old phone 2 kept').toContain('028 3823 4567')
+      115 |   expect.soft(text, 'old email kept').toContain('mai@example.com')
+      116 | })
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:113:41
+
+    Error: old phone 2 kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "028 3823 4567"
+    Received string:    "---
+    ho_ten: Số Hai
+    dien_thoai:
+      - nhan: Di động
+        so: 0987 654 321
+    email:
+      - moi@example.com
+    trang_thai:
+      - ten: Khách
+        tu: 2026-11
+    ---
+    "
+
+      112 |   console.log('P4 file after:\n' + text)
+      113 |   expect.soft(text, 'old phone 1 kept').toContain('0901 234 567')
+    > 114 |   expect.soft(text, 'old phone 2 kept').toContain('028 3823 4567')
+          |                                         ^
+      115 |   expect.soft(text, 'old email kept').toContain('mai@example.com')
+      116 | })
+      117 |
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:114:41
+
+    Error: old email kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "mai@example.com"
+    Received string:    "---
+    ho_ten: Số Hai
+    dien_thoai:
+      - nhan: Di động
+        so: 0987 654 321
+    email:
+      - moi@example.com
+    trang_thai:
+      - ten: Khách
+        tu: 2026-11
+    ---
+    "
+
+      113 |   expect.soft(text, 'old phone 1 kept').toContain('0901 234 567')
+      114 |   expect.soft(text, 'old phone 2 kept').toContain('028 3823 4567')
+    > 115 |   expect.soft(text, 'old email kept').toContain('mai@example.com')
+          |                                       ^
+      116 | })
+      117 |
+      118 | test('P5: editing the address of a person with no status adds no status', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:115:39
+
+    Error Context: evidence\T-83\test-results\t83-P4-typing-a-phone-for--c9263--lines-does-not-delete-them\error-context.md
+
+  5) evidence\T-83\t83.spec.ts:118:1 › P5: editing the address of a person with no status adds no status 
+
+    Error: expect(received).toBeUndefined()
+
+    Received: [{"ten": "Khách", "tu": "2026-11"}]
+
+      126 |   console.log('P5 data after:', JSON.stringify(d))
+      127 |   expect(d.dia_chi).toBe('12 Lý Thường Kiệt')
+    > 128 |   expect(d.trang_thai).toBeUndefined()
+          |                        ^
+      129 | })
+      130 |
+      131 | test('P6: typed private text that is not saved yet survives a rename of the person (or the page asks first)', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:128:24
+
+    Error Context: evidence\T-83\test-results\t83-P5-editing-the-address-d3c2d-th-no-status-adds-no-status\error-context.md
+
+  6) evidence\T-83\t83.spec.ts:131:1 › P6: typed private text that is not saved yet survives a rename of the person (or the page asks first) 
+
+    Error: expect(locator).toHaveValue(expected) failed
+
+    Locator:  getByLabel('Ghi chú riêng')
+    Expected: "Chữ riêng đang gõ, chưa lưu"
+    Received: ""
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveValue" getByLabel('Ghi chú riêng') with timeout 5000ms
+      - waiting for getByLabel('Ghi chú riêng')
+        14 × locator resolved to <textarea rows="5" id="private-note-text" aria-describedby="private-note-hint"></textarea>
+           - unexpected value ""
+
+
+      141 |   const asked = await win.getByRole('alertdialog').count()
+      142 |   console.log('P6 asked first:', asked, '| private box now:', JSON.stringify(await win.getByLabel('Ghi chú riêng').inputValue()))
+    > 143 |   if (!asked) await expect(win.getByLabel('Ghi chú riêng')).toHaveValue(typed)
+          |                                                             ^
+      144 | })
+      145 |
+      146 | test('P7: a name stored in NFD does not make an untouched form count as typed text', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:143:61
+
+    Error Context: evidence\T-83\test-results\t83-P6-typed-private-text--6d688-son-or-the-page-asks-first-\error-context.md
+
+  7) evidence\T-83\t83.spec.ts:146:1 › P7: a name stored in NFD does not make an untouched form count as typed text 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      153 |   const asked = await win.getByRole('alertdialog').count()
+      154 |   console.log('P7 asked "Bỏ chữ chưa lưu?" with nothing typed:', asked)
+    > 155 |   expect.soft(asked).toBe(0)
+          |                      ^
+      156 |   if (asked) await win.getByRole('button', { name: 'Ở lại' }).click()
+      157 |   else { await openPerson(win, 'Trần Thị Ánh', 'tran thi anh'); await edit(win) }
+      158 |   // Save with one other field changed: the untouched NFD fields stay byte-identical.
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:155:22
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ho_ten: Trần Thị Ánh"
+    Received string:    "---
+    ho_ten: Trần Thị Ánh
+    dia_chi: Đà Nẵng
+    trang_thai:
+      - ten: Tín hữu
+        tu: \"2015\"
+    zalo: anh.tran
+    ---
+    "
+
+      161 |   const after = await raw('Trần Thị Ánh.md')
+      162 |   console.log('P7 untouched NFD address kept as it was:', after.includes(`dia_chi: ${'Đà Nẵng'.normalize('NFD')}`))
+    > 163 |   expect.soft(after).toContain(before.split('\n')[1])
+          |                      ^
+      164 |   expect.soft(after).toContain(before.split('\n')[2])
+      165 | })
+      166 |
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:163:22
+
+    Error: expect(received).toContain(expected) // indexOf
+
+    Expected substring: "dia_chi: Đà Nẵng"
+    Received string:    "---
+    ho_ten: Trần Thị Ánh
+    dia_chi: Đà Nẵng
+    trang_thai:
+      - ten: Tín hữu
+        tu: \"2015\"
+    zalo: anh.tran
+    ---
+    "
+
+      162 |   console.log('P7 untouched NFD address kept as it was:', after.includes(`dia_chi: ${'Đà Nẵng'.normalize('NFD')}`))
+      163 |   expect.soft(after).toContain(before.split('\n')[1])
+    > 164 |   expect.soft(after).toContain(before.split('\n')[2])
+          |                      ^
+      165 | })
+      166 |
+      167 | test('P8: a gender written as "Nam" is not wiped by saving another field', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:164:22
+
+    Error Context: evidence\T-83\test-results\t83-P7-a-name-stored-in-NF-e6dfc-ed-form-count-as-typed-text\error-context.md
+
+  8) evidence\T-83\t83.spec.ts:179:1 › P9: deleting the first phone line does not move its other keys to the next phone 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+      Array [
+        Object {
+    +     "ghi": "đã bỏ số này",
+          "nhan": "Mới",
+          "so": "0902 222 222",
+        },
+      ]
+
+      186 |   const d = await data('Số Ba.md')
+      187 |   console.log('P9 dien_thoai after:', JSON.stringify(d.dien_thoai))
+    > 188 |   expect(d.dien_thoai).toEqual([{ nhan: 'Mới', so: '0902 222 222' }])
+          |                        ^
+      189 | })
+      190 |
+      191 | test('P10: a custom date whose name has a colon keeps its name when another line is added', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:188:24
+
+    Error Context: evidence\T-83\test-results\t83-P9-deleting-the-first--b174e-ther-keys-to-the-next-phone\error-context.md
+
+  9) evidence\T-83\t83.spec.ts:191:1 › P10: a custom date whose name has a colon keeps its name when another line is added 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "ngay": "2010-05-20",
+    -   "ten": "Lễ: kỷ niệm",
+    +   "ngay": "kỷ niệm: 2010-05-20",
+    +   "ten": "Lễ",
+      }
+
+      199 |   const d = await data('Ngày Riêng.md')
+      200 |   console.log('P10 ngay_rieng after:', JSON.stringify(d.ngay_rieng))
+    > 201 |   expect((d.ngay_rieng as any[])[0]).toEqual({ ten: 'Lễ: kỷ niệm', ngay: '2010-05-20' })
+          |                                      ^
+      202 | })
+      203 |
+      204 | test('P11: a broken file has no control named Lưu, Sửa, Đổi trạng thái or Thêm mốc, by mouse or keyboard', async () => {
+        at F:\Church Manager App\evidence\T-83\t83.spec.ts:201:38
+
+    Error Context: evidence\T-83\test-results\t83-P10-a-custom-date-whos-5ebf5--when-another-line-is-added\error-context.md
+
+  9 failed
+    evidence\T-83\t83.spec.ts:53:1 › P1: a rename stopped by a locked note can be finished with a second Lưu 
+    evidence\T-83\t83.spec.ts:72:1 › P2: when the sentence says "bấm Thử lại", the page has a Thử lại button 
+    evidence\T-83\t83.spec.ts:88:1 › P3: adding a second phone keeps the first number as the file has it (leading 0) 
+    evidence\T-83\t83.spec.ts:102:1 › P4: typing a phone for a person whose phones are plain text lines does not delete them 
+    evidence\T-83\t83.spec.ts:118:1 › P5: editing the address of a person with no status adds no status 
+    evidence\T-83\t83.spec.ts:131:1 › P6: typed private text that is not saved yet survives a rename of the person (or the page asks first) 
+    evidence\T-83\t83.spec.ts:146:1 › P7: a name stored in NFD does not make an untouched form count as typed text 
+    evidence\T-83\t83.spec.ts:179:1 › P9: deleting the first phone line does not move its other keys to the next phone 
+    evidence\T-83\t83.spec.ts:191:1 › P10: a custom date whose name has a colon keeps its name when another line is added 
+  3 passed (36.9s)

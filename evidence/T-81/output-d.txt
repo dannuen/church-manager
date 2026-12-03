@@ -1,0 +1,10 @@
+after restart: Lê Thị Mai rows 4 header 1010 người
+search 0901 rows 1 ["Bùi Hữu Cường\t\tTín hữu\t0901 234 567"]
+tab order after search: ["Trong ring=solid/1.71429px","Ngoài ring=solid/1.71429px","Đang đến ring=solid/1.71429px","Đã kết thúc ring=solid/1.71429px","Tất cả ring=solid/1.71429px","Thêm người ring=solid/1.71429px",". ring=solid/1.71429px",".. ring=solid/1.71429px"]
+Enter on Ngoài: header 111 người
+form open via Enter; focused field: BODY
+Escape closes form: false
+Thêm người button back after Huỷ: 1
+Enter in name field saves: true
+long name(430 chars): alert "Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng." file made false
+errors []

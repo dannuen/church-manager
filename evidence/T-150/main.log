@@ -1,0 +1,233 @@
+focus after Thêm ban :: Tên ban
+blank name :: Hãy gõ tên ban.
+range 25-18 :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.
+range - :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+range abc-5 :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+range 1.5-9 :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+range -1-9 :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+range 10-151 :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+after add :: ["Ban Sinh viên\t18–25 tuổi\t0"]
+file :: ---
+ten: Ban Sinh viên
+loai: tuoi
+tuoi_tu: 18
+tuoi_den: 25
+---
+
+focus after save :: Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ngành
+Thăm tuần này
+Tuần này
+Tài chính
+Danh sách
+Hội Thánh Ân Điển
+
+Thứ Năm, 3 tháng 12, 2026
+
+Đổi Hội Thánh
+Quay lại
+Ban ngành
+Thêm ban
+Ban theo tuổi
+BAN	ĐỘ TUỔI	SỐ NGƯỜI
+Thiếu nhi	6–11 tuổi	35
+Thiếu niên	12–17 tuổi	37
+Ban Sinh viên	18–25 tuổi	0
+Thanh niên	18–35 tuổi	102
+Trung niên	36–59 tuổi	142
+Cao niên	60–120 tuổi	198
+Ban chức năng
+BAN	SỐ NGƯỜI
+Ban Âm nhạc	12
+Ban Tiếp tân	10
+name thiếu niên :: Đã có một ban hoặc một ghi chú khác tên này. Hãy đặt tên khác. Không có gì bị ghi đè.
+name Thiếu niên :: Đã có một ban hoặc một ghi chú khác tên này. Hãy đặt tên khác. Không có gì bị ghi đè.
+name a/b :: Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+name CON :: Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+name A: B :: Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+name Chi phái 1 :: Đã có một ban hoặc một ghi chú khác tên này. Hãy đặt tên khác. Không có gì bị ghi đè.
+name xxxxxxxxxxxxxxxxxxxx :: Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.
+form closed by Escape :: 0
+age boxes when Chức năng :: 0
+long name :: created
+headers :: ["HỌ TÊN","VAI TRÒ","TUỔI","VIỆC"]
+roles age :: ["Ban viên","Trưởng ban","Phó ban","Thư ký","Thủ quỹ","Ủy viên"]
+blank person :: Hãy chọn một người có trong danh sách Người.
+unknown person :: Hãy chọn một người có trong danh sách Người.
+who :: Bùi Đức Sơn
+date 2026-13 :: Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.
+added row :: ["Bùi Đức Sơn\tPhó ban\t\tĐổi vai trò Rời ban"]
+ban :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    vai: Phó ban
+    tu: 2026-12
+log added lines :: 1
+duplicate :: Bùi Đức Sơn đang ở trong ban này.
+add form after Escape :: 0
+focus after Escape :: Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ngành
+Thăm tuần này
+Tuần này
+Tài chính
+Danh sách
+Hội Thánh Ân Điển
+
+Thứ Năm, 3 tháng 12, 2026
+
+Đổi Hội Thánh
+Quay lại
+Ban ngành
+Thiếu niên
+
+Ban theo tuổi · 12–17 tuổi
+
+Thêm người Sửa độ tuổi
+
+38 người
+
+HỌ TÊN	VAI TRÒ	TUỔI	VIỆC
+Bùi Đức Long	Ban viên	15	Đổi vai trò Rời ban
+Bùi Đức Sơn	Phó ban		Đổi vai trò Rời ban
+Bùi Đức Thắng	Ban viên	15	Đổi vai trò Rời ban
+Bùi Kim Phượng	Ban viên	13	Đổi vai trò Rời ban
+Bùi Ngọc Hạnh	Ban viên	13	Đổi vai trò Rời ban
+Bùi Thị Hương	Ban viên	15	Đổi vai trò Rời ban
+Dương Quốc Cường	Ban viên	13	Đổi vai trò Rời ban
+Đặng Minh Long	Ban viên	15	Đổi vai trò Rời ban
+Đặng Thị Thảo	Ban viên	15	Đổi vai trò Rời ban
+Đỗ Ngọc Oanh	Ban viên	16	Đổi vai trò Rời ban
+Hoàng Mỹ Anh	Ban viên	13	Đổi vai trò Rời ban
+Hoàng Văn Sơn	Ban viên	12	Đổi vai trò Rời ban
+Hồ Hữu Sơn	Ban viên	15	Đổi vai trò Rời ban
+Hồ Kim Hà (2009)	Ban viên	17	Đổi vai trò Rời ban
+Huỳnh Thanh Hạnh	Ban viên	16	Đổi vai trò Rời ban
+Huỳnh Thanh Nga	Thư ký	13	Đổi vai trò Rời ban
+Lê Đức Dũng	Ban viên	15	Đổi vai trò Rời ban
+Lê Văn Thắng	Ban viên	17	Đổi vai trò Rời ban
+Lý Mỹ Linh (2014)	Ủy viên	12	Đổi vai trò Rời ban
+Lý Thanh Hà	Ban viên	14	Đổi vai trò Rời ban
+Ngô Minh Dũng	Ban viên	17	Đổi vai trò Rời ban
+Ngô Quốc Sơn	Ban viên	13	Đổi vai trò Rời ban
+Ngô Văn Cường	Ban viên	14	Đổi vai trò Rời ban
+Nguyễn Thị Chi (2014)	Ban viên	12	Đổi vai trò Rời ban
+Phạm Quốc Khoa (2011)	Ban viên	15	Đổi vai trò Rời ban
+Phạm Văn Bình	Ban viên	15	Đổi vai trò Rời ban
+Phan Hữu Hải	Thủ quỹ	17	Đổi vai trò Rời ban
+Phan Hữu Tâm (2012)	Ban viên	14	Đổi vai trò Rời ban
+Phan Kim Hà	Phó ban	16	Đổi vai trò Rời ban
+Trần Đức Vinh	Trưởng ban	16	Đổi vai trò Rời ban
+Trần Hữu Tâm	Ban viên	17	Đổi vai trò Rời ban
+Trần Kim Mai	Ban viên	16	Đổi vai trò Rời ban
+Trần Văn Hùng	Ban viên	16	Đổi vai trò Rời ban
+Võ Đức An	Ban viên	13	Đổi vai trò Rời ban
+Võ Kim Bích (2014)	Ban viên	12	Đổi vai trò Rời ban
+Võ Quốc Hải	Ban viên	15	Đổi vai trò Rời ban
+Vũ Minh Sơn	Ban viên	15	Đổi vai trò Rời ban
+Vũ Văn Vinh	Ban viên	13	Đổi vai trò Rời ban
+Ghi chú
+
+Chưa có ghi chú.
+Đổi vai trò form position :: {"top":339,"bottom":505,"vh":900}
+same role :: Bùi Đức Sơn đang là Phó ban trong ban này. Hãy chọn vai trò khác.
+early date :: Ngày này sớm hơn ngày bắt đầu (từ 2026-12). Hãy gõ một ngày từ 2026-12 trở về sau.
+after role :: ["Bùi Đức Sơn\tThủ quỹ\t\tĐổi vai trò Rời ban"]
+ban :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    vai: Phó ban
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Thiếu niên]]"
+    vai: Thủ quỹ
+    tu: 2026-12
+after leave rows :: 0
+ban :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    vai: Phó ban
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Thiếu niên]]"
+    vai: Thủ quỹ
+    tu: 2026-12
+    den: 2026-12
+form after click on LAST row :: {"top":339,"bottom":505,"vh":900}
+leave form after Escape :: 0
+click row age cell -> person page? :: 0
+range bad :: Độ tuổi chưa đúng. Hãy gõ hai số nguyên 
+kind :: Ban theo tuổi · 12–16 tuổi
+alert heading :: ["5 người không còn trong độ tuổi"]
+roles functional :: ["Ban viên","Trưởng ban"]
+Sửa độ tuổi on functional :: 0
+alert :: 2 người không còn trong độ tuổi
+Phan Quốc Dũng (1951) · 75 tuổi Chuyển
+Võ Thanh Lan · 69 tuổi Chuyển
+alert after :: 1 người không còn trong độ tuổi
+Võ Thanh Lan · 69 tuổi Chuyển
+moved ban :: ban_nganh:
+  - ten: "[[Trung niên]]"
+    vai: Trưởng ban
+    tu: "2022"
+    den: 2026-12
+  - ten: "[[Cao niên]]"
+    tu: 2026-12
+log lines :: 1
+last log :: - 2026-12-03 16:07 · Chuyển [[Phan Quốc Dũng (1951)]] từ [[Trung niên]] sang [[Cao niên]]
+alert after 2nd :: 0
+choices :: ["Đỗ Thị Hai Mươi","Chuyển sang Ban Sinh viên","Chuyển sang Thanh niên","Huỷ"]
+choices after Escape :: ["Đỗ Thị Hai Mươi","Chuyển sang Ban Sinh viên","Chuyển sang Thanh niên","Huỷ"]
+focus now :: BODY Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ng
+ban :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+    den: 2026-12
+  - ten: "[[Ban Sinh viên]]"
+    tu: 2026-12
+no fit :: 1 người không còn trong độ tuổi
+Đỗ Văn Ba Tuổi · 3 tuổi · Không có ban nào hợp tuổi
+broken page :: Quay lại
+Ban ngành
+Ban Tiếp tân
+Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.
+
+10 người
+
+HỌ TÊN	VAI TRÒ	TUỔI
+Dương Văn Cường	Trưởng ban	46
+Đỗ Hữu Hùng	Ban viên	11
+Đỗ Thanh Linh	Ban viên	85
+Hồ Hữu Thắng	Ban viên	
+Huỳnh Văn Vinh (1988)	Ban viên	38
+Lê Quốc Phúc	Ban viên	37
+Phan Mỹ Thảo	Ban viên	82
+Trần Minh Khoa	Ban viên	82
+Trần Minh Vinh	Ban viên	
+Vũ Đức Nam	Ban viên	82
+after restart :: Quay lại
+Ban ngành
+Thêm ban
+Ban theo tuổi
+BAN	ĐỘ TUỔI	SỐ NGƯỜI
+Thiếu nhi	6–11 tuổi	36
+Thiếu niên	12–17 tuổi	37
+Ban Sinh viên	18–25 tuổi	1
+Thanh niên	18–35 tuổi	102
+Trung niên	36–59 tuổi	140
+Cao niên	60–120 tuổi	200
+Ban chức năng
+BAN	SỐ NGƯỜI
+Ban Âm nhạc	12
+Ban Truyền giáo và Chăm sóc Thân hữu vùng sâu vùng xa Đắk Lắk Gia Lai Kon Tum 2026	0
+Ghi chú có lỗi
+
+Những ban này có lỗi trong ghi chú nên không được đếm. Hãy sửa trong Obsidian.
+
+Ban Tiếp tân

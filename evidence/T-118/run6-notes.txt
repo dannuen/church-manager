@@ -1,0 +1,15 @@
+broken family file: Gia đình Bùi Hữu Nam.md members: [[Chi phái 7]],[[Bùi Hữu Nam]]
+bad region: Ghi chú có lỗi Các ghi chú gia đình này có lỗi nên ứng dụng chưa đọc được và không ghi vào. Hãy mở và sửa chúng trong Obsidian. Gia đình Bùi Hữu Nam Ghi chú có lỗi
+count: 280 gia đình
+search broken family name rows=4 ; bad region still shows=1
+member from broken family=Bùi Hữu Nam Lưu disabled=false
+after Ghi chú Tab goes to: Lưu
+then: Huỷ
+Enter in name: formOpen=0 file made=1
+count after: 281 gia đình
+per-keystroke render ms (incl 2 frames): 20,34,32,33,34,34,33,33,33,34
+"tr an" rows: 125 first: Gia đình Bùi Hữu An Chi phái 2 Bùi Hữu An, Dương Kim Anh 267 đường Hai Bà Trưng, Phường 6
+tab from search: BUTTON:Lập gia đình mới -> BUTTON:Gia đình Bùi Đức Hùng -> BUTTON:Gia đình Bùi Đức Sơn -> BUTTON:Gia đình Bùi Đức Thắng (1
+focus style on table link: solid 1.6px | none
+narrow: scrollWidth 686 vs client 686
+LOG: []

@@ -1,0 +1,214 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-70/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-70/probe.test.ts > T70 createNote: names Windows refuses
+T70 createNote
+"Người/a<b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-Bq9vnp\Người\.a<b | vault+ [] | vault- [] | hub []
+"Người/a>b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-leSIxr\Người\.a>b | vault+ [] | vault- [] | hub []
+"Người/a\"b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-MhGx45\Người\.a"b | vault+ [] | vault- [] | hub []
+"Người/a|b.md" | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người/a?b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-j2Qw6q\Người\.a?b | vault+ [] | vault- [] | hub []
+"Người/a*b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-jTubCI\Người\.a*b | vault+ [] | vault- [] | hub []
+"Người/a .md" | accepted | OK | vault+ ["Người\\a .md"] | vault- [] | hub []
+"Người/a..md" | accepted | OK | vault+ ["Người\\a..md"] | vault- [] | hub []
+"Người/a.md " | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/a.md." | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người /a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người./a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/CON.md" | accepted | OK | vault+ ["Người\\CON.md"] | vault- [] | hub []
+"Người/NUL.md" | accepted | OK | vault+ ["Người\\NUL.md"] | vault- [] | hub []
+"Người/COM1.md" | accepted | OK | vault+ ["Người\\COM1.md"] | vault- [] | hub []
+"Người/con.md" | accepted | OK | vault+ ["Người\\con.md"] | vault- [] | hub []
+"Người/AUX.md" | accepted | OK | vault+ ["Người\\AUX.md"] | vault- [] | hub []
+"Người/PRN.md" | accepted | OK | vault+ ["Người\\PRN.md"] | vault- [] | hub []
+"Người/LPT1.md" | accepted | OK | vault+ ["Người\\LPT1.md"] | vault- [] | hub []
+"Người/CON/a.md" | accepted | OK | vault+ ["Người\\CON","Người\\CON\\a.md"] | vault- [] | hub []
+"CON/a.md" | accepted | OK | vault+ ["CON","CON\\a.md"] | vault- [] | hub []
+"NUL.md" | accepted | OK | vault+ ["NUL.md"] | vault- [] | hub []
+"Người/a\tb.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-iphHpp\Người\.a	b | vault+ [] | vault- [] | hub []
+"Người/a\u0000b.md" | RAW ERROR | ERR ERR_INVALID_ARG_VALUE The argument 'path' must be a string, Uint8Array, or URL without null bytes. Receive | vault+ [] | vault- [] | hub []
+
+stdout | evidence/T-70/probe.test.ts > T70 saveNote: names Windows refuses
+T70 saveNote
+"Người/a<b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-jGdWX5\Người\.a<b | vault+ [] | vault- [] | hub []
+"Người/a>b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-56eNHZ\Người\.a>b | vault+ [] | vault- [] | hub []
+"Người/a\"b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-72GKow\Người\.a"b | vault+ [] | vault- [] | hub []
+"Người/a|b.md" | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người/a?b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-i9bbwd\Người\.a?b | vault+ [] | vault- [] | hub []
+"Người/a*b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-r6eh5e\Người\.a*b | vault+ [] | vault- [] | hub []
+"Người/a .md" | accepted | OK | vault+ ["Người\\a .md"] | vault- [] | hub []
+"Người/a..md" | accepted | OK | vault+ ["Người\\a..md"] | vault- [] | hub []
+"Người/a.md " | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/a.md." | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người /a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người./a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/CON.md" | accepted | OK | vault+ ["Người\\CON.md"] | vault- [] | hub []
+"Người/NUL.md" | accepted | OK | vault+ ["Người\\NUL.md"] | vault- [] | hub []
+"Người/COM1.md" | accepted | OK | vault+ ["Người\\COM1.md"] | vault- [] | hub []
+"Người/con.md" | accepted | OK | vault+ ["Người\\con.md"] | vault- [] | hub []
+"Người/AUX.md" | accepted | OK | vault+ ["Người\\AUX.md"] | vault- [] | hub []
+"Người/PRN.md" | accepted | OK | vault+ ["Người\\PRN.md"] | vault- [] | hub []
+"Người/LPT1.md" | accepted | OK | vault+ ["Người\\LPT1.md"] | vault- [] | hub []
+"Người/CON/a.md" | accepted | OK | vault+ ["Người\\CON","Người\\CON\\a.md"] | vault- [] | hub []
+"CON/a.md" | accepted | OK | vault+ ["CON","CON\\a.md"] | vault- [] | hub []
+"NUL.md" | accepted | OK | vault+ ["NUL.md"] | vault- [] | hub []
+"Người/a\tb.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-krP2kp\Người\.a	b | vault+ [] | vault- [] | hub []
+"Người/a\u0000b.md" | RAW ERROR | ERR ERR_INVALID_ARG_VALUE The argument 'path' must be a string, Uint8Array, or URL without null bytes. Receive | vault+ [] | vault- [] | hub []
+
+stdout | evidence/T-70/probe.test.ts > T70 writeMany: names Windows refuses
+T70 writeMany
+"Người/a<b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-g5VMpm\Người\.a<b | vault+ [] | vault- [] | hub []
+"Người/a>b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-kPpeXH\Người\.a>b | vault+ [] | vault- [] | hub []
+"Người/a\"b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-3NkXzu\Người\.a"b | vault+ [] | vault- [] | hub []
+"Người/a|b.md" | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người/a?b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-cVkpFo\Người\.a?b | vault+ [] | vault- [] | hub []
+"Người/a*b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-94th9O\Người\.a*b | vault+ [] | vault- [] | hub []
+"Người/a .md" | accepted | OK | vault+ ["Người\\a .md"] | vault- [] | hub []
+"Người/a..md" | accepted | OK | vault+ ["Người\\a..md"] | vault- [] | hub []
+"Người/a.md " | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/a.md." | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người /a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người./a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/CON.md" | accepted | OK | vault+ ["Người\\CON.md"] | vault- [] | hub []
+"Người/NUL.md" | accepted | OK | vault+ ["Người\\NUL.md"] | vault- [] | hub []
+"Người/COM1.md" | accepted | OK | vault+ ["Người\\COM1.md"] | vault- [] | hub []
+"Người/con.md" | accepted | OK | vault+ ["Người\\con.md"] | vault- [] | hub []
+"Người/AUX.md" | accepted | OK | vault+ ["Người\\AUX.md"] | vault- [] | hub []
+"Người/PRN.md" | accepted | OK | vault+ ["Người\\PRN.md"] | vault- [] | hub []
+"Người/LPT1.md" | accepted | OK | vault+ ["Người\\LPT1.md"] | vault- [] | hub []
+"Người/CON/a.md" | accepted | OK | vault+ ["Người\\CON","Người\\CON\\a.md"] | vault- [] | hub []
+"CON/a.md" | accepted | OK | vault+ ["CON","CON\\a.md"] | vault- [] | hub []
+"NUL.md" | accepted | OK | vault+ ["NUL.md"] | vault- [] | hub []
+"Người/a\tb.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\cm-t70-HN0An3\Người\.a	b | vault+ [] | vault- [] | hub []
+"Người/a\u0000b.md" | RAW ERROR | ERR ERR_INVALID_ARG_VALUE The argument 'path' must be a string, Uint8Array, or URL without null bytes. Receive | vault+ [] | vault- [] | hub []
+
+stdout | evidence/T-70/probe.test.ts > T70 renameNote: names Windows refuses
+T70 renameNote
+"Người/a<b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-OXCy23\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a>b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-VFffen\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a\"b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-oB19Hb\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a|b.md" | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người/a?b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-CAfLJn\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a*b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-1Q1ttM\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a .md" | accepted | OK | vault+ ["Người\\a .md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/a..md" | accepted | OK | vault+ ["Người\\a..md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/a.md " | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người/a.md." | refused cleanly | ERR bad_name | vault+ [] | vault- [] | hub []
+"Người /a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người./a.md" | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/CON.md" | accepted | OK | vault+ ["Người\\CON.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/NUL.md" | accepted | OK | vault+ ["Người\\NUL.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/COM1.md" | accepted | OK | vault+ ["Người\\COM1.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/con.md" | accepted | OK | vault+ ["Người\\con.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/AUX.md" | accepted | OK | vault+ ["Người\\AUX.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/PRN.md" | accepted | OK | vault+ ["Người\\PRN.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/LPT1.md" | accepted | OK | vault+ ["Người\\LPT1.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/CON/a.md" | accepted | OK | vault+ ["Người\\CON","Người\\CON\\a.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"CON/a.md" | accepted | OK | vault+ ["CON","CON\\a.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"NUL.md" | accepted | OK | vault+ ["NUL.md"] | vault- ["Người\\Nguyễn Văn An.md"] | hub []
+"Người/a\tb.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, rename 'C:\Users\danng\AppData\Local\Temp\cm-t70-Ihhv4C\Người\Ng | vault+ [] | vault- [] | hub []
+"Người/a\u0000b.md" | RAW ERROR | ERR ERR_INVALID_ARG_VALUE The argument 'newPath' must be a string, Uint8Array, or URL without null bytes. Rece | vault+ [] | vault- [] | hub []
+
+stdout | evidence/T-70/probe.test.ts > T70 savePrivate: names Windows refuses
+T70 savePrivate
+"Người/a<b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-dajWXN\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a>b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-3XXWhw\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a\"b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-j7rqn8\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a|b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-VbhYcl\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a?b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-c4n0tq\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a*b.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-1VrGfr\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a .md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\a .md"]
+"Người/a..md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\a..md"]
+"Người/a.md " | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người/a.md." | refused cleanly | ERR bad_path | vault+ [] | vault- [] | hub []
+"Người /a.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người ","private\\c1\\Người \\a.md"]
+"Người./a.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người.","private\\c1\\Người.\\a.md"]
+"Người/CON.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\CON.md"]
+"Người/NUL.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\NUL.md"]
+"Người/COM1.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\COM1.md"]
+"Người/con.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\con.md"]
+"Người/AUX.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\AUX.md"]
+"Người/PRN.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\PRN.md"]
+"Người/LPT1.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\LPT1.md"]
+"Người/CON/a.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người","private\\c1\\Người\\CON","private\\c1\\Người\\CON\\a.md"]
+"CON/a.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\CON","private\\c1\\CON\\a.md"]
+"NUL.md" | accepted | OK | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\NUL.md"]
+"Người/a\tb.md" | RAW ERROR | ERR ENOENT ENOENT: no such file or directory, open 'C:\Users\danng\AppData\Local\Temp\hub-EerLak\private\c1\Ng | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+"Người/a\u0000b.md" | RAW ERROR | ERR ERR_INVALID_ARG_VALUE The argument 'path' must be a string, Uint8Array, or URL without null bytes. Receive | vault+ [] | vault- [] | hub ["private","private\\c1","private\\c1\\Người"]
+
+ ❯ evidence/T-70/probe.test.ts (5 tests | 5 failed) 862ms
+   × T70 createNote: names Windows refuses 183ms
+   × T70 saveNote: names Windows refuses 148ms
+   × T70 writeMany: names Windows refuses 160ms
+   × T70 renameNote: names Windows refuses 165ms
+   × T70 savePrivate: names Windows refuses 205ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-70/probe.test.ts > T70 createNote: names Windows refuses
+ FAIL  evidence/T-70/probe.test.ts > T70 saveNote: names Windows refuses
+ FAIL  evidence/T-70/probe.test.ts > T70 writeMany: names Windows refuses
+ FAIL  evidence/T-70/probe.test.ts > T70 renameNote: names Windows refuses
+AssertionError: expected [ Array(7) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Người/a<b.md",
++   "Người/a>b.md",
++   "Người/a\"b.md",
++   "Người/a?b.md",
++   "Người/a*b.md",
++   "Người/a	b.md",
++   "Người/a b.md",
++ ]
+
+ ❯ evidence/T-70/probe.test.ts:55:15
+     53|   }
+     54|   console.log(`T70 ${fn}\n` + rows.join('\n'))
+     55|   expect(bad).toEqual([])
+       |               ^
+     56| })
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  evidence/T-70/probe.test.ts > T70 savePrivate: names Windows refuses
+AssertionError: expected [ Array(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Người/a<b.md",
++   "Người/a>b.md",
++   "Người/a\"b.md",
++   "Người/a|b.md",
++   "Người/a?b.md",
++   "Người/a*b.md",
++   "Người/a	b.md",
++   "Người/a b.md",
++ ]
+
+ ❯ evidence/T-70/probe.test.ts:55:15
+     53|   }
+     54|   console.log(`T70 ${fn}\n` + rows.join('\n'))
+     55|   expect(bad).toEqual([])
+       |               ^
+     56| })
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  23:43:02
+   Duration  1.14s (tests 86%, transform 7%, import 7%, worker 1%)
+

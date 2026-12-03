@@ -1,0 +1,43 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-89/vitest-old.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-83/t83.test.ts > R2: a link typed in another letter case (Obsidian follows it) is updated too
+R2 after: Gặp [[lê thị mai]].
+
+ ❯ evidence/T-83/t83.test.ts (4 tests | 1 failed) 113ms
+   × R2: a link typed in another letter case (Obsidian follows it) is updated too 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-83/t83.test.ts > R2: a link typed in another letter case (Obsidian follows it) is updated too
+AssertionError: expected '---\nho_ten: bạn\n---\ngặp [[lê thị m…' to contain '[[lê thị mai hoa]]'
+
+- Expected
++ Received
+
+- [[lê thị mai hoa]]
++ ---
++ ho_ten: bạn
++ ---
++ gặp [[lê thị mai]].
++
+
+ ❯ evidence/T-83/t83.test.ts:53:27
+     51|   const t = await read('Người/Bạn.md')
+     52|   console.log('R2 after:', t.split('\n')[3])
+     53|   expect(t.toLowerCase()).toContain('[[lê thị mai hoa]]')
+       |                           ^
+     54| })
+     55|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+   Start at  02:22:09
+   Duration  462ms (tests 49%, import 28%, transform 20%, worker 3%)
+

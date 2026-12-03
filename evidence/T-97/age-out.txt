@@ -1,0 +1,6 @@
+  - ESM syntax in a file loaded as CommonJS (evidence/T-97/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+stdout | evidence/T-97/age.test.ts > finding 1 at three commits
+bfed50a (T-96) "---\n{}\n---\nGặp [[B]].\nThêm.\n"
+82da517 (T-94) "---\n{}\n---\nGặp [[B]].\nThêm.\n"
+62606df (T-66) "---\n{}\n---\nGặp [[B]].\nThêm.\n"
+      Tests  1 passed (1)

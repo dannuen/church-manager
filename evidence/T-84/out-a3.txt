@@ -1,0 +1,117 @@
+Tin Chua button count (Thang, Thân hữu): 1
+status now: Tân tín hữu | timeline first: 2026-11-20 Tin Chúa
+Tin Chua after: 0
+--- git diff Thắng:
+diff --git "a/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u Th\341\272\257ng.md" "b/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u Th\341\272\257ng.md"
+index 4ef4edc..fefabf8 100644
+--- "a/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u Th\341\272\257ng.md"	
++++ "b/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u Th\341\272\257ng.md"	
+@@ -5,5 +5,12 @@ ngay_sinh: 2002-10-25
+ trang_thai:
+   - ten: Thân hữu
+     tu: "2018"
++    den: 2026-11-20
++  - ten: Tân tín hữu
++    tu: 2026-11-20
+ nguoi_phu_trach: "[[Phạm Quốc Khoa (2011)]]"
++moc:
++  - loai: Tin Chúa
++    ngay: 2026-11-20
++nguoi_cham_soc: "[[Phạm Quốc Khoa (2011)]]"
+ ---
+
+--- log:
+- 2026-11-29 02:39 · Tin Chúa: Bùi Hữu Thắng
+
+Tin Chua button count (An, Tín hữu): 0
+form labels: ["Họ tên","Danh xưng","Tên gọi","Giới tính\nChưa rõ\nnam\nnữ","Ngày sinh","Ảnh (tệp trong thư mục ảnh)","Điện thoại","Email","Địa chỉ","Zalo","Facebook","Công ty","Chức danh","Phòng ban","Ngày đáng nhớ khác","Chức vụ","Người phụ trách","Người chăm sóc","Cách gặp","Trạng thái\nLiên hệ\nThân hữu\nKhách\nTân tín hữu\nTín hữu\nNghỉ nhóm\nChuyển Hội Thánh\nDứt phép thông công\nVề với Chúa","Ghi chú chung"]
+FIELD FAIL Ảnh locator.fill: Timeout 30000ms exceeded.
+heading now: Hội Thánh Ân Điển | alerts: []
+--- file An after:
+---
+ho_ten: Bùi Hữu An
+gioi_tinh: nam
+ngay_sinh: 1947-03-02
+ghi_chu_obsidian: giữ chỗ này
+trang_thai:
+  - ten: Tín hữu
+    tu: "1996"
+moc:
+  - loai: Báp-têm
+    ngay: "1996"
+danh_xung: Ông
+ten_goi: Bác An
+dien_thoai:
+  - nhan: Nhà
+    so: 0901 234 567
+  - so: 0912 000 111
+email:
+  - an@example.com
+  - an2@example.com
+dia_chi: 12 Lý Thường Kiệt, Quận 10
+zalo: "0901234567"
+facebook: fb.com/an
+cong_ty: Công ty Sao
+chuc_danh: Kế toán
+phong_ban: Tài vụ
+ngay_rieng:
+  - ten: Ngày cưới
+    ngay: 1970-06-01
+chuc_vu: Trưởng lão
+nguoi_phu_trach: "[[Phạm Kim Hương]]"
+nguoi_cham_soc: "[[Lê Thị Mai]]"
+cach_gap: Bạn đồng nghiệp
+---
+Thích hát. Tiếng Việt: ặ ữ ỳ.
+--- git diff An:
+ .../B\303\271i H\341\273\257u An.md"               | 25 +++++++++++++++++++++-
+ _log/2026-11.md                                    |  1 +
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+diff --git "a/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u An.md" "b/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u An.md"
+index be66424..ca03432 100644
+--- "a/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u An.md"	
++++ "b/Ng\306\260\341\273\235i/B\303\271i H\341\273\257u An.md"	
+@@ -1,7 +1,7 @@
+ ---
+ ho_ten: Bùi Hữu An
+ gioi_tinh: nam
+-ngay_sinh: 1938-11-08
++ngay_sinh: 1947-03-02
+ ghi_chu_obsidian: giữ chỗ này
+ trang_thai:
+   - ten: Tín hữu
+@@ -9,4 +9,27 @@ trang_thai:
+ moc:
+   - loai: Báp-têm
+     ngay: "1996"
++danh_xung: Ông
++ten_goi: Bác An
++dien_thoai:
++  - nhan: Nhà
++    so: 0901 234 567
++  - so: 0912 000 111
++email:
++  - an@example.com
++  - an2@example.com
++dia_chi: 12 Lý Thường Kiệt, Quận 10
++zalo: "0901234567"
++facebook: fb.com/an
++cong_ty: Công ty Sao
++chuc_danh: Kế toán
++phong_ban: Tài vụ
++ngay_rieng:
++  - ten: Ngày cưới
++    ngay: 1970-06-01
++chuc_vu: Trưởng lão
++nguoi_phu_trach: "[[Phạm Kim Hương]]"
++nguoi_cham_soc: "[[Lê Thị Mai]]"
++cach_gap: Bạn đồng nghiệp
+ ---
++Thích hát. Tiếng Việt: ặ ữ ỳ.
+\ No newline at end of file
+
+--- log:
+- 2026-11-29 02:39 · Tin Chúa: Bùi Hữu Thắng
+- 2026-11-29 02:40 · Sửa người Bùi Hữu An
+
+errs []

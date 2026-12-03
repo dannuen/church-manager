@@ -1,0 +1,66 @@
+temp folder C:\Users\danng\AppData\Local\Temp\cm-t111-LEbtWz
+OK   members A,B 
+OK   past C 
+OK   familiesOf C: 0 current 1 past 
+OK   chi phái 9 no note 
+OK   A in two current 
+OK   Chi phái 9 counts 2 families, people distinct (A,B,Z) 
+[{"ten":"[[Chi phái 9]]","tu":2020,"den":"2026-11-29"},{"ten":"[[Chi phái 1]]","tu":"2026-11-29","den":"2026-11-29"},{"ten":"[[Chi phái 2]]","tu":"2026-11-29"}]
+OK   moveChiPhai twice: length 3 
+OK   old 2020 entry keeps den=2026-11-29 and tu 
+OK   same-day twice: only one open entry at end (Chi phái 2 current) 
+OK   same-day twice: middle entry closed (den set) {"ten":"[[Chi phái 1]]","tu":"2026-11-29","den":"2026-11-29"}
+OK   serialize moveChiPhai x2 
+    den: 2026-11-29
+  - ten: "[[Chi phái 1]]"
+    tu: 2026-11-29
+    den: 2026-11-29
+  - ten: "[[Chi phái 2]]"
+    tu: 2026-11-29
+OK   endMember outsider returns same object 
+OK   endMember already-ended C returns same object 
+OK   save no-op returns raw byte for byte 
+OK   endMember A: C den 2025 untouched 
+OK   endMember A: only den line added ["    den: 2026-11-29"]
+OK   endMember blank date leaves A still current (den empty) den="" written: {"nguoi":"[[A]]","vai":"Chủ hộ","den":""}
+OK   all ended -> ended true 
+OK   all-ended family not in gatherChiPhai.families/people name still listed: Chi phái 9
+OK   past members familiesOf 
+OK   no chi_phai -> null, no crash 
+OK   gatherChiPhai skips null name 
+OK   moveChiPhai on no chi_phai creates 1 entry 
+---
+ten: Gia đình N
+thanh_vien:
+  - nguoi: "[[A]]"
+    vai: Chủ hộ
+chi_phai:
+  - ten: "[[Chi phái 3]]"
+    tu: 2026-11
+---
+
+OK   serialize no chi_phai result parses back 
+OK   garbage lists no crash 
+OK   NFD member read as NFC 
+OK   NFD chi phái read as NFC 
+OK   familiesOf NFD query 
+OK   endMember NFD query closes NFC-stored entry 
+OK   gatherChiPhai NFD note name matches NFC family link (one entry) 
+OK   addMember writes NFC link 
+OK   serialize NFD add ok 
+OK   no-date member is current 
+OK   addMember blank date writes no tu key 
+OK   addMember duplicate person allowed? (person added twice) no duplicate guard in core
+OK   addMember: only appended lines changed ["  - nguoi: \"[[D]]\""]
+no-date move: {"chi_phai":[{"ten":"[[X]]","den":""},{"ten":"[[Y]]"}]}
+FAIL move with blank since: closes old with den "" => old stays OPEN (two open entries) [{"ten":"[[X]]","den":""},{"ten":"[[Y]]"}]
+OK   setLeader twice same day: B current [{"nguoi":"[[A]]","tu":"2026-11-29","den":"2026-11-29"},{"nguoi":"[[B]]","tu":"2026-11-29"}]
+OK   leaders history kept (2) 
+OK   notYetBelievers unknown person ignored 
+OK   broken note refuses to serialize 
+OK   CRLF kept 
+OK   CRLF: one line changed 
+OK   year 2020 stays number-looking text, not rewritten 
+OK   2000 members parse 
+
+1 FAILURES

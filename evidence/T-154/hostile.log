@@ -1,0 +1,21 @@
+
+ RUN  v5.1.2 F:/Church Manager App/evidence/T-154
+
+unquoted 2025-01 2027-01 true
+bare list members [] next {"ten":"Nhiệm kỳ 2027-2029","tu":"2027-01","den":"2029-01","thanh_vien":[]}
+thanh_vien: 5 => false [{"person":"5","position":"Ủy viên"}]
+thanh_vien: {a: 1} => false []
+thanh_vien: [[1,2],null,{nguoi: {x: 1}},{nguoi: "[[An]]", vi_tri: [1]}] => false [{"person":"An","position":"Ủy viên"}]
+tu: [2025-01] | den: {a: 1} => false []
+tu: 2025-01 | den: 2024-01 => true []
+tu: !!binary aGk= => false []
+thanh_vien: "[[An]]" => false [{"person":"An","position":"Ủy viên"}]
+ten: 5 => false []
+dup [{"person":"An","terms":["Nhiệm kỳ","Nhiệm kỳ"]}] true
+backwards readable true next {"name":"Nhiệm kỳ 2020-2022","data":{"ten":"Nhiệm kỳ 2020-2022","tu":"2020-01","den":"2022-01","thanh_vien":[]}}
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  16:48:14
+   Duration  371ms (import 59%, tests 18%, transform 18%, worker 5%)
+

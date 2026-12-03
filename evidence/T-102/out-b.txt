@@ -1,0 +1,47 @@
+before: Mai files []
+after add 1: files ["Lê Thị Mai.md"]
+file 1 content:
+---
+ho_ten: Lê Thị Mai
+gioi_tinh: nữ
+ngay_sinh: "1990"
+trang_thai:
+  - ten: Khách
+    tu: 2026-11
+---
+
+log tail: - 2026-11-29 13:30 · Thêm người Lê Thị Mai
+Đang đến rows containing Mai: 1
+after add 2: files ["Lê Thị Mai (1990).md","Lê Thị Mai.md"] | file1 unchanged: true
+after add 3 (no tag): files ["Lê Thị Mai (1990).md","Lê Thị Mai.md"] | alerts/boxes: ["Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt."] | tag box count 1
+after tag Q7: files ["Lê Thị Mai (1990).md","Lê Thị Mai (Q7).md","Lê Thị Mai.md"] | file1 unchanged: true
+Trần Không Năm after 2 adds: files ["Trần Không Năm.md"] | tag box: 1
+tail of Mai (1990) file:
+---
+ho_ten: Lê Thị Mai
+gioi_tinh: nữ
+ngay_sinh: "1990"
+trang_thai:
+  - ten: Khách
+    tu: 2026-11
+---
+
+log lines for adds: 4
+git status: "?? \"Vault/Ng\\306\\260\\341\\273\\235i/L\\303\\252 Th\\341\\273\\213 Mai (1990).md\"\n?? \"Vault/Ng\\306\\260\\341\\273\\235i/L\\303\\252 Th\\341\\273\\213 Mai (Q7).md\"\n?? \"Vault/Ng\\306\\260\\341\\273\\235i/L\\303\\252 Th\\341\\273\\213 Mai.md\"\n?? \"Vault/Ng\\306\\260\\341\\273\\235i/Tr\\341\\272\\247n Kh\\303\\264ng N\\304\\203m.md\"\n?? Vault/_log/\n"
+width now [406,738,406]
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Thêm người', exact: true })[22m
+
+    at F:\Church Manager App\evidence\T-102\scripts\b.mjs:52:68 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Thêm người', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.12.1

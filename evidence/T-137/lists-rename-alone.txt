@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+rename of 751 people: 2233 ms
+  ok 1 evidence\T-137\e2e-copy\lists.spec.ts:34:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (7.0s)
+
+  1 passed (7.5s)
+exit 0

@@ -1,0 +1,134 @@
+
+Running 8 tests using 1 worker
+
+CP 3000 FILE AFTER:
+---
+ten: Chi phái Tô
+truong:
+  - nguoi: "[[Tô Văn Một]]"
+    tu: "2018"
+---
+Chữ pastor gõ: Họp sáng Chủ nhật.
+  ok 1 evidence\T-139\held-t134\probe.spec.ts:71:3 › CP same field 3000ms (8.4s)
+CP 300 FILE AFTER:
+---
+ten: Chi phái Tô
+truong:
+  - nguoi: "[[Tô Văn Một]]"
+    tu: "2018"
+---
+Chữ pastor gõ: Họp sáng Chủ nhật.
+  ok 2 evidence\T-139\held-t134\probe.spec.ts:71:3 › CP same field 300ms (5.1s)
+CP DIFF FILE AFTER:
+---
+ten: Chi phái Tô
+phong_hop: Phòng 2 ngoài
+truong:
+  - nguoi: "[[Tô Văn Một]]"
+    tu: "2018"
+---
+Chữ pastor gõ.
+  ok 3 evidence\T-139\held-t134\probe.spec.ts:92:1 › CP different field (outside edits frontmatter, typed notes) (6.8s)
+FAM 3000 FILE AFTER:
+---
+ten: Gia đình Tô Văn Một
+dia_chi: 3 Lý Thái Tổ
+chi_phai:
+  - ten: "[[Chi phái Tô]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Tô Văn Một]]"
+    vai: Chủ hộ
+    tu: "2018"
+---
+Chữ pastor gõ cho gia đình.
+  ok 4 evidence\T-139\held-t134\probe.spec.ts:110:3 › FAM same field (notes) 3000ms (7.9s)
+FAM 300 FILE AFTER:
+---
+ten: Gia đình Tô Văn Một
+dia_chi: 3 Lý Thái Tổ
+chi_phai:
+  - ten: "[[Chi phái Tô]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Tô Văn Một]]"
+    vai: Chủ hộ
+    tu: "2018"
+---
+Chữ pastor gõ cho gia đình.
+  ok 5 evidence\T-139\held-t134\probe.spec.ts:110:3 › FAM same field (notes) 300ms (5.2s)
+FAM DIFF FILE AFTER:
+---
+ten: Gia đình Tô Văn Một
+dia_chi: 9 Pasteur Gõ
+chi_phai:
+  - ten: "[[Chi phái Tô]]"
+    tu: "2018"
+thanh_vien:
+  - nguoi: "[[Tô Văn Một]]"
+    vai: Chủ hộ
+    tu: "2018"
+---
+Ghi chú gia đình cũ.
+Dòng ghi chú ngoài.
+
+  ok 6 evidence\T-139\held-t134\probe.spec.ts:131:1 › FAM different field (typed address, outside notes) (6.9s)
+PERSON DIFF FILE AFTER:
+---
+ho_ten: Lê Thị Mai
+ngay_sinh: "1980"
+trang_thai:
+  - ten: Tín hữu
+    tu: "2010"
+dia_chi: 99 Đường Ngoài
+---
+Mai: chữ gõ trong app.
+PERSON SAME FILE AFTER:
+---
+ho_ten: Lê Thị Mai
+ngay_sinh: "1980"
+trang_thai:
+  - ten: Tín hữu
+    tu: "2010"
+dia_chi: 99 Đường Ngoài
+---
+Mai lần hai gõ trong app.
+  ok 7 evidence\T-139\held-t134\probe.spec.ts:146:1 › PERSON different field (typed notes, outside address) and same field (8.8s)
+DOI TRUONG FILE:
+---
+ten: Chi phái Tô
+phong_hop: Phòng 2 giữ
+truong:
+  - nguoi: "[[Tô Văn Một]]"
+    tu: "2018"
+    den: 2026-12
+  - nguoi: "[[Tô Văn Ba]]"
+    tu: 2026-12
+---
+Nhóm họp tối thứ Sáu.
+
+RENAMED FILE:
+---
+ten: Chi phái Tô Mới
+phong_hop: Phòng 2 giữ
+truong:
+  - nguoi: "[[Tô Văn Một]]"
+    tu: "2018"
+    den: 2026-12
+  - nguoi: "[[Tô Văn Ba]]"
+    tu: 2026-12
+---
+Nhóm họp tối thứ Sáu.
+
+LOG:
+- 2026-12-03 02:26 · Đổi Trưởng Chi phái [[Chi phái Tô Mới]] → [[Tô Văn Ba]]
+- 2026-12-03 02:26 · Sửa Chi phái [[Chi phái Tô Mới]]
+- 2026-12-03 02:26 · Đổi tên Chi phái Tô → Chi phái Tô Mới
+- 2026-12-03 02:26 · Đổi tên Chi phái Tô → Chi phái Tô Mới trong [[Gia đình Tô Văn Một]]
+- 2026-12-03 02:26 · Đổi tên Chi phái Tô → Chi phái Tô Mới trong [[2026-12]]
+- 2026-12-03 02:26 · Thêm Chi phái: [[Chi phái Thử Mới]]
+
+  ok 8 evidence\T-139\held-t134\probe.spec.ts:175:1 › Done 7 and 9 steps: Đổi Trưởng, Đổi tên, Thêm Chi phái; unknown field and past entries kept (4.1s)
+
+  8 passed (53.7s)
+exit 0

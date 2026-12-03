@@ -1,0 +1,46 @@
+[Tin Chúa dblclick] log + 1 | alerts [] | timeline ["2026-11-21 Tin Chúa","2026-11-21 Tân tín hữu từ 2026-11-21","2021 Thân hữu từ 2021 đến 2026-11-21"]
+---
+ho_ten: Bùi Kim Mai
+gioi_tinh: nữ
+ngay_sinh: 1993-01-24
+trang_thai:
+  - ten: Thân hữu
+    tu: "2021"
+    den: 2026-11-21
+  - ten: Tân tín hữu
+    tu: 2026-11-21
+nguoi_phu_trach: "[[Dương Ngọc Hạnh]]"
+moc:
+  - loai: Tin Chúa
+    ngay: 2026-11-21
+nguoi_cham_soc: "[[Dương Ngọc Hạnh]]"
+---
+
+[Đổi trạng thái dblclick] log + 1 | alerts [] | timeline ["2026-11-21 Tin Chúa","2026-11-21 Tân tín hữu từ 2026-11-21 đến 2026-11","2026-11 Nghỉ nhóm từ 2026-11","2021 Thân hữu từ 2021 đến 2026-11-21"]
+[Thêm mốc dblclick] log + 1 | alerts [] | timeline ["2026-11-22 Báp-têm","2026-11-21 Tin Chúa","2026-11-21 Tân tín hữu từ 2026-11-21 đến 2026-11","2026-11 Nghỉ nhóm từ 2026-11","2021 Thân hữu từ 2021 đến 2026-11-21"]
+---
+ho_ten: Bùi Kim Mai
+gioi_tinh: nữ
+ngay_sinh: 1993-01-24
+trang_thai:
+  - ten: Thân hữu
+    tu: "2021"
+    den: 2026-11-21
+  - ten: Tân tín hữu
+    tu: 2026-11-21
+    den: 2026-11
+  - ten: Nghỉ nhóm
+    tu: 2026-11
+nguoi_phu_trach: "[[Dương Ngọc Hạnh]]"
+moc:
+  - loai: Tin Chúa
+    ngay: 2026-11-21
+  - loai: Báp-têm
+    ngay: 2026-11-22
+nguoi_cham_soc: "[[Dương Ngọc Hạnh]]"
+---
+
+[Sửa dblclick 0 ] log + 2 | alerts []
+[Sửa dblclick 1 ] log + 2 | alerts []
+[Sửa dblclick 2 ] log + 2 | alerts []
+errs []

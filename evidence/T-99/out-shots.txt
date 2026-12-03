@@ -1,0 +1,27 @@
+s1-dashboard desktop innerWidth 1254 scrollWidth 1254
+s1-dashboard phone420 innerWidth 406 scrollWidth 406
+s2-people desktop innerWidth 1254 scrollWidth 1254
+s2-people phone420 innerWidth 406 scrollWidth 406
+s3-person desktop innerWidth 1254 scrollWidth 1254
+s3-person phone420 innerWidth 406 scrollWidth 406
+s4-person-edit desktop innerWidth 1254 scrollWidth 1254
+s4-person-edit phone420 innerWidth 406 scrollWidth 406
+Tab sequence in form: [
+ "Danh xưng | outline none 2.4px shadow true",
+ "Tên gọi | outline none 2.4px shadow true",
+ "Giới tính\nChưa rõ\nnam\nnữ | outline none 2.4px shadow true",
+ "Ngày sinh | outline none 2.4px shadow true",
+ "Ảnh (tệp trong thư mục ản | outline none 2.4px shadow true",
+ "Điện thoại | outline none 2.4px shadow true"
+]
+Escape with typed text asks: 1 | value kept KEY1
+Huỷ with typed text asks: 2
+Enter on Sửa opens form: 1
+Escape with nothing typed closes form: false
+after reload heading list: ["Hội Thánh Ân Điển","Người","Thăm tuần này"]
+s6-lists desktop innerWidth 1254 scrollWidth 1254
+s6-lists phone420 innerWidth 406 scrollWidth 406
+errs []
+after restart, Tay Một page has "Một nhỏ": true | 99 Hai Bà Trưng: true
+errs2 []
+git status after open/close: ""

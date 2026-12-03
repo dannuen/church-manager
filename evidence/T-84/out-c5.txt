@@ -1,0 +1,66 @@
+files linking to [[Phạm Kim Hương]] before (NFC): [
+  'C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Bùi Hữu An.md',
+  'C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Bùi Hữu Hùng (2016).md',
+  'C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Lý Quốc Phúc.md',
+  'C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Thăm viếng\\Ghi thăm Hương.md'
+]
+private msg: Ghi chú riêng
+
+Chỉ lưu trong Hub của Mục sư, không đi theo bàn giao.
+
+Lưu ghi chú riêng
+Đã lưu.
+search church package for "BÍ-MẬT-84": []
+search church package for "khó khăn về tài chính": []
+search church package for "Đừng nói ai": []
+search church package (incl .git) for NFD form: []
+Hub tree:
+   \private\ed5e0d2e-7679-4979-92f9-684edc100fde\Người\Phạm Kim Hương.md
+   \_app\churches.json
+   \_log\2026-11.md
+search whole Hub for "BÍ-MẬT-84": ["\\private\\ed5e0d2e-7679-4979-92f9-684edc100fde\\Người\\Phạm Kim Hương.md"]
+search whole Hub for "khó khăn về tài chính": ["\\private\\ed5e0d2e-7679-4979-92f9-684edc100fde\\Người\\Phạm Kim Hương.md"]
+search whole Hub for "Đừng nói ai": ["\\private\\ed5e0d2e-7679-4979-92f9-684edc100fde\\Người\\Phạm Kim Hương.md"]
+Hub log 2026-11.md 
+- 2026-11-29 02:43 · Sửa ghi chú riêng: Người/Phạm Kim Hương.md
+
+church vault log tail: - 2026-11-29 02:42 · Thêm mốc Báp-têm: Bùi Hữu An
+- 2026-11-29 02:42 · Đổi trạng thái Bùi Hữu An: Tín hữu
+git status vault after private note: ""
+after rename alerts: [] | heading Hội Thánh Ân Điển / Người / Thăm tuần này / Tuần này / Tài chính / Người
+git status --short after rename:
+ M "Ng\306\260\341\273\235i/B\303\271i H\341\273\257u An.md"
+ M "Ng\306\260\341\273\235i/B\303\271i H\341\273\257u H\303\271ng (2016).md"
+ M "Ng\306\260\341\273\235i/H\306\260\306\241ng C\305\251 NFD.md"
+ M "Ng\306\260\341\273\235i/Li\303\252n K\341\272\277t NFD.md"
+ M "Ng\306\260\341\273\235i/L\303\275 Qu\341\273\221c Ph\303\272c.md"
+ D "Ng\306\260\341\273\235i/Ph\341\272\241m Kim H\306\260\306\241ng.md"
+ M "Th\304\203m vi\341\272\277ng/Ghi th\304\203m H\306\260\306\241ng.md"
+ M _log/2026-11.md
+?? "Ng\306\260\341\273\235i/Ph\341\272\241m Kim H\306\260\306\241ng Lan.md"
+
+old links remaining (NFC and NFD) : []
+old |alias, #heading links: [] []
+new links in ["C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Bùi Hữu An.md","C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Bùi Hữu Hùng (2016).md","C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Hương Cũ NFD.md","C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Liên Kết NFD.md","C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Người\\Lý Quốc Phúc.md","C:\\Users\\danng\\AppData\\Local\\Temp\\cm84\\Hội Thánh Ân Điển\\Vault\\Thăm viếng\\Ghi thăm Hương.md"]
+---
+loai: Thăm nhà
+nguoi: "[[Phạm Kim Hương Lan]]"
+---
+Gặp [[Phạm Kim Hương Lan]] và [[Phạm Kim Hương Lan|chị Hương]] và [[Phạm Kim Hương Lan#Ghi chú]] hôm nay. Không phải [[Phạm Kim Hương (2022)]].
+
+["Link NFD [[Phạm Kim Hương Lan]] ở thân bài.",""] isNFD? false
+@@ -3 +3 @@ ho_ten: Liên Kết NFD
+-nguoi_phu_trach: "[[Phạm Kim Hương]]"
++nguoi_phu_trach: "[[Phạm Kim Hương Lan]]"
+@@ -8 +8 @@ trang_thai:
+-Bạn của [[Phạm Kim Hương]].
++Bạn của [[Phạm Kim Hương Lan]].
+
+(2022) file still linked as before: true | files: [ 'Phạm Kim Hương (2022).md', 'Phạm Kim Hương Lan.md' ]
+private dir: [ 'Phạm Kim Hương Lan.md' ]
+log tail: - 2026-11-29 02:43 · Đổi tên Phạm Kim Hương → Phạm Kim Hương Lan trong [[Hương Cũ NFD]]
+- 2026-11-29 02:43 · Đổi tên Phạm Kim Hương → Phạm Kim Hương Lan trong [[Liên Kết NFD]]
+- 2026-11-29 02:43 · Đổi tên Phạm Kim Hương → Phạm Kim Hương Lan trong [[Lý Quốc Phúc]]
+- 2026-11-29 02:43 · Đổi tên Phạm Kim Hương → Phạm Kim Hương Lan trong [[Ghi thăm Hương]]
+
+errs []

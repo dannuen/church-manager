@@ -1,0 +1,31 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-115/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-115/people-zero-old.test.ts (1 test | 1 failed) 28ms
+   × makeFakeChurch with 0 people does not crash and still makes 8 Chi phái notes 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-115/people-zero-old.test.ts > makeFakeChurch with 0 people does not crash and still makes 8 Chi phái notes
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ makeFakeChurch evidence/T-115/old/fake-church.ts:124:54
+    122|   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình'…
+    123|   for (const [k, ten] of CP.entries()) {
+    124|     const now = `[[${files[Math.floor(r3() * people)][0]}]]`
+       |                                                      ^
+    125|     const truong = k % 3 === 0 && people > 0
+    126|       ? [{ nguoi: `[[${files[Math.floor(r3() * people)][0]}]]`, tu: '2…
+ ❯ evidence/T-115/people-zero-old.test.ts:10:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:23:07
+   Duration  267ms (transform 49%, import 25%, tests 19%, worker 7%)
+
+exit 1

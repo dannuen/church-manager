@@ -1,0 +1,16 @@
+
+Running 10 tests using 1 worker
+
+search "tran": 88 rows in 13.7 ms
+  ok  1 families.spec.ts:54:1 › Families page on the 1,000-person church: count of current families, Gia đình cũ, accent-free search under 200 ms (3.7s)
+  ok  2 families.spec.ts:97:1 › Lập gia đình mới: Lưu waits for name, Chi phái and a first member; the file has the plan keys; the same name never overwrites (5.0s)
+  ok  3 families.spec.ts:152:1 › Chưa có gia đình lists an Inside person with no family; Lập gia đình một người makes a one-person family after a Chi phái is picked (3.8s)
+  ok  4 families.spec.ts:184:1 › T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia đình cũ, and nobody is offered a one-person family; a family named like a Chi phái is refused (4.5s)
+  ok  5 families.spec.ts:245:1 › T-107 family page: member table, Chưa tin Chúa, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa; a blank date is this month (5.8s)
+  ok  6 families.spec.ts:317:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows (5.8s)
+  ok  7 families.spec.ts:363:1 › T-107 a broken family note: its page shows Ghi chú có lỗi with no button to save; its member is not offered as a first member (5.2s)
+  ok  8 families.spec.ts:390:1 › T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (PLAN decision 6) (5.8s)
+  ok  9 families.spec.ts:417:1 › T-108 person page: Gia đình links, Gia đình trước đây with dates, "Đang ở 2 gia đình", the form shows the family address; a broken family note is named, not "no family" (6.6s)
+  ok 10 families.spec.ts:489:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them (4.9s)
+
+  10 passed (51.7s)

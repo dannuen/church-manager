@@ -1,0 +1,5 @@
+Tay Bảy Rỗng | status select value: "Khách" | options: ["Liên hệ","Thân hữu","Khách","Tân tín hữu","Tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+ diff: +ho_ten: Tay Bảy Rỗng | +zalo: "0900000000" | +trang_thai: | +  - ten: Khách | +    tu: 2026-11
+Tay Tám Không Trạng Thái | status select value: "Khách" | options: ["Liên hệ","Thân hữu","Khách","Tân tín hữu","Tín hữu","Nghỉ nhóm","Chuyển Hội Thánh","Dứt phép thông công","Về với Chúa"]
+ diff: +zalo: "0900000000"
+errs []

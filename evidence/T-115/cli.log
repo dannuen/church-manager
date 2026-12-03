@@ -1,0 +1,119 @@
+temp=C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe
+== HEAD --people 0
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\cm-t115-9mpe\new0\Hội Thánh Ân Điển
+exit 0
+Người: 0  Gia đình: 0  Chi phái: 8
+-- Chi phái 1.md
+---
+ten: Chi phái 1
+truong: []
+---
+-- Chi phái 2.md
+---
+ten: Chi phái 2
+truong: []
+---
+-- churches.json
+[
+  {
+    "id": "7dc23bf9-3ba4-46ba-a4ed-b80c8cca28cf",
+    "name": "Ân Điển",
+    "dir": "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t115-9mpe\\new0\\Hội Thánh Ân Điển",
+    "archived": false
+  }
+]
+Hội Thánh Ân Điển
+_app
+private
+== HEAD --people 1
+Đã tạo Hội Thánh giả: C:\Users\danng\AppData\Local\Temp\cm-t115-9mpe\new1\Hội Thánh Ân Điển
+exit 0
+Người: 1  Gia đình: 1  Chi phái: 8
+-- Chi phái 1.md
+---
+ten: Chi phái 1
+truong:
+  - nguoi: "[[Lê Kim Phượng]]"
+    tu: "2015"
+    den: "2022"
+  - nguoi: "[[Lê Kim Phượng]]"
+    tu: "2022"
+---
+-- Chi phái 2.md
+---
+ten: Chi phái 2
+truong:
+  - nguoi: "[[Lê Kim Phượng]]"
+    tu: "2024"
+---
+-- churches.json
+[
+  {
+    "id": "ccde85fa-a3d2-49bd-8b5d-8529438caead",
+    "name": "Ân Điển",
+    "dir": "C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t115-9mpe\\new1\\Hội Thánh Ân Điển",
+    "archived": false
+  }
+]
+Hội Thánh Ân Điển
+_app
+private
+== people 1: family
+---
+ten: Gia đình Lê Kim Phượng
+dia_chi: 113 đường Phan Đình Phùng, Phường 1
+chi_phai:
+  - ten: "[[Chi phái 7]]"
+    tu: "2017"
+thanh_vien:
+  - nguoi: "[[Lê Kim Phượng]]"
+    vai: Chủ hộ
+    tu: "2017"
+---
+== exists: second run on same folder
+Thư mục Hội Thánh này đã có rồi. Hãy chọn một thư mục khác hoặc xoá thư mục cũ trước.
+exit 1
+== onedrive: path with OneDrive in it
+Không tạo trong thư mục OneDrive. Hãy chọn một thư mục tạm khác, ví dụ "$env:TEMP\cm-fake".
+exit 1
+ls: cannot access 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/OneDrive': No such file or directory
+== usage: --people -1
+Cách dùng: npx tsx scripts/fake-church.ts <thư mục> [--people N]
+exit 1
+ls: cannot access 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/neg': No such file or directory
+== byte compare old (ba9a5fe) vs HEAD
+old exit 0
+people=1 files old=16 new=16
+Files 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/o1/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' and 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/new1/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' differ
+diff exit 1
+2c2
+<   "id": "7e293774-75d2-49a1-ac70-4d53fd4855d2",
+---
+>   "id": "ccde85fa-a3d2-49bd-8b5d-8529438caead",
+old exit 0
+new exit 0
+people=2 files old=17 new=17
+Files 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/o2/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' and 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/n2/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' differ
+diff exit 1
+2c2
+<   "id": "3ce3a483-9b7b-429f-8184-c6a0d54ef57e",
+---
+>   "id": "4d5a9354-d28d-4adf-8942-1877b131c2d2",
+old exit 0
+new exit 0
+people=37 files old=61 new=61
+Files 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/o37/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' and 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/n37/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' differ
+diff exit 1
+2c2
+<   "id": "3e595920-c59e-4519-a8c7-666e360be010",
+---
+>   "id": "5a26d06f-6b6d-4b54-aba0-b1f975091e16",
+old exit 0
+new exit 0
+people=1000 files old=1295 new=1295
+Files 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/o1000/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' and 'C:\Users\danng\AppData\Local\Temp/cm-t115-9mpe/n1000/H'$'\341\273\231''i Th'$'\303\241''nh '$'\303\202''n '$'\304\220''i'$'\341\273\203''n/Vault/_app/church.json' differ
+diff exit 1
+2c2
+<   "id": "721c4a8c-d975-4ab9-b05e-b6318176d612",
+---
+>   "id": "e07b44e4-3bb3-4244-83e8-c37511af0e50",

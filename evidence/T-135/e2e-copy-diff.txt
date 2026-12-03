@@ -1,0 +1,24 @@
+== chiphai.spec.ts: 8 changed lines
+== families.spec.ts: 10 changed lines
+== inside.ts: 6 changed lines
+== lists.spec.ts: 4 changed lines
+== lock.ts: 0 changed lines
+== nav.spec.ts: 4 changed lines
+== people.spec.ts: 8 changed lines
+== person.spec.ts: 8 changed lines
+== rename-t125.spec.ts: 4 changed lines
+== smoke.spec.ts: 4 changed lines
+6,7c6,7
+< import { makeFakeChurch } from '../../scripts/fake-church'
+< import { parseNote } from '../../src/core/note'
+---
+> import { makeFakeChurch } from '../../../scripts/fake-church'
+> import { parseNote } from '../../../src/core/note'
+10c10
+< const MAIN = resolve('out/main/index.js')
+---
+> const MAIN = process.env.CM_MAIN!
+447c447
+<   await win.screenshot({ path: resolve('evidence/T-138/person-refusal-in-view.png') })
+---
+>   await win.screenshot({ path: resolve('evidence/T-135/shots/person-refusal-in-view.png') })

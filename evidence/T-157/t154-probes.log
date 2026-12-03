@@ -1,0 +1,9 @@
+
+Running 2 tests using 1 worker
+
+A TILE: Nhiệm kỳ đôi |  | Thư ký: An MộtAn Một | Thủ quỹ: Ba Hai |  | 0 Ủy viên ERRORS: []
+  ok 1 evidence\T-154\dup.spec.ts:45:1 › A: the same person written twice as Thư ký: the dashboard tile still shows the term (2.3s)
+B ROWS: 2 ERRORS: []
+  ok 2 evidence\T-154\dup.spec.ts:55:1 › B: a copy of a term in a sub-folder (same file name): Các đời Chấp sự still opens (3.0s)
+
+  2 passed (6.1s)

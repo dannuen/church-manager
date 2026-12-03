@@ -1,0 +1,41 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-128/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-128/probe.test.ts > RECORD a file stored with an NFD name: the NFC path given does not open it on this disk
+T-128 NFD on disk: NFC path exists = false ; NFD path exists = true
+
+stdout | evidence/T-128/probe.test.ts > a typed or picked anh is saved through saveNote and only the anh line changes (CRLF, quotes, comments, unknown keys kept)
+T-128 typed anh "Người/Bạn tự gõ.jpg" -> line "anh: Người/Bạn tự gõ.jpg"
+
+stdout | evidence/T-128/probe.test.ts > a typed or picked anh is saved through saveNote and only the anh line changes (CRLF, quotes, comments, unknown keys kept)
+T-128 typed anh "..\\..\\ngoài.jpg" -> line "anh: ..\\..\\ngoài.jpg"
+
+stdout | evidence/T-128/probe.test.ts > a typed or picked anh is saved through saveNote and only the anh line changes (CRLF, quotes, comments, unknown keys kept)
+T-128 typed anh "C:\\x.jpg" -> line "anh: C:\\x.jpg"
+
+ ✓ evidence/T-128/probe.test.ts > letter case: the same folder in another letter case is still inside; the file keeps its own case 6ms
+ ✓ evidence/T-128/probe.test.ts > NFD: an NFD photo folder or an NFD file both give an NFC path 4ms
+ ✓ evidence/T-128/probe.test.ts > outside in every shape is refused: .., not normalised .., another drive, UNC, a sibling whose name starts the same, the folder itself 5ms
+ ✓ evidence/T-128/probe.test.ts > inside in odd shapes: ..cũ folder, a file named ..x.jpg, forward slashes, a trailing separator on the folder 3ms
+ ✓ evidence/T-128/probe.test.ts > the result never has a backslash, a drive or a leading .. 4ms
+ ✓ evidence/T-128/probe.test.ts > not an image past the filter: null, and no error 3ms
+ ✓ evidence/T-128/probe.test.ts > cancel: null whatever filePaths holds 3ms
+ ✓ evidence/T-128/probe.test.ts > the picked file is not touched: same tree, sizes, times and bytes after every kind of pick 6ms
+ ✓ evidence/T-128/probe.test.ts > photo.ts imports no file-system code 4ms
+ ✓ evidence/T-128/probe.test.ts > RECORD junction inside the photo folder pointing outside: the path is given as inside 6ms
+ ✓ evidence/T-128/probe.test.ts > RECORD the photo folder is a junction and the dialog answers the real path: refused as outside 5ms
+ ✓ evidence/T-128/probe.test.ts > RECORD a file stored with an NFD name: the NFC path given does not open it on this disk 5ms
+ ✓ evidence/T-128/probe.test.ts > a folder path with İ (lower case is two code units) still gives the right path 3ms
+stdout | evidence/T-128/probe.test.ts > a typed or picked anh is saved through saveNote and only the anh line changes (CRLF, quotes, comments, unknown keys kept)
+T-128 typed anh "" -> line "anh: \"\""
+
+ ✓ evidence/T-128/probe.test.ts > a typed or picked anh is saved through saveNote and only the anh line changes (CRLF, quotes, comments, unknown keys kept) 51ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  16:44:09
+   Duration  295ms (tests 61%, import 23%, transform 12%, worker 4%)
+

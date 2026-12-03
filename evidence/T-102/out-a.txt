@@ -1,0 +1,39 @@
+window [1266,738] title Church Manager
+Vault word on dashboard: false
+TAB sequence:
+   Trang chủ rail=true [solid 1.6px rgb(181, 84, 51)]
+   Người rail=true [solid 1.6px rgb(181, 84, 51)]
+   Thăm tuần này rail=true [solid 1.6px rgb(181, 84, 51)]
+   Tuần này rail=true [solid 1.6px rgb(181, 84, 51)]
+   Tài chính rail=true [solid 1.6px rgb(181, 84, 51)]
+   Danh sách rail=true [solid 1.6px rgb(181, 84, 51)]
+after Enter on Người: h1= ["Hội Thánh Ân Điển"] aria-current= ["Người"]
+Alt+Left: grid visible true table gone true
+Quay lai: grid visible true
+rail items ["Trang chủ","Người","Thăm tuần này","Tuần này","Tài chính","Danh sách"]
+  rail "Trang chủ" -> Sửa bố cục Người 751 NGƯỜI TRONG HỘI THÁNH Thân hữu: 111 Sinh nhật tuầ
+  rail "Người" -> Quay lại Người Trong Ngoài Đang đến Đã kết thúc Tất cả Thêm người 751 
+  rail "Thăm tuần này" -> Quay lại Thăm tuần này Chưa có trang này. Về trang chủ
+  rail "Tuần này" -> Quay lại Tuần này Chưa có trang này. Về trang chủ
+  rail "Tài chính" -> Quay lại Tài chính Chưa có trang này. Về trang chủ
+  rail "Danh sách" -> Quay lại Danh sách Tên bị ẩn vẫn đúng trên hồ sơ cũ, nhưng không còn h
+default rows 751 | pressed: ["Trong"]
+headers ["Họ tên","Tuổi / Lớp","Trạng thái","Điện thoại"]
+filter Ngoài: rows=111 click-to-paint ms=26.8
+filter Đang đến: rows=55 click-to-paint ms=27.4
+filter Đã kết thúc: rows=83 click-to-paint ms=27.1
+filter Tất cả: rows=1000 click-to-paint ms=47.6
+filter Trong: rows=751 click-to-paint ms=31.0
+filter Tất cả: rows=1000 click-to-paint ms=28.4
+filter Ngoài: rows=111 click-to-paint ms=22.9
+filter Trong: rows=751 click-to-paint ms=32.1
+filter Tất cả: rows=1000 click-to-paint ms=26.5
+filter Đã kết thúc: rows=83 click-to-paint ms=23.4
+filter Trong: rows=751 click-to-paint ms=35.9
+filter Đang đến: rows=55 click-to-paint ms=27.5
+search "nguyen van": rows 10 input-to-paint ms [30.7]
+first names ["Nguyễn Văn Bình","Nguyễn Văn Cường","Nguyễn Văn Dũng","Nguyễn Văn Hải","Nguyễn Văn Nam","Nguyễn Văn Phúc","Nguyễn Văn Quang","Nguyễn Văn Tâm","Nguyễn Văn Thắng","Nguyễn Văn Vinh"]
+independent count of files with nguyen+van in name: 10
+zzzz rows 0 | Không tìm thấy ai với “zzzz”. Hãy gõ chữ khác hoặc bấm Tất cả.
+errs []
+git status after: ""

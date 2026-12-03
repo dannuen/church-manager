@@ -1,0 +1,71 @@
+before {
+  'Nhiệm kỳ 2021-2023.md': 'f932e45a',
+  'Nhiệm kỳ 2023-2025.md': '477ee876',
+  'Nhiệm kỳ 2025-2027.md': '2e04d15c'
+}
+click position cell goes to bcs
+defaults 2027-01 2029-01 Từ tháng Đến tháng Chép Chấp sự từ Nhiệm kỳ 2025-2027 | Lưu | Huỷ checked true focus INPUT  "2027-01"
+tab order [
+  'INPUT  "2029-01"',
+  'INPUT  "on"',
+  'BUTTON primary "Lưu"',
+  'BUTTON  "Huỷ"',
+  'BUTTON person-name "Vũ Thanh Chi"'
+]
+after Esc forms 0 focus BUTTON primary "Nhiệm kỳ mới"
+after Huỷ forms 0 focus BUTTON primary "Nhiệm kỳ mới"
+["",""] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["2027-13","2029-01"] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["2027","2029"] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["01/2027","01/2029"] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["2027-1","2029-01"] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["abc","def"] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["2027-01","2027-01"] -> Tháng kết thúc phải sau tháng bắt đầu (2027-01). Hãy gõ một tháng sau 2027-01. | files 3
+["2027-01","2026-01"] -> Tháng kết thúc phải sau tháng bắt đầu (2027-01). Hãy gõ một tháng sau 2027-01. | files 3
+["2027-01",""] -> Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01. | files 3
+["2025-01","2027-01"] -> Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè. | files 3
+unchanged after bad input true
+after save title Nhiệm kỳ 2027-2029 focus H3 bcs-title "Nhiệm kỳ 2027-2029" forms 0 alerts []
+PAGE Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2027-2029 | Từ 2027-01 đến 2029-01 | HỌ TÊN	VỊ TRÍ | Vũ Thanh Chi	Thư ký | Huỳnh Kim Yến	Phó thư ký | Bùi Văn Long	Thủ quỹ | Bùi Mỹ Phượng	Ủy viên | Hoàng Đức Thắng (1988)	Ủy viên | Huỳnh Quốc An	Ủy viên | Ngô Văn Quang (1987)	Ủy viên | Phan Thị Oanh (2000)	Ủy viên | Phan Văn Thắng	Ủy viên | Trần Minh Phúc (1999)	Ủy viên | Võ Mỹ Hạnh	Ủy viên | Ghi chú | Chưa có ghi chú. | Các nhiệm kỳ | Nhiệm kỳ 2027-2029 · 2027-01 – 2029-01 | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01 · đang chạy | Nhiệm kỳ 2023-2025 · 2023-01 – 2025-01 | Nhiệm kỳ 2021-2023 · 2021-01 – 2023-01
+files [
+  'Nhiệm kỳ 2021-2023.md',
+  'Nhiệm kỳ 2023-2025.md',
+  'Nhiệm kỳ 2025-2027.md',
+  'Nhiệm kỳ 2027-2029.md'
+]
+old unchanged true
+---
+ten: Nhiệm kỳ 2027-2029
+tu: 2027-01
+den: 2029-01
+thanh_vien:
+  - nguoi: "[[Vũ Thanh Chi]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Bùi Văn Long]]"
+    vi_tri: Thủ quỹ
+  - nguoi: "[[Huỳnh Kim Yến]]"
+    vi_tri: Phó thư ký
+  - nguoi: "[[Ngô Văn Quang (1987)]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Hoàng Đức Thắng (1988)]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Võ Mỹ Hạnh]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Bùi Mỹ Phượng]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Huỳnh Quốc An]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Phan Thị Oanh (2000)]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Phan Văn Thắng]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Trần Minh Phúc (1999)]]"
+    vi_tri: Ủy viên
+---
+
+members copied exactly true
+LOG [ '- 2026-12-03 17:03 · Lập nhiệm kỳ: [[Nhiệm kỳ 2027-2029]]' ]
+rail again title Nhiệm kỳ 2025-2027
+Các nhiệm kỳ | Nhiệm kỳ 2027-2029 · 2027-01 – 2029-01 | Nhiệm kỳ 2025-2027 · 2025-01 – 2027-01 · đang chạy | Nhiệm kỳ 2023-2025 · 2023-01 – 2025-01 | Nhiệm kỳ 2021-2023 · 2021-01 – 2023-01
+TILE Ban Chấp sự | Nhiệm kỳ 2025-2027 | Nhiệm kỳ sắp hết | Thư ký: Vũ Thanh Chi | Thủ quỹ: Bùi Văn Long | 8 Ủy viên | Xem tất cả
+after reload Trang chủ | Người | Gia đình | Chi phái | Ban ngành | Ban Chấp sự | Thăm tuần này | Tuần này | T

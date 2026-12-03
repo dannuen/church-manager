@@ -1,0 +1,763 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-95/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D11 through the form: empty the Điện thoại box; the comment line above the key is NOT deleted
+D11 after:
+---
+ho_ten: A
+# --- liên lạc (đừng xoá) ---
+dien_thoai: []
+dia_chi: 12 Lê Lợi
+---
+
+
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change Tên gọi 14ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nngay_si…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nngay_sin…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change Tên gọi 3ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ndia_chi…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ndia_chi:…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change Tên gọi 3ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ntags:\n…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ntags:\n-…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change Tên gọi 3ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ntags: […' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ntags: [n…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change Tên gọi 3ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nghi_chu…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nghi_chu:…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change Tên gọi 3ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nghi_chu…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change ONLY the body (the top part is not touched at all) 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nghi_chu:…' // Object.is equality
+ × evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F7 clear Tên gọi when a comment of the list above sits before it 2ms
+   → expected 'REFUSED: note_has_error' to be '---\nho_ten: A\ncon:\n  - "[[B]]"\n  …' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D1 clear a field: the comment line above it is NOT deleted 2ms
+   → expected '---\nho_ten: A\nten_goi: An\n---\n' to contain '# --- liên lạc ---'
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D2 clear the first field: the header comment is NOT deleted 1ms
+   → expected '---\nho_ten: A\n---\n' to contain '# HỒ SƠ'
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D3 a CRLF file with one LF line: the untouched LF line keeps its ending 1ms
+   → expected '---\r\nho_ten: B\r\nten_goi: An\r\ndi…' to be '---\r\nho_ten: B\r\nten_goi: An\ndia_…' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D4 first line LF, the rest CRLF: untouched lines keep CRLF 1ms
+   → expected '---\nho_ten: A\nten_goi: Hai\ndia_chi…' to be '---\nho_ten: A\r\nten_goi: Hai\r\ndia…' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D5 first line CRLF, the rest LF: untouched lines keep LF 1ms
+   → expected '---\r\nho_ten: A\r\nten_goi: Hai\r\nd…' to be '---\r\nho_ten: A\nten_goi: Hai\ndia_c…' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D6 add a phone to a list not indented under its key: the old phone lines are unchanged 3ms
+   → expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' to contain '\n- nhan: Nhà\n  so: "0901234567"\n'
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D7 change one phone: another phone of the same list keeps its own text (lined-up values, a far comment) 2ms
+   → expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' to be '---\nho_ten: A\ndien_thoai:\n  - nhan…' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D8 replace a phone line by a new one: the deleted phone's comments do not land on the new phone 2ms
+   → expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' not to contain '# số cũ, đừng gọi'
+ ✓ evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D11 through the form: empty the Điện thoại box; the comment line above the key is NOT deleted 2ms
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D9 three blank lines between two keys stay three 1ms
+   → expected '---\nho_ten: A\n\nten_goi: An\ndia_ch…' to be '---\nho_ten: A\n\n\n\nten_goi: An\ndi…' // Object.is equality
+ × evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D10 spaces after the opening --- stay 1ms
+   → expected '---\nho_ten: A\nten_goi: Hai\n---\nTh…' to be '---  \nho_ten: A\nten_goi: Hai\n---\n…' // Object.is equality
+ × evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G1 an untouched ITEM inside a changed list lost its comment and its quotes: must be refused 2ms
+   → expected true to be false // Object.is equality
+ × evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G2 a comment line between an untouched key and a changed key was deleted: must be refused 1ms
+   → expected true to be false // Object.is equality
+ × evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G3 every untouched line of a CRLF file with one LF line had its ending changed: must be refused 1ms
+   → expected true to be false // Object.is equality
+ × evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G4 blank lines between untouched keys were removed: must be refused 1ms
+   → expected true to be false // Object.is equality
+ ✓ evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G5 control: an untouched top-level key lost its quotes: refused 1ms
+stdout | evidence/T-95/attack.test.ts > S: the 1,000-person fake church, as made, as CRLF, as NFD: ordinary saves are never refused and change only their own lines > S1 sweep
+S1 file variants=4016 saves=17552 refused=0 problems=0
+
+
+ ✓ evidence/T-95/attack.test.ts > S: the 1,000-person fake church, as made, as CRLF, as NFD: ordinary saves are never refused and change only their own lines > S1 sweep 18594ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 27 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nngay_si…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- ngay_sinh: 
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F1 a Templater slot left empty as "ngay_sinh: " (colon + one space): change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nngay_sin…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- ngay_sinh: 
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ndia_chi…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- dia_chi: 12 Lê Lợi  
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F2 a line that ends with two spaces: change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ndia_chi:…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- dia_chi: 12 Lê Lợi  
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ntags:\n…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- tags:
+- - nguoi
+- - tin-huu
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F3 a tags list not indented under its key (PyYAML, Pandoc, many plugins): change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ntags:\n-…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- tags:
+- - nguoi
+- - tin-huu
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\ntags: […' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- tags: [nguoi,tin-huu]
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F4 tags: [a,b] with no space after the comma: change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\ntags: [n…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- tags: [nguoi,tin-huu]
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nghi_chu…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- ghi_chu: >
+-   Anh An đến nhóm từ năm 2015,
+-   hiện ở quận 1.
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F5 a folded text (>): change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nghi_chu:…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- ghi_chu: >
+-   Anh An đến nhóm từ năm 2015,
+-   hiện ở quận 1.
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change Tên gọi
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: Hai\nghi_chu…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: Hai
+- ghi_chu: Anh An đến nhóm từ năm 2015, hiện ở quận 1, làm thợ mộc, có ba con
+-   và đang học lớp giáo lý tối thứ Tư.
+- ---
+- Thân.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:37:84
+     35|   ]
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+       |                                                                                    ^
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+     39|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F6 a long value an editor wrapped onto a second line: change ONLY the body (the top part is not touched at all)
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\nten_goi: An\nghi_chu:…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- ten_goi: An
+- ghi_chu: Anh An đến nhóm từ năm 2015, hiện ở quận 1, làm thợ mộc, có ba con
+-   và đang học lớp giáo lý tối thứ Tư.
+- ---
+- Thân.
+- Thêm.
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:38:134
+     36|   for (const [name, raw] of files) {
+     37|     test(`${name}: change Tên gọi`, () => expect(save(raw, set('ten_go…
+     38|     test(`${name}: change ONLY the body (the top part is not touched a…
+       |                                                                                                                                      ^
+     39|   }
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > F: false refusal of an ordinary save (the file is good YAML, the page shows no warning) > F7 clear Tên gọi when a comment of the list above sits before it
+AssertionError: expected 'REFUSED: note_has_error' to be '---\nho_ten: A\ncon:\n  - "[[B]]"\n  …' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ho_ten: A
+- con:
+-   - "[[B]]"
+-   # con nuôi: [[C]]
+- ---
+-
++ REFUSED: note_has_error
+
+ ❯ evidence/T-95/attack.test.ts:42:40
+     40|   test('F7 clear Tên gọi when a comment of the list above sits before …
+     41|     const raw = '---\nho_ten: A\ncon:\n  - "[[B]]"\n  # con nuôi: [[C]…
+     42|     expect(save(raw, drop('ten_goi'))).toBe(raw.replace('ten_goi: An\n…
+       |                                        ^
+     43|   })
+     44| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D1 clear a field: the comment line above it is NOT deleted
+AssertionError: expected '---\nho_ten: A\nten_goi: An\n---\n' to contain '# --- liên lạc ---'
+
+- Expected
++ Received
+
+- # --- liên lạc ---
++ ---
++ ho_ten: A
++ ten_goi: An
++ ---
++
+
+ ❯ evidence/T-95/attack.test.ts:49:40
+     47|   test('D1 clear a field: the comment line above it is NOT deleted', (…
+     48|     const raw = '---\nho_ten: A\n\n# --- liên lạc ---\ndia_chi: 12 Lê …
+     49|     expect(save(raw, drop('dia_chi'))).toContain('# --- liên lạc ---')
+       |                                        ^
+     50|   })
+     51|   test('D2 clear the first field: the header comment is NOT deleted', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D2 clear the first field: the header comment is NOT deleted
+AssertionError: expected '---\nho_ten: A\n---\n' to contain '# HỒ SƠ'
+
+- Expected
++ Received
+
+- # HỒ SƠ
++ ---
++ ho_ten: A
++ ---
++
+
+ ❯ evidence/T-95/attack.test.ts:53:40
+     51|   test('D2 clear the first field: the header comment is NOT deleted', …
+     52|     const raw = '---\n# HỒ SƠ - đừng xoá dòng này\nten_goi: An\nho_ten…
+     53|     expect(save(raw, drop('ten_goi'))).toContain('# HỒ SƠ')
+       |                                        ^
+     54|   })
+     55|   test('D3 a CRLF file with one LF line: the untouched LF line keeps i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D3 a CRLF file with one LF line: the untouched LF line keeps its ending
+AssertionError: expected '---\r\nho_ten: B\r\nten_goi: An\r\ndi…' to be '---\r\nho_ten: B\r\nten_goi: An\ndia_…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: B
+- ten_goi: An
++ ten_goi: An
+  dia_chi: 12 Lê Lợi
+  ---
+  Thân.
+
+
+ ❯ evidence/T-95/attack.test.ts:57:43
+     55|   test('D3 a CRLF file with one LF line: the untouched LF line keeps i…
+     56|     const raw = '---\r\nho_ten: A\r\nten_goi: An\ndia_chi: 12 Lê Lợi\r…
+     57|     expect(save(raw, set('ho_ten', 'B'))).toBe(raw.replace('ho_ten: A'…
+       |                                           ^
+     58|   })
+     59|   test('D4 first line LF, the rest CRLF: untouched lines keep CRLF', (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D4 first line LF, the rest CRLF: untouched lines keep CRLF
+AssertionError: expected '---\nho_ten: A\nten_goi: Hai\ndia_chi…' to be '---\nho_ten: A\r\nten_goi: Hai\r\ndia…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- ho_ten: A
++ ho_ten: A
+- ten_goi: Hai
++ ten_goi: Hai
+- dia_chi: 12 Lê Lợi
++ dia_chi: 12 Lê Lợi
+- ---
++ ---
+  Thân.
+
+
+ ❯ evidence/T-95/attack.test.ts:61:46
+     59|   test('D4 first line LF, the rest CRLF: untouched lines keep CRLF', (…
+     60|     const raw = '---\nho_ten: A\r\nten_goi: An\r\ndia_chi: 12 Lê Lợi\r…
+     61|     expect(save(raw, set('ten_goi', 'Hai'))).toBe(raw.replace('ten_goi…
+       |                                              ^
+     62|   })
+     63|   test('D5 first line CRLF, the rest LF: untouched lines keep LF', () …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D5 first line CRLF, the rest LF: untouched lines keep LF
+AssertionError: expected '---\r\nho_ten: A\r\nten_goi: Hai\r\nd…' to be '---\r\nho_ten: A\nten_goi: Hai\ndia_c…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- ho_ten: A
++ ho_ten: A
+- ten_goi: Hai
++ ten_goi: Hai
+- dia_chi: 12 Lê Lợi
++ dia_chi: 12 Lê Lợi
+- ---
++ ---
+  Thân.
+
+
+ ❯ evidence/T-95/attack.test.ts:65:46
+     63|   test('D5 first line CRLF, the rest LF: untouched lines keep LF', () …
+     64|     const raw = '---\r\nho_ten: A\nten_goi: An\ndia_chi: 12 Lê Lợi\n--…
+     65|     expect(save(raw, set('ten_goi', 'Hai'))).toBe(raw.replace('ten_goi…
+       |                                              ^
+     66|   })
+     67|   test('D6 add a phone to a list not indented under its key: the old p…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D6 add a phone to a list not indented under its key: the old phone lines are unchanged
+AssertionError: expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' to contain '\n- nhan: Nhà\n  so: "0901234567"\n'
+
+- Expected
++ Received
+
+-
+- - nhan: Nhà
++ ---
++ ho_ten: A
++ dien_thoai:
++   - nhan: Nhà
+-   so: "0901234567"
++     so: "0901234567"
++   - nhan: Mới
++     so: 0999 888 777
++ ---
+
+
+ ❯ evidence/T-95/attack.test.ts:70:17
+     68|     const raw = '---\nho_ten: A\ndien_thoai:\n- nhan: Nhà\n  so: "0901…
+     69|     const out = formSave(raw, 'dien_thoai', 'phones', b => b + '\nMới:…
+     70|     expect(out).toContain('\n- nhan: Nhà\n  so: "0901234567"\n')
+       |                 ^
+     71|   })
+     72|   test('D7 change one phone: another phone of the same list keeps its …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D7 change one phone: another phone of the same list keeps its own text (lined-up values, a far comment)
+AssertionError: expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' to be '---\nho_ten: A\ndien_thoai:\n  - nhan…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: A
+  dien_thoai:
+-   - nhan:   Nhà
++   - nhan: Nhà
+-     so:     "0901 111 111"      # bàn
++     so: "0901 111 111" # bàn
+    - nhan: Zalo
+      so: "0902 222 222"
+  ---
+
+
+ ❯ evidence/T-95/attack.test.ts:75:17
+     73|     const raw = '---\nho_ten: A\ndien_thoai:\n  - nhan:   Nhà\n    so:…
+     74|     const out = formSave(raw, 'dien_thoai', 'phones', b => b.replace('…
+     75|     expect(out).toBe(raw.replace('nhan: Di động', 'nhan: Zalo'))
+       |                 ^
+     76|   })
+     77|   test('D8 replace a phone line by a new one: the deleted phone\'s com…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D8 replace a phone line by a new one: the deleted phone's comments do not land on the new phone
+AssertionError: expected '---\nho_ten: A\ndien_thoai:\n  - nhan…' not to contain '# số cũ, đừng gọi'
+
+- Expected
++ Received
+
+- # số cũ, đừng gọi
++ ---
++ ho_ten: A
++ dien_thoai:
++   - nhan: Cô Tư # số cũ, đừng gọi
++     so: "0933 333 333" # của mẹ
++   - nhan: Nhà
++     so: "0282 222 222"
++ ---
++
+
+ ❯ evidence/T-95/attack.test.ts:81:21
+     79|     const out = formSave(raw, 'dien_thoai', 'phones', b => 'Cô Tư: 093…
+     80|     expect(out).not.toContain('ghi: mẹ') // the hidden key is gone, as…
+     81|     expect(out).not.toContain('# số cũ, đừng gọi')
+       |                     ^
+     82|     expect(out).not.toContain('# của mẹ')
+     83|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D9 three blank lines between two keys stay three
+AssertionError: expected '---\nho_ten: A\n\nten_goi: An\ndia_ch…' to be '---\nho_ten: A\n\n\n\nten_goi: An\ndi…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  ho_ten: A
+
+-
+-
+  ten_goi: An
+  dia_chi: y
+  ---
+
+
+ ❯ evidence/T-95/attack.test.ts:92:44
+     90|   test('D9 three blank lines between two keys stay three', () => {
+     91|     const raw = '---\nho_ten: A\n\n\n\nten_goi: An\ndia_chi: x\n---\n'
+     92|     expect(save(raw, set('dia_chi', 'y'))).toBe(raw.replace('dia_chi: …
+       |                                            ^
+     93|   })
+     94|   test('D10 spaces after the opening --- stay', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > D: damage to bytes the pastor did not touch, saved with no refusal > D10 spaces after the opening --- stay
+AssertionError: expected '---\nho_ten: A\nten_goi: Hai\n---\nTh…' to be '---  \nho_ten: A\nten_goi: Hai\n---\n…' // Object.is equality
+
+- Expected
++ Received
+
+- ---  
++ ---
+  ho_ten: A
+  ten_goi: Hai
+  ---
+  Thân.
+
+
+ ❯ evidence/T-95/attack.test.ts:96:46
+     94|   test('D10 spaces after the opening --- stay', () => {
+     95|     const raw = '---  \nho_ten: A\nten_goi: An\n---\nThân.\n'
+     96|     expect(save(raw, set('ten_goi', 'Hai'))).toBe(raw.replace('ten_goi…
+       |                                              ^
+     97|   })
+     98| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G1 an untouched ITEM inside a changed list lost its comment and its quotes: must be refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-95/attack.test.ts:104:125
+    102|   test('G1 an untouched ITEM inside a changed list lost its comment an…
+    103|     const old = '---\nho_ten: A\nds:\n  - a: "x" # quan trọng\n  - doi…
+    104|     expect(g(old, d => ({ ...d, ds: [{ a: 'x' }, { doi: 'mới' }] }), '…
+       |                                                                                                                             ^
+    105|   })
+    106|   test('G2 a comment line between an untouched key and a changed key w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G2 a comment line between an untouched key and a changed key was deleted: must be refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-95/attack.test.ts:108:69
+    106|   test('G2 a comment line between an untouched key and a changed key w…
+    107|     const old = '---\na: 1\n# quan trọng\nb: 2\n---\n'
+    108|     expect(g(old, d => ({ ...d, b: 3 }), '---\na: 1\nb: 3\n---\n')).to…
+       |                                                                     ^
+    109|   })
+    110|   test('G3 every untouched line of a CRLF file with one LF line had it…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G3 every untouched line of a CRLF file with one LF line had its ending changed: must be refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-95/attack.test.ts:112:92
+    110|   test('G3 every untouched line of a CRLF file with one LF line had it…
+    111|     const old = '---\nho_ten: A\r\nten_goi: An\r\n---\r\n'
+    112|     expect(g(old, d => ({ ...d, ten_goi: 'Hai' }), '---\nho_ten: A\nte…
+       |                                                                                            ^
+    113|   })
+    114|   test('G4 blank lines between untouched keys were removed: must be re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/27]⎯
+
+ FAIL  evidence/T-95/attack.test.ts > G: the guard itself, given a hand-damaged text (true = "write it") > G4 blank lines between untouched keys were removed: must be refused
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-95/attack.test.ts:116:75
+    114|   test('G4 blank lines between untouched keys were removed: must be re…
+    115|     const old = '---\na: 1\n\n\nb: 2\nc: 3\n---\n'
+    116|     expect(g(old, d => ({ ...d, c: 4 }), '---\na: 1\nb: 2\nc: 4\n---\n…
+       |                                                                           ^
+    117|   })
+    118|   test('G5 control: an untouched top-level key lost its quotes: refuse…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/27]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  27 failed | 3 passed (30)
+   Start at  11:43:50
+   Duration  19.35s (tests 99%)
+

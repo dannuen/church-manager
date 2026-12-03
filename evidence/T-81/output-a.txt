@@ -1,0 +1,41 @@
+window size [1267,740]
+title Church Manager
+body has Vault word: false
+TAB sequence: ["Trang chủ [solid 1.71429px rgb(181, 84, 51) ]","Người [solid 1.71429px rgb(181, 84, 51) ]"]
+after Enter: heading= [ 'Hội Thánh Ân Điển' ] aria-current rail= [ 'Người' ]
+Alt+Left: dashboard grid visible = true people-table gone= true
+Quay lai: dashboard visible = true
+rail items ["Trang chủ","Người","Thăm tuần này","Tuần này","Tài chính","Danh sách"]
+Tai chinh page text: Quay lại | Tài chính |  | Chưa có trang này. |  | Về trang chủ
+default view rows 751 | header 751 người
+table header cells ["Họ tên","Tuổi / Lớp","Trạng thái","Điện thoại"]
+active filter at start: ["Người","Trong"]
+FILTER Ngoài: rows=111 click->2nd-rAF ms=[26.7]
+FILTER Đang đến: rows=55 click->2nd-rAF ms=[28.2]
+FILTER Đã kết thúc: rows=83 click->2nd-rAF ms=[27.7]
+FILTER Tất cả: rows=1000 click->2nd-rAF ms=[47.7]
+FILTER Trong: rows=751 click->2nd-rAF ms=[26.7]
+FILTER Tất cả: rows=1000 click->2nd-rAF ms=[28.4]
+FILTER Ngoài: rows=111 click->2nd-rAF ms=[27.5]
+FILTER Trong: rows=751 click->2nd-rAF ms=[41.5]
+FILTER Tất cả: rows=1000 click->2nd-rAF ms=[28.6]
+FILTER Đã kết thúc: rows=83 click->2nd-rAF ms=[28.3]
+FILTER Trong: rows=751 click->2nd-rAF ms=[43.8]
+max filter ms 47.7
+header after Ngoài : 111 người
+header after Đang đến : 55 người
+header after Đã kết thúc : 83 người
+header after Tất cả : 1000 người
+SEARCH "nguyen van" rows= 10 | header 10 người
+first 6 names ["Nguyễn Văn Bình","Nguyễn Văn Cường","Nguyễn Văn Dũng","Nguyễn Văn Hải","Nguyễn Văn Nam","Nguyễn Văn Phúc"] non-matching rows (name only; phone/nick may match): 0 []
+files with ho_ten containing nguyen AND van: 10
+search backspace ms (input->2nd rAF): [8.4] rows 10
+cleared search rows (Tất cả) 1000
+search "NGUYỄN VĂN" rows 10
+search "nguyễn văn" rows 10
+search "Nguyen" rows 67
+search "zzzzqq" rows 0
+empty-result text: Tất cả | Thêm người |  | 0 người |  | Họ tên	Tuổi / Lớp	Trạng thái	Điện thoại
+phone size [407,799,407]
+phone dashboard scrollWidth/innerWidth [407,407,["rail-item:BUTTON","titles:DIV","today:P","tile-head:DIV","big:P"]]
+console/page errors: []

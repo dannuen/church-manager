@@ -1,0 +1,2382 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-89/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > P11 number only, on a phone with no label and an extra key
+[LF] P11 number only, on a phone with no label and an extra key
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - so: "0901 111 111"
+    ghi: mẹ
+  - nhan: B
+    so: "2"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+0901 111 111
+B: 2
+--- box after ---
+0901 111 112
+B: 2
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - so: 0901 111 112
+  - nhan: B
+    so: "2"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - so: "0901 111 112"
+    ghi: mẹ
+  - nhan: B
+    so: "2"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > P12 label with a colon, number only
+[LF] P12 label with a colon, number only
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: "Nhà: cũ"
+    so: "0901"
+    ghi: mẹ
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+Nhà: cũ: 0901
+--- box after ---
+Nhà: cũ: 0902
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: Nhà
+    so: "cũ: 0902"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: "Nhà: cũ"
+    so: "0902"
+    ghi: mẹ
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > P18 an empty value (dien_thoai: ""): add a line
+[LF] P18 an empty value (dien_thoai: ""): add a line
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai: ""
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+
+--- box after ---
+Di động: 0987
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - ""
+  - nhan: Di động
+    so: "0987"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: Di động
+    so: "0987"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > P22 items the box cannot show sit between the others: delete the first line, add one
+[LF] P22 items the box cannot show sit between the others: delete the first line, add one
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: A
+    so: 01
+  - 0903 333 333 # số trơn
+  - nhan: B
+    so: 02
+  - nhan: Hai dòng
+    so: |
+      0901
+      0902
+  - nhan: C
+    so: 03
+    lop: {a: 1}
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+A: 1
+B: 2
+C: 3
+--- box after ---
+B: 2
+C: 3
+D: 04
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: B
+    so: 02
+  - 0903 333 333 # số trơn
+  - nhan: C
+    so: 03
+    lop: {a: 1}
+  - nhan: Hai dòng
+    so: |
+      0901
+      0902
+  - nhan: D
+    so: "04"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - 0903 333 333 # số trơn
+  - nhan: B
+    so: 02
+  - nhan: Hai dòng
+    so: |
+      0901
+      0902
+  - nhan: C
+    so: 03
+    lop: {a: 1}
+  - nhan: D
+    so: "04"
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > P26 a comment on the changed line itself
+[LF] P26 a comment on the changed line itself
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: Nhà # nhãn
+    so: 0901
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+Nhà: 901
+--- box after ---
+Quê: 901
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: Quê
+    so: 0901
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - nhan: Quê # nhãn
+    so: 0901
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, LF file > D4 date only, on a date with no name and an extra key
+[LF] D4 date only, on a date with no name and an extra key
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+ngay_rieng:
+  - ngay: 2010-05-20
+    lap_lai: true
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- box ---
+2010-05-20
+--- box after ---
+2010-05-21
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+ngay_rieng:
+  - ten: 2010-05-21
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P1 label only, quoted number 15ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P2 label only, number with a leading 0 4ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P3 label only, +84 number 3ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P4 label removed 3ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P5 number only, was a number with a leading 0 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P6 number only, typed digits only 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P7 the pastor types the missing 0 back 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P8 add a line 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P9 delete the middle line 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P10 swap the first two lines 1ms
+ × evidence/T-89/t89.test.ts > boxes, LF file > P11 number only, on a phone with no label and an extra key 7ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+ × evidence/T-89/t89.test.ts > boxes, LF file > P12 label with a colon, number only 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P13 two items that read the same, label of the second 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P14 two items that read the same, delete the second line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P15 same number, quoted and not quoted, change the label of the quoted one 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P16 one number, not a list, with a comment: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P17 one quoted text, not a list: add a line 1ms
+ × evidence/T-89/t89.test.ts > boxes, LF file > P18 an empty value (dien_thoai: ""): add a line 1ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P19 no value (dien_thoai:) with a comment: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P20 one map, not a list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P21 a flow list: label only 2ms
+ × evidence/T-89/t89.test.ts > boxes, LF file > P22 items the box cannot show sit between the others: delete the first line, add one 5ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P23 odd numbers kept as written: label of the last 3ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P24 a label that is a number (nhan: 007): number only 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > P25 NFD text in another item: label only 1ms
+ × evidence/T-89/t89.test.ts > boxes, LF file > P26 a comment on the changed line itself 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > E1 change one email of several (quotes, a number, a duplicate, comments) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > E2 delete the second of two same emails 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > E3 one email, not a list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > E4 a flow list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > D1 name only (year as a number, extra keys, comments) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > D2 date only 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > D3 name only, the name holds a colon 1ms
+ × evidence/T-89/t89.test.ts > boxes, LF file > D4 date only, on a date with no name and an extra key 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\nngay_r…' to be '---\n# đầu tệp\nma: 007 # giữ\nngay_r…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > D5 two dates on the same day: name of the second 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > D6 leading zeros in a date written as a number (ngay: 0520) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, LF file > Z: every fixture, change only Zalo: the box keys keep every byte 21ms
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > P11 number only, on a phone with no label and an extra key
+[CRLF] P11 number only, on a phone with no label and an extra key
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - so: "0901 111 111"<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+0901 111 111
+B: 2
+--- box after ---
+0901 111 112
+B: 2
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - so: 0901 111 112<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - so: "0901 111 112"<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: "2"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > P12 label with a colon, number only
+[CRLF] P12 label with a colon, number only
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: "Nhà: cũ"<CR>
+    so: "0901"<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+Nhà: cũ: 0901
+--- box after ---
+Nhà: cũ: 0902
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: Nhà<CR>
+    so: "cũ: 0902"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: "Nhà: cũ"<CR>
+    so: "0902"<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > P18 an empty value (dien_thoai: ""): add a line
+[CRLF] P18 an empty value (dien_thoai: ""): add a line
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai: ""<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+
+--- box after ---
+Di động: 0987
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - ""<CR>
+  - nhan: Di động<CR>
+    so: "0987"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: Di động<CR>
+    so: "0987"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > P22 items the box cannot show sit between the others: delete the first line, add one
+[CRLF] P22 items the box cannot show sit between the others: delete the first line, add one
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: A<CR>
+    so: 01<CR>
+  - 0903 333 333 # số trơn<CR>
+  - nhan: B<CR>
+    so: 02<CR>
+  - nhan: Hai dòng<CR>
+    so: |<CR>
+      0901<CR>
+      0902<CR>
+  - nhan: C<CR>
+    so: 03<CR>
+    lop: {a: 1}<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+A: 1
+B: 2
+C: 3
+--- box after ---
+B: 2
+C: 3
+D: 04
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: B<CR>
+    so: 02<CR>
+  - 0903 333 333 # số trơn<CR>
+  - nhan: C<CR>
+    so: 03<CR>
+    lop: {a: 1}<CR>
+  - nhan: Hai dòng<CR>
+    so: |<CR>
+      0901<CR>
+      0902<CR>
+  - nhan: D<CR>
+    so: "04"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - 0903 333 333 # số trơn<CR>
+  - nhan: B<CR>
+    so: 02<CR>
+  - nhan: Hai dòng<CR>
+    so: |<CR>
+      0901<CR>
+      0902<CR>
+  - nhan: C<CR>
+    so: 03<CR>
+    lop: {a: 1}<CR>
+  - nhan: D<CR>
+    so: "04"<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > P26 a comment on the changed line itself
+[CRLF] P26 a comment on the changed line itself
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: Nhà # nhãn<CR>
+    so: 0901<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+Nhà: 901
+--- box after ---
+Quê: 901
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - nhan: Quê # nhãn<CR>
+    so: 0901<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > boxes, CRLF file > D4 date only, on a date with no name and an extra key
+[CRLF] D4 date only, on a date with no name and an extra key
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- box ---
+2010-05-20
+--- box after ---
+2010-05-21
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ngay_rieng:<CR>
+  - ten: 2010-05-21<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-21<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > LF F1 anchor on one key, alias on another; a third key changes
+[LF] F1 anchor on one key, alias on another; a third key changes: printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+goc: &x [1, 2]
+ban: *x
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+goc: &x [1, 2]
+ban: *x
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+goc: &x [1, 2]
+ban: *x
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept)
+[LF] F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept): printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - &p
+    nhan: Nhà
+    so: 0901234567
+chinh: *p
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - &p
+    nhan: Nhà
+    so: 0901234567
+  - nhan: Mới
+    so: "0903"
+chinh: *p
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - &p
+    nhan: Nhà
+    so: 0901234567
+  - nhan: Mới
+    so: "0903"
+chinh: *p
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+[LF] F3 anchor on a phone item, alias elsewhere; the label of that item changes: printed afresh: true (needed: true)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai:
+  - &p
+    nhan: Nhà
+    so: 0901234567
+  - nhan: B
+    so: 0281234567
+chinh: *p
+2020: năm
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+"2020": năm
+ma: 7
+dien_thoai:
+  - nhan: Quê
+    so: 901234567
+  - nhan: B
+    so: 281234567
+chinh:
+  nhan: Nhà
+  so: 901234567
+zalo: "0909"
+la:
+  - a
+  - b
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-89/t89.test.ts > LF F4 anchor item deleted, alias in another key
+[LF] F4 anchor item deleted, alias in another key: printed afresh: true (needed: true)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - &x Mục sư
+  - b
+chinh: *x
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+ma: 7
+muc:
+  - b
+  - c
+chinh: Mục sư
+dien_thoai: 901234567
+zalo: "0909"
+la:
+  - a
+  - b
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): x
+
+
+stdout | evidence/T-89/t89.test.ts > LF F5 a value that is .inf, another key changes
+[LF] F5 a value that is .inf, another key changes: printed afresh: true (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+ma: 7
+diem: .inf
+dien_thoai: 901234567
+zalo: "0911"
+la:
+  - a
+  - b
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F6 a value that is .nan, another key changes
+[LF] F6 a value that is .nan, another key changes: printed afresh: true (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .nan
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+ma: 7
+diem: .nan
+dien_thoai: 901234567
+zalo: "0911"
+la:
+  - a
+  - b
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .nan
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F7 alias inside the same list, items reordered
+[LF] F7 alias inside the same list, items reordered: printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - &x Mục sư
+  - b
+  - *x
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - b
+  - &x Mục sư
+  - *x
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - b
+  - &x Mục sư
+  - *x
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F8 a key that is a number and a key with no value; a phone label changes
+[LF] F8 a key that is a number and a key with no value; a phone label changes: printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+2020: năm
+trong:
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+2020: năm
+trong:
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+2020: năm
+trong:
+dien_thoai:
+  - nhan: Quê
+    so: 901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F9 text with a real CR and LF inside, a multi-line block; another key changes
+[LF] F9 text with a real CR and LF inside, a multi-line block; another key changes: printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+ghi: "a\r\nb"
+khoi: |
+  dòng 1
+
+  dòng 3
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+ghi: "a\r\nb"
+khoi: |
+  dòng 1
+
+  dòng 3
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+ghi: "a\r\nb"
+khoi: |
+  dòng 1
+
+  dòng 3
+dien_thoai: 0901234567
+zalo: "0911"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > LF F10 a new value with CR LF typed in
+[LF] F10 a new value with CR LF typed in: printed afresh: false (needed: false)
+--- before ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+Thân bài.
+--- after ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+dia_chi: "a\r\nb"
+---
+Thân bài.
+--- the code before T-88 (395a4de) wrote ---
+---
+# đầu tệp
+ma: 007 # giữ
+dien_thoai: 0901234567
+zalo: "0909"
+la: [a, b] # danh sách ngang
+dia_chi: "a\r\nb"
+---
+Thân bài.
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F1 anchor on one key, alias on another; a third key changes
+[CRLF] F1 anchor on one key, alias on another; a third key changes: printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+goc: &x [1, 2]<CR>
+ban: *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+goc: &x [1, 2]<CR>
+ban: *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+goc: &x [1, 2]<CR>
+ban: *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept)
+[CRLF] F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept): printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - &p<CR>
+    nhan: Nhà<CR>
+    so: 0901234567<CR>
+chinh: *p<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - &p<CR>
+    nhan: Nhà<CR>
+    so: 0901234567<CR>
+  - nhan: Mới<CR>
+    so: "0903"<CR>
+chinh: *p<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - &p<CR>
+    nhan: Nhà<CR>
+    so: 0901234567<CR>
+  - nhan: Mới<CR>
+    so: "0903"<CR>
+chinh: *p<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+[CRLF] F3 anchor on a phone item, alias elsewhere; the label of that item changes: printed afresh: true (needed: true)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai:<CR>
+  - &p<CR>
+    nhan: Nhà<CR>
+    so: 0901234567<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+chinh: *p<CR>
+2020: năm<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+"2020": năm<CR>
+ma: 7<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 901234567<CR>
+  - nhan: B<CR>
+    so: 281234567<CR>
+chinh:<CR>
+  nhan: Nhà<CR>
+  so: 901234567<CR>
+zalo: "0909"<CR>
+la:<CR>
+  - a<CR>
+  - b<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F4 anchor item deleted, alias in another key
+[CRLF] F4 anchor item deleted, alias in another key: printed afresh: true (needed: true)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - &x Mục sư<CR>
+  - b<CR>
+chinh: *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+ma: 7<CR>
+muc:<CR>
+  - b<CR>
+  - c<CR>
+chinh: Mục sư<CR>
+dien_thoai: 901234567<CR>
+zalo: "0909"<CR>
+la:<CR>
+  - a<CR>
+  - b<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): x
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F5 a value that is .inf, another key changes
+[CRLF] F5 a value that is .inf, another key changes: printed afresh: true (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+ma: 7<CR>
+diem: .inf<CR>
+dien_thoai: 901234567<CR>
+zalo: "0911"<CR>
+la:<CR>
+  - a<CR>
+  - b<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F6 a value that is .nan, another key changes
+[CRLF] F6 a value that is .nan, another key changes: printed afresh: true (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .nan<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+ma: 7<CR>
+diem: .nan<CR>
+dien_thoai: 901234567<CR>
+zalo: "0911"<CR>
+la:<CR>
+  - a<CR>
+  - b<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .nan<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F7 alias inside the same list, items reordered
+[CRLF] F7 alias inside the same list, items reordered: printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - &x Mục sư<CR>
+  - b<CR>
+  - *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - b<CR>
+  - &x Mục sư<CR>
+  - *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - b<CR>
+  - &x Mục sư<CR>
+  - *x<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F8 a key that is a number and a key with no value; a phone label changes
+[CRLF] F8 a key that is a number and a key with no value; a phone label changes: printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+2020: năm<CR>
+trong:<CR>
+dien_thoai:<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+2020: năm<CR>
+trong:<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+2020: năm<CR>
+trong:<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F9 text with a real CR and LF inside, a multi-line block; another key changes
+[CRLF] F9 text with a real CR and LF inside, a multi-line block; another key changes: printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ghi: "a\r\nb"<CR>
+khoi: |<CR>
+  dòng 1<CR>
+<CR>
+  dòng 3<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ghi: "a\r\nb"<CR>
+khoi: |<CR>
+  dòng 1<CR>
+<CR>
+  dòng 3<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+ghi: "a\r\nb"<CR>
+khoi: |<CR>
+  dòng 1<CR>
+<CR>
+  dòng 3<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0911"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > CRLF F10 a new value with CR LF typed in
+[CRLF] F10 a new value with CR LF typed in: printed afresh: false (needed: false)
+--- before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+Thân bài.<CR>
+--- after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+dia_chi: "a\r\nb"<CR>
+---<CR>
+Thân bài.<CR>
+--- the code before T-88 (395a4de) wrote ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+dien_thoai: 0901234567<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+dia_chi: "a\r\nb"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-89/t89.test.ts > L1: the four list files with comments, changed the way the Lists page changes them: nothing is printed afresh
+L1 Danh sách/Trạng thái.md (LF) add: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+nhom:
+  ngoai:
+    - Liên hệ
+    - Thân hữu
+  dang_den:
+    - Khách
+  trong:
+    - Tân tín hữu
+    - Tín hữu
+    - Mới thêm
+  ket_thuc:
+    - Nghỉ nhóm
+    - Chuyển Hội Thánh
+    - Dứt phép thông công
+    - Về với Chúa
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Trạng thái.md (LF) hide: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+nhom:
+  ngoai:
+    - Liên hệ
+    - Thân hữu
+  dang_den:
+    - Khách
+  trong:
+    - Tân tín hữu
+    - Tín hữu
+  ket_thuc:
+    - Nghỉ nhóm
+    - Chuyển Hội Thánh
+    - Dứt phép thông công
+    - Về với Chúa
+an:
+  - Liên hệ
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Trạng thái.md (LF) rename: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+nhom:
+  ngoai:
+    - Liên hệ mới
+    - Thân hữu
+  dang_den:
+    - Khách
+  trong:
+    - Tân tín hữu
+    - Tín hữu
+  ket_thuc:
+    - Nghỉ nhóm
+    - Chuyển Hội Thánh
+    - Dứt phép thông công
+    - Về với Chúa
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Trạng thái.md (CRLF) add: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+nhom:<CR>
+  ngoai:<CR>
+    - Liên hệ<CR>
+    - Thân hữu<CR>
+  dang_den:<CR>
+    - Khách<CR>
+  trong:<CR>
+    - Tân tín hữu<CR>
+    - Tín hữu<CR>
+    - Mới thêm<CR>
+  ket_thuc:<CR>
+    - Nghỉ nhóm<CR>
+    - Chuyển Hội Thánh<CR>
+    - Dứt phép thông công<CR>
+    - Về với Chúa<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Trạng thái.md (CRLF) hide: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+nhom:<CR>
+  ngoai:<CR>
+    - Liên hệ<CR>
+    - Thân hữu<CR>
+  dang_den:<CR>
+    - Khách<CR>
+  trong:<CR>
+    - Tân tín hữu<CR>
+    - Tín hữu<CR>
+  ket_thuc:<CR>
+    - Nghỉ nhóm<CR>
+    - Chuyển Hội Thánh<CR>
+    - Dứt phép thông công<CR>
+    - Về với Chúa<CR>
+an:<CR>
+  - Liên hệ<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Trạng thái.md (CRLF) rename: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+nhom:<CR>
+  ngoai:<CR>
+    - Liên hệ mới<CR>
+    - Thân hữu<CR>
+  dang_den:<CR>
+    - Khách<CR>
+  trong:<CR>
+    - Tân tín hữu<CR>
+    - Tín hữu<CR>
+  ket_thuc:<CR>
+    - Nghỉ nhóm<CR>
+    - Chuyển Hội Thánh<CR>
+    - Dứt phép thông công<CR>
+    - Về với Chúa<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Chức vụ.md (LF) add: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Mục sư
+  - Truyền đạo
+  - Trưởng lão
+  - Mới thêm
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Chức vụ.md (LF) hide: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Mục sư
+  - Truyền đạo
+  - Trưởng lão
+an:
+  - Mục sư
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Chức vụ.md (LF) rename: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Mục sư mới
+  - Truyền đạo
+  - Trưởng lão
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Chức vụ.md (CRLF) add: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Mục sư<CR>
+  - Truyền đạo<CR>
+  - Trưởng lão<CR>
+  - Mới thêm<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Chức vụ.md (CRLF) hide: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Mục sư<CR>
+  - Truyền đạo<CR>
+  - Trưởng lão<CR>
+an:<CR>
+  - Mục sư<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Chức vụ.md (CRLF) rename: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Mục sư mới<CR>
+  - Truyền đạo<CR>
+  - Trưởng lão<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Vai trò gia đình.md (LF) add: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Chủ hộ
+  - Vợ
+  - Chồng
+  - Con
+  - Cha
+  - Mẹ
+  - Ông
+  - Bà
+  - Cháu
+  - Khác
+  - Mới thêm
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Vai trò gia đình.md (LF) hide: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Chủ hộ
+  - Vợ
+  - Chồng
+  - Con
+  - Cha
+  - Mẹ
+  - Ông
+  - Bà
+  - Cháu
+  - Khác
+an:
+  - Chủ hộ
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Vai trò gia đình.md (LF) rename: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Chủ hộ mới
+  - Vợ
+  - Chồng
+  - Con
+  - Cha
+  - Mẹ
+  - Ông
+  - Bà
+  - Cháu
+  - Khác
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Vai trò gia đình.md (CRLF) add: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Chủ hộ<CR>
+  - Vợ<CR>
+  - Chồng<CR>
+  - Con<CR>
+  - Cha<CR>
+  - Mẹ<CR>
+  - Ông<CR>
+  - Bà<CR>
+  - Cháu<CR>
+  - Khác<CR>
+  - Mới thêm<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Vai trò gia đình.md (CRLF) hide: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Chủ hộ<CR>
+  - Vợ<CR>
+  - Chồng<CR>
+  - Con<CR>
+  - Cha<CR>
+  - Mẹ<CR>
+  - Ông<CR>
+  - Bà<CR>
+  - Cháu<CR>
+  - Khác<CR>
+an:<CR>
+  - Chủ hộ<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Vai trò gia đình.md (CRLF) rename: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Chủ hộ mới<CR>
+  - Vợ<CR>
+  - Chồng<CR>
+  - Con<CR>
+  - Cha<CR>
+  - Mẹ<CR>
+  - Ông<CR>
+  - Bà<CR>
+  - Cháu<CR>
+  - Khác<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Loại thăm.md (LF) add: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Tại nhà
+  - Bệnh viện
+  - Điện thoại
+  - Tin nhắn
+  - Khác
+  - Mới thêm
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Loại thăm.md (LF) hide: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Tại nhà
+  - Bệnh viện
+  - Điện thoại
+  - Tin nhắn
+  - Khác
+an:
+  - Tại nhà
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Loại thăm.md (LF) rename: printed afresh: false
+---
+# đầu tệp
+ma: 007 # giữ
+muc:
+  - Tại nhà mới
+  - Bệnh viện
+  - Điện thoại
+  - Tin nhắn
+  - Khác
+an: []
+zalo: "0909"
+la: [a, b] # danh sách ngang
+---
+
+L1 Danh sách/Loại thăm.md (CRLF) add: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Tại nhà<CR>
+  - Bệnh viện<CR>
+  - Điện thoại<CR>
+  - Tin nhắn<CR>
+  - Khác<CR>
+  - Mới thêm<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Loại thăm.md (CRLF) hide: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Tại nhà<CR>
+  - Bệnh viện<CR>
+  - Điện thoại<CR>
+  - Tin nhắn<CR>
+  - Khác<CR>
+an:<CR>
+  - Tại nhà<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+L1 Danh sách/Loại thăm.md (CRLF) rename: printed afresh: false
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+muc:<CR>
+  - Tại nhà mới<CR>
+  - Bệnh viện<CR>
+  - Điện thoại<CR>
+  - Tin nhắn<CR>
+  - Khác<CR>
+an: []<CR>
+zalo: "0909"<CR>
+la: [a, b] # danh sách ngang<CR>
+---<CR>
+
+
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P1 label only, quoted number 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P2 label only, number with a leading 0 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P3 label only, +84 number 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P4 label removed 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P5 number only, was a number with a leading 0 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P6 number only, typed digits only 2ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P7 the pastor types the missing 0 back 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P8 add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P9 delete the middle line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P10 swap the first two lines 1ms
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > P11 number only, on a phone with no label and an extra key 2ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > P12 label with a colon, number only 1ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P13 two items that read the same, label of the second 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P14 two items that read the same, delete the second line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P15 same number, quoted and not quoted, change the label of the quoted one 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P16 one number, not a list, with a comment: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P17 one quoted text, not a list: add a line 1ms
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > P18 an empty value (dien_thoai: ""): add a line 1ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P19 no value (dien_thoai:) with a comment: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P20 one map, not a list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P21 a flow list: label only 1ms
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > P22 items the box cannot show sit between the others: delete the first line, add one 2ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P23 odd numbers kept as written: label of the last 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P24 a label that is a number (nhan: 007): number only 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > P25 NFD text in another item: label only 1ms
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > P26 a comment on the changed line itself 1ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > E1 change one email of several (quotes, a number, a duplicate, comments) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > E2 delete the second of two same emails 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > E3 one email, not a list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > E4 a flow list: add a line 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > D1 name only (year as a number, extra keys, comments) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > D2 date only 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > D3 name only, the name holds a colon 1ms
+ × evidence/T-89/t89.test.ts > boxes, CRLF file > D4 date only, on a date with no name and an extra key 1ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > D5 two dates on the same day: name of the second 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > D6 leading zeros in a date written as a number (ngay: 0520) 1ms
+ ✓ evidence/T-89/t89.test.ts > boxes, CRLF file > Z: every fixture, change only Zalo: the box keys keep every byte 17ms
+ ✓ evidence/T-89/t89.test.ts > LF F1 anchor on one key, alias on another; a third key changes 3ms
+ ✓ evidence/T-89/t89.test.ts > LF F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept) 2ms
+ × evidence/T-89/t89.test.ts > LF F3 anchor on a phone item, alias elsewhere; the label of that item changes 4ms
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > LF F4 anchor item deleted, alias in another key 2ms
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > LF F5 a value that is .inf, another key changes 2ms
+   → an ordinary change must not print the frontmatter afresh: expected true to be false // Object.is equality
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > LF F6 a value that is .nan, another key changes 1ms
+   → an ordinary change must not print the frontmatter afresh: expected true to be false // Object.is equality
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > LF F7 alias inside the same list, items reordered 1ms
+ ✓ evidence/T-89/t89.test.ts > LF F8 a key that is a number and a key with no value; a phone label changes 1ms
+ ✓ evidence/T-89/t89.test.ts > LF F9 text with a real CR and LF inside, a multi-line block; another key changes 1ms
+ ✓ evidence/T-89/t89.test.ts > LF F10 a new value with CR LF typed in 1ms
+ ✓ evidence/T-89/t89.test.ts > CRLF F1 anchor on one key, alias on another; a third key changes 1ms
+ ✓ evidence/T-89/t89.test.ts > CRLF F2 anchor on a phone item, alias elsewhere; a line is added (the item is kept) 1ms
+ × evidence/T-89/t89.test.ts > CRLF F3 anchor on a phone item, alias elsewhere; the label of that item changes 2ms
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > CRLF F4 anchor item deleted, alias in another key 1ms
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > CRLF F5 a value that is .inf, another key changes 2ms
+   → an ordinary change must not print the frontmatter afresh: expected true to be false // Object.is equality
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ × evidence/T-89/t89.test.ts > CRLF F6 a value that is .nan, another key changes 1ms
+   → an ordinary change must not print the frontmatter afresh: expected true to be false // Object.is equality
+   → the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+   → the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+ ✓ evidence/T-89/t89.test.ts > CRLF F7 alias inside the same list, items reordered 1ms
+ ✓ evidence/T-89/t89.test.ts > CRLF F8 a key that is a number and a key with no value; a phone label changes 1ms
+ ✓ evidence/T-89/t89.test.ts > CRLF F9 text with a real CR and LF inside, a multi-line block; another key changes 1ms
+ ✓ evidence/T-89/t89.test.ts > CRLF F10 a new value with CR LF typed in 1ms
+ ✓ evidence/T-89/t89.test.ts > L1: the four list files with comments, changed the way the Lists page changes them: nothing is printed afresh 20ms
+stdout | evidence/T-89/t89.test.ts > M1: main writes a person file that holds .inf: changing only Zalo keeps the phone as written
+M1 file after the save:
+---
+ho_ten: Lê Thị B
+diem: .inf
+dien_thoai: 901234567
+email:
+  - a@b.c
+zalo: "0911"
+---
+Thân bài.
+
+
+ × evidence/T-89/t89.test.ts > M1: main writes a person file that holds .inf: changing only Zalo keeps the phone as written 18ms
+   → expected '---\nho_ten: Lê Thị B\ndiem: .inf\ndi…' to be '---\nho_ten: Lê Thị B # tên\ndiem: .i…' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > P11 number only, on a phone with no label and an extra key
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,11 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - so: "0901 111 112"
+-     ghi: mẹ
++   - so: 0901 111 112
+    - nhan: B
+      so: "2"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > P12 label with a colon, number only
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - nhan: "Nhà: cũ"
++   - nhan: Nhà
+-     so: "0902"
++     so: "cũ: 0902"
+-     ghi: mẹ
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > P18 an empty value (dien_thoai: ""): add a line
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
++   - ""
+    - nhan: Di động
+      so: "0987"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > P22 items the box cannot show sit between the others: delete the first line, add one
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,19 +1,19 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
++   - nhan: B
++     so: 02
+    - 0903 333 333 # số trơn
+-   - nhan: B
++   - nhan: C
+-     so: 02
++     so: 03
++     lop: {a: 1}
+    - nhan: Hai dòng
+      so: |
+        0901
+        0902
+-   - nhan: C
+-     so: 03
+-     lop: {a: 1}
+    - nhan: D
+      so: "04"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > P26 a comment on the changed line itself
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' to be '---\n# đầu tệp\nma: 007 # giữ\ndien_t…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - nhan: Quê # nhãn
++   - nhan: Quê
+      so: 0901
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, LF file > D4 date only, on a date with no name and an extra key
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\nngay_r…' to be '---\n# đầu tệp\nma: 007 # giữ\nngay_r…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+-     lap_lai: true
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > P11 number only, on a phone with no label and an extra key
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,11 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - so: "0901 111 112"
+-     ghi: mẹ
++   - so: 0901 111 112
+    - nhan: B
+      so: "2"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > P12 label with a colon, number only
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - nhan: "Nhà: cũ"
++   - nhan: Nhà
+-     so: "0902"
++     so: "cũ: 0902"
+-     ghi: mẹ
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > P18 an empty value (dien_thoai: ""): add a line
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,9 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
++   - ""
+    - nhan: Di động
+      so: "0987"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > P22 items the box cannot show sit between the others: delete the first line, add one
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,19 +1,19 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
++   - nhan: B
++     so: 02
+    - 0903 333 333 # số trơn
+-   - nhan: B
++   - nhan: C
+-     so: 02
++     so: 03
++     lop: {a: 1}
+    - nhan: Hai dòng
+      so: |
+        0901
+        0902
+-   - nhan: C
+-     so: 03
+-     lop: {a: 1}
+    - nhan: D
+      so: "04"
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > P26 a comment on the changed line itself
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  dien_thoai:
+-   - nhan: Quê # nhãn
++   - nhan: Quê
+      so: 0901
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > boxes, CRLF file > D4 date only, on a date with no name and an extra key
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  # đầu tệp
+  ma: 007 # giữ
+  ngay_rieng:
+-   - ngay: 2010-05-21
++   - ten: 2010-05-21
+-     lap_lai: true
+  zalo: "0909"
+  la: [a, b] # danh sách ngang
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-89/t89.test.ts:99:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > LF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+ FAIL  evidence/T-89/t89.test.ts > LF F4 anchor item deleted, alias in another key
+ FAIL  evidence/T-89/t89.test.ts > LF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > LF F6 a value that is .nan, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F4 anchor item deleted, alias in another key
+ FAIL  evidence/T-89/t89.test.ts > CRLF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F6 a value that is .nan, another key changes
+AssertionError: the untouched phone keeps its leading 0: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ evidence/T-89/t89.test.ts:149:88
+    147|     if (!c.needed) expect.soft(fresh, 'an ordinary change must not pri…
+    148|     // Whatever path is taken, a phone the pastor did not touch keeps …
+    149|     expect.soft(out.includes('0901234567'), 'the untouched phone keeps…
+       |                                                                                        ^
+    150|     expect.soft(out.includes('ma: 007'), 'the untouched ma: 007 keeps …
+    151|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > LF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+ FAIL  evidence/T-89/t89.test.ts > LF F4 anchor item deleted, alias in another key
+ FAIL  evidence/T-89/t89.test.ts > LF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > LF F6 a value that is .nan, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F3 anchor on a phone item, alias elsewhere; the label of that item changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F4 anchor item deleted, alias in another key
+ FAIL  evidence/T-89/t89.test.ts > CRLF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F6 a value that is .nan, another key changes
+AssertionError: the untouched ma: 007 keeps its text: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ evidence/T-89/t89.test.ts:150:82
+    148|     // Whatever path is taken, a phone the pastor did not touch keeps …
+    149|     expect.soft(out.includes('0901234567'), 'the untouched phone keeps…
+    150|     expect.soft(out.includes('ma: 007'), 'the untouched ma: 007 keeps …
+       |                                                                                  ^
+    151|   })
+    152| }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > LF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > LF F6 a value that is .nan, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F5 a value that is .inf, another key changes
+ FAIL  evidence/T-89/t89.test.ts > CRLF F6 a value that is .nan, another key changes
+AssertionError: an ordinary change must not print the frontmatter afresh: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ evidence/T-89/t89.test.ts:147:99
+    145|     expect.soft(JSON.stringify(back.data), 'reads back as the saved da…
+    146|     expect.soft(Object.keys(back.data), 'key order').toEqual(Object.ke…
+    147|     if (!c.needed) expect.soft(fresh, 'an ordinary change must not pri…
+       |                                                                                                   ^
+    148|     // Whatever path is taken, a phone the pastor did not touch keeps …
+    149|     expect.soft(out.includes('0901234567'), 'the untouched phone keeps…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯
+
+ FAIL  evidence/T-89/t89.test.ts > M1: main writes a person file that holds .inf: changing only Zalo keeps the phone as written
+AssertionError: expected '---\nho_ten: Lê Thị B\ndiem: .inf\ndi…' to be '---\nho_ten: Lê Thị B # tên\ndiem: .i…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+- ho_ten: Lê Thị B # tên
++ ho_ten: Lê Thị B
+  diem: .inf
+- dien_thoai: 0901234567
++ dien_thoai: 901234567
+- email: [a@b.c]
++ email:
++   - a@b.c
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-89/t89.test.ts:201:17
+    199|     const out = await readFile(join(dir, 'Người/Lê Thị B.md'), 'utf8')
+    200|     console.log('M1 file after the save:\n' + out)
+    201|     expect(out).toBe(raw.replace('"0909"', '"0911"'))
+       |                 ^
+    202|   } finally { await rm(top, { recursive: true, force: true }) }
+    203| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  21 failed | 75 passed (96)
+   Start at  02:10:24
+   Duration  510ms (tests 59%, transform 20%, import 19%, worker 2%)
+
+exit 1

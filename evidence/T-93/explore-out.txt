@@ -1,0 +1,690 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-93/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+ RUN  v5.1.2 F:/Church Manager App
+stdout | evidence/T-93/explore.test.ts > LF K01 2023 flow
+[LF K01 2023 flow] OK in place  fixture:reads ["2023","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K02 0123
+[LF K02 0123] OK in place  fixture:reads ["123","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K03 1e3
+[LF K03 1e3] OK in place  fixture:reads ["1000","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K04 1.5
+[LF K04 1.5] OK in place  fixture:reads ["ho_ten","1.5","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K05 yes+true
+[LF K05 yes+true] OK in place  fixture:reads ["ho_ten","yes","true","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K06 True
+[LF K06 True] OK in place  fixture:reads ["ho_ten","true","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K06b TRUE+yes+no+false
+[LF K06b TRUE+yes+no+false] OK in place  fixture:reads ["ho_ten","true","yes","no","false","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K07 null
+[LF K07 null] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+null: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+"": "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K08 ~
+[LF K08 ~] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+~: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+"": "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K08b Null NULL
+[LF K08b Null NULL] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+Null: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+"": "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K09 empty key
+[LF K09 empty key] OK in place  fixture:reads ["ho_ten","","x","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K09b ? explicit empty
+[LF K09b ? explicit empty] CHANGED OTHER BYTES  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K10 "1000" then 1e3
+[LF K10 "1000" then 1e3] REFUSED, file untouched, said so  fixture:reads ["1000","ho_ten","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---
+ho_ten: Lê Thị B # tên
+"1000": "[[Lê Thị Mai]]"
+1e3: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K11 1e3 then "1000"
+[LF K11 1e3 then "1000"] FALSE FIXED (dead link left, no warning)  fixture:reads ["1000","ho_ten","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+1e3: "[[Lê Thị Mai]]"
+"1000": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12 2023 then "2023"
+[LF K12 2023 then "2023"] REFUSED, file untouched, said so  fixture:reads ["2023","ho_ten","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---
+ho_ten: Lê Thị B # tên
+2023: "[[Lê Thị Mai]]"
+"2023": "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12b "true" then True
+[LF K12b "true" then True] REFUSED, file untouched, said so  fixture:reads ["ho_ten","true","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---
+ho_ten: Lê Thị B # tên
+"true": "[[Lê Thị Mai]]"
+True: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12c True then "true"
+[LF K12c True then "true"] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","true","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+True: "[[Lê Thị Mai]]"
+"true": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12d 2023.0 then "2023"
+[LF K12d 2023.0 then "2023"] FALSE FIXED (dead link left, no warning)  fixture:reads ["2023","ho_ten","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+2023.0: "[[Lê Thị Mai]]"
+"2023": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12e "" then ~
+[LF K12e "" then ~] REFUSED, file untouched, said so  fixture:reads ["ho_ten","","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---
+ho_ten: Lê Thị B # tên
+"": "[[Lê Thị Mai]]"
+~: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K12f ~ then ""
+[LF K12f ~ then ""] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+~: "[[Lê Thị Mai]]"
+"": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K13 .inf
+[LF K13 .inf] OK in place  fixture:reads ["ho_ten","Infinity","-Infinity","NaN","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K14 -0 0x10 0o17 big
+[LF K14 -0 0x10 0o17 big] OK in place  fixture:reads ["0","5","15","16","ho_ten","12345678901234567000","1_000","1.5","dien_thoai"] err:- ""
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+stdout | evidence/T-93/explore.test.ts > LF K16 complex key
+[LF K16 complex key] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","[ a, b ]","x","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+? [a, b]
+: "[[Lê Thị Mai]]"
+x: 1
+dien_thoai: 0901234567
+"[ a, b ]": "[[Lê Thị Mai Anh]]"
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K17 nested
+[LF K17 nested] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","ban","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+ban:
+  2023: "[[Lê Thị Mai Anh]]"
+  ~: "[[Lê Thị Mai]]"
+  True: "[[Lê Thị Mai Anh]]"
+  1.50: "[[Lê Thị Mai Anh]]"
+  "": "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K19 1 and 1.0
+[LF K19 1 and 1.0] REFUSED, file untouched, said so  fixture:BROKEN err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---
+ho_ten: Lê Thị B # tên
+1: "[[Lê Thị Mai]]"
+1.0: "[[Lê Thị Mai]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K20 alias value
+[LF K20 alias value] CHANGED OTHER BYTES  fixture:reads ["ho_ten","a","b","c","d","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+a: "[[Lê Thị Mai Anh]]"
+b: "[[Lê Thị Mai Anh]]"
+c: ["[[Lê Thị Mai Anh]]", 007]
+d: ["[[Lê Thị Mai Anh]]", 007]
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K20b merge
+[LF K20b merge] CHANGED OTHER BYTES  fixture:reads ["ho_ten","goc","ban","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+goc:
+  nguoi: "[[Lê Thị Mai Anh]]"
+  ma: 007
+ban:
+  <<:
+    nguoi: "[[Lê Thị Mai Anh]]"
+    ma: 007
+  them: 01
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K20c alias map
+[LF K20c alias map] CHANGED OTHER BYTES  fixture:reads ["ho_ten","goc","ban","ds","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+goc:
+  nguoi: "[[Lê Thị Mai Anh]]"
+  so: 0901234567
+ban:
+  nguoi: "[[Lê Thị Mai Anh]]"
+  so: 0901234567
+ds:
+  - nguoi: "[[Lê Thị Mai Anh]]"
+    so: 0901234567
+  - nguoi: "[[Lê Thị Mai Anh]]"
+    so: 0901234567
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K21 identical
+[LF K21 identical] OK in place  fixture:reads ["ho_ten","ds","ds2","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K23 explicit key
+[LF K23 explicit key] CHANGED OTHER BYTES  fixture:reads ["2023","2024","2025","2026","ho_ten","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+2023: "[[Lê Thị Mai Anh]]"
+2024: "[[Lê Thị Mai Anh]]"
+!!str "2025": "[[Lê Thị Mai Anh]]"
+&k 2026: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K24 link in key
+[LF K24 link in key] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","[[Lê Thị Mai]]","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+"[[Lê Thị Mai]]": 1
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+stdout | evidence/T-93/explore.test.ts > LF K25 comment link
+[LF K25 comment link] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","x","y","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+x: 1 # [[Lê Thị Mai]]
+y: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K26 quoted number keys
+[LF K26 quoted number keys] OK in place  fixture:reads ["2023","2024","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K27 key date/time
+[LF K27 key date/time] OK in place  fixture:reads ["ho_ten","2023-01-01","12:30","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > LF K28 number key in flow map
+[LF K28 number key in flow map] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","ban","dien_thoai"] err:- ""
+after:
+---
+ho_ten: Lê Thị B # tên
+ban: {2023: "[[Lê Thị Mai Anh]]", true: "[[Lê Thị Mai Anh]]", ~: "[[Lê Thị Mai]]", "": "[[Lê Thị Mai Anh]]"}
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > LF K29 list of maps with number keys
+[LF K29 list of maps with number keys] OK in place  fixture:reads ["ho_ten","ds","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K01 2023 flow
+[CRLF K01 2023 flow] OK in place  fixture:reads ["2023","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K02 0123
+[CRLF K02 0123] OK in place  fixture:reads ["123","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K03 1e3
+[CRLF K03 1e3] OK in place  fixture:reads ["1000","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K04 1.5
+[CRLF K04 1.5] OK in place  fixture:reads ["ho_ten","1.5","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K05 yes+true
+[CRLF K05 yes+true] OK in place  fixture:reads ["ho_ten","yes","true","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K06 True
+[CRLF K06 True] OK in place  fixture:reads ["ho_ten","true","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K06b TRUE+yes+no+false
+[CRLF K06b TRUE+yes+no+false] OK in place  fixture:reads ["ho_ten","true","yes","no","false","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K07 null
+[CRLF K07 null] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+null: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+"": "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K08 ~
+[CRLF K08 ~] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+~: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+"": "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K08b Null NULL
+[CRLF K08b Null NULL] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+Null: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+"": "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K09 empty key
+[CRLF K09 empty key] OK in place  fixture:reads ["ho_ten","","x","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K09b ? explicit empty
+[CRLF K09b ? explicit empty] CHANGED OTHER BYTES  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+<CR>
+: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K10 "1000" then 1e3
+[CRLF K10 "1000" then 1e3] REFUSED, file untouched, said so  fixture:reads ["1000","ho_ten","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+"1000": "[[Lê Thị Mai]]"<CR>
+1e3: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K11 1e3 then "1000"
+[CRLF K11 1e3 then "1000"] FALSE FIXED (dead link left, no warning)  fixture:reads ["1000","ho_ten","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+1e3: "[[Lê Thị Mai]]"<CR>
+"1000": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12 2023 then "2023"
+[CRLF K12 2023 then "2023"] REFUSED, file untouched, said so  fixture:reads ["2023","ho_ten","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023: "[[Lê Thị Mai]]"<CR>
+"2023": "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12b "true" then True
+[CRLF K12b "true" then True] REFUSED, file untouched, said so  fixture:reads ["ho_ten","true","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+"true": "[[Lê Thị Mai]]"<CR>
+True: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12c True then "true"
+[CRLF K12c True then "true"] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","true","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+True: "[[Lê Thị Mai]]"<CR>
+"true": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12d 2023.0 then "2023"
+[CRLF K12d 2023.0 then "2023"] FALSE FIXED (dead link left, no warning)  fixture:reads ["2023","ho_ten","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023.0: "[[Lê Thị Mai]]"<CR>
+"2023": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12e "" then ~
+[CRLF K12e "" then ~] REFUSED, file untouched, said so  fixture:reads ["ho_ten","","dien_thoai"] err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+"": "[[Lê Thị Mai]]"<CR>
+~: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K12f ~ then ""
+[CRLF K12f ~ then ""] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+~: "[[Lê Thị Mai]]"<CR>
+"": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K13 .inf
+[CRLF K13 .inf] OK in place  fixture:reads ["ho_ten","Infinity","-Infinity","NaN","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K14 -0 0x10 0o17 big
+[CRLF K14 -0 0x10 0o17 big] OK in place  fixture:reads ["0","5","15","16","ho_ten","12345678901234567000","1_000","1.5","dien_thoai"] err:- ""
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+(node:29196) Warning: Keys with collection values will be stringified due to JS Object restrictions: "[ a, b ]". Set mapAsMap: true to use object keys.
+stdout | evidence/T-93/explore.test.ts > CRLF K16 complex key
+[CRLF K16 complex key] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","[ a, b ]","x","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+? [a, b]<CR>
+: "[[Lê Thị Mai]]"<CR>
+x: 1<CR>
+dien_thoai: 0901234567<CR>
+"[ a, b ]": "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K17 nested
+[CRLF K17 nested] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","ban","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ban:<CR>
+  2023: "[[Lê Thị Mai Anh]]"<CR>
+  ~: "[[Lê Thị Mai]]"<CR>
+  True: "[[Lê Thị Mai Anh]]"<CR>
+  1.50: "[[Lê Thị Mai Anh]]"<CR>
+  "": "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K19 1 and 1.0
+[CRLF K19 1 and 1.0] REFUSED, file untouched, said so  fixture:BROKEN err:links_not_fixed ["Người/Lê Thị B.md"]
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+1: "[[Lê Thị Mai]]"<CR>
+1.0: "[[Lê Thị Mai]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh: chưa sửa được liên kết trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K20 alias value
+[CRLF K20 alias value] CHANGED OTHER BYTES  fixture:reads ["ho_ten","a","b","c","d","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+a: "[[Lê Thị Mai Anh]]"<CR>
+b: "[[Lê Thị Mai Anh]]"<CR>
+c: ["[[Lê Thị Mai Anh]]", 007]<CR>
+d: ["[[Lê Thị Mai Anh]]", 007]<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K20b merge
+[CRLF K20b merge] CHANGED OTHER BYTES  fixture:reads ["ho_ten","goc","ban","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+goc:<CR>
+  nguoi: "[[Lê Thị Mai Anh]]"<CR>
+  ma: 007<CR>
+ban:<CR>
+  <<:<CR>
+    nguoi: "[[Lê Thị Mai Anh]]"<CR>
+    ma: 007<CR>
+  them: 01<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K20c alias map
+[CRLF K20c alias map] CHANGED OTHER BYTES  fixture:reads ["ho_ten","goc","ban","ds","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+goc:<CR>
+  nguoi: "[[Lê Thị Mai Anh]]"<CR>
+  so: 0901234567<CR>
+ban:<CR>
+  nguoi: "[[Lê Thị Mai Anh]]"<CR>
+  so: 0901234567<CR>
+ds:<CR>
+  - nguoi: "[[Lê Thị Mai Anh]]"<CR>
+    so: 0901234567<CR>
+  - nguoi: "[[Lê Thị Mai Anh]]"<CR>
+    so: 0901234567<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K21 identical
+[CRLF K21 identical] OK in place  fixture:reads ["ho_ten","ds","ds2","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K23 explicit key
+[CRLF K23 explicit key] CHANGED OTHER BYTES  fixture:reads ["2023","2024","2025","2026","ho_ten","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+2023: "[[Lê Thị Mai Anh]]"<CR>
+2024: "[[Lê Thị Mai Anh]]"<CR>
+!!str "2025": "[[Lê Thị Mai Anh]]"<CR>
+&k 2026: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K24 link in key
+[CRLF K24 link in key] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","[[Lê Thị Mai]]","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+"[[Lê Thị Mai]]": 1<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+stdout | evidence/T-93/explore.test.ts > CRLF K25 comment link
+[CRLF K25 comment link] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","x","y","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+x: 1 # [[Lê Thị Mai]]<CR>
+y: "[[Lê Thị Mai Anh]]"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K26 quoted number keys
+[CRLF K26 quoted number keys] OK in place  fixture:reads ["2023","2024","ho_ten","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K27 key date/time
+[CRLF K27 key date/time] OK in place  fixture:reads ["ho_ten","2023-01-01","12:30","dien_thoai"] err:- ""
+stdout | evidence/T-93/explore.test.ts > CRLF K28 number key in flow map
+[CRLF K28 number key in flow map] FALSE FIXED (dead link left, no warning)  fixture:reads ["ho_ten","ban","dien_thoai"] err:- ""
+after:
+---<CR>
+ho_ten: Lê Thị B # tên<CR>
+ban: {2023: "[[Lê Thị Mai Anh]]", true: "[[Lê Thị Mai Anh]]", ~: "[[Lê Thị Mai]]", "": "[[Lê Thị Mai Anh]]"}<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+log:
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:51 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+stdout | evidence/T-93/explore.test.ts > CRLF K29 list of maps with number keys
+[CRLF K29 list of maps with number keys] OK in place  fixture:reads ["ho_ten","ds","dien_thoai"] err:- ""
+ Test Files  1 passed (1)
+      Tests  72 passed (72)
+   Start at  06:51:00
+   Duration  1.47s (tests 86%, transform 8%, import 6%, worker 1%)

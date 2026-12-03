@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ok 1 evidence\T-122\chiphai.spec.ts:72:1 › Chi phái list: Trưởng, family count and people count (current members only), a link-only Chi phái and a broken note; Thêm Chi phái (4.0s)
+  ok 2 evidence\T-122\chiphai.spec.ts:123:1 › Chi phái page: Theo gia đình, Theo người sortable by each column, Đổi Trưởng Chi phái keeps the old one under Các Trưởng trước (4.8s)
+  ok 3 evidence\T-122\chiphai.spec.ts:192:1 › A link-only Chi phái shows Tạo ghi chú, then Đổi tên; renaming refuses a taken name and every family link follows; a broken note is read-only (4.4s)
+  ok 4 evidence\T-122\chiphai.spec.ts:238:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước (3.7s)
+
+  4 passed (17.6s)

@@ -1,0 +1,100 @@
+
+Running 3 tests using 1 worker
+
+  x  1 tests\e2e\rename-t125.spec.ts:62:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused (6.2s)
+  x  2 tests\e2e\rename-t125.spec.ts:106:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused (6.5s)
+  x  3 tests\e2e\rename-t125.spec.ts:133:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one (1.8s)
+
+
+  1) tests\e2e\rename-t125.spec.ts:62:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      ---
+    - ten: Gia đình Lê Văn Cha
+    + ten: Chức vụ
+      dia_chi: 3 Lý Thái Tổ
+      chi_phai:
+        - ten: "[[Chi phái Thử]]"
+          tu: "2020-05"
+      thanh_vien:
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      70 |   await form.getByRole('button', { name: 'Lưu' }).click()
+      71 |   await expect(form).toHaveCount(0)
+    > 72 |   await expect.poll(() => readFile(FAM(), 'utf8')).toBe(LE)
+         |                                                    ^
+      73 |   await expect.poll(logText).toContain('Sửa gia đình [[Gia đình Lê Văn Cha]]')
+      74 |
+      75 |   const log0 = await logText()
+        at F:\Church Manager App\tests\e2e\rename-t125.spec.ts:72:52
+
+    Error Context: test-results\rename-t125-family-Đổi-tên-20a49-n-early-Đến-ngày-is-refused\error-context.md
+
+  2) tests\e2e\rename-t125.spec.ts:106:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused 
+
+    Error: "Chức vụ"
+
+    expect(locator).toHaveText(expected) failed
+
+    Locator: locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Đổi tên Chi phái' }).getByRole('alert')
+    Expected: "Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - "Chức vụ" locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Đổi tên Chi phái' }).getByRole('alert') with timeout 5000ms
+      - waiting for locator('.page[data-page="chiphai"]').getByRole('form', { name: 'Đổi tên Chi phái' }).getByRole('alert')
+
+
+      113 |     await form.getByLabel('Tên mới').fill(n)
+      114 |     await form.getByRole('button', { name: 'Lưu' }).click()
+    > 115 |     await expect(form.getByRole('alert'), `"${n}"`).toHaveText(want)
+          |                                                     ^
+      116 |   }
+      117 |   await form.getByRole('button', { name: 'Huỷ' }).click()
+      118 |   await page.getByRole('button', { name: 'Đổi Trưởng Chi phái' }).click()
+        at F:\Church Manager App\tests\e2e\rename-t125.spec.ts:115:53
+
+    Error Context: test-results\rename-t125-Chi-phái-Đổi-t-9fc78-early-Đổi-Trưởng-is-refused\error-context.md
+
+  3) tests\e2e\rename-t125.spec.ts:133:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,9 +1,9 @@
+      ---    
+      ho_ten: Trần Thử Giữ    
+      ten_goi: Cũ    
+    - dia_chi:   'Nhà riêng,  số 5'    
+    + dia_chi: 'GÕ NHẦM'    
+      trang_thai:    
+        - ten: Tín hữu    
+          tu: "2010"    
+      ---    
+      Thân bài.    
+
+      146 |   await edit.getByRole('button', { name: 'Lưu' }).click()
+      147 |   await expect(edit).toHaveCount(0)
+    > 148 |   expect(await readFile(file, 'utf8')).toBe(KEEP)
+          |                                        ^
+      149 |   // The family has no address: Liên hệ shows the person's own.
+      150 |   const contact = win.locator('.person-sections section').filter({ has: win.getByRole('heading', { name: 'Liên hệ' }) })
+      151 |   await expect(contact).toContainText('Nhà riêng, số 5')
+        at F:\Church Manager App\tests\e2e\rename-t125.spec.ts:148:40
+
+    Error Context: test-results\rename-t125-person-address-d8860-y-address-shows-the-own-one\error-context.md
+
+  3 failed
+    tests\e2e\rename-t125.spec.ts:62:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused 
+    tests\e2e\rename-t125.spec.ts:106:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused 
+    tests\e2e\rename-t125.spec.ts:133:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one 

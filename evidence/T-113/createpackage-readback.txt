@@ -1,0 +1,9 @@
+createPackage -> C:\Users\danng\AppData\Local\Temp\cm-t113-ywVR5g\Hội Thánh Thử Nghiệm Tester
+Chi phái 1.md raw:
+---
+ten: Chi phái 1
+truong: []
+---
+
+store lists Chi phái: [{"rel":"Chi phái/Chi phái 1.md","keys":["rel","mtimeMs","size","note"]}]
+openPackage ok: Thử Nghiệm Tester

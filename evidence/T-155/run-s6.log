@@ -1,0 +1,27 @@
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\old |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+old layout bcs tiles 0
+Quay lại | Ban Chấp sự | Nhiệm kỳ mới Các đời Chấp sự | Nhiệm kỳ 2025-2027 | Từ 2025-01 đến 2027-01 | Nhiệm kỳ sắp hết (đến 2027-01) | HỌ TÊN	VỊ TRÍ | Hoàng Mỹ Yến	Thư ký | Lê Hữu An	Thủ quỹ | Bùi Hữu
+Quay lại | Các đời Chấp sự | 16 người | HỌ TÊN	CÁC NHIỆM KỲ | Bùi Hữu Khoa	Nhiệm kỳ 2025-2027, Nhiệm
+git status after open/browse/close: ""
+edit buttons [
+  'Chuyển ô Tài chính sang trái',
+  'Chuyển ô Tài chính sang phải',
+  'Chuyển ô Tài chính lên trên',
+  'Chuyển ô Tài chính xuống dưới',
+  'Cỡ 1×1 cho ô Tài chính',
+  'Cỡ 2×1 cho ô Tài chính',
+  'Cỡ 3×1 cho ô Tài chính',
+  'Cỡ 1×2 cho ô Tài chính',
+  'Cỡ 2×2 cho ô Tài chính',
+  'Cỡ 3×2 cho ô Tài chính',
+  'Bỏ ô Tài chính'
+]
+after pick hub: Church Manager |  | Chọn Hội Thánh để bắt đầu |  | THƯ MỤC HUB |  | C:\Users\danng\AppData\Local\Temp\agent-team\T-155\run2\fake |  | Chọn thư mục Hub | HỘI THÁNH | Ân Điển | TẠO HỘI THÁNH MỚI | Tên Hội Thánh mới | Tạo Hội Thánh mới |  | Sau đó chọn nơi đặt thư mục (ngoài OneDrive).
+[ 1024, 640 ] {"tile":"282x247 in 282x245","btnH":[18,18,18],"clipped":[]}
+page hscroll 917/917
+[ 1280, 720 ] {"tile":"352x273 in 352x273","btnH":[18,18,34],"clipped":[]}
+page hscroll 1149/1149
+[ 1366, 700 ] {"tile":"381x263 in 381x263","btnH":[18,18,24],"clipped":[]}
+page hscroll 1237/1237
+[ 1920, 1040 ] {"tile":"565x433 in 565x433","btnH":[18,18,38],"clipped":[]}
+page hscroll 1789/1789

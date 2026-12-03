@@ -1,0 +1,3 @@
+dblclick Lưu: log lines added 1 | alerts ["Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng."] | form open 0
+dblclick Lưu: log lines added 2 | alerts [] | form open 0
+errs []

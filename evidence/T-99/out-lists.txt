@@ -1,0 +1,44 @@
+people tile before 751
+A Trạng thái: added+renamed in file=false hidden-in-an=true shown-again an-empty=true loglines+4 (expect 4)
+A Chức vụ: added+renamed in file=false hidden-in-an=true shown-again an-empty=true loglines+4 (expect 4)
+A Vai trò gia đình: added+renamed in file=false hidden-in-an=true shown-again an-empty=true loglines+4 (expect 4)
+A Loại thăm: added+renamed in file=false hidden-in-an=true shown-again an-empty=true loglines+4 (expect 4)
+A git status: ["M \"Danh s\\303\\241ch/Ch\\341\\273\\251c v\\341\\273\\245.md\"","M \"Danh s\\303\\241ch/Lo\\341\\272\\241i th\\304\\203m.md\"","M \"Danh s\\303\\241ch/Tr\\341\\272\\241ng th\\303\\241i.md\"","M \"Danh s\\303\\241ch/Vai tr\\303\\262 gia \\304\\221\\303\\254nh.md\"","?? _log/"]
+A log: ["- 2026-11-29 12:39 · Thêm trạng thái Mới A","- 2026-11-29 12:39 · Đổi tên trạng thái Mới A → Mới A2","- 2026-11-29 12:39 · Ẩn trạng thái Mới A2","- 2026-11-29 12:39 · Hiện trạng thái Mới A2","- 2026-11-29 12:39 · Thêm chức vụ Mới B","- 2026-11-29 12:39 · Đổi tên chức vụ Mới B → Mới B2","- 2026-11-29 12:39 · Ẩn chức vụ Mới B2","- 2026-11-29 12:39 · Hiện chức vụ Mới B2","- 2026-11-29 12:39 · Thêm vai trò gia đình Mới C","- 2026-11-29 12:39 · Đổi tên vai trò gia đình Mới C → Mới C2","- 2026-11-29 12:39 · Ẩn vai trò gia đình Mới C2","- 2026-11-29 12:39 · Hiện vai trò gia đình Mới C2","- 2026-11-29 12:39 · Thêm loại thăm Mới D","- 2026-11-29 12:39 · Đổi tên loại thăm Mới D → Mới D2","- 2026-11-29 12:39 · Ẩn loại thăm Mới D2","- 2026-11-29 12:39 · Hiện loại thăm Mới D2"]
+!! STEP FAIL B locator.waitFor: Timeout 25000ms exceeded.
+error: open("Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp"): No such file or directory
+error: unable to index file 'Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp'
+fatal: adding files failed
+node:internal/errors:999
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git add -A
+error: open("Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp"): No such file or directory
+error: unable to index file 'Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp'
+fatal: adding files failed
+
+    at genericNodeError (node:internal/errors:999:15)
+    at wrappedFn (node:internal/errors:544:14)
+    at checkExecSyncError (node:child_process:990:11)
+    at execSync (node:child_process:1062:15)
+    at git (file:///F:/Church%20Manager%20App/evidence/T-99/scripts/lists99.mjs:10:18)
+    at commit (file:///F:/Church%20Manager%20App/evidence/T-99/scripts/lists99.mjs:30:23)
+    at file:///F:/Church%20Manager%20App/evidence/T-99/scripts/lists99.mjs:75:1 {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '',
+    'error: open("Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp"): No such file or directory\n' +
+      "error: unable to index file 'Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp'\n" +
+      'fatal: adding files failed\n'
+  ],
+  pid: 9540,
+  stdout: '',
+  stderr: 'error: open("Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp"): No such file or directory\n' +
+    "error: unable to index file 'Người/.Vũ Quốc Hùng.md.459e6ce9-e59d-49b7-83a8-f00a2ae2063d.tmp'\n" +
+    'fatal: adding files failed\n'
+}
+
+Node.js v26.12.1

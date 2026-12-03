@@ -1,0 +1,124 @@
+
+## add Nguyễn Thị Ánh Tuyết by keyboard
+after name+Tab {
+  open: true,
+  name: 'Nguyễn Thị Ánh Tuyết',
+  pos: 'Ủy viên',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after arrows {
+  open: true,
+  name: 'Nguyễn Thị Ánh Tuyết',
+  pos: 'Thư ký',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after Tab {
+  open: true,
+  name: 'Nguyễn Thị Ánh Tuyết',
+  pos: 'Thư ký',
+  alert: null,
+  focus: 'BUTTON Lưu'
+}
+after Enter {
+  open: false,
+  name: undefined,
+  pos: undefined,
+  alert: null,
+  focus: 'BUTTON Thêm Chấp sự'
+}
+OK   form closed
+
+## add Đỗ Văn Ửng by keyboard
+after name+Tab {
+  open: true,
+  name: 'Đỗ Văn Ửng',
+  pos: 'Ủy viên',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after arrows {
+  open: true,
+  name: 'Đỗ Văn Ửng',
+  pos: 'Phó thủ quỹ',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after Tab {
+  open: true,
+  name: 'Đỗ Văn Ửng',
+  pos: 'Phó thủ quỹ',
+  alert: null,
+  focus: 'BUTTON Lưu'
+}
+after Enter {
+  open: false,
+  name: undefined,
+  pos: undefined,
+  alert: null,
+  focus: 'BUTTON Thêm Chấp sự'
+}
+OK   form closed
+
+## add Trần Quốc Bảo by keyboard
+after name+Tab {
+  open: true,
+  name: 'Trần Quốc Bảo',
+  pos: 'Ủy viên',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after arrows {
+  open: true,
+  name: 'Trần Quốc Bảo',
+  pos: 'Ủy viên',
+  alert: null,
+  focus: 'SELECT Ủy viênThư kýThủ quỹPhó thư ký'
+}
+after Tab {
+  open: true,
+  name: 'Trần Quốc Bảo',
+  pos: 'Ủy viên',
+  alert: null,
+  focus: 'BUTTON Lưu'
+}
+after Enter {
+  open: false,
+  name: undefined,
+  pos: undefined,
+  alert: null,
+  focus: 'BUTTON Thêm Chấp sự'
+}
+OK   form closed
+rows [
+  'Nguyễn Thị Ánh TuyếtThư ký',
+  'Đỗ Văn ỬngPhó thủ quỹ',
+  'Trần Quốc BảoỦy viên'
+]
+file ---
+ten: Nhiệm kỳ 2026-2028
+tu: 2026-12
+den: 2028-12
+thanh_vien:
+  - nguoi: "[[Nguyễn Thị Ánh Tuyết]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Đỗ Văn Ửng]]"
+    vi_tri: Phó thủ quỹ
+  - nguoi: "[[Trần Quốc Bảo]]"
+    vi_tri: Ủy viên
+---
+
+log - 2026-12-03 18:50 · Lập nhiệm kỳ: [[Nhiệm kỳ 2026-2028]]
+- 2026-12-03 18:50 · Thêm Chấp sự [[Nguyễn Thị Ánh Tuyết]] vào [[Nhiệm kỳ 2026-2028]]: Thư ký
+- 2026-12-03 18:50 · Thêm Chấp sự [[Đỗ Văn Ửng]] vào [[Nhiệm kỳ 2026-2028]]: Phó thủ quỹ
+- 2026-12-03 18:50 · Thêm Chấp sự [[Trần Quốc Bảo]] vào [[Nhiệm kỳ 2026-2028]]: Ủy viên
+
+
+## restart keeps it; tile and history
+tile "Ban Chấp sự\n\nNhiệm kỳ 2026-2028\n\nThư ký: Nguyễn Thị Ánh Tuyết\nChưa có Thủ quỹ\n\n1 Ủy viên\n\nXem tất cả"
+OK   three rows
+OK   history has three
+OK   restart wrote nothing
+console/page errors (a2-empty): []
+non-file requests (a2-empty): []

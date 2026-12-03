@@ -1,0 +1,207 @@
+
+Running 8 tests using 1 worker
+
+  ok 1 evidence\T-91\t91.spec.ts:60:3 › W1 LF: a hand-written file (.inf, .nan, anchor, alias, merge key, comments, leading zeros, flow and block lists, NFD): change only Zalo, every other byte stays (1.4s)
+W2 LF boxes show: "0901 111 111\nNhà: cũ: 281234567" "2010-05-20\nGiờ: lễ: 2011"
+  ok 2 evidence\T-91\t91.spec.ts:72:3 › W2 LF: the same file: change the number of the phone with no label and the date with no name: only those two lines change (1.4s)
+  ok 3 evidence\T-91\t91.spec.ts:60:3 › W1 CRLF: a hand-written file (.inf, .nan, anchor, alias, merge key, comments, leading zeros, flow and block lists, NFD): change only Zalo, every other byte stays (1.4s)
+W2 CRLF boxes show: "0901 111 111\nNhà: cũ: 281234567" "2010-05-20\nGiờ: lễ: 2011"
+  ok 4 evidence\T-91\t91.spec.ts:72:3 › W2 CRLF: the same file: change the number of the phone with no label and the date with no name: only those two lines change (1.4s)
+W3 file after:
+---
+ho_ten: Không Nhãn
+dien_thoai:
+  - so: "0901 111 112"
+  - nhan: B
+    so: "2"
+  - nhan: Mới
+    so: "0903"
+---
+
+  x  5 evidence\T-91\t91.spec.ts:90:1 › W3: a line is added and the number of a phone with no label is changed in one save: its other key stays (1.4s)
+W4 file after:
+---
+ho_ten: Ngày Trơn
+ngay_rieng:
+  - ten: 2010-05-21
+  - ten: Cưới
+    ngay: 2012-01-01
+---
+
+  x  6 evidence\T-91\t91.spec.ts:104:1 › W4: a line is added and the date of a date with no name is changed in one save: it stays a date and keeps its other key (1.3s)
+W5 alerts on the page: ""
+W5 file after:
+---
+2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+2024:
+  - "[[Lê Thị Mai]]"
+"2023":
+  - "[[Lê Thị Mai Anh]]"
+  - "[[Trần B]]"
+"2024":
+  - "[[Lê Thị Mai Anh]]"
+---
+Ban chấp sự qua các năm.
+
+  x  7 evidence\T-91\t91.spec.ts:119:1 › W5: a note with year keys that hold links (2023: ["[[Lê Thị Mai]]"]): renaming Mai fixes the links in place and leaves no old link (2.4s)
+W6 after the refused Lưu: alerts: "Không làm được việc này. Không có gì bị mất. Hãy thử lại; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng."
+W6 file after the second Lưu:
+---
+ho_ten: Bị Giữ
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+  - nhan: Mới
+    so: 0903 đã gõ
+zalo: "0911 đã gõ"
+dia_chi: 12 đường Đã Gõ
+---
+Thân bài.
+
+  ok 8 evidence\T-91\t91.spec.ts:136:1 › W6: a save that main refuses keeps the form open with every typed word; the file is unchanged; the next Lưu saves it (2.6s)
+
+
+  1) evidence\T-91\t91.spec.ts:90:1 › W3: a line is added and the number of a phone with no label is changed in one save: its other key stays 
+
+    Error: the other key of that phone is kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "số của mẹ"
+    Received string:    "---
+    ho_ten: Không Nhãn
+    dien_thoai:
+      - so: \"0901 111 112\"
+      - nhan: B
+        so: \"2\"
+      - nhan: Mới
+        so: \"0903\"
+    ---
+    "
+
+      100 |   console.log('W3 file after:\n' + text)
+      101 |   expect.soft(text, 'the new number is saved').toContain('0901 111 112')
+    > 102 |   expect.soft(text, 'the other key of that phone is kept').toContain('số của mẹ')
+          |                                                            ^
+      103 | })
+      104 | test('W4: a line is added and the date of a date with no name is changed in one save: it stays a date and keeps its other key', async () => {
+      105 |   const before = '---\nho_ten: Ngày Trơn\nngay_rieng:\n  - ngay: 2010-05-20\n    lap_lai: true\n---\n'
+        at F:\Church Manager App\evidence\T-91\t91.spec.ts:102:60
+
+    Error Context: evidence\T-91\test-results\t91-W3-a-line-is-added-and-180d2-ne-save-its-other-key-stays\error-context.md
+
+  2) evidence\T-91\t91.spec.ts:104:1 › W4: a line is added and the date of a date with no name is changed in one save: it stays a date and keeps its other key 
+
+    Error: still a date
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "ngay: 2010-05-21"
+    Received string:    "---
+    ho_ten: Ngày Trơn
+    ngay_rieng:
+      - ten: 2010-05-21
+      - ten: Cưới
+        ngay: 2012-01-01
+    ---
+    "
+
+      112 |   const text = await raw('Ngày Trơn.md')
+      113 |   console.log('W4 file after:\n' + text)
+    > 114 |   expect.soft(text, 'still a date').toContain('ngay: 2010-05-21')
+          |                                     ^
+      115 |   expect.soft(text, 'the other key is kept').toContain('lap_lai: true')
+      116 | })
+      117 |
+        at F:\Church Manager App\evidence\T-91\t91.spec.ts:114:37
+
+    Error: the other key is kept
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "lap_lai: true"
+    Received string:    "---
+    ho_ten: Ngày Trơn
+    ngay_rieng:
+      - ten: 2010-05-21
+      - ten: Cưới
+        ngay: 2012-01-01
+    ---
+    "
+
+      113 |   console.log('W4 file after:\n' + text)
+      114 |   expect.soft(text, 'still a date').toContain('ngay: 2010-05-21')
+    > 115 |   expect.soft(text, 'the other key is kept').toContain('lap_lai: true')
+          |                                              ^
+      116 | })
+      117 |
+      118 | // ---------- a key that YAML reads as a number ----------
+        at F:\Church Manager App\evidence\T-91\t91.spec.ts:115:46
+
+    Error Context: evidence\T-91\test-results\t91-W4-a-line-is-added-and-07923-ate-and-keeps-its-other-key\error-context.md
+
+  3) evidence\T-91\t91.spec.ts:119:1 › W5: a note with year keys that hold links (2023: ["[[Lê Thị Mai]]"]): renaming Mai fixes the links in place and leaves no old link 
+
+    Error: no link with the old name is left
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "[[Lê Thị Mai]]"
+    Received string:        "---
+    2023: [\"[[Lê Thị Mai]]\", \"[[Trần B]]\"] # ban chấp sự
+    2024:
+      - \"[[Lê Thị Mai]]\"
+    \"2023\":
+      - \"[[Lê Thị Mai Anh]]\"
+      - \"[[Trần B]]\"
+    \"2024\":
+      - \"[[Lê Thị Mai Anh]]\"
+    ---
+    Ban chấp sự qua các năm.
+    "
+
+      129 |   const text = await readFile(join(vault, 'Ban chấp sự.md'), 'utf8')
+      130 |   console.log('W5 alerts on the page: ' + JSON.stringify(await alerts(win)) + '\nW5 file after:\n' + text)
+    > 131 |   expect.soft(text, 'no link with the old name is left').not.toContain('[[Lê Thị Mai]]')
+          |                                                              ^
+      132 |   expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+      133 | })
+      134 |
+        at F:\Church Manager App\evidence\T-91\t91.spec.ts:131:62
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 6
+
+      ---
+    - 2023: ["[[Lê Thị Mai Anh]]", "[[Trần B]]"] # ban chấp sự
+    + 2023: ["[[Lê Thị Mai]]", "[[Trần B]]"] # ban chấp sự
+      2024:
+    +   - "[[Lê Thị Mai]]"
+    + "2023":
+    +   - "[[Lê Thị Mai Anh]]"
+    +   - "[[Trần B]]"
+    + "2024":
+        - "[[Lê Thị Mai Anh]]"
+      ---
+      Ban chấp sự qua các năm.
+      ↵
+
+      130 |   console.log('W5 alerts on the page: ' + JSON.stringify(await alerts(win)) + '\nW5 file after:\n' + text)
+      131 |   expect.soft(text, 'no link with the old name is left').not.toContain('[[Lê Thị Mai]]')
+    > 132 |   expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+          |                     ^
+      133 | })
+      134 |
+      135 | // ---------- a refused save never loses typed text ----------
+        at F:\Church Manager App\evidence\T-91\t91.spec.ts:132:21
+
+    Error Context: evidence\T-91\test-results\t91-W5-a-note-with-year-ke-5c181-lace-and-leaves-no-old-link\error-context.md
+
+  3 failed
+    evidence\T-91\t91.spec.ts:90:1 › W3: a line is added and the number of a phone with no label is changed in one save: its other key stays 
+    evidence\T-91\t91.spec.ts:104:1 › W4: a line is added and the date of a date with no name is changed in one save: it stays a date and keeps its other key 
+    evidence\T-91\t91.spec.ts:119:1 › W5: a note with year keys that hold links (2023: ["[[Lê Thị Mai]]"]): renaming Mai fixes the links in place and leaves no old link 
+  5 passed (15.3s)
+exit 1

@@ -1,0 +1,16 @@
+// H: the row chevron on the members table; remove-question focus after double click, Tab from there.
+import { church, check, note, month, sleep } from './lib.mjs'
+const H = await church('h-row', 0)
+await H.person('An Một')
+await H.write('Kỳ A', `---\nten: Kỳ A\ntu: "${month(-5)}"\nden: "${month(10)}"\nthanh_vien:\n  - nguoi: "[[An Một]]"\n    vi_tri: Ủy viên\n---\n`)
+const w = await H.launch(); await H.size(1280, 720); await H.bcs()
+await H.shot('h-normal-1280')
+const box = await H.row('An Một').boundingBox()
+await w.mouse.click(box.x + box.width - 20, box.y + box.height / 2); await sleep(600)
+note('click on chevron opens:', await w.locator('.page').first().getAttribute('data-page'))
+await H.bcs()
+const b = H.row('An Một').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' })
+await b.dblclick(); await sleep(300)
+note('dblclick: question', await H.ask().count(), 'focus', (await H.focus()).slice(0, 40))
+await w.keyboard.press('Tab'); note('Tab ->', (await H.focus()).slice(0, 40))
+await H.close()

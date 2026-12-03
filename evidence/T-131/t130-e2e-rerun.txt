@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 F:\Church Manager App\tests\e2e\chiphai.spec.ts:238:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước (5.0s)
+  ok 2 F:\Church Manager App\tests\e2e\families.spec.ts:489:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them (4.9s)
+
+  2 passed (10.6s)

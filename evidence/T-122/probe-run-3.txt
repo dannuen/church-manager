@@ -1,0 +1,35 @@
+
+Running 1 test using 1 worker
+
+OBS Khách shows in unbelievers: Chưa tin Chúa: Lê Thị Con, Lê Văn Khách
+OBS re-add: alert: 
+OBS re-add: rows: ["Lê Văn ChaChủ hộ51Tín hữuRời gia đình","Lê Văn KháchCon8Lớp 3KháchRời gia đình","Lê Thị ConCon10Lớp 5Thân hữuRời gia đình"]
+OBS re-add: past: Thành viên cũ Lê Thị Con · Con · từ 2016 · đến 2024-05
+OBS re-add file: ["  - nguoi: \"[[Lê Thị Con]]\"","    vai: Con","    den: 2024-05","    vai: Con","  - nguoi: \"[[Lê Thị Con]]\"","    vai: Con","    tu: \"2025\""]
+OBS move options include current?: false
+OBS move with nothing chosen: Hãy chọn Chi phái mới.
+OBS add form focus on open: INPUT
+OBS Escape closes add form: true
+OBS tab order: ["Thêm thành viên","Đổi Chi phái","Sửa","Đổi tên","Lê Văn Cha","Rời gia đình: Lê Văn Cha","Lê Văn Khách","Rời gia đình: Lê Văn Khách","Lê Thị Con"]
+OBS long text scrollWidth: [420,420]
+OBS dblclick rename: files: ["Gia đình Hai Lần.md"]
+OBS dblclick rename: alert: []
+OBS dblclick rename: heading: Gia đình Hai Lần
+OBS dblclick rename: log: ["- 2026-12-03 00:29 · [[Lê Thị Con]] rời [[Gia đình Hai Lần]]","- 2026-12-03 00:29 · Thêm thành viên [[Lê Thị Con]] vào [[Gia đình Hai Lần]]","- 2026-12-03 00:29 · Sửa gia đình [[Gia đình Hai Lần]]","- 2026-12-03 00:29 · Sửa gia đình [[Gia đình Hai Lần]]","- 2026-12-03 00:29 · Đổi tên Gia đình Lê Văn Cha → Gia đình Hai Lần","- 2026-12-03 00:29 · Đổi tên Gia đình Lê Văn Cha → Gia đình Hai Lần trong [[Ghi chép]]","- 2026-12-03 00:29 · Đổi tên Gia đình Lê Văn Cha → Gia đình Hai Lần trong [[2026-12]]"]
+OBS rename onto a name just created outside: {"alert":[],"heading":"Gia đình Ngoài Mới","files":["Gia đình Ngoài Mới.md"],"tailieu":["Biên bản","Ghi chép.md","Gia đình Ngoài Mới.md"]}
+OBS no chi_phai line: Chưa có Chi phái
+OBS Trơn after move: ---
+ten: Gia đình Trơn
+dia_chi: ""
+thanh_vien:
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Chủ hộ
+chi_phai:
+  - ten: "[[Chi phái 2]]"
+    tu: 2026-12
+---
+
+OBS errs: []
+  ok 1 evidence\T-122\probe.spec.ts:319:1 › 12 more: re-add a former member, same Chi phái, no chi_phai, keyboard, double-click rename, new note made outside, long text (11.4s)
+
+  1 passed (12.0s)

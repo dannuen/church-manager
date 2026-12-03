@@ -1,0 +1,185 @@
+
+Running 11 tests using 1 worker
+
+OBS chiphai: Chi phái: Chi phái 1
+OBS ths: ["Họ tên","Vai trò","Tuổi","Lớp","Trạng thái",""]
+OBS rows: ["Lê Văn ChaChủ hộ51Tín hữuRời gia đình","Lê Thị ConCon10Lớp 5Thân hữuRời gia đình","Lê Văn KháchCon8Lớp 3Đang đếnRời gia đình"]
+OBS unbelievers: Chưa tin Chúa: Lê Thị Con
+OBS narrow scrollWidth/innerWidth: [420,420]
+OBS Lạ chiphai: Chi phái: Chi phái Lạ (Chi phái chưa có ghi chú)
+OBS Chi phái list row for Chi phái Lạ: ["Chi phái LạChưa có ghi chúChưa có Trưởng11"]
+OBS errs: []
+  ok  1 evidence\T-122\probe.spec.ts:66:1 › 1 page look, table columns, Chưa tin Chúa, desktop and phone width (4.3s)
+OBS add unknown person: Hãy chọn một người có trong danh sách Người.
+OBS add current member: Lê Văn Cha đang là thành viên của gia đình này. Hãy chọn người khác.
+OBS add current member lowercase: Hãy chọn một người có trong danh sách Người.
+OBS add date "abc": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "2026-13": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "2026-02-30": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "31/12/2026": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"formStillOpen":1,"diff":null}
+OBS add date "0000": {"alert":"","saved":true,"formStillOpen":0,"diff":{"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    tu: \"0000\""]}}
+OBS log changed by refused: false
+OBS errs: []
+  ok  2 evidence\T-122\probe.spec.ts:92:1 › 2 Thêm thành viên: refusal, odd dates, double click (6.7s)
+OBS Lê Văn Mới entries after dblclick: 1
+OBS log Thêm lines: 1
+OBS file: ---
+ten: Gia đình Lê Văn Cha
+mau_the: "xanh" # ghi chú tay
+dia_chi: 3 Lý Thái Tổ
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: "2010"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2010"
+  - nguoi: "[[Lê Thị Con]]"
+    vai: Con
+    tu: "2016"
+  - nguoi: "[[Lê Văn Khách]]"
+    vai: Con
+    tu: "2018"
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Cháu
+    tu: 2026-12
+so_dien_thoai: 0907
+# dòng chú thích riêng
+---
+Ghi chú cũ.
+
+OBS Lê Văn Mới den count: 1
+OBS log rời lines: 1
+OBS errs: []
+  ok  3 evidence\T-122\probe.spec.ts:117:1 › 3 Thêm thành viên: double click and Enter twice (5.4s)
+OBS leave date "abc": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"diff":null}
+OBS leave date "2026-13": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"diff":null}
+OBS leave date "2015": {"alert":"Ngày này sớm hơn ngày bắt đầu (từ 2016). Hãy gõ một ngày từ 2016 trở về sau.","saved":false,"diff":null}
+OBS leave date "0000": {"alert":"Ngày này sớm hơn ngày bắt đầu (từ 2016). Hãy gõ một ngày từ 2016 trở về sau.","saved":false,"diff":null}
+OBS leave date "99999": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"diff":null}
+OBS leave date "2026-02-30": {"alert":"Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.","saved":false,"diff":null}
+OBS leave future 2099-01: {"alert":"","diff":{"removed":[],"added":["    den: 2099-01"]},"rowsNow":["Lê Văn ChaChủ hộ51Tín hữuRời gia đình","Lê Văn KháchCon8Lớp 3Đang đếnRời gia đình"],"pastText":"Thành viên cũ Lê Thị Con · Con · từ 2016 · đến 2099-01"}
+  ok  4 evidence\T-122\probe.spec.ts:138:1 › 4 Rời gia đình: odd dates, blank, future; row moves; Đổi Chi phái keeps old; unknown fields stay (7.2s)
+OBS after add: {"removed":[],"added":["  - nguoi: \"[[Lê Văn Mới]]\"","    vai: Vợ","    tu: 2026-12"]}
+OBS unknown/comment lines kept after add: [true,true,true]
+OBS key order after add: ["ten","mau_the","dia_chi","chi_phai","thanh_vien","so_dien_thoai"]
+OBS after leave: {"removed":[],"added":["    den: 2026-12"]}
+OBS unknown/comment lines kept after leave: [true,true,true]
+OBS key order after leave: ["ten","mau_the","dia_chi","chi_phai","thanh_vien","so_dien_thoai"]
+OBS move options: ["Chọn Chi phái","Chi phái 2","Chi phái 3","Chi phái 4","Chi phái 5","Chi phái 6","Chi phái 7","Chi phái 8","Chi phái Lạ"]
+OBS after move 2023-04: {"removed":[],"added":["    den: 2023-04","  - ten: \"[[Chi phái 2]]\"","    tu: 2023-04"]}
+OBS unknown/comment lines kept after move 2023-04: [true,true,true]
+OBS key order after move 2023-04: ["ten","mau_the","dia_chi","chi_phai","thanh_vien","so_dien_thoai"]
+OBS move to date before current start 2022: {"alert":"Ngày này sớm hơn ngày bắt đầu (từ 2023-04). Hãy gõ một ngày từ 2023-04 trở về sau.","unchanged":true}
+OBS after edit: {"removed":["dia_chi: 3 Lý Thái Tổ","Ghi chú cũ.",""],"added":["dia_chi: 9 Đường Ñ Ơ","Ghi chú mới ắ ề."]}
+OBS unknown/comment lines kept after edit: [true,true,true]
+OBS key order after edit: ["ten","mau_the","dia_chi","chi_phai","thanh_vien","so_dien_thoai"]
+OBS log: --2026-12.md
+- 2026-12-03 00:25 · Thêm thành viên [[Lê Văn Mới]] vào [[Gia đình Lê Văn Cha]]
+- 2026-12-03 00:25 · [[Lê Văn Mới]] rời [[Gia đình Lê Văn Cha]]
+- 2026-12-03 00:25 · Đổi Chi phái [[Gia đình Lê Văn Cha]] → [[Chi phái 2]]
+- 2026-12-03 00:25 · Sửa gia đình [[Gia đình Lê Văn Cha]]
+
+OBS final file: ---
+ten: Gia đình Lê Văn Cha
+mau_the: "xanh" # ghi chú tay
+dia_chi: 9 Đường Ñ Ơ
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: "2010"
+    den: 2023-04
+  - ten: "[[Chi phái 2]]"
+    tu: 2023-04
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2010"
+  - nguoi: "[[Lê Thị Con]]"
+    vai: Con
+    tu: "2016"
+  - nguoi: "[[Lê Văn Khách]]"
+    vai: Con
+    tu: "2018"
+  - nguoi: "[[Lê Văn Mới]]"
+    vai: Vợ
+    tu: 2026-12
+    den: 2026-12
+so_dien_thoai: 0907
+# dòng chú thích riêng
+---
+Ghi chú mới ắ ề.
+OBS errs: []
+  ok  5 evidence\T-122\probe.spec.ts:163:1 › 5 normal flow with unknown fields: add, leave, move Chi phái, edit; every other line unchanged; past entries kept (7.1s)
+OBS rename to "": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "   ": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "chi phái 2": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Lê Văn Mới": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Gia đình Lạ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "GIA ĐÌNH LẠ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Gia đình A:B": {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","unchanged":true}
+OBS rename to "Chức vụ": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename to "Lê Văn Cha": {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","unchanged":true}
+OBS rename same name: {"unchanged":true,"log":""}
+  x   6 evidence\T-122\probe.spec.ts:188:1 › 6 rename family: refusals, then rename; links and log; then Chi phái rename then family rename (finding 4) x3 (37.0s)
+OBS round 1: {"cpAlert":[],"famAlert":[],"heading":"Gia đình Q1"}
+OBS round 2: {"cpAlert":[],"famAlert":[],"heading":"Gia đình Q2"}
+OBS round 3: {"cpAlert":[],"famAlert":[],"heading":"Gia đình Q3"}
+OBS round 4: {"cpAlert":[],"famAlert":[],"heading":"Gia đình Q4"}
+OBS log: ["- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Bùi Kim Nga]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Bùi Quốc Hải]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Bùi Thanh Hương]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Bùi Ngọc Oanh]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Dương Hữu Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Bùi Đức Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Dương Hữu Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Hoàng Đức Quang]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Hoàng Quốc Tâm]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Hoàng Đức Thắng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Huỳnh Quốc Hải (1945)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Huỳnh Mỹ Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Huỳnh Hữu Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Hồ Ngọc Bích]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Hồ Ngọc Hạnh]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Lê Ngọc Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Lê Minh Phúc]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Q4]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Lê Đức Dũng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Lý Hữu Hùng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Lý Đức Khoa]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Nguyễn Kim Mai]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Nguyễn Thanh Phượng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Nguyễn Thị Chi (2014)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Kim Lan]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Kim Yến]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Minh Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Quốc Phúc]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Thị Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Ngô Văn Quang (1984)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Phan Thanh Hà (1989)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Phạm Hữu Dũng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Trần Đức Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Võ Hữu Thắng]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Trần Đức Vinh]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Võ Quốc Long]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Võ Văn Cường]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Vũ Thanh Thảo]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Vũ Thị Nga]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Vũ Đức Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Đặng Hữu Khoa]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Vũ Thị Chi]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Đặng Văn Long (1937)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Gia đình Đỗ Kim Yến (1935)]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[Ghi chép]]","- 2026-12-03 00:25 · Đổi tên Chi phái 1 → Chi phái R1 trong [[2026-12]]","- 2026-12-03 00:25 · Đổi tên Gia đình Lê Văn Cha → Gia đình Q1","- 2026-12-03 00:25 · Đổi tên Gia đình Lê Văn Cha → Gia đình Q1 trong [[Ghi chép]]","- 2026-12-03 00:25 · Đổi tên Gia đình Lê Văn Cha → Gia đình Q1 trong [[2026-12]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Bùi Kim Nga]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Bùi Quốc Hải]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Bùi Thanh Hương]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Bùi Ngọc Oanh]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Dương Hữu Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Bùi Đức Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Dương Hữu Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Hoàng Đức Quang]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Hoàng Quốc Tâm]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Hoàng Đức Thắng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Huỳnh Quốc Hải (1945)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Huỳnh Mỹ Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Huỳnh Hữu Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Hồ Ngọc Bích]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Hồ Ngọc Hạnh]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Lê Ngọc Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Lê Minh Phúc]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Lê Đức Dũng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Lý Hữu Hùng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Lý Đức Khoa]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Nguyễn Kim Mai]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Nguyễn Thanh Phượng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Nguyễn Thị Chi (2014)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Kim Lan]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Kim Yến]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Minh Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Quốc Phúc]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Thị Dung]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Ngô Văn Quang (1984)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Phan Thanh Hà (1989)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Phạm Hữu Dũng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Trần Đức Sơn]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Võ Hữu Thắng]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Trần Đức Vinh]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Võ Quốc Long]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Võ Văn Cường]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Vũ Thanh Thảo]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Vũ Thị Nga]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Vũ Đức Nam]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Đặng Hữu Khoa]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Vũ Thị Chi]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Đặng Văn Long (1937)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Đỗ Kim Yến (1935)]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Ghi chép]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[2026-12]]","- 2026-12-03 00:25 · Đổi tên Chi phái R1 → Chi phái R2 trong [[Gia đình Q4]]","- 2026-12-03 00:25 · Đổi tên Gia đình Q1 → Gia đình Q2","- 2026-12-03 00:25 · Đổi tên Gia đình Q1 → Gia đình Q2 trong [[Ghi chép]]","- 2026-12-03 00:25 · Đổi tên Gia đình Q1 → Gia đình Q2 trong [[2026-12]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Bùi Kim Nga]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Bùi Quốc Hải]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Bùi Thanh Hương]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Bùi Ngọc Oanh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Dương Hữu Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Bùi Đức Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Dương Hữu Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Hoàng Đức Quang]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Hoàng Quốc Tâm]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Hoàng Đức Thắng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Huỳnh Quốc Hải (1945)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Huỳnh Mỹ Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Huỳnh Hữu Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Hồ Ngọc Bích]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Hồ Ngọc Hạnh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Lê Ngọc Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Lê Minh Phúc]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Lê Đức Dũng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Lý Hữu Hùng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Lý Đức Khoa]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Nguyễn Kim Mai]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Nguyễn Thanh Phượng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Nguyễn Thị Chi (2014)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Kim Lan]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Kim Yến]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Minh Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Quốc Phúc]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Thị Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Ngô Văn Quang (1984)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Phan Thanh Hà (1989)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Phạm Hữu Dũng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Trần Đức Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Võ Hữu Thắng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Trần Đức Vinh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Võ Quốc Long]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Võ Văn Cường]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Vũ Thanh Thảo]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Vũ Thị Nga]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Vũ Đức Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Đặng Hữu Khoa]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Vũ Thị Chi]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Đặng Văn Long (1937)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Đỗ Kim Yến (1935)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Ghi chép]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[2026-12]]","- 2026-12-03 00:26 · Đổi tên Chi phái R2 → Chi phái R3 trong [[Gia đình Q4]]","- 2026-12-03 00:26 · Đổi tên Gia đình Q2 → Gia đình Q3","- 2026-12-03 00:26 · Đổi tên Gia đình Q2 → Gia đình Q3 trong [[Ghi chép]]","- 2026-12-03 00:26 · Đổi tên Gia đình Q2 → Gia đình Q3 trong [[2026-12]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Bùi Kim Nga]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Bùi Quốc Hải]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Bùi Thanh Hương]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Bùi Ngọc Oanh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Dương Hữu Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Bùi Đức Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Dương Hữu Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Hoàng Đức Quang]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Hoàng Quốc Tâm]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Hoàng Đức Thắng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Huỳnh Quốc Hải (1945)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Huỳnh Mỹ Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Huỳnh Hữu Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Hồ Ngọc Bích]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Hồ Ngọc Hạnh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Lê Ngọc Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Lê Minh Phúc]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Lê Đức Dũng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Lý Hữu Hùng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Lý Đức Khoa]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Nguyễn Kim Mai]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Nguyễn Thanh Phượng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Nguyễn Thị Chi (2014)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Kim Lan]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Kim Yến]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Minh Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Quốc Phúc]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Thị Dung]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Ngô Văn Quang (1984)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Phan Thanh Hà (1989)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Phạm Hữu Dũng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Trần Đức Sơn]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Võ Hữu Thắng]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Trần Đức Vinh]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Võ Quốc Long]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Võ Văn Cường]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Vũ Thanh Thảo]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Vũ Thị Nga]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Vũ Đức Nam]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Đặng Hữu Khoa]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Vũ Thị Chi]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Đặng Văn Long (1937)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Đỗ Kim Yến (1935)]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Ghi chép]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[2026-12]]","- 2026-12-03 00:26 · Đổi tên Chi phái R3 → Chi phái R4 trong [[Gia đình Q4]]","- 2026-12-03 00:26 · Đổi tên Gia đình Q3 → Gia đình Q4","- 2026-12-03 00:26 · Đổi tên Gia đình Q3 → Gia đình Q4 trong [[Ghi chép]]","- 2026-12-03 00:26 · Đổi tên Gia đình Q3 → Gia đình Q4 trong [[2026-12]]"]
+OBS errs: []
+  ok  7 evidence\T-122\probe.spec.ts:212:1 › 7 finding-4 repeat: Chi phái rename then family rename, 4 rounds (18.6s)
+OBS hits in church package: []
+OBS hits in whole Hub: ["C:\\Users\\danng\\AppData\\Local\\Temp\\cm-t122-bIKgnK\\Hub\\private\\b18dec50-6b40-4e49-9f98-9d5ecf97acfe\\Gia đình\\Gia đình Lê Văn Cha.md"]
+OBS log mentions secret: false
+OBS log: 
+OBS private text after restart: Bí mật Quỳnh ZZ-9931 ắ
+OBS hits after rename in package: []
+OBS hub private files: ["Gia đình Bí Mật Đổi.md"]
+OBS private after rename: Bí mật Quỳnh ZZ-9931 ắ
+OBS hub private files after empty save: ["Gia đình Bí Mật Đổi.md"]
+OBS errs: []
+  ok  8 evidence\T-122\probe.spec.ts:235:1 › 8 private note: only in Hub, search finds nothing, log has no text; survives rename (6.0s)
+OBS LE diff: {"removed":["    vai: Con","    vai: Con"],"added":["    vai: Con ruột Ắ","    vai: Con ruột Ắ"]}
+OBS files still with vai: Con: 0
+OBS files with new role: 201
+OBS log lines: ["- 2026-12-03 00:26 · Đổi tên vai trò gia đình Con → Con ruột Ắ"]
+OBS errs: []
+  ok  9 evidence\T-122\probe.spec.ts:261:1 › 9 Lists: rename Vai trò gia đình item; family files (5.4s)
+OBS families page has Ghi chú có lỗi: ["Ghi chú có lỗi","Ghi chú có lỗi","Chưa biết ai chưa có gia đình, vì có ghi chú gia đình bị lỗi (xem phần Ghi chú có lỗi). Hãy sửa các ghi chú đó trong Obsidian trước."]
+OBS broken page text: Quay lại Gia đình Gia đình Hỏng Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này. Xem tất cả gia đình
+OBS broken page buttons: ["Quay lại","Xem tất cả gia đình"]
+OBS broken file untouched: true
+  ok 10 evidence\T-122\probe.spec.ts:278:1 › 10 broken YAML family is read-only; Obsidian-style edit while page open (4.6s)
+OBS address shown after external edit: Địa chỉ: Sửa bên Obsidian
+OBS leave form still open: 1
+OBS after save: address kept: true
+OBS after save: den written: true
+OBS alert: 
+OBS quick edit: external address kept: true
+OBS quick edit: member added: false
+OBS alert2: Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.
+OBS errs: []
+  ok 11 evidence\T-122\probe.spec.ts:293:1 › 11 Obsidian-style edit while page open (9.2s)
+
+
+  1) evidence\T-122\probe.spec.ts:188:1 › 6 rename family: refusals, then rename; links and log; then Chi phái rename then family rename (finding 4) x3 
+
+    TimeoutError: locator.fill: Timeout 30000ms exceeded.
+    Call log:
+      - waiting for locator('.page[data-page="family"]').getByRole('form', { name: 'Đổi tên gia đình' }).getByLabel('Tên mới')
+
+
+      199 |   await r.getByLabel('Tên mới').fill('Gia đình Lê Văn Cha'); await r.getByRole('button', { name: 'Lưu' }).click(); await w.waitForTimeout(400)
+      200 |   obs('rename same name', { unchanged: (await rd('Gia đình Lê Văn Cha').catch(() => 'GONE')) === text0, log: await logText() })
+    > 201 |   await r.getByLabel('Tên mới').fill('Gia đình Lê Mới Ẩ'); await r.getByRole('button', { name: 'Lưu' }).click()
+          |                                 ^
+      202 |   await expect(w.getByRole('heading', { name: 'Gia đình Lê Mới Ẩ', exact: true })).toBeVisible()
+      203 |   await w.waitForTimeout(500)
+      204 |   obs('Ghi chép', await readFile(join(vault, 'Tài liệu', 'Ghi chép.md'), 'utf8'))
+        at F:\Church Manager App\evidence\T-122\probe.spec.ts:201:33
+
+    Error Context: evidence\T-122\test-results\probe-6-rename-family-refu-8485d--family-rename-finding-4-x3\error-context.md
+
+  1 failed
+    evidence\T-122\probe.spec.ts:188:1 › 6 rename family: refusals, then rename; links and log; then Chi phái rename then family rename (finding 4) x3 
+  10 passed (1.9m)

@@ -1,0 +1,59 @@
+
+== rename Đích Một -> Đích Một Mới
+alerts: ["Ghi chú đã được đổi tên. Nhưng ứng dụng không sửa được liên kết trong Ghi Không An Toàn một cách an toàn, vì muốn sửa thì phải đổi cả những phần khác của ghi chú, nên ghi chú vẫn dùng tên cũ. Hãy mở và sửa tên cũ thành tên mới trong Obsidian."] | Thử lại count: 0 | heading: Người / Thăm tuần này
+git status: D "Người/Đích Một.md" ;  M _log/2026-11.md ; ?? "Người/Đích Một Mới.md"
+diff (all):
+"+++ /dev/null"
+"----"
+"-ho_ten: Đích Một"
+"-trang_thai:"
+"-  - ten: Tín hữu"
+"-    tu: \"2020\""
+"----"
+"+- 2026-11-29 12:44 · Sửa người Đích Một"
+"+- 2026-11-29 12:44 · Đổi tên Đích Một → Đích Một Mới"
+"+- 2026-11-29 12:44 · Đổi tên Đích Một → Đích Một Mới: chưa sửa được liên kết trong [[Ghi Không An Toàn]]"
+log tail: - 2026-11-29 12:44 · Sửa người Đích Một ; - 2026-11-29 12:44 · Đổi tên Đích Một → Đích Một Mới ; - 2026-11-29 12:44 · Đổi tên Đích Một → Đích Một Mới: chưa sửa được liên kết trong [[Ghi Không An Toàn]]
+
+== rename Đích Hai -> Đích Hai Mới
+alerts: [] | Thử lại count: 0 | heading: Người / Thăm tuần này
+git status: M "Ghi Rỗng CRLF.md" ;  M "Ghi Rỗng.md" ;  D "Người/Đích Hai.md" ;  M _log/2026-11.md ; ?? "Người/Đích Hai Mới.md"
+diff (all):
+"-Gặp [[Đích Hai]] nữa.\r"
+"+Gặp [[Đích Hai Mới]] nữa.\r"
+"-Gặp [[Đích Hai]]."
+"+Gặp [[Đích Hai Mới]]."
+"+++ /dev/null"
+"----"
+"-ho_ten: Đích Hai"
+"-trang_thai:"
+"-  - ten: Tín hữu"
+"-    tu: \"2020\""
+"----"
+"+- 2026-11-29 12:44 · Sửa người Đích Hai"
+"+- 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới"
+"+- 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới trong [[Ghi Rỗng CRLF]]"
+"+- 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới trong [[Ghi Rỗng]]"
+log tail: - 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới ; - 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới trong [[Ghi Rỗng CRLF]] ; - 2026-11-29 12:44 · Đổi tên Đích Hai → Đích Hai Mới trong [[Ghi Rỗng]]
+
+== rename Đích Ba -> Đích Ba Mới
+alerts: ["Ghi chú đã được đổi tên. Nhưng ứng dụng không sửa được liên kết trong Ghi Ba Không An Toàn một cách an toàn, vì muốn sửa thì phải đổi cả những phần khác của ghi chú, nên ghi chú vẫn dùng tên cũ. Hãy mở và sửa tên cũ thành tên mới trong Obsidian."] | Thử lại count: 0 | heading: Người / Thăm tuần này
+git status: M "Ghi Ba Thường.md" ;  D "Người/Đích Ba.md" ;  M _log/2026-11.md ; ?? "Người/Đích Ba Mới.md"
+diff (all):
+"-nguoi: \"[[Đích Ba]]\""
+"+nguoi: \"[[Đích Ba Mới]]\""
+"-Gặp [[Đích Ba]]."
+"+Gặp [[Đích Ba Mới]]."
+"+++ /dev/null"
+"----"
+"-ho_ten: Đích Ba"
+"-trang_thai:"
+"-  - ten: Tín hữu"
+"-    tu: \"2020\""
+"----"
+"+- 2026-11-29 12:44 · Sửa người Đích Ba"
+"+- 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới"
+"+- 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới trong [[Ghi Ba Thường]]"
+"+- 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới: chưa sửa được liên kết trong [[Ghi Ba Không An Toàn]]"
+log tail: - 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới ; - 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới trong [[Ghi Ba Thường]] ; - 2026-11-29 12:44 · Đổi tên Đích Ba → Đích Ba Mới: chưa sửa được liên kết trong [[Ghi Ba Không An Toàn]]
+errs []

@@ -1,0 +1,440 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-93/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+ RUN  v5.1.2 F:/Church Manager App
+[LF Q1 delete line 1, change the label of line 2 (numbers written without quotes)]
+box before: "Di động: 901234567\nNhà: 281234567"
+box typed:  "Nhà riêng: 281234567"
+saved value: [{"nhan":"Nhà riêng","so":281234567,"ghi":"mẹ"}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng # số cũ, đừng gọi
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng # số cũ, đừng gọi
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+[LF Q2 delete line 1, change the number of line 2 (hidden key ma: 007)]
+box before: "Di động: 0901 234 567\nNhà: 0281 234 567"
+box typed:  "Nhà: 0281 234 568"
+saved value: [{"nhan":"Nhà","so":"0281 234 568","ma":7}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: "0281 234 568"
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: "0281 234 568"
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: 0281 234 568
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: 0281 234 568
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+[LF Q3 delete date 1, change the name of date 2]
+box before: "Cưới: 2010-05-20\nBáp-têm: 2012-04-08"
+box typed:  "Lễ báp-têm: 2012-04-08"
+saved value: [{"ten":"Lễ báp-têm","ngay":"2012-04-08","nam":2012}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm # c1
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm # c1
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+[LF Q4 delete line 2 (middle), change the label of line 3]
+box before: "A: 901234567\nB: 281234567\nC: 241234567"
+box typed:  "A: 901234567\nCơ quan: 241234567"
+saved value: [{"nhan":"A","so":901234567},{"nhan":"Cơ quan","so":241234567}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+[LF Q5 flow list: delete item 1, change the label of item 2]
+box before: "A: 901234567\nB: 281234567"
+box typed:  "Bàn: 281234567"
+saved value: [{"nhan":"Bàn","so":281234567}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai: [{nhan: Bàn, so: 281234567}]
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai: [{nhan: Bàn, so: 281234567}]
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Bàn
+    so: 281234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Bàn
+    so: 281234567
+zalo: "0909"
+---
+Thân bài.
+[CRLF Q1 delete line 1, change the label of line 2 (numbers written without quotes)]
+box before: "Di động: 901234567\nNhà: 281234567"
+box typed:  "Nhà riêng: 281234567"
+saved value: [{"nhan":"Nhà riêng","so":281234567,"ghi":"mẹ"}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng # số cũ, đừng gọi
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng # số cũ, đừng gọi
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà riêng
+    so: 281234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+[CRLF Q2 delete line 1, change the number of line 2 (hidden key ma: 007)]
+box before: "Di động: 0901 234 567\nNhà: 0281 234 567"
+box typed:  "Nhà: 0281 234 568"
+saved value: [{"nhan":"Nhà","so":"0281 234 568","ma":7}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: "0281 234 568"
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: "0281 234 568"
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: 0281 234 568
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Nhà
+    so: 0281 234 568
+    ma: 7
+zalo: "0909"
+---
+Thân bài.
+[CRLF Q3 delete date 1, change the name of date 2]
+box before: "Cưới: 2010-05-20\nBáp-têm: 2012-04-08"
+box typed:  "Lễ báp-têm: 2012-04-08"
+saved value: [{"ten":"Lễ báp-têm","ngay":"2012-04-08","nam":2012}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm # c1
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm # c1
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+ngay_rieng:
+  - ten: Lễ báp-têm
+    ngay: 2012-04-08
+    nam: 2012
+zalo: "0909"
+---
+Thân bài.
+[CRLF Q4 delete line 2 (middle), change the label of line 3]
+box before: "A: 901234567\nB: 281234567\nC: 241234567"
+box typed:  "A: 901234567\nCơ quan: 241234567"
+saved value: [{"nhan":"A","so":901234567},{"nhan":"Cơ quan","so":241234567}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 0901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: A
+    so: 901234567
+  - nhan: Cơ quan
+    so: 241234567
+zalo: "0909"
+---
+Thân bài.
+[CRLF Q5 flow list: delete item 1, change the label of item 2]
+box before: "A: 901234567\nB: 281234567"
+box typed:  "Bàn: 281234567"
+saved value: [{"nhan":"Bàn","so":281234567}]
+--- now (667ceb3) ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai: [{nhan: Bàn, so: 281234567}]
+zalo: "0909"
+---
+Thân bài.
+--- before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai: [{nhan: Bàn, so: 281234567}]
+zalo: "0909"
+---
+Thân bài.
+--- before T-88 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Bàn
+    so: 281234567
+zalo: "0909"
+---
+Thân bài.
+--- before T-85 ---
+---
+ho_ten: Lê Thị B # tên
+dien_thoai:
+  - nhan: Bàn
+    so: 281234567
+zalo: "0909"
+---
+Thân bài.
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  06:54:23
+   Duration  304ms (transform 37%, import 35%, tests 24%, worker 5%)

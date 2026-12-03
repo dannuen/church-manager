@@ -1,0 +1,1022 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-93/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+ RUN  v5.1.2 F:/Church Manager App
+[LF P1 delete the only phone (hidden ghi) and type another person's number]
+box before: "Mẹ: 901234567"
+box typed:  "Anh Ba: 0999 888 777"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Anh Ba
+    so: 0999 888 777
+    ghi: đừng gọi sau 9 giờ tối
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P2 two bare phones with ghi; delete the first, add a new last line]
+box before: "0901 111 111\n0902 222 222"
+box typed:  "0902 222 222\nCô Tư: 0933 333 333"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0902 222 222"
+    ghi: số của bố
+  - so: "0933 333 333"
+    ghi: số của mẹ
+    nhan: Cô Tư
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0902 222 222"
+    ghi: số của bố
+  - so: "0933 333 333"
+    nhan: Cô Tư
+zalo: "0909"
+---
+Thân bài.
+[LF P3 replace one phone by two new lines]
+box before: "A: 901234567"
+box typed:  "B: 0902\nC: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: B
+    so: "0902"
+    ghi: mẹ
+  - nhan: C
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: B
+    so: "0902"
+  - nhan: C
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+[LF P4 reorder two lines only]
+box before: "A: 901234567\nB: 281234567"
+box typed:  "B: 281234567\nA: 901234567"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  # giữa
+  - nhan: B
+    so: 0281234567 # cb
+    ghi: bố
+  - nhan: A # ca
+    so: 0901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P5a two identical lines; delete one]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Nhà: 901234567"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P5b two identical lines; change the second number]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Nhà: 901234567\nNhà: 0909"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+  - nhan: Nhà
+    so: "0909"
+    ghi: hai
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P5c two identical lines; change the first label]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Quê: 901234567\nNhà: 901234567"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: hai
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P5d two identical bare lines; change the second; add one]
+box before: "0901\n0901"
+box typed:  "0901\n0902\nMới: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901"
+    ghi: một
+  - so: "0902"
+    ghi: hai
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901"
+    ghi: một
+  - so: "0902"
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+[LF P6 bare date with lap_lai; replaced by a line with a name and no colon]
+box before: "2010-05-20"
+box typed:  "Cưới 2010-05-20"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: Cưới 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P6b bare date; pastor adds the name with a colon and a new line]
+box before: "2010-05-20"
+box typed:  "Cưới: 2010-05-20\nBáp-têm: 2012"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: 2010-05-20
+    lap_lai: true
+    ten: Cưới
+  - ten: Báp-têm
+    ngay: "2012"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P6c named date + bare date; delete the bare one, change the named date]
+box before: "Cưới: 2010-05-20\n2011-01-01"
+box typed:  "Cưới: 2010-05-21"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ten: Cưới
+    ngay: 2010-05-21
+    ghi: a
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P6d delete a bare date, type a name-only line]
+box before: "2010-05-20"
+box typed:  "Cưới"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: Cưới
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P7 delete a line and change an unlabelled phone]
+box before: "Nhà: 281234567\n0901 111 111"
+box typed:  "0901 111 112"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: 0901 111 112
+    ghi: số của mẹ
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: 0901 111 112
+zalo: "0909"
+---
+Thân bài.
+[LF P8 NFD label; add a line and change the bare number]
+box before: "0901 234 567\nNhà: 281234567"
+box typed:  "0901 234 568\nNhà: 281234567\nCơ quan: 0283"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901 234 568"
+    ghi: số của mẹ
+  - nhan: Nhà
+    so: 0281234567
+  - nhan: Cơ quan
+    so: "0283"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901 234 568"
+  - nhan: Nhà
+    so: 0281234567
+  - nhan: Cơ quan
+    so: "0283"
+zalo: "0909"
+---
+Thân bài.
+[LF P9 phones under an alias; add a line and change a number]
+box before: "Nhà: 901234567\n0281 234 567"
+box typed:  "Nhà: 901234568\n0281 234 567\nMới: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+mau:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  - so: "0281 234 567"
+    ghi: bố
+dien_thoai:
+  - nhan: Nhà
+    so: "901234568"
+    ghi: mẹ
+  - so: "0281 234 567"
+    ghi: bố
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P10 phone items that are aliases; delete one, add one]
+box before: "Nhà: 901234567\n281234567"
+box typed:  "Nhà: 901234567\nMới: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+a: &a {nhan: Nhà, so: 0901234567, ghi: mẹ}
+b: {so: 0281234567, ghi: bố}
+dien_thoai:
+  - *a
+  - {so: "0903", ghi: bố, nhan: Mới}
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P11 a number that is an alias; change the label only]
+box before: "Nhà: 901234567"
+box typed:  "Quê: 901234567"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+so_nha: &n 0901234567
+dien_thoai:
+  - nhan: Quê
+    so: *n
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P11b a number that is an alias; change the number]
+box before: "Nhà: 901234567"
+box typed:  "Nhà: 0909 000 111"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+so_nha: 0901234567
+dien_thoai:
+  - nhan: Nhà
+    so: 0909 000 111
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P12b dates with an alias item and an alias date; change the alias item date and add a line]
+box before: "Cưới: 2010-05-20\n2011-01-01"
+box typed:  "Cưới: 2010-05-20\n2011-01-02\nMới: 2020"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+x: {ngay: 2011-01-01, ghi: b}
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Cưới
+    ngay: *d
+    lap_lai: true
+  - {ngay: 2011-01-02, ghi: b}
+  - ten: Mới
+    ngay: "2020"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+x: {ngay: 2011-01-01, ghi: b}
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Cưới
+    ngay: *d
+    lap_lai: true
+  - {ten: 2011-01-02}
+  - ten: Mới
+    ngay: "2020"
+zalo: "0909"
+---
+Thân bài.
+[LF P12c dates: alias date; change the name only]
+box before: "Cưới: 2010-05-20"
+box typed:  "Lễ cưới: 2010-05-20"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Lễ cưới
+    ngay: *d
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P13 merge key in a phone item; delete another line and add one]
+box before: "Nhà: 901234567\nB: 281234567"
+box typed:  "Nhà: 901234567\nC: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+goc: &g {ghi: mẹ, uu_tien: 01}
+dien_thoai:
+  - <<: *g
+    nhan: Nhà
+    so: 0901234567
+  - nhan: C
+    so: "0903"
+    ghi: bố
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P14 an item the box cannot show sits between; add first line and change bare]
+box before: "0901\nB: 281234567"
+box typed:  "Đầu: 0900\n0911\nB: 281234567"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0900"
+    nhan: Đầu
+  - [lạ, 007]
+  - so: "0911"
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0900"
+    nhan: Đầu
+  - [lạ, 007]
+  - so: "0911"
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+[LF P15 flow list of phones; delete one add one]
+box before: "A: 901234567\n281234567"
+box typed:  "281234567\nC: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai: [{so: 0281234567, ghi: bố}, {nhan: C, so: "0903", ghi: mẹ}] # ngang
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai: [{so: 0281234567, ghi: bố}, {nhan: C, so: "0903"}] # ngang
+zalo: "0909"
+---
+Thân bài.
+[LF P16 one phone as a plain number (not a list); add a line]
+box before: ""
+box typed:  "Mới: 0903"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - 0901234567 # số
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[LF P17 emails: reorder, delete, add with identical lines]
+box before: "a@x.vn\na@x.vn\nb@x.vn"
+box typed:  "b@x.vn\na@x.vn\nc@x.vn"
+--- after ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+email:
+  - "b@x.vn"
+  - a@x.vn # một
+  - c@x.vn
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P1 delete the only phone (hidden ghi) and type another person's number]
+box before: "Mẹ: 901234567"
+box typed:  "Anh Ba: 0999 888 777"
+--- after (CRLF 10, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Anh Ba
+    so: 0999 888 777
+    ghi: đừng gọi sau 9 giờ tối
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P2 two bare phones with ghi; delete the first, add a new last line]
+box before: "0901 111 111\n0902 222 222"
+box typed:  "0902 222 222\nCô Tư: 0933 333 333"
+--- after (CRLF 12, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0902 222 222"
+    ghi: số của bố
+  - so: "0933 333 333"
+    ghi: số của mẹ
+    nhan: Cô Tư
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0902 222 222"
+    ghi: số của bố
+  - so: "0933 333 333"
+    nhan: Cô Tư
+zalo: "0909"
+---
+Thân bài.
+[CRLF P3 replace one phone by two new lines]
+box before: "A: 901234567"
+box typed:  "B: 0902\nC: 0903"
+--- after (CRLF 12, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: B
+    so: "0902"
+    ghi: mẹ
+  - nhan: C
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: B
+    so: "0902"
+  - nhan: C
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+[CRLF P4 reorder two lines only]
+box before: "A: 901234567\nB: 281234567"
+box typed:  "B: 281234567\nA: 901234567"
+--- after (CRLF 14, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  # giữa
+  - nhan: B
+    so: 0281234567 # cb
+    ghi: bố
+  - nhan: A # ca
+    so: 0901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P5a two identical lines; delete one]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Nhà: 901234567"
+--- after (CRLF 10, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P5b two identical lines; change the second number]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Nhà: 901234567\nNhà: 0909"
+--- after (CRLF 13, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+  - nhan: Nhà
+    so: "0909"
+    ghi: hai
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P5c two identical lines; change the first label]
+box before: "Nhà: 901234567\nNhà: 901234567"
+box typed:  "Quê: 901234567\nNhà: 901234567"
+--- after (CRLF 13, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: hai
+  - nhan: Nhà
+    so: 0901234567
+    ghi: một
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P5d two identical bare lines; change the second; add one]
+box before: "0901\n0901"
+box typed:  "0901\n0902\nMới: 0903"
+--- after (CRLF 13, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901"
+    ghi: một
+  - so: "0902"
+    ghi: hai
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901"
+    ghi: một
+  - so: "0902"
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+[CRLF P6 bare date with lap_lai; replaced by a line with a name and no colon]
+box before: "2010-05-20"
+box typed:  "Cưới 2010-05-20"
+--- after (CRLF 9, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: Cưới 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P6b bare date; pastor adds the name with a colon and a new line]
+box before: "2010-05-20"
+box typed:  "Cưới: 2010-05-20\nBáp-têm: 2012"
+--- after (CRLF 12, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: 2010-05-20
+    lap_lai: true
+    ten: Cưới
+  - ten: Báp-têm
+    ngay: "2012"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P6c named date + bare date; delete the bare one, change the named date]
+box before: "Cưới: 2010-05-20\n2011-01-01"
+box typed:  "Cưới: 2010-05-21"
+--- after (CRLF 10, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ten: Cưới
+    ngay: 2010-05-21
+    ghi: a
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P6d delete a bare date, type a name-only line]
+box before: "2010-05-20"
+box typed:  "Cưới"
+--- after (CRLF 9, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+ngay_rieng:
+  - ngay: Cưới
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P7 delete a line and change an unlabelled phone]
+box before: "Nhà: 281234567\n0901 111 111"
+box typed:  "0901 111 112"
+--- after (CRLF 9, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: 0901 111 112
+    ghi: số của mẹ
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: 0901 111 112
+zalo: "0909"
+---
+Thân bài.
+[CRLF P8 NFD label; add a line and change the bare number]
+box before: "0901 234 567\nNhà: 281234567"
+box typed:  "0901 234 568\nNhà: 281234567\nCơ quan: 0283"
+--- after (CRLF 13, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901 234 568"
+    ghi: số của mẹ
+  - nhan: Nhà
+    so: 0281234567
+  - nhan: Cơ quan
+    so: "0283"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0901 234 568"
+  - nhan: Nhà
+    so: 0281234567
+  - nhan: Cơ quan
+    so: "0283"
+zalo: "0909"
+---
+Thân bài.
+[CRLF P9 phones under an alias; add a line and change a number]
+box before: "Nhà: 901234567\n0281 234 567"
+box typed:  "Nhà: 901234568\n0281 234 567\nMới: 0903"
+--- after (CRLF 20, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+mau:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  - so: "0281 234 567"
+    ghi: bố
+dien_thoai:
+  - nhan: Nhà
+    so: "901234568"
+    ghi: mẹ
+  - so: "0281 234 567"
+    ghi: bố
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P10 phone items that are aliases; delete one, add one]
+box before: "Nhà: 901234567\n281234567"
+box typed:  "Nhà: 901234567\nMới: 0903"
+--- after (CRLF 11, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+a: &a {nhan: Nhà, so: 0901234567, ghi: mẹ}
+b: {so: 0281234567, ghi: bố}
+dien_thoai:
+  - *a
+  - {so: "0903", ghi: bố, nhan: Mới}
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P11 a number that is an alias; change the label only]
+box before: "Nhà: 901234567"
+box typed:  "Quê: 901234567"
+--- after (CRLF 11, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+so_nha: &n 0901234567
+dien_thoai:
+  - nhan: Quê
+    so: *n
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P11b a number that is an alias; change the number]
+box before: "Nhà: 901234567"
+box typed:  "Nhà: 0909 000 111"
+--- after (CRLF 11, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+so_nha: 0901234567
+dien_thoai:
+  - nhan: Nhà
+    so: 0909 000 111
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P12b dates with an alias item and an alias date; change the alias item date and add a line]
+box before: "Cưới: 2010-05-20\n2011-01-01"
+box typed:  "Cưới: 2010-05-20\n2011-01-02\nMới: 2020"
+--- after (CRLF 15, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+x: {ngay: 2011-01-01, ghi: b}
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Cưới
+    ngay: *d
+    lap_lai: true
+  - {ngay: 2011-01-02, ghi: b}
+  - ten: Mới
+    ngay: "2020"
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+x: {ngay: 2011-01-01, ghi: b}
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Cưới
+    ngay: *d
+    lap_lai: true
+  - {ten: 2011-01-02}
+  - ten: Mới
+    ngay: "2020"
+zalo: "0909"
+---
+Thân bài.
+[CRLF P12c dates: alias date; change the name only]
+box before: "Cưới: 2010-05-20"
+box typed:  "Lễ cưới: 2010-05-20"
+--- after (CRLF 11, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+cuoi: &d 2010-05-20
+ngay_rieng:
+  - ten: Lễ cưới
+    ngay: *d
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P13 merge key in a phone item; delete another line and add one]
+box before: "Nhà: 901234567\nB: 281234567"
+box typed:  "Nhà: 901234567\nC: 0903"
+--- after (CRLF 14, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+goc: &g {ghi: mẹ, uu_tien: 01}
+dien_thoai:
+  - <<: *g
+    nhan: Nhà
+    so: 0901234567
+  - nhan: C
+    so: "0903"
+    ghi: bố
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P14 an item the box cannot show sits between; add first line and change bare]
+box before: "0901\nB: 281234567"
+box typed:  "Đầu: 0900\n0911\nB: 281234567"
+--- after (CRLF 14, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0900"
+    nhan: Đầu
+  - [lạ, 007]
+  - so: "0911"
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - so: "0900"
+    nhan: Đầu
+  - [lạ, 007]
+  - so: "0911"
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+[CRLF P15 flow list of phones; delete one add one]
+box before: "A: 901234567\n281234567"
+box typed:  "281234567\nC: 0903"
+--- after (CRLF 7, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai: [{so: 0281234567, ghi: bố}, {nhan: C, so: "0903", ghi: mẹ}] # ngang
+zalo: "0909"
+---
+Thân bài.
+--- with boxValue before T-92 ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai: [{so: 0281234567, ghi: bố}, {nhan: C, so: "0903"}] # ngang
+zalo: "0909"
+---
+Thân bài.
+[CRLF P16 one phone as a plain number (not a list); add a line]
+box before: ""
+box typed:  "Mới: 0903"
+--- after (CRLF 10, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+dien_thoai:
+  - 0901234567 # số
+  - nhan: Mới
+    so: "0903"
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+[CRLF P17 emails: reorder, delete, add with identical lines]
+box before: "a@x.vn\na@x.vn\nb@x.vn"
+box typed:  "b@x.vn\na@x.vn\nc@x.vn"
+--- after (CRLF 10, lone LF 0) ---
+---
+ho_ten: Lê Thị B # tên
+ma: 007
+email:
+  - "b@x.vn"
+  - a@x.vn # một
+  - c@x.vn
+zalo: "0909"
+---
+Thân bài.
+(boxValue before T-92: the same)
+ Test Files  1 passed (1)
+      Tests  50 passed (50)
+   Start at  06:53:23
+   Duration  573ms (tests 44%, import 30%, transform 21%, worker 4%)

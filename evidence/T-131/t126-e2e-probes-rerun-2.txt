@@ -1,0 +1,33 @@
+Second full run of the T-126 window probes (first run: t126-e2e-probes-rerun.txt, 1 failed)
+
+Running 3 tests using 1 worker
+
+T126-NOTES-ALL notes=1293 round trips in the window, ms: 9, 10, 8, 8, 8, 8, 8
+T126-TIME chi-phai-rename=958ms families-in-files=31 count-before="31 gia đình · 120 người" count-right-after="31 gia đình · 120 người"
+T126-TIME family-rename=183ms
+T126-TIME person-rename=111ms old="Bùi Hữu Hùng (2016)"
+T126-ROW after person rename: ["Thử Đổi Tên Người","Chủ hộ","10","Lớp 5","Thân hữu","Rời gia đình"]
+  ok 1 evidence\T-126\probe.spec.ts:42:1 › 1,000 people: time of notes("") in the window; Chi phái, family and person rename under 3 s; nothing stale after each (6.4s)
+T126-HAND page says: "Trưởng Chi phái: Lê Văn Cha"
+T126-HAND alerts: []
+T126-HAND file after Lưu:
+---
+ten: Chi phái Tay
+truong:
+  - nguoi: "[[Lê Văn Cha]]"
+    den: 2026-11
+  - nguoi: "[[Lê Văn Mới]]"
+    tu: 2026-11
+---
+
+T126-HAND Các Trưởng trước: "Các Trưởng trước Lê Văn Cha · đến 2026-11"
+  ok 2 evidence\T-126\probe.spec.ts:132:1 › FINDING 1: Đổi Trưởng Chi phái on a note whose truong was written by hand as one link: the old Trưởng must not be lost (2.6s)
+T126-DATE "2021-05" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2020" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2021-05-31" -> Ngày này sớm hơn ngày bắt đầu (từ 2021-06). Hãy gõ một ngày từ 2021-06 trở về sau.
+T126-DATE "2021-13" -> Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.
+T126-DATE "31/12/2026" -> Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.
+  ok 3 evidence\T-126\probe.spec.ts:156:1 › broken Chi phái YAML: read-only page, families still shown; link-only Chi phái: Tạo ghi chú; early date refused (2.3s)
+
+  3 passed (11.9s)
+exit 0

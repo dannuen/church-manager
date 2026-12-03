@@ -1,0 +1,6 @@
+
+ Test Files  1 failed | 29 passed (30)
+      Tests  1 failed | 202 passed (203)
+   Start at  00:09:53
+   Duration  16.21s (tests 90%, import 7%, worker 1%, transform 1%)
+

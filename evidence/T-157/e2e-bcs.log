@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ok 1 tests\e2e\bcs.spec.ts:58:1 › tile and page show the current term by position, the reminder and a missing Thủ quỹ; Các đời Chấp sự lists everyone once (1.3s)
+  ok 2 tests\e2e\bcs.spec.ts:96:1 › Nhiệm kỳ mới makes the next term with the same members; the page switches to a term once it has started; two running terms warn (2.5s)
+  ok 3 tests\e2e\bcs.spec.ts:151:1 › an empty church: no term yet; Nhiệm kỳ mới from this month makes a term that lacks Thư ký and Thủ quỹ (1.4s)
+  ok 4 tests\e2e\bcs.spec.ts:181:1 › the same person written twice as Thư ký: the tile still shows the term (964ms)
+  ok 5 tests\e2e\bcs.spec.ts:190:1 › a copy of a term in a sub-folder (same name): Các đời Chấp sự still opens (1.9s)
+
+  5 passed (8.6s)

@@ -1,0 +1,26 @@
+families 281 withPastMember 44 movedChiPhai 28
+---
+ten: Gia đình Bùi Hữu An
+dia_chi: 267 đường Hai Bà Trưng, Phường 6
+chi_phai:
+  - ten: "[[Chi phái 2]]"
+    tu: "2002"
+thanh_vien:
+  - nguoi: "[[Bùi Hữu An]]"
+    vai: Chủ hộ
+    tu: "2002"
+  - nguoi: "[[Dương Kim Anh]]"
+    vai: Vợ
+    tu: "2002"
+---
+
+---
+ten: Chi phái 1
+truong:
+  - nguoi: "[[Trần Ngọc Hạnh]]"
+    tu: "2015"
+    den: "2022"
+  - nguoi: "[[Lý Kim Bích]]"
+    tu: "2022"
+---
+

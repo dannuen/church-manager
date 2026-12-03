@@ -1,0 +1,1564 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-91/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there)
+[LF A8 blank lines between keys (Zalo is there)]
+--- file before ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+
+b: 2
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new)
+[LF A8 blank lines between keys (Zalo is new)]
+--- file before ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+---
+Thân bài.
+--- file after ---
+---
+a: 1
+
+b: 2
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+--- a safe app writes ---
+---
+a: 1
+
+b: 2
+
+
+c: 3
+zalo: "0911"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there)
+[CRLF A8 blank lines between keys (Zalo is there)]
+--- file before ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new)
+[CRLF A8 blank lines between keys (Zalo is new)]
+--- file before ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+a: 1<CR>
+<CR>
+b: 2<CR>
+<CR>
+<CR>
+c: 3<CR>
+zalo: "0911"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A1 .inf -.inf .nan as YAML writes them (Zalo is there) 8ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A1 .inf -.inf .nan as YAML writes them (Zalo is new) 2ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there) 5ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new) 2ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is there) 3ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is new) 3ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A4 true/false/null spellings (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A4 true/false/null spellings (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A5 anchors and aliases the edit does not touch (Zalo is there) 5ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A5 anchors and aliases the edit does not touch (Zalo is new) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A6 merge keys (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A6 merge keys (Zalo is new) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is there) 2ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there) 3ms
+   → expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new) 2ms
+   → expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is there) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is new) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A12 block text | and |- and |+ (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A12 block text | and |- and |+ (Zalo is new) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is there) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is new) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is there) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A16 Vietnamese NFD in keys, values and comments (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A16 Vietnamese NFD in keys, values and comments (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A17 text with colons and # (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A17 text with colons and # (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A18 dates and times (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A18 dates and times (Zalo is new) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A21 a comment at column 0 after a nested list (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A21 a comment at column 0 after a nested list (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A22 a number key and a key with no value (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A22 a number key and a key with no value (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A1 .inf -.inf .nan as YAML writes them (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A1 .inf -.inf .nan as YAML writes them (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new) 2ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is there) 2ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A3 numbers: leading zeros, quoted and not, hex, octal, exponent (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A4 true/false/null spellings (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A4 true/false/null spellings (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A5 anchors and aliases the edit does not touch (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A5 anchors and aliases the edit does not touch (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A6 merge keys (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A6 merge keys (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is there) 1ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there) 1ms
+   → expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new) 1ms
+   → expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is there) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is new) 2ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there) 1ms
+   → note_has_error
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date
+[LF B11 a date with a name: the pastor removes the name and changes the date]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ten: Cưới
+    ngay: 2010-05-20
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ngay: 2010-05-21
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+ngay_rieng:
+  - ngay: 2010-05-21
+    lap_lai: true
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+[LF B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau: &p
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai: *p
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau: &p
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+so_mau:
+  - nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+[LF B14 a phone item that is an alias (- *p): change its label; the leading 0 stays]
+--- file before ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc: &p
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - *p
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- file after ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc: &p
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+--- a safe app writes ---
+---
+# đầu tệp
+ma: 007 # giữ
+diem: .inf
+mau: &m [a, b]
+ban: *m
+goc:
+  nhan: Nhà
+  so: 0901234567
+  ghi: mẹ
+dien_thoai:
+  - nhan: Quê
+    so: 0901234567
+    ghi: mẹ
+  - nhan: B
+    so: 0281234567
+zalo: "0909"
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date
+[CRLF B11 a date with a name: the pastor removes the name and changes the date]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ten: Cưới<CR>
+    ngay: 2010-05-20<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-21<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+ngay_rieng:<CR>
+  - ngay: 2010-05-21<CR>
+    lap_lai: true<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+[CRLF B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau: &p<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai: *p<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau: &p<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+so_mau:<CR>
+  - nhan: Nhà<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+[CRLF B14 a phone item that is an alias (- *p): change its label; the leading 0 stays]
+--- file before ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc: &p<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - *p<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc: &p<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+--- a safe app writes ---
+---<CR>
+# đầu tệp<CR>
+ma: 007 # giữ<CR>
+diem: .inf<CR>
+mau: &m [a, b]<CR>
+ban: *m<CR>
+goc:<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+  ghi: mẹ<CR>
+dien_thoai:<CR>
+  - nhan: Quê<CR>
+    so: 0901234567<CR>
+    ghi: mẹ<CR>
+  - nhan: B<CR>
+    so: 0281234567<CR>
+zalo: "0909"<CR>
+---<CR>
+Thân bài.<CR>
+
+
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A12 block text | and |- and |+ (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A12 block text | and |- and |+ (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A16 Vietnamese NFD in keys, values and comments (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A16 Vietnamese NFD in keys, values and comments (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A17 text with colons and # (Zalo is there) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A17 text with colons and # (Zalo is new) 1ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A18 dates and times (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A18 dates and times (Zalo is new) 0ms
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is new) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is there) 1ms
+   → note_has_error
+ × evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is new) 1ms
+   → note_has_error
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A21 a comment at column 0 after a nested list (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A21 a comment at column 0 after a nested list (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A22 a number key and a key with no value (Zalo is there) 0ms
+ ✓ evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A22 a number key and a key with no value (Zalo is new) 0ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B1 no label, two extra keys, number is a number with a leading 0: change the number 3ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B2 two phones with no label, extra keys: change the number of the second 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B3 two phones with no label: change both numbers 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B4 no label, in a flow list: change the number 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B5 no label, NFD extra key: give it a label 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B6 a label with a colon and a label that is its first part: change the number of the colon one 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B7 a label with two colons: change the label only 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B8 a label that looks like a time (8:30): change the number 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B9 a date with no name, extra key, in the middle: change its date 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B10 a date with no name: give it a name 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B12 a year date written as a number, no name: change it 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays 2ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays 3ms
+   → only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B15 a phone item with a merge key: change the label of another item 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B16 a phone item with a merge key: change its own number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B17 unlabelled phone with an extra key and a comment line above: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B1 no label, two extra keys, number is a number with a leading 0: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B2 two phones with no label, extra keys: change the number of the second 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B3 two phones with no label: change both numbers 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B4 no label, in a flow list: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B5 no label, NFD extra key: give it a label 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B6 a label with a colon and a label that is its first part: change the number of the colon one 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B7 a label with two colons: change the label only 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B8 a label that looks like a time (8:30): change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B9 a date with no name, extra key, in the middle: change its date 2ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B10 a date with no name: give it a name 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date 2ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B12 a year date written as a number, no name: change it 1ms
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays 3ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ × evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays 3ms
+   → only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B15 a phone item with a merge key: change the label of another item 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B16 a phone item with a merge key: change its own number 1ms
+ ✓ evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B17 unlabelled phone with an extra key and a comment line above: change the number 1ms
+ ✓ evidence/T-91/t91.test.ts > G1 LF: a line is added AND the number of a phone with no label changes in one save: its other key stays 1ms
+ ✓ evidence/T-91/t91.test.ts > G1 CRLF: a line is added AND the number of a phone with no label changes in one save: its other key stays 1ms
+ ✓ evidence/T-91/t91.test.ts > G2 LF: a line is added AND the date of a date with no name changes in one save: its other key stays 1ms
+ ✓ evidence/T-91/t91.test.ts > G2 CRLF: a line is added AND the date of a date with no name changes in one save: its other key stays 1ms
+ ✓ evidence/T-91/t91.test.ts > S1 step (a): typed text into a value of every YAML style reads back and never refuses 410ms
+stdout | evidence/T-91/t91.test.ts > LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy
+[LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy]
+--- file before ---
+---
+ma: 007 # giữ
+zalo: &z "0909" # zalo
+zalo_cu: *z
+dien_thoai: 0901234567
+---
+Thân bài.
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---
+ma: 007 # giữ
+zalo: "0911" # zalo
+zalo_cu: "0909"
+dien_thoai: 0901234567
+---
+Thân bài.
+
+[LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy] the code before T-88 (395a4de) wrote:
+---
+ma: 007 # giữ
+zalo: &z "0911" # zalo
+zalo_cu: *z
+dien_thoai: 0901234567
+---
+Thân bài.
+
+[LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy] the code before T-85 wrote:
+---
+ma: 007 # giữ
+zalo: &z "0911" # zalo
+zalo_cu: *z
+dien_thoai: 0901234567
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays
+[LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays]
+--- file before ---
+---
+ma: 007 # giữ
+mau: &p
+  nhan: Nhà
+  so: 0901234567
+ban:
+  <<: *p
+  them: 01 # thêm
+dien_thoai: 0281234567
+---
+Thân bài.
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---
+ma: 007 # giữ
+mau:
+  nhan: Quê
+  so: 0901234567
+ban:
+  <<:
+    nhan: Nhà
+    so: 0901234567
+  them: 01 # thêm
+dien_thoai: 0281234567
+---
+Thân bài.
+
+[LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays] the code before T-88 (395a4de) wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+[LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays] the code before T-85 wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-91/t91.test.ts > LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited
+[LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited]
+--- file before ---
+---
+ma: 007 # giữ
+a: &a 0901234567
+b: &b
+  so: *a
+  ghi: x
+c: *b
+d: [*a, *b]
+---
+Thân bài.
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---
+ma: 007 # giữ
+a: "1"
+b:
+  so: 0901234567
+  ghi: x
+c:
+  so: 0901234567
+  ghi: x
+d: [0901234567, {so: 0901234567, ghi: x}]
+---
+Thân bài.
+
+[LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited] the code before T-88 (395a4de) wrote:
+---
+ma: 007 # giữ
+a: &a "1"
+b: &b
+  so: *a
+  ghi: x
+c: *b
+d: [*a, *b]
+---
+Thân bài.
+
+[LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited] the code before T-85 wrote:
+---
+ma: 007 # giữ
+a: &a "1"
+b: &b
+  so: *a
+  ghi: x
+c: *b
+d: [*a, *b]
+---
+Thân bài.
+
+
+stdout | evidence/T-91/t91.test.ts > LF S5 step (b): the anchored key is deleted; its alias keeps the value
+[LF S5 step (b): the anchored key is deleted; its alias keeps the value]
+--- file before ---
+---
+ma: 007 # giữ
+cu: &p
+  so: 0901234567 # số
+moi: *p
+---
+Thân bài.
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---
+ma: 007 # giữ
+moi:
+  so: 0901234567 # số
+---
+Thân bài.
+
+[LF S5 step (b): the anchored key is deleted; its alias keeps the value] the code before T-88 (395a4de) wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+[LF S5 step (b): the anchored key is deleted; its alias keeps the value] the code before T-85 wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy
+[CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+zalo: &z "0909" # zalo<CR>
+zalo_cu: *z<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+zalo: "0911" # zalo<CR>
+zalo_cu: "0909"<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy] the code before T-88 (395a4de) wrote:
+---<CR>
+ma: 007 # giữ<CR>
+zalo: &z "0911" # zalo<CR>
+zalo_cu: *z<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy] the code before T-85 wrote:
+---<CR>
+ma: 007 # giữ<CR>
+zalo: &z "0911" # zalo<CR>
+zalo_cu: *z<CR>
+dien_thoai: 0901234567<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays
+[CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+mau: &p<CR>
+  nhan: Nhà<CR>
+  so: 0901234567<CR>
+ban:<CR>
+  <<: *p<CR>
+  them: 01 # thêm<CR>
+dien_thoai: 0281234567<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+mau:<CR>
+  nhan: Quê<CR>
+  so: 0901234567<CR>
+ban:<CR>
+  <<:<CR>
+    nhan: Nhà<CR>
+    so: 0901234567<CR>
+  them: 01 # thêm<CR>
+dien_thoai: 0281234567<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays] the code before T-88 (395a4de) wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+[CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays] the code before T-85 wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited
+[CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+a: &a 0901234567<CR>
+b: &b<CR>
+  so: *a<CR>
+  ghi: x<CR>
+c: *b<CR>
+d: [*a, *b]<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+a: "1"<CR>
+b:<CR>
+  so: 0901234567<CR>
+  ghi: x<CR>
+c:<CR>
+  so: 0901234567<CR>
+  ghi: x<CR>
+d: [0901234567, {so: 0901234567, ghi: x}]<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited] the code before T-88 (395a4de) wrote:
+---<CR>
+ma: 007 # giữ<CR>
+a: &a "1"<CR>
+b: &b<CR>
+  so: *a<CR>
+  ghi: x<CR>
+c: *b<CR>
+d: [*a, *b]<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited] the code before T-85 wrote:
+---<CR>
+ma: 007 # giữ<CR>
+a: &a "1"<CR>
+b: &b<CR>
+  so: *a<CR>
+  ghi: x<CR>
+c: *b<CR>
+d: [*a, *b]<CR>
+---<CR>
+Thân bài.<CR>
+
+
+stdout | evidence/T-91/t91.test.ts > CRLF S5 step (b): the anchored key is deleted; its alias keeps the value
+[CRLF S5 step (b): the anchored key is deleted; its alias keeps the value]
+--- file before ---
+---<CR>
+ma: 007 # giữ<CR>
+cu: &p<CR>
+  so: 0901234567 # số<CR>
+moi: *p<CR>
+---<CR>
+Thân bài.<CR>
+--- file after ---
+REFUSED: note_has_error
+--- a safe app writes ---
+---<CR>
+ma: 007 # giữ<CR>
+moi:<CR>
+  so: 0901234567 # số<CR>
+---<CR>
+Thân bài.<CR>
+
+[CRLF S5 step (b): the anchored key is deleted; its alias keeps the value] the code before T-88 (395a4de) wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+[CRLF S5 step (b): the anchored key is deleted; its alias keeps the value] the code before T-85 wrote:
+THROWS, so nothing is written: Unresolved alias (the anchor must be set before the alias): p
+
+
+stdout | evidence/T-91/t91.test.ts > M1 step (c): a refused save writes nothing: the file keeps every byte and no log line is written
+M1 error: note_has_error
+
+stdout | evidence/T-91/t91.test.ts > M2: a rename fixes a link that sits under a number key (2020: "[[Lê Thị Mai]]")
+M2 error: undefined ""
+file after:
+---
+ho_ten: Lê Thị B # tên
+2020: "[[Lê Thị Mai Anh]]"
+dien_thoai: 0901234567
+---
+Thân bài.
+log:
+- 2026-11-29 11:39 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 11:39 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Lê Thị B]]
+
+
+stdout | evidence/T-91/t91.test.ts > M3: writeMany with one file that step (c) refuses writes no file at all ("every target is checked first")
+M3 error: note_has_error notes: null
+A.md after:
+---
+ho_ten: A
+nhom: cũ
+---
+log:
+
+
+stdout | evidence/T-91/t91.test.ts > L2: the four list files with .inf, an anchor and alias, a merge key, comments, a flow list: add, hide, rename keep the hand-written lines
+L2 Danh sách/Trạng thái.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Trạng thái.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Trạng thái.md (LF) rename: old lines not in the new file: ["    - Liên hệ"]
+L2 Danh sách/Trạng thái.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Trạng thái.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Trạng thái.md (CRLF) rename: old lines not in the new file: ["    - Liên hệ"]
+L2 Danh sách/Chức vụ.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Chức vụ.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Chức vụ.md (LF) rename: old lines not in the new file: ["  - Mục sư"]
+L2 Danh sách/Chức vụ.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Chức vụ.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Chức vụ.md (CRLF) rename: old lines not in the new file: ["  - Mục sư"]
+L2 Danh sách/Vai trò gia đình.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Vai trò gia đình.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Vai trò gia đình.md (LF) rename: old lines not in the new file: ["  - Chủ hộ"]
+L2 Danh sách/Vai trò gia đình.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Vai trò gia đình.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Vai trò gia đình.md (CRLF) rename: old lines not in the new file: ["  - Chủ hộ"]
+L2 Danh sách/Loại thăm.md (LF) add: old lines not in the new file: []
+L2 Danh sách/Loại thăm.md (LF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Loại thăm.md (LF) rename: old lines not in the new file: ["  - Tại nhà"]
+L2 Danh sách/Loại thăm.md (CRLF) add: old lines not in the new file: []
+L2 Danh sách/Loại thăm.md (CRLF) hide: old lines not in the new file: ["an: []"]
+L2 Danh sách/Loại thăm.md (CRLF) rename: old lines not in the new file: ["  - Tại nhà"]
+
+ × evidence/T-91/t91.test.ts > LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy 14ms
+   → expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nzalo: "0911" # za…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays 2ms
+   → expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nmau:\n  nhan: Quê…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited 3ms
+   → expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\na: "1"\nb:\n  so:…' // Object.is equality
+ × evidence/T-91/t91.test.ts > LF S5 step (b): the anchored key is deleted; its alias keeps the value 1ms
+   → expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nmoi:\n  so: 09012…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > LF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes 0ms
+ ✓ evidence/T-91/t91.test.ts > LF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes 0ms
+ ✓ evidence/T-91/t91.test.ts > LF S8 a year key that holds a list of links; one link changes (what a rename does) 1ms
+ ✓ evidence/T-91/t91.test.ts > LF S9 a key written as 1.5 whose value changes 0ms
+ × evidence/T-91/t91.test.ts > CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy 1ms
+   → expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nzalo: "0911" …' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays 2ms
+   → expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nmau:\r\n  nha…' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited 2ms
+   → expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\na: "1"\r\nb:\…' // Object.is equality
+ × evidence/T-91/t91.test.ts > CRLF S5 step (b): the anchored key is deleted; its alias keeps the value 1ms
+   → expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nmoi:\r\n  so:…' // Object.is equality
+ ✓ evidence/T-91/t91.test.ts > CRLF S6 a key written as a number (2020) whose value changes: the save works and nothing else changes 0ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S7 a key written as true (YAML reads it as yes/no, not text) whose value changes 0ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S8 a year key that holds a list of links; one link changes (what a rename does) 0ms
+ ✓ evidence/T-91/t91.test.ts > CRLF S9 a key written as 1.5 whose value changes 0ms
+ ✓ evidence/T-91/t91.test.ts > M1 step (c): a refused save writes nothing: the file keeps every byte and no log line is written 10ms
+ ✓ evidence/T-91/t91.test.ts > M2: a rename fixes a link that sits under a number key (2020: "[[Lê Thị Mai]]") 18ms
+ ✓ evidence/T-91/t91.test.ts > M3: writeMany with one file that step (c) refuses writes no file at all ("every target is checked first") 9ms
+ ✓ evidence/T-91/t91.test.ts > L2: the four list files with .inf, an anchor and alias, a merge key, comments, a flow list: add, hide, rename keep the hand-written lines 31ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 56 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A10 flow lists and maps written with other spacing (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A14 quoted text with escapes (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A19 spaces at the end of a line (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A20 a flow list on several lines (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A2 .Inf .INF .NaN .NAN +.inf (other spellings YAML allows) (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A7 comments everywhere (aligned to the standard indent) (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A9 extra spaces after a colon and before a comment (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A10 flow lists and maps written with other spacing (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A11 a list that is not indented (as PyYAML and some plugins write it), and a 4-space indent (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A13 folded text > on two lines, and plain or quoted text that goes on to the next line (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A14 quoted text with escapes (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A15 tags (!!str 123, !!int "7") (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A19 spaces at the end of a line (Zalo is new)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A20 a flow list on several lines (Zalo is new)
+Error: note_has_error
+ ❯ serializeNote src/core/note.ts:86:9
+     84|     if (text !== null) return text
+     85|   } catch { /* refused below */ }
+     86|   throw new Error('note_has_error')
+       |         ^
+     87| }
+     88|
+ ❯ evidence/T-91/t91.test.ts:61:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, LF file > A8 blank lines between keys (Zalo is new)
+AssertionError: expected '---\na: 1\n\nb: 2\n\nc: 3\nzalo: "091…' to be '---\na: 1\n\nb: 2\n\n\nc: 3\nzalo: "0…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a: 1
+
+  b: 2
+
+-
+  c: 3
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is there)
+ FAIL  evidence/T-91/t91.test.ts > A. change only Zalo, CRLF file > A8 blank lines between keys (Zalo is new)
+AssertionError: expected '---\r\na: 1\r\n\r\nb: 2\r\n\r\nc: 3\r…' to be '---\r\na: 1\r\n\r\nb: 2\r\n\r\n\r\nc:…' // Object.is equality
+
+- Expected
++ Received
+
+  ---
+  a: 1
+  
+  b: 2
+  
+- 
+  c: 3
+  zalo: "0911"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:64:17
+     62|     const want = mode === 'Zalo is there' ? raw.replace('"0909"', '"09…
+     63|     report(`${en} ${name} (${mode})`, raw, out, want)
+     64|     expect(out).toBe(want)
+       |                 ^
+     65|   })
+     66| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B11 a date with a name: the pastor removes the name and changes the date
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -4,10 +4,9 @@
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+  ngay_rieng:
+    - ngay: 2010-05-21
+-     lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- so_mau:
++ so_mau: &p
+    - nhan: Nhà
+      so: 0901234567
+      ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, LF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' to be '---\n# đầu tệp\nma: 007 # giữ\ndiem: …' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- goc:
++ goc: &p
+    nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B11 a date with a name: the pastor removes the name and changes the date
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -4,10 +4,9 @@
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+  ngay_rieng:
+    - ngay: 2010-05-21
+-     lap_lai: true
+  zalo: "0909"
+  ---
+  Thân bài.
+
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B13 phones under an alias (dien_thoai: *p): change a label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- so_mau:
++ so_mau: &p
+    - nhan: Nhà
+      so: 0901234567
+      ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > B. boxes on hand-written items, CRLF file > B14 a phone item that is an alias (- *p): change its label; the leading 0 stays
+AssertionError: only the changed thing changed: expected '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' to be '---\r\n# đầu tệp\r\nma: 007 # giữ\r\n…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -2,11 +2,11 @@
+  # đầu tệp
+  ma: 007 # giữ
+  diem: .inf
+  mau: &m [a, b]
+  ban: *m
+- goc:
++ goc: &p
+    nhan: Nhà
+    so: 0901234567
+    ghi: mẹ
+  dien_thoai:
+    - nhan: Quê
+
+ ❯ evidence/T-91/t91.test.ts:98:56
+     96|     try { out = formSave(raw, c.k, c.kind, c.edit) } catch (e: any) { …
+     97|     report(`${en} ${c.name}`, raw, out, want)
+     98|     expect.soft(out, 'only the changed thing changed').toBe(want)
+       |                                                        ^
+     99|     if (!out.startsWith('REFUSED')) {
+    100|       expect.soft(parseNote(out).error, 'the saved file reads').toBeUn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nzalo: "0911" # za…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- zalo: "0911" # zalo
+- zalo_cu: "0909"
+- dien_thoai: 0901234567
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nmau:\n  nhan: Quê…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- mau:
+-   nhan: Quê
+-   so: 0901234567
+- ban:
+-   <<:
+-     nhan: Nhà
+-     so: 0901234567
+-   them: 01 # thêm
+- dien_thoai: 0281234567
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\na: "1"\nb:\n  so:…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- a: "1"
+- b:
+-   so: 0901234567
+-   ghi: x
+- c:
+-   so: 0901234567
+-   ghi: x
+- d: [0901234567, {so: 0901234567, ghi: x}]
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > LF S5 step (b): the anchored key is deleted; its alias keeps the value
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\nma: 007 # giữ\nmoi:\n  so: 09012…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- moi:
+-   so: 0901234567 # số
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S2 step (b): the anchored text is changed; the alias keeps the old text as a copy
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nzalo: "0911" …' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- zalo: "0911" # zalo
+- zalo_cu: "0909"
+- dien_thoai: 0901234567
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S3 step (b): a merge key whose anchor is edited; the merged item keeps the old values, and untouched text stays
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nmau:\r\n  nha…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- mau:
+-   nhan: Quê
+-   so: 0901234567
+- ban:
+-   <<:
+-     nhan: Nhà
+-     so: 0901234567
+-   them: 01 # thêm
+- dien_thoai: 0281234567
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S4 step (b): an alias inside an aliased value (two levels); the first anchor is edited
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\na: "1"\r\nb:\…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- a: "1"
+- b:
+-   so: 0901234567
+-   ghi: x
+- c:
+-   so: 0901234567
+-   ghi: x
+- d: [0901234567, {so: 0901234567, ghi: x}]
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯
+
+ FAIL  evidence/T-91/t91.test.ts > CRLF S5 step (b): the anchored key is deleted; its alias keeps the value
+AssertionError: expected 'REFUSED: note_has_error\n' to be '---\r\nma: 007 # giữ\r\nmoi:\r\n  so:…' // Object.is equality
+
+- Expected
++ Received
+
+- ---
+- ma: 007 # giữ
+- moi:
+-   so: 0901234567 # số
+- ---
+- Thân bài.
++ REFUSED: note_has_error
+
+
+ ❯ evidence/T-91/t91.test.ts:169:15
+    167|     console.log(`[${en} ${c.name}] the code ${who} wrote:\n${show(b)}`)
+    168|   }
+    169|   expect(out).toBe(want)
+       |               ^
+    170| })
+    171|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  56 failed | 91 passed (147)
+   Start at  11:39:47
+   Duration  919ms (tests 86%, import 10%, transform 3%, worker 1%)
+
+exit 1

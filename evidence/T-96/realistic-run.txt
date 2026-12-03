@@ -1,0 +1,648 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-96/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+stdout | evidence/T-96/realistic.test.ts > report: refusal rate per file style
+SUMMARY
+A Obsidian / app: 6 files (LF+CRLF) | read-only before the guard: 0 | files with at least one refused save: 0 | refused saves: 0 of 36
+B hand-typed: 46 files (LF+CRLF) | read-only before the guard: 0 | files with at least one refused save: 0 | refused saves: 0 of 276
+C long / multi-line: 16 files (LF+CRLF) | read-only before the guard: 0 | files with at least one refused save: 0 | refused saves: 0 of 96
+D other tools: 24 files (LF+CRLF) | read-only before the guard: 4 | files with at least one refused save: 0 | refused saves: 0 of 120
+saved files whose untouched lines changed: 0
+
+LF A1 Obsidian Properties panel (2-space lists, "[[link]]", empty key, number, checkbox, date)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF A2 Obsidian Properties, multi-line text (|-), cssclasses, quoted text with a colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF A3 Obsidian Properties, list of links and nested list of maps
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B1 list NOT indented under its key (tags:\n- a)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B2 list of maps NOT indented under its key (dien_thoai:\n- nhan:)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B3 flow list with spaces after commas (tags: [a, b])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B4 flow list with NO space after commas (tags: [a,b])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B5 flow list padded (tags: [ a, b ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B6 one line ends with spaces (ten_goi untouched line: dia_chi: 12 Lê Lợi<sp><sp>)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B7 empty field typed as "key: " (colon, one space, nothing)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B8 two spaces after the colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B9 values lined up in a column
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B10 comment after a value, one space (dia_chi: x # c)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B11 comment after a value, several spaces (dia_chi: x    # c)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B12 comment lines (# ...) and #comment with no space
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B13 blank lines between groups of keys
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B14 single-quoted text
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B15 link not quoted (Dataview habit: nguoi: [[X]])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B16 phone not quoted, null as ~, yes/no as True
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B17 nested map with 4-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B18 list indented 4 spaces under its key
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B19 tab after the colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B20 key with a space and capitals, tags as one text line
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B21 flow list written over two lines
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B22 list item with the dash and 3 spaces (-   a)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF B23 comment between list items
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C1 literal block (|), 2-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C2 literal block (|), 4-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C3 folded block (>), short lines
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C4 folded block (>-) 
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C5 long plain value wrapped onto a second line (PyYAML / editor wrap at 80)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C6 long value on ONE line (200 letters)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C7 double-quoted text wrapped onto a second line
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF C8 literal block with a blank line inside and keep (|+)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D1 Pandoc (title/author list not indented, abstract |)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D2 Python PyYAML dump (lists not indented, 'single quotes')
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D3 Templater template output (created/updated stamps, empty "key: " slots)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D4 Templater template, tidy (no empty slots)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D5 Dataview-style fields (rating: 4.50, due with T, link list in [ ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D6 Obsidian Linter (date keys with spaces, tags in [ ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D7 Prettier-formatted YAML
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D8 Hugo / go-yaml (lists indented 4, nested map 4)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D9 JSON-style values ({"a": 1} and ["a","b"])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+LF D10 git merge, both sides kept by hand (a key twice)
+    READ-ONLY (the file is broken YAML; not the guard)
+LF D11 git merge with conflict marks left in
+    READ-ONLY (the file is broken YAML; not the guard)
+LF D12 shared value (&x / *x)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF A1 Obsidian Properties panel (2-space lists, "[[link]]", empty key, number, checkbox, date)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF A2 Obsidian Properties, multi-line text (|-), cssclasses, quoted text with a colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF A3 Obsidian Properties, list of links and nested list of maps
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B1 list NOT indented under its key (tags:\n- a)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B2 list of maps NOT indented under its key (dien_thoai:\n- nhan:)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B3 flow list with spaces after commas (tags: [a, b])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B4 flow list with NO space after commas (tags: [a,b])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B5 flow list padded (tags: [ a, b ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B6 one line ends with spaces (ten_goi untouched line: dia_chi: 12 Lê Lợi<sp><sp>)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B7 empty field typed as "key: " (colon, one space, nothing)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B8 two spaces after the colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B9 values lined up in a column
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B10 comment after a value, one space (dia_chi: x # c)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B11 comment after a value, several spaces (dia_chi: x    # c)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B12 comment lines (# ...) and #comment with no space
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B13 blank lines between groups of keys
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B14 single-quoted text
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B15 link not quoted (Dataview habit: nguoi: [[X]])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B16 phone not quoted, null as ~, yes/no as True
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B17 nested map with 4-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B18 list indented 4 spaces under its key
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B19 tab after the colon
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B20 key with a space and capitals, tags as one text line
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B21 flow list written over two lines
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B22 list item with the dash and 3 spaces (-   a)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF B23 comment between list items
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C1 literal block (|), 2-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C2 literal block (|), 4-space indent
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C3 folded block (>), short lines
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C4 folded block (>-) 
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C5 long plain value wrapped onto a second line (PyYAML / editor wrap at 80)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C6 long value on ONE line (200 letters)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C7 double-quoted text wrapped onto a second line
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF C8 literal block with a blank line inside and keep (|+)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D1 Pandoc (title/author list not indented, abstract |)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D2 Python PyYAML dump (lists not indented, 'single quotes')
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D3 Templater template output (created/updated stamps, empty "key: " slots)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D4 Templater template, tidy (no empty slots)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D5 Dataview-style fields (rating: 4.50, due with T, link list in [ ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D6 Obsidian Linter (date keys with spaces, tags in [ ])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D7 Prettier-formatted YAML
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D8 Hugo / go-yaml (lists indented 4, nested map 4)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D9 JSON-style values ({"a": 1} and ["a","b"])
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+CRLF D10 git merge, both sides kept by hand (a key twice)
+    READ-ONLY (the file is broken YAML; not the guard)
+CRLF D11 git merge with conflict marks left in
+    READ-ONLY (the file is broken YAML; not the guard)
+CRLF D12 shared value (&x / *x)
+    change ten_goi: saved
+    add a new field: saved
+    add a phone: saved
+    clear ten_goi: saved
+    rename a linked person: saved
+    change the body only: saved
+
+
+ ✓ evidence/T-96/realistic.test.ts > report: refusal rate per file style 4ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:08:34
+   Duration  667ms (import 89%, transform 9%, worker 2%, tests 1%)
+
+exit 0

@@ -1,6 +1,6 @@
 # GOAL
 
-Status: approved
+Status: reached
 
 Team version: 0.2.2
 
@@ -49,89 +49,89 @@ Earlier Goals: `goals/2026-11-27-plan-1-foundation/`, `goals/2026-11-29-plan-3-p
    - How to check: `npx vitest run tests/core/ministries.test.ts`.
    - Who checks: team
    - You will see: nothing on screen; the tests pass.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-143.md; handbacks/T-148.md
 2. Ministries page and ministry page: age and functional ministries with member counts; `Thêm ban` asks name, kind and (age kind) range; member table (Họ tên, Vai trò, Tuổi); `Thêm người`, `Đổi vai trò`, `Rời ban`, `Sửa độ tuổi`. Age roles: Trưởng ban, Phó ban, Thư ký, Thủ quỹ, Ủy viên. Functional: only Trưởng ban.
    - Story: US1
    - How to check: `npx playwright test tests/e2e/ministries.spec.ts`; screenshot.
    - Who checks: team
    - You will see: the two pages in plain style; the styled look comes later (design step D3).
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-144.md; handbacks/T-150.md; evidence/T-150/shots/
 3. Out-of-range alert: an 18-year-old in Thiếu niên (12–17) shows under "1 người không còn trong độ tuổi"; `Chuyển` moves them (asking which when two ministries fit) and writes one log line; unknown age is never flagged.
    - Story: US2
    - How to check: `npx playwright test tests/e2e/ministries.spec.ts`.
    - Who checks: team
    - You will see: the alert on the ministry page, gone after the move.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-151.md; handbacks/T-153.md; handbacks/T-152.md
 4. Person page: section `Ban ngành` with current memberships and roles; a person with a known age and no age ministry shows "Gợi ý: <ban>" and `Thêm vào ban`.
    - Story: US1, US2
    - How to check: `npx playwright test tests/e2e/ministries.spec.ts`.
    - Who checks: team
    - You will see: the new section on the person page.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-151.md; handbacks/T-153.md; handbacks/T-152.md
 5. Ban Chấp sự rules: current term, overlap warning, "ending soon" from one month before the end, missing Thư ký / Thủ quỹ, next term (2 years, same members).
    - Story: US3
    - How to check: `npx vitest run tests/core/bcs.test.ts`.
    - Who checks: team
    - You will see: nothing on screen; the tests pass.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-145.md; handbacks/T-155.md
 6. Ban Chấp sự page and tile: members by position; "Chưa có Thư ký" / "Chưa có Thủ quỹ" when empty; the pastor can create the first term, change a term's dates, add a member, change a position and remove a member (it asks first); `Nhiệm kỳ mới` creates the next term; the dashboard tile shows the current term and the "Nhiệm kỳ sắp hết" line when due.
    - Story: US3
    - How to check: `npx playwright test tests/e2e/bcs.spec.ts`; screenshot.
    - Who checks: team
    - You will see: the page and a new dashboard tile in plain style.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-155.md (view, tile, new term); handbacks/T-159.md (editing)
 7. `Các đời Chấp sự` lists every deacon ever once, with their terms, newest first.
    - Story: US3
    - How to check: `npx playwright test tests/e2e/bcs.spec.ts`.
    - Who checks: team
    - You will see: the history page.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-155.md; handbacks/T-157.md
 8. Deacon mark: a current deacon's name is marked in the People table, a family member table and the Chi phái person view; the person page shows "Chấp sự (<term>)" or "Từng là Chấp sự"; filtering 1,000 people stays under 200 ms.
    - Story: US4
    - How to check: `npx playwright test tests/e2e/deacon-mark.spec.ts`.
    - Who checks: team
    - You will see: a plain mark on current deacons; its final look comes in D3.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-163.md; handbacks/T-165.md; handbacks/T-166.md
 9. Safe saves: saving a ministry, term or person keeps unknown fields and past entries; a broken note is read-only; a note edited in Obsidian while a form is open is never silently overwritten; every change writes a log line.
    - Story: US1, US3
    - How to check: `npx playwright test tests/e2e/ministries.spec.ts tests/e2e/bcs.spec.ts`.
    - Who checks: team
    - You will see: the same warnings the family pages already use.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-03
+   - Evidence: handbacks/T-150.md (ministries); handbacks/T-159.md (terms)
 10. Fake church has 5 age ministries, 2 functional ministries, memberships for 80 % of Inside people with a known age, 3 members out of range, and 3 deacon terms with 9 to 11 deacons each.
     - Story: US1, US3
     - How to check: `npx vitest run` on the fake church tests; count the files.
     - Who checks: team
     - You will see: nothing on screen by itself.
-    - Status: not checked
-    - Date:
-    - Evidence:
+    - Status: pass
+    - Date: 2026-12-03
+    - Evidence: handbacks/T-150.md (ministries); handbacks/T-155.md (terms)
 11. All tests and the type check pass, every new page is in the full-screen test (1280 to 3840 wide), and opening and closing the app on a git-committed fake church leaves it unchanged.
     - Story: US1, US2, US3, US4
     - How to check: `npm test`, `npm run e2e`, type check, `git status` on the fake church.
     - Who checks: team
     - You will see: nothing on screen; the results go in the report.
-    - Status: not checked
-    - Date:
-    - Evidence:
+    - Status: pass
+    - Date: 2026-12-03
+    - Evidence: handbacks/T-171.md; evidence/T-171/
 
 ## Edge cases
 

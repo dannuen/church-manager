@@ -1,0 +1,12 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 tests\e2e\nav.spec.ts:25:1 › rail goes to a page, Alt+← and Quay lại go back, every rail item is a focusable button (1.8s)
+  ok 2 tests\e2e\people.spec.ts:36:1 › people tile: Inside count, Thân hữu, birthdays this week (4.1s)
+filter change to Tất cả: 1000 rows in 4.7 ms
+  ok 3 tests\e2e\people.spec.ts:58:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule (5.1s)
+  ok 4 tests\e2e\people.spec.ts:138:1 › Thêm người refuses a name with / or \ and writes nothing (3.6s)
+  ok 5 tests\e2e\people.spec.ts:156:1 › Thêm người explains a colon, dot or Windows names and a too-long name, and writes nothing (3.8s)
+  ok 6 tests\e2e\people.spec.ts:177:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it (3.8s)
+
+  6 passed (22.6s)

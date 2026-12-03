@@ -1,0 +1,36 @@
+[no-change save] git status: "" | log tail: - 2026-11-29 12:36 · Sửa người Bùi Hữu An
+header text: "HA\nÔng Bùi Hữu An\n\n79 tuổi · Tín hữu từ 1996"
+alerts []
+@@ -4 +4 @@ gioi_tinh: nam
+-ngay_sinh: 1947-03-02
++ngay_sinh: "1947"
+@@ -33,0 +34 @@ cach_gap: Bạn đồng nghiệp
++anh: Người/An.jpg
+
+[status via Sửa] alerts [] | status: Nghỉ nhóm
+@@ -8,0 +9,3 @@ trang_thai:
++    den: 2026-11
++  - ten: Nghỉ nhóm
++    tu: 2026-11
+
+moc form labels ["Loại mốc","Ngày","Nơi","Bởi"]
+selectOption failed, try fill locator.selectOption: Error: Element is not a <select> element
+after moc alerts []
+status: Tín hữu | timeline: ["2026-11 Nghỉ nhóm từ 2026-11 đến 2026-11","2026-11 Tín hữu từ 2026-11","2001-05-01 Báp-têm","1996 Báp-têm","1996 Tín hữu từ 1996 đến 2026-11"]
+@@ -11,0 +12,3 @@ trang_thai:
++    den: 2026-11
++  - ten: Tín hữu
++    tu: 2026-11
+@@ -14,0 +18,2 @@ moc:
++  - loai: Báp-têm
++    ngay: 2001-05-01
+
+--- log:
+- 2026-11-29 12:35 · Tin Chúa: Bùi Hữu Thắng
+- 2026-11-29 12:36 · Sửa người Bùi Hữu An
+- 2026-11-29 12:36 · Sửa người Bùi Hữu An
+- 2026-11-29 12:36 · Sửa người Bùi Hữu An
+- 2026-11-29 12:36 · Thêm mốc Báp-têm: Bùi Hữu An
+- 2026-11-29 12:36 · Đổi trạng thái Bùi Hữu An: Tín hữu
+
+errs []

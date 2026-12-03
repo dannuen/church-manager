@@ -1,0 +1,161 @@
+
+## C1 Thêm open, outside adds a member and a comment: both kept
+OK   outside edit kept and add saved
+
+## C2 Thêm open, outside adds the SAME person: refused
+alert [ 'Dung Bốn đã có trong nhiệm kỳ này.' ]
+OK   nothing written
+
+## C3 Lưu immediately after an outside edit (before the app notices)
+alerts [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.'
+] form open 1
+OK   outside edit not overwritten
+OK   second Lưu keeps both
+
+## C4 Đổi vị trí open, outside gives that position to someone else: that new holder becomes Ủy viên
+---
+ten: Kỳ A
+tu: "2026-07"
+den: "2027-10"
+thanh_vien:
+  - nguoi: "[[An Một]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Bình Hai]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Chi Ba]]"
+    vi_tri: Phó thư ký
+khoa_la: giữ
+---
+ [
+  '- 2026-12-03 18:51 · Đổi vị trí [[Chi Ba]] trong [[Kỳ A]]: Phó thư ký ([[Bình Hai]] thành Ủy viên)'
+]
+OK   save built from the new copy
+
+## C5 Bỏ question open, outside adds a member: only the one goes
+OK   only Chi gone
+
+## C6 person removed outside while Đổi vị trí / Bỏ open
+alerts [
+  'Chi Ba không còn trong nhiệm kỳ này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] focus BUTTON  Thêm Chấp sự
+OK   pos: nothing written
+alerts [
+  'Chi Ba không còn trong nhiệm kỳ này (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.'
+] focus BUTTON  Thêm Chấp sự
+OK   rm: nothing written
+
+## C7 Sửa ngày open, outside changes tu: first Lưu refused, second saves; unrelated member change kept
+alert [
+  'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
+]
+OK   refused, nothing written
+---
+ten: Kỳ A
+tu: "2026-07"
+den: "2027-12"
+thanh_vien:
+  - nguoi: "[[An Một]]"
+    vi_tri: Thư ký
+  - nguoi: "[[Bình Hai]]"
+    vi_tri: Thủ quỹ
+  - nguoi: "[[Chi Ba]]"
+    vi_tri: Ủy viên
+  - nguoi: "[[Én Năm]]"
+    vi_tri: Ủy viên
+---
+
+OK   second Lưu saves typed months, keeps members
+
+## C8 term broken outside while dates open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term broken outside while add open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term broken outside while pos open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term broken outside while rm open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term deleted outside while dates open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term deleted outside while add open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term deleted outside while pos open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C8 term deleted outside while rm open
+form closed by itself
+alerts [] form still open 0
+OK   nothing written
+OK   no action log line
+
+## C9 broken term is read only
+Quay lại
+Ban Chấp sự
+Nhiệm kỳ mới Các đời Chấp sự
+
+Chưa có nhiệm kỳ nào đang chạy
+
+Các nhiệm kỳ
+Kỳ A · Ghi chú có lỗi
+OK   no saving button
+bad dates page: Quay lại
+Ban Chấp sự
+Nhiệm kỳ mới Các đời Chấp sự
+
+Chưa có nhiệm kỳ nào đang chạy
+
+Các nhiệm kỳ
+Kỳ A · Ngày chưa đúng, hãy bấm Sửa ngày
+STEP-ERROR C9 broken term is read only locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('.page[data-page="bcs"]').getByRole('button', { name: 'Sửa ngày', exact: true })[22m | 
+
+## C10 Sửa ngày blanks, year only, same dates (no change)
+["",""] Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.
+["2025","2027"] Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.
+["2025-1","2027-01"] Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.
+["2025-01-01","2027-01"] Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.
+["abc","xyz"] Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.
+no-change Lưu: file same true log lines added 0 open 0 []
+console/page errors (c-outside): []
+non-file requests (c-outside): []
+
+## D1 overlap warning says hãy bấm Sửa ngày; do it on the shown term
+title Kỳ mới [
+  'Có nhiệm kỳ khác trùng ngày với nhiệm kỳ này. Ứng dụng lấy nhiệm kỳ bắt đầu sau cùng. Hãy bấm Sửa ngày để sửa.'
+]
+title now Kỳ cũ alerts []
+file saved: true log: [ '- 2026-12-03 18:52 · Sửa ngày [[Kỳ mới]]: 2023-08 → 2026-06' ]
+OK   no false "Chưa có gì được lưu" after a successful save
+
+## D2 app-made name, no term chosen, years change makes it no longer current
+title Kỳ khác
+title now Nhiệm kỳ 2025-2027 alerts [] terms [ 'Kỳ khác.md', 'Nhiệm kỳ 2025-2027.md' ]
+OK   no false message after rename
+console/page errors (d-swap): []
+non-file requests (d-swap): []

@@ -1,0 +1,110 @@
+14 :: BAN NGÀNH
+
+Chưa ở ban nào.
+
+Gợi ý: Thiếu niên
+
+Thêm vào ban
+14 after :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2026-12
+file :: ---
+ho_ten: Ngô Thị Mười Bốn
+ngay_sinh: "2012-01-01"
+trang_thai:
+  - ten: Tín hữu
+    tu: "2015"
+khoa_la: giữ lại # chú thích
+ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2026-12
+---
+Ghi chú chung của Ngô Thị Mười Bốn.
+
+log :: ["- 2026-12-03 16:08 · Thêm [[Ngô Thị Mười Bốn]] vào [[Thiếu niên]]"]
+name opens :: Thiếu niên
+unknown age :: BAN NGÀNH
+
+Chưa ở ban nào.
+ended added to functional :: ban_nganh:
+  - ten: "[[Ban Âm nhạc]]"
+    tu: 2026-12
+ended status :: BAN NGÀNH
+Ban Âm nhạc · Ban viên · từ 2026-12
+NFD add, form left :: 0
+ban :: ban_nganh:
+  - ten: "[[Ban Âm nhạc]]"
+    vai: Trưởng ban
+    tu: 2026-12
+F1 add form left :: 0
+F1 before :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2027-06
+F1 alert :: 1 người không còn trong độ tuổi
+Ngô Văn Tương Lai · 30 tuổi Chuyển
+F1 after :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: 2027-06
+    den: 2026-12
+  - ten: "[[Thanh niên]]"
+    tu: 2026-12
+F1 error :: []
+F1 person :: BAN NGÀNH
+Thanh niên · Ban viên · từ 2026-12
+race kept outside line :: true
+race ui :: ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."]
+race ban :: ban_nganh:
+  - ten: "[[Thiếu niên]]"
+    tu: "2024"
+F2 before break :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+F2 after break :: BAN NGÀNH
+Thiếu niên · Ban viên · từ 2024
+F2 buttons :: []
+broken person :: not listed
+broken person page :: Quay lại
+Người
+Trong
+Ngoài
+Đang đến
+Đã kết thúc
+Tất cả
+Thêm người
+
+0 NGƯỜI
+
+Không tìm thấy ai với “Hỏng Ghi” trong nhóm này. Hãy gõ chữ khác hoặc bấm Tất cả.
+
+HỌ TÊN	TUỔI / LỚP	TRẠNG THÁI	ĐIỆN THOẠI
+add buttons :: 0
+after reload :: Trang chủ
+Người
+Gia đình
+Chi phái
+Ban ngành
+Thăm tuần này
+Tuần này
+Tài chính
+Danh sách
+Hội Thánh Ân Điển
+
+Thứ Năm, 3 tháng 12, 2026
+
+Đổi Hội Thánh
+Sửa bố cục
+Người
+
+755
+
+NGƯỜI TRONG HỘI THÁNH
+
+Thân hữ
+tab order :: ["Tên ban outline=none/2.4px","Loại ban outline=none/2.4px","Từ tuổi outline=none/2.4px","Đến tuổi outline=none/2.4px","Lưu outline=solid/1.6px","Huỷ outline=solid/1.6px"]
+1280 list :: {"iw":1280,"over":[],"doc":1280}
+1280 ministry :: {"iw":1280,"over":[],"doc":1280}
+1280 person :: {"iw":1280,"over":[],"doc":1280}
+900 list :: {"iw":900,"over":[],"doc":900}
+900 ministry :: {"iw":900,"over":[],"doc":900}
+900 person :: {"iw":900,"over":[],"doc":900}
+390 list :: {"iw":392,"over":["page"],"doc":392}
+390 ministry :: {"iw":392,"over":["page"],"doc":392}
+390 person :: {"iw":392,"over":[],"doc":392}

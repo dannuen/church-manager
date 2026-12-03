@@ -1,0 +1,19 @@
+
+Running 13 tests using 1 worker
+
+  ok  1 tests\e2e\lists.spec.ts:34:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (13.3s)
+  ok  2 tests\e2e\lists.spec.ts:84:1 › add, hide and show an item; each is one log line in the list file only (6.2s)
+  ok  3 tests\e2e\nav.spec.ts:25:1 › rail goes to a page, Alt+← and Quay lại go back, every rail item is a focusable button (2.4s)
+  ok  4 tests\e2e\people.spec.ts:36:1 › people tile: Inside count, Thân hữu, birthdays this week (6.6s)
+filter change to Tất cả: 1000 rows in 12.3 ms
+  ok  5 tests\e2e\people.spec.ts:58:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule (7.7s)
+  ok  6 tests\e2e\smoke.spec.ts:34:1 › open a church, live people tile, edit with undo, layout kept after restart (3.7s)
+  ok  7 tests\e2e\smoke.spec.ts:69:1 › create church: a double click makes one church; a raw error shows a plain sentence (2.5s)
+  ok  8 tests\e2e\smoke.spec.ts:98:1 › the window stays on the app page and opens no other window (T-46) (3.3s)
+  ok  9 tests\e2e\smoke.spec.ts:115:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (3.7s)
+  ok 10 tests\e2e\smoke.spec.ts:140:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (2.0s)
+  ok 11 tests\e2e\smoke.spec.ts:161:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53) (3.4s)
+  ok 12 tests\e2e\smoke.spec.ts:215:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57) (3.0s)
+  ok 13 tests\e2e\smoke.spec.ts:257:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53) (1.7s)
+
+  13 passed (1.0m)

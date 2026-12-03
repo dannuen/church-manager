@@ -1,0 +1,24 @@
+> import { makeFakeChurch } from '../../../scripts/fake-church'
+> import { lock, unlock } from '../../../tests/e2e/lock'
+> // T-139 port: on the edit forms the sentence has one more sentence and sits in the form (T-138).
+> const EDITED = CHANGED + ' Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
+> const formAlert = (win: Page) => win.getByRole('region', { name: 'Sửa thông tin' }).getByRole('alert')
+>   root = await mkdtemp(join(tmpdir(), 'cm-t139-h137-'))
+>     alerts.push(await formAlert(win).first().textContent().catch(() => '(no alert)') ?? '')
+>     await expect(formAlert(win)).toHaveText(EDITED)
+>   await expect(formAlert(win)).toHaveText(EDITED)
+>       { const t = alerts[alerts.length - 1]; if (t.startsWith('Ghi chú vừa được sửa')) expect(t, 'T-139: Đổi trạng thái, Thêm mốc and Tin Chúa keep the old sentence').toBe(CHANGED) }
+>   expect(alerts[0], 'no false outside-edit warning').not.toBe(EDITED)
+>     const alert1 = (await form.count()) ? await formAlert(win).first().textContent().catch(() => '(no alert)') : '(closed)'
+>     expect(alert1, 'the second Lưu is refused with the outside-edit sentence').toBe(EDITED)
+>   const alert1 = (await form.count()) ? await formAlert(win).first().textContent().catch(() => '(no alert)') : '(closed)'
+>   await expect(formAlert(win)).toHaveText('Hãy gõ họ tên.')
+>   await expect(formAlert(win)).toHaveText(EDITED)
+>   try { await lu(form).click(); await expect(formAlert(win)).toHaveText(/^Không làm được việc này/) } finally { await unlock(ps) }
+>   await expect(formAlert(win)).toHaveText(EDITED)
+>     try { await lu(form).click(); await expect(formAlert(win)).toHaveText(/^Không làm được việc này/) } finally { await unlock(ps) }
+>   await expect(formAlert(win)).toHaveText(EDITED) // base is now the copy with the first outside line
+>   await expect(formAlert(win)).toHaveText(EDITED)
+>     const a = (await form.count()) ? await formAlert(win).first().textContent().catch(() => '(no alert)') : '(closed)'
+>     if (a !== EDITED) expect(await read(perFile)).toContain('Dòng thêm ngoài Ắ.')
+>     expect(a).toBe(EDITED)

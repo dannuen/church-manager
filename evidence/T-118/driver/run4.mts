@@ -1,0 +1,16 @@
+import { setup, launch, openFamilies, shot, rec, R, EV, readdir, readFile, writeFile, join } from './common.mts'
+const { vault, userData } = await setup()
+const { app, win, log } = await launch(userData, { width: 1280, height: 900 })
+await win.waitForTimeout(1500)
+await openFamilies(win)
+const form = win.getByRole('region', { name: 'Lập gia đình mới' })
+await win.getByRole('button', { name: 'Lập gia đình mới' }).click()
+await form.getByLabel('Tên gia đình').fill('Giữa chừng')
+await win.reload(); await win.waitForTimeout(2500)
+await shot(win, '21-after-reload')
+rec('body text after reload: ' + (await win.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300))
+rec('url: ' + win.url())
+rec('LOG: ' + JSON.stringify(log))
+// back/forward
+await app.close()
+await writeFile(EV + '/run4-notes.txt', R.join('\n'))

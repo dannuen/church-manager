@@ -1,0 +1,78 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ tests/core-purity.test.ts > purity check catches every forbidden import (self-check) 5ms
+ ✓ tests/core-purity.test.ts > src/core imports no node, electron or renderer code (all sub-folders) 5ms
+ ✓ tests/main/photo.test.ts > the dialog starts in the photo folder and shows only images 24ms
+ ✓ tests/main/photo.test.ts > a file inside gives its path from the photo folder, with / and in NFC 17ms
+ ✓ tests/main/photo.test.ts > a file outside the photo folder is refused with photo_outside 16ms
+ ✓ tests/main/photo.test.ts > photo_outside reaches the screen as its plain sentence 13ms
+ ✓ tests/main/photo.test.ts > cancel and a non-image file give null (nothing is filled in) 15ms
+ ✓ tests/core/chiphai.test.ts > gatherChiPhai: families and distinct people per Chi phái; a link with no file still shows 27ms
+ ✓ tests/core/chiphai.test.ts > gatherChiPhai: a Chi phái note with no families is listed; a closed chi_phai entry counts nowhere; NFD links match 1ms
+ ✓ tests/core/chiphai.test.ts > setLeader closes the open Trưởng with den and appends; history and unknown keys stay 1ms
+ ✓ tests/core/chiphai.test.ts > GOAL check 9: setLeader through serializeNote keeps every old line 36ms
+ ✓ tests/core/families.test.ts > parseFamily: current members have no den, past ones have den 7ms
+ ✓ tests/core/families.test.ts > parseFamily: every member ended means ended; no chi_phai means no Chi phái, not dropped 1ms
+ ✓ tests/core/families.test.ts > parseFamily: the current Chi phái is the open entry with the latest tu 1ms
+ ✓ tests/core/families.test.ts > familiesOf: a past member has the family under past; a person in two families has two current 2ms
+ ✓ tests/core/families.test.ts > familiesOf matches NFD links by note name 1ms
+ ✓ tests/core/families.test.ts > notYetBelievers: members in ngoai or dang_den; a member with no file is skipped 1ms
+ ✓ tests/core/families.test.ts > withoutFamily: Inside people in no current family 1ms
+ ✓ tests/core/families.test.ts > addMember appends, keeps every old entry and unknown key in place, never changes the input 1ms
+ ✓ tests/core/families.test.ts > endMember sets den only on that person's open entry; closed entries and other keys stay 1ms
+ ✓ tests/core/families.test.ts > moveChiPhai closes the open entry with den and appends; length grows by 1 1ms
+ ✓ tests/core/families.test.ts > GOAL check 9: a save through serializeNote changes only the touched lines; unknown fields and history stay 44ms
+ ✓ tests/core/families.test.ts > endsBefore compares at the precision both dates have; odd text is never compared 1ms
+ ✓ tests/core/families.test.ts > openSince is the tu of the entry moveEntry closes (a bare YAML year too) 1ms
+ ✓ tests/main/bridge.test.ts > saveNote refuses paths outside the notes with bad_path 38ms
+ ✓ tests/main/bridge.test.ts > a colon anywhere in the path gives bad_path and adds nothing to the vault 20ms
+ ✓ tests/main/private.test.ts > savePrivate writes under <hub>/private/<id>/ and never into the package or the log text 45ms
+ ✓ tests/main/private.test.ts > readPrivate gives the saved text, or empty text when there is none 32ms
+ ✓ tests/main/private.test.ts > privatePath refuses paths that leave the private folder, and bad church ids 19ms
+ ✓ tests/main/bridge.test.ts > a character Windows forbids gives bad_name before any folder is made 62ms
+ ✓ tests/main/bridge.test.ts > checkNotePath gives the NFC, normalized path 14ms
+ ✓ tests/main/bridge.test.ts > createNote refuses a path not directly under Người/ with bad_path and leaves nothing 18ms
+ ✓ tests/main/bridge.test.ts > createNote on an existing file gives exists and leaves the file as it was 18ms
+ ✓ tests/main/private.test.ts > savePrivate refuses Windows-forbidden characters and a folder ending in a space or dot, and makes no folder 17ms
+ ✓ tests/main/private.test.ts > movePrivate follows a rename, logs it, and never overwrites 46ms
+ ✓ tests/main/private.test.ts > savePrivate refuses note_changed when the file is not the text the screen read 36ms
+ ✓ tests/main/bridge.test.ts > createNote writes a new note and one log line 39ms
+ ✓ tests/main/bridge.test.ts > saving a person keeps a key the app does not know, in its place 50ms
+ ✓ tests/main/bridge.test.ts > saveNote refuses note_changed when the file changed after the copy the screen holds, even once main has read the edit 55ms
+ ✓ tests/main/bridge.test.ts > a second save with the copy read after the app's own first save is not refused 35ms
+ ✓ tests/main/bridge.test.ts > listNotes gives the .md notes in a folder as records, sorted the Vietnamese way 18ms
+ ✓ tests/main/bridge.test.ts > writeMany > 300 files: returns 300 and writes exactly one log line 2606ms
+ ✓ tests/main/fake-families.test.ts > a 1,000-person fake church has 8 Chi phái, 250-450 families, every Inside person in exactly one current family 3824ms
+ ✓ tests/main/fake-families.test.ts > createPackage makes Chi phái/Chi phái 1.md so a first family can be saved 49ms
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 716 ms
+
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 4430ms
+ ✓ tests/main/bridge.test.ts > writeMany > one broken target: note_has_error and no file changed 1474ms
+ ✓ tests/main/speed.test.ts > package shape: folders, church.json, layout.json, media, valid people 253ms
+ ✓ tests/main/bridge.test.ts > writeMany > a target changed outside the app: note_changed and no file changed 418ms
+ ✓ tests/main/bridge.test.ts > writeMany > a bad path among the targets: bad_path and no file changed 418ms
+ ✓ tests/main/bridge.test.ts > writeMany > a locked file part-way: note_locked names the notes left, one log line, and the same call again finishes 442ms
+ ✓ tests/main/bridge.test.ts > writeMany > a target edited outside after the screen read it, already seen by main: note_changed and no file changed (T-75 F1a) 423ms
+ ✓ tests/main/bridge.test.ts > writeMany > an edit that lands while the batch runs is not written over (T-75 F1b) 991ms
+ ✓ tests/main/bridge.test.ts > writeMany > an outside edit seen after part of the batch was written: note_changed names the notes left, the saved file stays 359ms
+ ✓ tests/main/bridge.test.ts > writeMany > an outside edit before anything was written: note_changed with no notes (nothing saved) 362ms
+ ✓ tests/main/bridge.test.ts > writeMany > nothing to change: 0 and no log line 1217ms
+ ✓ tests/main/bridge.test.ts > a new note that already exists shows the new-note sentence 10ms
+ ✓ tests/main/bridge.test.ts > createNote refuses dot names, Windows names, a dot at the end and over-long person names, and leaves nothing 13ms
+ ✓ tests/main/bridge.test.ts > the create sentences say which characters a name cannot hold, and that a name is too long 10ms
+ ✓ tests/main/bridge.test.ts > createNote checks a family or Chi phái name like a person name and leaves nothing 21ms
+ ✓ tests/main/speed.test.ts > seeded: the same people every run; duplicates get (YYYY) 5791ms
+ ✓ tests/main/speed.test.ts > refuses a path containing OneDrive 8ms
+ ✓ tests/main/speed.test.ts > refuses to overwrite an existing package 40ms
+
+ Test Files  8 passed (8)
+      Tests  62 passed (62)
+   Start at  02:45:53
+   Duration  11.01s (tests 94%, import 5%, transform 1%, worker 1%)
+
+exit 0

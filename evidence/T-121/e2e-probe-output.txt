@@ -1,0 +1,126 @@
+
+Running 5 tests using 1 worker
+
+ALERTS ["Đã lưu một phần. Tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ, vì đã có một ghi chú mang tên mới. Hãy sửa tên (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu."]
+FILES [ 'Gia đình Lê Văn Cha.md' ]
+FILE NOW
+---
+ten: Chức vụ
+dia_chi: 3 Lý Thái Tổ
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: "2010"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2010"
+  - nguoi: "[[Lê Thị Con]]"
+    vai: Con
+    tu: "2016"
+---
+Ghi chú cũ.
+
+NEW LOG LINES
+- 2026-11-29 15:56 · Sửa gia đình [[Gia đình Lê Văn Cha]]
+
+AFTER TYPING THE OLD NAME BACK
+ten: Chức vụ
+  x  1 evidence\T-121\probe.spec.ts:59:1 › Đổi tên to the name of a list note (Chức vụ): refused, so nothing may change (3.8s)
+ALERTS ["Đã lưu một phần. Tên mới đã được lưu, nhưng tên tệp và các liên kết vẫn là tên cũ. Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng."]
+FILE NOW
+---
+ten: ""
+dia_chi: 3 Lý Thái Tổ
+chi_phai:
+  - ten: "[[Chi phái 1]]"
+    tu: "2010"
+thanh_vien:
+  - nguoi: "[[Lê Văn Cha]]"
+    vai: Chủ hộ
+    tu: "2010"
+  - nguoi: "[[Lê Thị Con]]"
+    vai: Con
+    tu: "2016"
+---
+Ghi chú cũ.
+
+NEW LOG LINES
+- 2026-11-29 15:56 · Sửa gia đình [[Gia đình Lê Văn Cha]]
+
+  x  2 evidence\T-121\probe.spec.ts:76:1 › Đổi tên with an empty name: refused, so nothing may change (3.1s)
+"CHI PHÁI 1" -> Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.
+"Lê Văn Mới" -> Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.
+"lê văn mới" -> Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.
+"a:b" -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+"a/b" -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+"a\b" -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+"CON" -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+"x." -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+"[[x]]" -> Tên không được có các ký tự / \ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.
+  ok 3 evidence\T-121\probe.spec.ts:87:1 › names the page must refuse with nothing saved: taken (case, NFD), a person, a Chi phái, : / \ and CON (2.4s)
+FUTURE LEAVE [ '    den: 2031-01' ] Thành viên cũ Lê Thị Con · Con · từ 2016 · đến 2031-01
+  ok 4 evidence\T-121\probe.spec.ts:104:1 › dates: odd ones are refused with nothing saved; a future Đến ngày is taken as it is (2.5s)
+BUTTONS ["Quay lại","Xem tất cả gia đình"]
+  ok 5 evidence\T-121\probe.spec.ts:136:1 › a broken family note: its page has no button that writes and no private-note box (1.4s)
+
+
+  1) evidence\T-121\probe.spec.ts:59:1 › Đổi tên to the name of a list note (Chức vụ): refused, so nothing may change 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      ---
+    - ten: Gia đình Lê Văn Cha
+    + ten: Chức vụ
+      dia_chi: 3 Lý Thái Tổ
+      chi_phai:
+        - ten: "[[Chi phái 1]]"
+          tu: "2010"
+      thanh_vien:
+
+      69 |   const again = await page.getByRole('button', { name: 'Đổi tên' }).count()
+      70 |   if (again) { await tryRename(win, 'Gia đình Lê Văn Cha'); console.log('AFTER TYPING THE OLD NAME BACK\n' + (await readFile(FILE(), 'utf8')).split('\n')[1]) }
+    > 71 |   expect(await readFile(FILE(), 'utf8')).toBe(LE)
+         |                                          ^
+      72 |   expect(await logText()).toBe(log0)
+      73 | })
+      74 |
+        at F:\Church Manager App\evidence\T-121\probe.spec.ts:71:42
+
+    Error Context: evidence\T-121\test-results\probe-Đổi-tên-to-the-name--fe26b-fused-so-nothing-may-change\error-context.md
+
+  2) evidence\T-121\probe.spec.ts:76:1 › Đổi tên with an empty name: refused, so nothing may change 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 1
+    + Received  + 1
+
+    @@ -1,7 +1,7 @@
+      ---
+    - ten: Gia đình Lê Văn Cha
+    + ten: ""
+      dia_chi: 3 Lý Thái Tổ
+      chi_phai:
+        - ten: "[[Chi phái 1]]"
+          tu: "2010"
+      thanh_vien:
+
+      81 |   console.log('FILE NOW\n' + await readFile(FILE(), 'utf8'))
+      82 |   console.log('NEW LOG LINES\n' + (await logText()).slice(log0.length))
+    > 83 |   expect(await readFile(FILE(), 'utf8')).toBe(LE)
+         |                                          ^
+      84 |   expect(await logText()).toBe(log0)
+      85 | })
+      86 |
+        at F:\Church Manager App\evidence\T-121\probe.spec.ts:83:42
+
+    Error Context: evidence\T-121\test-results\probe-Đổi-tên-with-an-empt-361fc-fused-so-nothing-may-change\error-context.md
+
+  2 failed
+    evidence\T-121\probe.spec.ts:59:1 › Đổi tên to the name of a list note (Chức vụ): refused, so nothing may change 
+    evidence\T-121\probe.spec.ts:76:1 › Đổi tên with an empty name: refused, so nothing may change ─
+  3 passed (15.0s)

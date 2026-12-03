@@ -1,0 +1,141 @@
+
+Running 11 tests using 1 worker
+
+OBS list rows ["Chi phái 1\tLý Kim Bích\t40\t156","Chi phái 2\tLê Đức Hùng (2006)\t24\t78","Chi phái 3\tDương Minh Phúc\t31\t120","Chi phái 4\tDương Hữu Sơn\t39\t163","Chi phái 5\tNgô Quốc An\t34\t136","Chi phái 6\tHoàng Thị Dung\t31\t99","Chi phái 7\tVũ Mỹ Yến\t35\t110","Chi phái 8\tHồ Thị Nga\t47\t138"]
+OBS list headers ["Chi phái","Trưởng Chi phái","Gia đình","Người"]
+OBS Chi phái 1 {"ui":["Lý Kim Bích","40","156"],"mine":[40,156]}
+OBS Chi phái 2 {"ui":["Lê Đức Hùng (2006)","24","78"],"mine":[24,78]}
+OBS Chi phái 3 {"ui":["Dương Minh Phúc","31","120"],"mine":[31,120]}
+OBS Chi phái 4 {"ui":["Dương Hữu Sơn","39","163"],"mine":[39,163]}
+OBS Chi phái 5 {"ui":["Ngô Quốc An","34","136"],"mine":[34,136]}
+OBS Chi phái 6 {"ui":["Hoàng Thị Dung","31","99"],"mine":[31,99]}
+OBS Chi phái 7 {"ui":["Vũ Mỹ Yến","35","110"],"mine":[35,110]}
+OBS Chi phái 8 {"ui":["Hồ Thị Nga","47","138"],"mine":[47,138]}
+OBS count mismatches []
+OBS list narrow scroll [480,480]
+OBS cp1 by-family li [40,40]
+OBS cp1 first family li "Gia đình Bùi Đức Sơn\nBùi Đức Sơn · Chủ hộ\nLê Minh Vinh · Vợ\nDương Mỹ Hạnh · Con"
+OBS cp1 people rows [156,156]
+OBS sort Họ tên {"asc":["Vũ Thị Nga","Vũ Thị Linh (2017)","Vũ Thị Chi","Vũ Thanh Thảo","Vũ Thanh Chi"],"desc":["Bùi Đức Sơn","Bùi Đức Thắng","Bùi Hữu Hùng","Bùi Kim Nga","Bùi Minh An"],"ariaSort":["descending","ascending"],"ascTail":["Bùi Hữu Hùng","Bùi Đức Thắng","Bùi Đức Sơn"],"descTail":["Vũ Thị Chi","Vũ Thị Linh (2017)","Vũ Thị Nga"],"sameSet":true,"n":156}
+OBS sort Tuổi {"asc":["3","4","4","4","4"],"desc":["91","89","89","89","89"],"ariaSort":["ascending","descending"],"ascTail":["","",""],"descTail":["","",""],"sameSet":true,"n":156}
+OBS sort Sinh nhật {"asc":["1980-01-09","1937-01-15","1979-01-18","1998-01-23","1958-02-03"],"desc":["1937-12-26","1960-12-17","1994-12-13","2022-12-11","1969-12-10"],"ariaSort":["ascending","descending"],"ascTail":["?","?","?"],"descTail":["?","?","?"],"sameSet":true,"n":156}
+OBS sort Lớp {"asc":["Mầm non","Mầm non","Mầm non","Mầm non","Mầm non"],"desc":["","","","",""],"ariaSort":["ascending","descending"],"ascTail":["","",""],"descTail":["","",""],"sameSet":true,"n":156}
+OBS sort Trạng thái {"asc":["Chuyển Hội Thánh","Chuyển Hội Thánh","Chuyển Hội Thánh","Dứt phép thông công","Dứt phép thông công"],"desc":["Về với Chúa","Về với Chúa","Về với Chúa","Tín hữu","Tín hữu"],"ariaSort":["ascending","descending"],"ascTail":["Về với Chúa","Về với Chúa","Về với Chúa"],"descTail":["Chuyển Hội Thánh","Chuyển Hội Thánh","Chuyển Hội Thánh"],"sameSet":true,"n":156}
+OBS Họ tên order is asc or desc by vi [true,false]
+OBS Tuổi order {"head":["3","4","4","4"],"tail":["","","",""],"numericMonotone":true}
+OBS errs []
+  ok  1 evidence\T-137\held-t127\probe.spec.ts:57:1 › 1 list counts vs own count of files; page views; sort every column both ways; screenshots (6.4s)
+OBS cp2 file before "---\nten: Chi phái 2\ntruong:\n  - nguoi: \"[[Lê Đức Hùng (2006)]]\"\n    tu: \"2016\"\n---\n"
+OBS leader line "Trưởng Chi phái: Lê Đức Hùng (2006) · từ 2016"
+OBS picker options {"n":1001,"hasBroken":false,"hasMoi":true}
+OBS pick broken-note person {"alert":"Hãy chọn một người có trong danh sách Người.","same":true}
+OBS current start "2016"
+OBS date earlier than start {"alert":"Ngày này sớm hơn ngày bắt đầu (từ 2016). Hãy gõ một ngày từ 2016 trở về sau.","same":true}
+OBS same person as current Trưởng {"alert":"Lê Đức Hùng (2006) đang là Trưởng Chi phái này. Hãy chọn người khác.","same":true,"log":[]}
+OBS file after change "---\nten: Chi phái 2\ntruong:\n  - nguoi: \"[[Lê Đức Hùng (2006)]]\"\n    tu: \"2016\"\n    den: 2026-12-01\n  - nguoi: \"[[Mới Ắ Thử]]\"\n    tu: 2026-12-01\n---\n"
+OBS diff {"removed":[],"added":["    den: 2026-12-01","  - nguoi: \"[[Mới Ắ Thử]]\"","    tu: 2026-12-01"]}
+OBS leader line after "Trưởng Chi phái: Mới Ắ Thử · từ 2026-12-01"
+OBS past region "Các Trưởng trước\nLê Đức Hùng (2006) · từ 2016 · đến 2026-12-01"
+OBS log Trưởng lines ["- 2026-12-03 01:54 · Đổi Trưởng Chi phái [[Chi phái 2]] → [[Mới Ắ Thử]]"]
+OBS date earlier than the new start {"alert":"Ngày này sớm hơn ngày bắt đầu (từ 2026-12-01). Hãy gõ một ngày từ 2026-12-01 trở về sau.","unchanged":true}
+OBS back to old person, later date "---\nten: Chi phái 2\ntruong:\n  - nguoi: \"[[Lê Đức Hùng (2006)]]\"\n    tu: \"2016\"\n    den: 2026-12-01\n  - nguoi: \"[[Mới Ắ Thử]]\"\n    tu: 2026-12-01\n    den: 2026-12-02\n  - nguoi: \"[[Lê Đức Hùng (2006)]]\"\n    tu: 2026-12-02\n---\n"
+OBS past region 2 "Các Trưởng trước\nLê Đức Hùng (2006) · từ 2016 · đến 2026-12-01\nMới Ắ Thử · từ 2026-12-01 · đến 2026-12-02"
+OBS after restart list row "Chi phái 2\tLê Đức Hùng (2006)\t24\t78"
+OBS after restart past "Các Trưởng trước\nLê Đức Hùng (2006) · từ 2016 · đến 2026-12-01\nMới Ắ Thử · từ 2026-12-01 · đến 2026-12-02"
+OBS errs []
+  ok  2 evidence\T-137\held-t127\probe.spec.ts:102:1 › 2 Đổi Trưởng: person+date, old under Các Trưởng trước; same person again; earlier date; restart; picker with broken note (9.3s)
+OBS row "Chi phái Tay\tLê Văn Cha\t0\t0"
+OBS leader "Trưởng Chi phái: Lê Văn Cha"
+OBS after "---\nten: Chi phái Tay\ntruong:\n  - nguoi: \"[[Lê Văn Cha]]\"\n    den: 2026-11\n  - nguoi: \"[[Lê Văn Mới]]\"\n    tu: 2026-11\nmau: xanh\n---\nGhi chú tay.\n"
+OBS diff {"removed":["truong: \"[[Lê Văn Cha]]\"   # viết tay"],"added":["truong:","  - nguoi: \"[[Lê Văn Cha]]\"","    den: 2026-11","  - nguoi: \"[[Lê Văn Mới]]\"","    tu: 2026-11"]}
+OBS leader "Trưởng Chi phái: Lê Văn Mới · từ 2026-11"
+OBS past "Các Trưởng trước\nLê Văn Cha · đến 2026-11"
+OBS errs []
+  ok  3 evidence\T-137\held-t127\probe.spec.ts:146:1 › 3 T-130 hand-written single link truong, with a comment (5.0s)
+OBS add ""(0) {"alert":"Hãy gõ tên.","files":8,"formOpen":1}
+OBS add "   "(3) {"alert":"Hãy gõ tên.","files":8,"formOpen":1}
+OBS add "Chi phái 1"(10) {"alert":"Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.","files":8,"formOpen":1}
+OBS add "chi phái 1"(10) {"alert":"Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.","files":8,"formOpen":1}
+OBS add "."(1) {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","files":8,"formOpen":1}
+OBS add "A/B"(3) {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","files":8,"formOpen":1}
+OBS add "A\B"(3) {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","files":8,"formOpen":1}
+OBS add "CON"(3) {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","files":8,"formOpen":1}
+OBS add "aaaaaaaaaaaaaaaaaaaa"(300) {"alert":"Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.","files":8,"formOpen":1}
+OBS after refusals {"files0":8,"files":8,"logSame":true}
+OBS after dblclick add {"files":["Chi phái Ắ Đường Lê Lợi.md"],"rows":9,"nRows0":8,"log":["- 2026-12-03 01:55 · Thêm Chi phái: [[Chi phái Ắ Đường Lê Lợi]]"]}
+OBS list has link-only row "Chi phái Chỉ LinkChưa có ghi chú\tChưa có Trưởng\t1\t2"
+OBS page text "Quay lại\nChi phái\nChi phái Chỉ Link\n\nTrưởng Chi phái: chưa có\n\nChi phái này chưa có ghi chú, chỉ có trong liên kết của các gia đình.\n\nTạo ghi chú\nCác Trưởng trước\n\nChưa có Trưởng trước.\n\nTheo gia đình Theo người\n\n1 gia đình · 2 người\n\nGia đình Bùi Hữu An\nBùi Hữu An · Chủ hộ\nDương Kim Anh · Vợ\nXem tất cả Chi phái"
+OBS note made "---\nten: Chi phái Chỉ Link\ntruong: []\n---\n"
+OBS buttons now ["Quay lại","Đổi Trưởng Chi phái","Sửa ghi chú","Đổi tên","Theo gia đình","Theo người","Gia đình Bùi Hữu An","Bùi Hữu An","Dương Kim Anh","Xem tất cả Chi phái"]
+OBS log ["- 2026-12-03 01:55 · Thêm Chi phái: [[Chi phái Chỉ Link]]"]
+OBS errs []
+  ok  4 evidence\T-137\held-t127\probe.spec.ts:162:1 › 4 Thêm Chi phái, link-only + Tạo ghi chú on the 1,000 church, long and odd names (12.7s)
+OBS families linking [[Chi phái 3]] (current or past) 36
+OBS with a past (den) Chi phái entry 5
+OBS rename to "Chi phái 4" {"alert":"Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.","cpSame":true,"logNew":""}
+OBS rename to "  " {"alert":"Tên không được có các ký tự / \\ : * ? \" < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.","cpSame":true,"logNew":""}
+OBS rename to "Chi phái 3" {"alert":"","cpSame":true,"logNew":""}
+OBS form still open after same name 0
+OBS rename ms 928
+OBS family files still linking old 0
+OBS family files linking new vs before [36,36]
+OBS files changed beyond the link line []
+OBS old note exists false
+OBS new note "---\nten: Chi phái Đông Ắ\ntruong:\n  - nguoi: \"[[Dương Minh Phúc]]\"\n    tu: \"2016\"\n---\n"
+OBS log lines count 40
+OBS log head ["- 2026-12-03 01:55 · Sửa Chi phái [[Chi phái Đông Ắ]]","- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ","- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Bùi Hữu Hùng (2016)]]","- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Bùi Đức Hùng]]","- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Dương Mỹ Yến (1969)]]"]
+OBS log tail ["- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[Gia đình Đỗ Thị Anh]]","- 2026-12-03 01:55 · Đổi tên Chi phái 3 → Chi phái Đông Ắ trong [[2026-12]]",""]
+OBS family page chi phái "Chi phái: Chi phái Đông Ắ"
+OBS errs []
+  ok  5 evidence\T-137\held-t127\probe.spec.ts:193:1 › 5 rename Chi phái 3 on the 1,000 church: every family file, past entries, log; taken names (7.7s)
+OBS broken row "Chi phái Hỏng\tGhi chú có lỗi\t0\t0"
+OBS buttons ["Quay lại","Theo gia đình","Theo người","Xem tất cả Chi phái"]
+OBS alerts ["Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này."]
+OBS after hand fix, buttons ["Quay lại","Đổi Trưởng Chi phái","Sửa ghi chú","Đổi tên","Theo gia đình","Theo người","Xem tất cả Chi phái"]
+OBS body "Sửa tay."
+OBS rename with broken linking note: title "Chi phái Năm Mới"
+OBS alerts ["Ghi chú đã được đổi tên. Nhưng các ghi chú này vẫn dùng tên cũ: Gia đình Hỏng Lạ. Hãy đóng chương trình đang mở chúng (hoặc sửa ghi chú bị lỗi trong Obsidian) rồi bấm Thử lại."]
+OBS cp5 same false
+OBS new log lines ["- 2026-12-03 01:55 · Sửa Chi phái [[Chi phái Năm Mới]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Bùi Văn Long]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Bùi Đức Thắng (1960)]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Dương Thanh Anh]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Hoàng Minh Phúc]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Hoàng Ngọc Nga (1957)]]","- 2026-12-03 01:55 · Đổi tên Chi phái 5 → Chi phái Năm Mới trong [[Gia đình Hoàng Quốc Cường]]"]
+OBS Chi phái folder has Năm Mới ["Chi phái Năm Mới.md"]
+OBS broken family file untouched "---\nten: \"Gia đình Hỏng Lạ\nchi_phai:\n  - ten: \"[[Chi phái 5]]\"\n---\n"
+OBS errs []
+  ok  6 evidence\T-137\held-t127\probe.spec.ts:226:1 › 6 broken Chi phái note; rename with a broken-YAML family that links it (16.0s)
+OBS cp4 "---\nten: Chi phái 4\ntruong:\n  - nguoi: \"[[Hồ Kim Linh]]\"\n    tu: \"2015\"\n    den: \"2022\"\n  - nguoi: \"[[Dương Hữu Sơn]]\"\n    tu: \"2022\"\n---\n"
+OBS body update ms 387
+OBS leader did not update in 15 s "Trưởng Chi phái: Dương Hữu Sơn · từ 2022"
+OBS leader update ms 15009
+OBS textarea value after outside edit "Từ ứng dụng"
+OBS alerts ["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."]
+OBS file keeps outside edit true
+OBS file has app text false
+OBS after delete outside {"title":"Chi phái 4","buttons":["Quay lại","Lưu","Huỷ","Theo gia đình","Theo người","Gia đình Bùi Hữu Hùng (1935)","Bùi Hữu Hùng (1935)","Phan Đức Hải (1980)","Nguyễn Kim Thảo","Đỗ Kim Hà","Gia đình Bùi Kim Oanh (1989)","Bùi Kim Oanh (1989)","Trần Ngọc Phượng","Huỳnh Văn Khoa","Võ Kim Bích (2014)","Đặng Hữu Hải","Võ Thị Dung","Gia đình Dương Kim Linh","Dương Kim Linh","Vũ Thị Hà","Huỳnh Thị Oanh","Phạm Kim Hà","Ngô Mỹ Dung","Phạm Đức Phúc","Gia đình Dương Ngọc Anh","Dương Ngọc Anh","Trần Văn Thắng","Gia đình Dương Quốc Khoa","Dương Quốc Khoa","Lê Minh Tâm","Phan Hữu Dũng","Gia đình Đặng Hữu Hùng (2000)","Đặng Hữu Hùng (2000)","Phan Thị Chi","Hồ Đức An","Hồ Hữu Thắng","Hồ Văn Hùng","Gia đình Hoàng Đức Nam (1968)","Hoàng Đức Nam (1968)","Gia đình Hoàng Hữu Tâm","Hoàng Hữu Tâm","Hoàng Hữu Hải","Dương Thanh Hương","Phạm Văn Phúc","Trần Đức Hải","Gia đình Hoàng Minh Hải","Hoàng Minh Hải","Vũ Thanh Hà","Lê Đức Bình","Gia đình Hoàng Thanh Thảo","Hoàng Thanh Thảo","Lê Ngọc Anh","Hồ Văn Thắng","Bùi Thị Mai","Trần Thanh Thảo","Gia đình Hồ Minh Thắng","Hồ Minh Thắng","Huỳnh Quốc Hùng","Bùi Minh Vinh","Dương Quốc Tâm","Lý Văn Vinh","Lê Văn Vinh","Gia đình Hồ Ngọc Phượng","Hồ Ngọc Phượng","Trần Đức Quang","Đỗ Thị Dung (1940)","Phan Hữu Hải","Gia đình Huỳnh Kim Hạnh","Huỳnh Kim Hạnh","Lý Thị Hương","Võ Văn An (1971)","Dương Quốc Bình","Phan Mỹ Yến","Nguyễn Quốc Khoa","Gia đình Huỳnh Minh Cường","Huỳnh Minh Cường","Vũ Kim Hạnh (1958)","Phan Mỹ Linh (1947)","Gia đình Lê Kim Phượng","Lê Kim Phượng","Gia đình Lê Quốc Phúc","Lê Quốc Phúc","Lê Hữu Hùng","Đỗ Mỹ Hà (1990)","Gia đình Lê Quốc Quang","Lê Quốc Quang","Trần Hữu Quang","Lê Minh Hùng","Trần Đức Tâm","Lý Hữu Bình (1980)","Ngô Ngọc Nga","Gia đình Lê Văn Vinh (1962)","Lê Văn Vinh (1962)","Huỳnh Đức Phúc","Đặng Mỹ Thảo","Nguyễn Thanh Yến","Trần Thị Linh","Gia đình Lý Hữu Hải","Lý Hữu Hải","Huỳnh Đức Dũng (1977)","Gia đình Lý Văn Nam (1955)","Lý Văn Nam (1955)","Huỳnh Thị Phượng","Bùi Quốc Sơn","Lý Kim Chi","Võ Minh Vinh","Gia đình Lý Văn Quang","Lý Văn Quang","Vũ Thanh Hạnh","Hồ Minh Dũng","Phạm Ngọc Dung","Nguyễn Văn Bình","Gia đình Ngô Quốc Hải","Ngô Quốc Hải","Gia đình Nguyễn Minh Nam","Nguyễn Minh Nam","Phan Mỹ Thảo","Võ Mỹ Hà (1980)","Gia đình Nguyễn Thị Chi (2014)","Nguyễn Thị Chi (2014)","Bùi Kim Mai","Gia đình Nguyễn Thị Lan","Nguyễn Thị Lan","Võ Đức Dũng","Trần Thanh Bích (2000)","Vũ Hữu Thắng","Lý Quốc Sơn","Trần Thanh Bích","Gia đình Nguyễn Văn Dũng","Nguyễn Văn Dũng","Dương Quốc Cường","Bùi Thanh Nga","Huỳnh Quốc Dũng","Gia đình Phạm Đức Thắng","Phạm Đức Thắng","Ngô Thị Oanh","Gia đình Phạm Kim Hương (2022)","Phạm Kim Hương (2022)","Lý Mỹ Linh (2014)","Hoàng Minh Khoa","Lý Kim Phượng","Huỳnh Thanh Linh","Phan Hữu Tâm (2012)","Gia đình Phan Đức Long","Phan Đức Long","Đỗ Hữu Thắng","Phạm Văn Dũng","Phạm Kim Yến","Gia đình Phan Quốc Dũng","Phan Quốc Dũng","Đỗ Thị Mai","Đặng Mỹ Yến","Vũ Ngọc Phượng","Hồ Minh Hùng","Trần Văn Dũng","Gia đình Phan Thanh Linh","Phan Thanh Linh","Phan Kim Hạnh","Hoàng Quốc Bình","Đặng Văn An","Dương Văn Dũng","Nguyễn Kim Chi","Gia đình Trần Đức Bình","Trần Đức Bình","Bùi Văn Long (1994)","Bùi Thanh Yến (1980)","Vũ Thị Anh (1953)","Lê Ngọc Phượng","Phan Thanh Oanh (1938)","Gia đình Trần Kim Bích","Trần Kim Bích","Lê Hữu Long","Vũ Kim Lan (2008)","Hoàng Thị Anh","Hoàng Quốc Long","Gia đình Trần Minh Bình","Trần Minh Bình","Phạm Thị Hương","Phạm Minh Nam","Gia đình Trần Ngọc Oanh","Trần Ngọc Oanh","Đỗ Thị Hà","Huỳnh Hữu Quang","Vũ Kim Lan","Hồ Mỹ Yến","Gia đình Trần Quốc Tâm","Trần Quốc Tâm","Bùi Ngọc Phượng","Dương Minh Hải","Đỗ Đức Nam","Gia đình Võ Ngọc Lan","Võ Ngọc Lan","Nguyễn Kim Bích","Nguyễn Đức Dũng","Đặng Ngọc Mai","Vũ Đức Thắng","Ngô Văn Nam","Gia đình Võ Thị Mai","Võ Thị Mai","Dương Thanh Lan","Gia đình Vũ Mỹ Mai (1945)","Vũ Mỹ Mai (1945)","Hồ Minh Sơn","Huỳnh Đức Hải","Hồ Thị Nga","Đỗ Ngọc Hương","Đặng Ngọc Oanh","Xem tất cả Chi phái"],"text":"Quay lại\nChi phái\nChi phái 4\n\nTrưởng Chi phái: chưa có\n\nChi phái này chưa có ghi chú, chỉ có trong liên kết của các gia đình.\n\nGhi chú chung\nGhi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.\nLưu\nHuỷ\nCác Trưởng trước\n\nChưa có Trưởng trư"}
+OBS errs []
+  ok  7 evidence\T-137\held-t127\probe.spec.ts:245:1 › 7 Obsidian-style edit while page open; open Sửa form then external edit then Lưu (27.2s)
+OBS list tab sequence [{"tag":"BUTTON","text":"Trang chủ","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Người","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Gia đình","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Thăm tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tài chính","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Danh sách","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Đổi Hội Thánh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":"rgb(231, 221, 208) 0px 0px 0px 1px inset"},{"tag":"BUTTON","text":"Quay lại","outline":"solid 1.6px rgb(181, 84, 51)","shadow":"rgb(231, 221, 208) 0px 0px 0px 1px inset"},{"tag":"BUTTON","text":"Thêm Chi phái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 1","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 2","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 3","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 4","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 5","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 6","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 7","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái 8","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Trang chủ","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Người","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Gia đình","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Thăm tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tài chính","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Danh sách","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Đổi Hội Thánh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":"rgb(231, 221, 208) 0px 0px 0px 1px inset"}]
+OBS page tab sequence [{"tag":"BUTTON","text":"Trang chủ","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Người","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Gia đình","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Chi phái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Thăm tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tuần này","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tài chính","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Danh sách","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Đổi Hội Thánh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":"rgb(231, 221, 208) 0px 0px 0px 1px inset"},{"tag":"BUTTON","text":"Quay lại","outline":"solid 1.6px rgb(181, 84, 51)","shadow":"rgb(231, 221, 208) 0px 0px 0px 1px inset"},{"tag":"BUTTON","text":"Lý Kim Bích","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Đổi Trưởng Chi phái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Sửa ghi chú","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Đổi tên","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Trần Ngọc Hạnh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Theo gia đình","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Theo người","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Họ tên","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Tuổi","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Sinh nhật","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Lớp","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Trạng thái","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Đức Sơn","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Đức Thắng","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Hữu Hùng","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Kim Nga","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Minh An","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Mỹ Anh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Ngọc Hương","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""},{"tag":"BUTTON","text":"Bùi Ngọc Linh","outline":"solid 1.6px rgb(181, 84, 51)","shadow":""}]
+OBS after Enter on button focus {"tag":"INPUT","text":"","outline":"none 2.4px rgb(23, 43, 59)","shadow":"rgb(241, 221, 210) 0px 0px 0px 3px"}
+OBS form open after Escape 0
+OBS focus after Escape {"tag":"BODY","text":"Trang chủ\nNgười\nGia đình\nChi phái\nThăm t","outline":"none 2.4px rgb(23, 43, 59)","shadow":""}
+OBS aria-sort Tuổi after Enter "ascending"
+OBS aria-sort Tuổi after Space "descending"
+OBS errs []
+  ok  8 evidence\T-137\held-t127\probe.spec.ts:262:1 › 8 Tab order and visible focus: list and page (4.4s)
+OBS Lớp 1st click {"aria":"ascending","seq":["Mầm non","Lớp 1","Lớp 3","Lớp 4","Lớp 5","Lớp 6","Lớp 8","Lớp 9","Lớp 10","Lớp 11","Lớp 12",""]}
+OBS Lớp 2nd click {"aria":"descending","seq":["","Lớp 12","Lớp 11","Lớp 10","Lớp 9","Lớp 8","Lớp 6","Lớp 5","Lớp 4","Lớp 3","Lớp 1","Mầm non",""]}
+OBS Tuổi asc: blank-age count and position {"firstBlank":136,"n":156,"blanks":20}
+OBS Tuổi desc: blank-age position {"firstBlank":136,"blanks":20}
+OBS errs []
+  ok  9 evidence\T-137\held-t127\probe.spec.ts:278:1 › 9 Lớp and Tuổi sort with blanks, both ways (3.6s)
+OBS case-only rename {"title":"CHI PHÁI 6","alerts":[],"files":["CHI PHÁI 6.md"],"ten":"CHI PHÁI 6","newLog":"- 2026-12-03 01:56 · Sửa Chi phái [[CHI PHÁI 6]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Bùi Hữu Thắng]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Bùi Mỹ Hà]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Dương Mỹ Chi]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Dương Quốc Nam]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Dương Thị Lan]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Hoàng Mỹ Anh]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Hoàng Quốc Phúc]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Hoàng Đức An]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Huỳnh Thanh Mai]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Hồ Kim Dung]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Lý Quốc Phúc]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Lý Quốc Quang]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Lý Đức Khoa (2006)]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Nguyễn Mỹ Phượng]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Nguyễn Quốc Thắng]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Ngô Mỹ Hương (1961)]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Phạm Hữu An]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Phạm Kim Anh]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Phạm Kim Linh]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Trần Quốc Thắng]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Trần Thị Hương]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Trần Ngọc Anh]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Võ Kim Bích]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Võ Minh Sơn (1985)]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Võ Mỹ Hạnh]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Võ Mỹ Bích]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Võ Mỹ Hà]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Vũ Văn Khoa]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Vũ Văn Bình]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Đặng Hữu Tâm]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Đặng Văn Phúc]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[Gia đình Đỗ Quốc Quang (2019)]]\n- 2026-12-03 01:56 · Đổi tên Chi phái 6 → CHI PHÁI 6 trong [[2026-12]]\n"}
+OBS race rename {"alerts":["Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi."],"curSame":true,"outsideKept":true,"newLog":"- 2026-12-03 01:56 · Sửa Chi phái [[CHI PHÁI 6]]\n- 2026-12-03 01:56 · Sửa Chi phái [[CHI PHÁI 6]]\n- 2026-12-03 01:56 · Sửa ngoài ứng dụng: [[Chi phái Va Chạm]]\n"}
+OBS errs []
+  ok 10 evidence\T-137\held-t127\probe.spec.ts:290:1 › 10 refused rename: case-only change, and a name taken just now by a file made outside (7.1s)
+OBS leader update ms 819
+OBS list row too "Chi phái 4\tNgoài Ắ\t39\t163"
+OBS edit right before Lưu {"alerts":["Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại."],"outsideKept":true,"changedLeader":false}
+OBS errs []
+  ok 11 evidence\T-137\held-t127\probe.spec.ts:310:1 › 11 Obsidian edit of the current Trưởng while the page is open; edit right before Lưu (8.9s)
+
+  11 passed (1.8m)
+exit 0

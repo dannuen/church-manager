@@ -1,0 +1,369 @@
+
+Running 6 tests using 1 worker
+
+W1 LF alerts on the page: ""
+W1 file after:
+---
+tieu_de: Ban chấp sự # giữ
+~: "[[Lê Thị Mai]]"
+ban:
+  2023: "[[Lê Thị Mai Anh]]"
+  null: "[[Lê Thị Mai]]"
+  "": "[[Lê Thị Mai Anh]]"
+ma: 007
+"": "[[Lê Thị Mai Anh]]"
+---
+Ghi chú.
+W1 log:
+- 2026-11-29 06:57 · Sửa người Lê Thị Mai
+- 2026-11-29 06:57 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:57 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Ban chấp sự]]
+
+  x  1 evidence\T-93\t93.spec.ts:46:3 › W1 LF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so (2.8s)
+W1 CRLF alerts on the page: ""
+W1 file after:
+---<CR>
+tieu_de: Ban chấp sự # giữ<CR>
+~: "[[Lê Thị Mai]]"<CR>
+ban:<CR>
+  2023: "[[Lê Thị Mai Anh]]"<CR>
+  null: "[[Lê Thị Mai]]"<CR>
+  "": "[[Lê Thị Mai Anh]]"<CR>
+ma: 007<CR>
+"": "[[Lê Thị Mai Anh]]"<CR>
+---<CR>
+Ghi chú.<CR>
+W1 log:
+- 2026-11-29 06:57 · Sửa người Lê Thị Mai
+- 2026-11-29 06:57 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh
+- 2026-11-29 06:57 · Đổi tên Lê Thị Mai → Lê Thị Mai Anh trong [[Ban chấp sự]]
+
+  x  2 evidence\T-93\t93.spec.ts:46:3 › W1 CRLF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so (3.0s)
+W2 LF box before: ["Di động: 901234567","Nhà: 281234567"]
+W2 LF alerts: ""
+W2 file after:
+---
+ho_ten: Hai Số
+dien_thoai:
+  - nhan: Nhà riêng # số cũ, đừng gọi
+    so: 281234567
+    ghi: mẹ
+ma: 007
+---
+Thân bài.
+
+  x  3 evidence\T-93\t93.spec.ts:65:3 › W2 LF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) (2.1s)
+W2 CRLF box before: ["Di động: 901234567","Nhà: 281234567"]
+W2 CRLF alerts: ""
+W2 file after:
+---<CR>
+ho_ten: Hai Số<CR>
+dien_thoai:<CR>
+  - nhan: Nhà riêng # số cũ, đừng gọi<CR>
+    so: 281234567<CR>
+    ghi: mẹ<CR>
+ma: 007<CR>
+---<CR>
+Thân bài.<CR>
+
+  x  4 evidence\T-93\t93.spec.ts:65:3 › W2 CRLF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) (2.5s)
+W3 files: ["Lê Văn Đôi.md"]
+W3 log lines: ["- 2026-11-29 06:57 · Thêm người Lê Văn Đôi"]
+W3 alerts: ""
+  ok 5 evidence\T-93\t93.spec.ts:83:1 › W3: Thêm người: a double click on Lưu makes one file and one log line; Escape and Huỷ with typed text ask first (3.8s)
+W4 header: "36 tuổi · Tín hữu từ 2015"
+W4 Lưu disabled right after the clicks: [false,false]
+W4 log lines: ["- 2026-11-29 06:57 · Sửa người Có Tuổi"]
+W4 alerts: ""
+  ok 6 evidence\T-93\t93.spec.ts:109:1 › W4: Sửa: Lưu is greyed while a save runs (the file is slow to write), one log line; the header reads "… tuổi · Tín hữu từ 2015" (2.6s)
+
+
+  1) evidence\T-93\t93.spec.ts:46:3 › W1 LF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so 
+
+    Error: no link with the old name is left, and the page showed no warning
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "[[Lê Thị Mai]]"
+    Received string:        "---
+    tieu_de: Ban chấp sự # giữ
+    ~: \"[[Lê Thị Mai]]\"
+    ban:
+      2023: \"[[Lê Thị Mai Anh]]\"
+      null: \"[[Lê Thị Mai]]\"
+      \"\": \"[[Lê Thị Mai Anh]]\"
+    ma: 007
+    \"\": \"[[Lê Thị Mai Anh]]\"
+    ---
+    Ghi chú.
+    "
+
+      57 |     console.log(`W1 ${en} alerts on the page: ${JSON.stringify(said)}\nW1 file after:\n${text.replace(/\r/g, '<CR>')}W1 log:\n${await logText()}`)
+      58 |     if (!said) {
+    > 59 |       expect.soft(text, 'no link with the old name is left, and the page showed no warning').not.toContain('[[Lê Thị Mai]]')
+         |                                                                                                  ^
+      60 |       expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+      61 |     } else expect.soft(text, 'a note the page says it did not fix keeps every byte').toBe(before)
+      62 |   })
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:59:98
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      ---
+      tieu_de: Ban chấp sự # giữ
+    - ~: "[[Lê Thị Mai Anh]]"
+    + ~: "[[Lê Thị Mai]]"
+      ban:
+        2023: "[[Lê Thị Mai Anh]]"
+    -   null: "[[Lê Thị Mai Anh]]"
+    +   null: "[[Lê Thị Mai]]"
+    +   "": "[[Lê Thị Mai Anh]]"
+      ma: 007
+    + "": "[[Lê Thị Mai Anh]]"
+      ---
+      Ghi chú.
+      ↵
+
+      58 |     if (!said) {
+      59 |       expect.soft(text, 'no link with the old name is left, and the page showed no warning').not.toContain('[[Lê Thị Mai]]')
+    > 60 |       expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+         |                         ^
+      61 |     } else expect.soft(text, 'a note the page says it did not fix keeps every byte').toBe(before)
+      62 |   })
+      63 |
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:60:25
+
+    Error Context: evidence\T-93\test-results-t93\t93-W1-LF-MUST-FIX-a-note--ad252-ld-link-or-the-page-says-so\error-context.md
+
+  2) evidence\T-93\t93.spec.ts:46:3 › W1 CRLF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so 
+
+    Error: no link with the old name is left, and the page showed no warning
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "[[Lê Thị Mai]]"
+    Received string:        "---
+    tieu_de: Ban chấp sự # giữ
+    ~: \"[[Lê Thị Mai]]\"
+    ban:
+      2023: \"[[Lê Thị Mai Anh]]\"
+      null: \"[[Lê Thị Mai]]\"
+      \"\": \"[[Lê Thị Mai Anh]]\"
+    ma: 007
+    \"\": \"[[Lê Thị Mai Anh]]\"
+    ---
+    Ghi chú.
+    "
+
+      57 |     console.log(`W1 ${en} alerts on the page: ${JSON.stringify(said)}\nW1 file after:\n${text.replace(/\r/g, '<CR>')}W1 log:\n${await logText()}`)
+      58 |     if (!said) {
+    > 59 |       expect.soft(text, 'no link with the old name is left, and the page showed no warning').not.toContain('[[Lê Thị Mai]]')
+         |                                                                                                  ^
+      60 |       expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+      61 |     } else expect.soft(text, 'a note the page says it did not fix keeps every byte').toBe(before)
+      62 |   })
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:59:98
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 4
+
+      ---    
+      tieu_de: Ban chấp sự # giữ    
+    - ~: "[[Lê Thị Mai Anh]]"    
+    + ~: "[[Lê Thị Mai]]"    
+      ban:    
+        2023: "[[Lê Thị Mai Anh]]"    
+    -   null: "[[Lê Thị Mai Anh]]"    
+    +   null: "[[Lê Thị Mai]]"    
+    +   "": "[[Lê Thị Mai Anh]]"    
+      ma: 007    
+    + "": "[[Lê Thị Mai Anh]]"    
+      ---    
+      Ghi chú.    
+      ↵
+
+      58 |     if (!said) {
+      59 |       expect.soft(text, 'no link with the old name is left, and the page showed no warning').not.toContain('[[Lê Thị Mai]]')
+    > 60 |       expect.soft(text).toBe(before.replaceAll('[[Lê Thị Mai]]', '[[Lê Thị Mai Anh]]'))
+         |                         ^
+      61 |     } else expect.soft(text, 'a note the page says it did not fix keeps every byte').toBe(before)
+      62 |   })
+      63 |
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:60:25
+
+    Error Context: evidence\T-93\test-results-t93\t93-W1-CRLF-MUST-FIX-a-not-5751a-ld-link-or-the-page-says-so\error-context.md
+
+  3) evidence\T-93\t93.spec.ts:65:3 › W2 LF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) 
+
+    Error: the kept number keeps its leading 0
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "so: 0281234567 # bàn"
+    Received string:    "---
+    ho_ten: Hai Số
+    dien_thoai:
+      - nhan: Nhà riêng # số cũ, đừng gọi
+        so: 281234567
+        ghi: mẹ
+    ma: 007
+    ---
+    Thân bài.
+    "
+
+      76 |     const text = await raw('Hai Số.md')
+      77 |     console.log(`W2 ${en} alerts: ${JSON.stringify(await alerts(win))}\nW2 file after:\n${text.replace(/\r/g, '<CR>')}`)
+    > 78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+         |                                                              ^
+      79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+      80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+      81 |   })
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:78:62
+
+    Error: the comment of the deleted phone is gone with it
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "số cũ, đừng gọi"
+    Received string:        "---
+    ho_ten: Hai Số
+    dien_thoai:
+      - nhan: Nhà riêng # số cũ, đừng gọi
+        so: 281234567
+        ghi: mẹ
+    ma: 007
+    ---
+    Thân bài.
+    "
+
+      77 |     console.log(`W2 ${en} alerts: ${JSON.stringify(await alerts(win))}\nW2 file after:\n${text.replace(/\r/g, '<CR>')}`)
+      78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+    > 79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+         |                                                                               ^
+      80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+      81 |   })
+      82 |
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:79:79
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      ---
+      ho_ten: Hai Số
+      dien_thoai:
+    -   - nhan: Nhà riêng
+    +   - nhan: Nhà riêng # số cũ, đừng gọi
+    -     so: 0281234567 # bàn
+    +     so: 281234567
+          ghi: mẹ
+      ma: 007
+      ---
+      Thân bài.
+      ↵
+
+      78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+      79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+    > 80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+         |                       ^
+      81 |   })
+      82 |
+      83 | test('W3: Thêm người: a double click on Lưu makes one file and one log line; Escape and Huỷ with typed text ask first', async () => {
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:80:23
+
+    Error Context: evidence\T-93\test-results-t93\t93-W2-LF-MUST-FIX-delete--b02cc-ents-stay-with-their-items-\error-context.md
+
+  4) evidence\T-93\t93.spec.ts:65:3 › W2 CRLF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) 
+
+    Error: the kept number keeps its leading 0
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "so: 0281234567 # bàn"
+    Received string:    "---·
+    ho_ten: Hai Số·
+    dien_thoai:·
+      - nhan: Nhà riêng # số cũ, đừng gọi·
+        so: 281234567·
+        ghi: mẹ·
+    ma: 007·
+    ---·
+    Thân bài.·
+    "
+
+      76 |     const text = await raw('Hai Số.md')
+      77 |     console.log(`W2 ${en} alerts: ${JSON.stringify(await alerts(win))}\nW2 file after:\n${text.replace(/\r/g, '<CR>')}`)
+    > 78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+         |                                                              ^
+      79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+      80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+      81 |   })
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:78:62
+
+    Error: the comment of the deleted phone is gone with it
+
+    expect(received).not.toContain(expected) // indexOf
+
+    Expected substring: not "số cũ, đừng gọi"
+    Received string:        "---
+    ho_ten: Hai Số
+    dien_thoai:
+      - nhan: Nhà riêng # số cũ, đừng gọi
+        so: 281234567
+        ghi: mẹ
+    ma: 007
+    ---
+    Thân bài.
+    "
+
+      77 |     console.log(`W2 ${en} alerts: ${JSON.stringify(await alerts(win))}\nW2 file after:\n${text.replace(/\r/g, '<CR>')}`)
+      78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+    > 79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+         |                                                                               ^
+      80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+      81 |   })
+      82 |
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:79:79
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      ---    
+      ho_ten: Hai Số    
+      dien_thoai:    
+    -   - nhan: Nhà riêng    
+    +   - nhan: Nhà riêng # số cũ, đừng gọi    
+    -     so: 0281234567 # bàn    
+    +     so: 281234567    
+          ghi: mẹ    
+      ma: 007    
+      ---    
+      Thân bài.    
+      ↵
+
+      78 |     expect.soft(text, 'the kept number keeps its leading 0').toContain('so: 0281234567 # bàn')
+      79 |     expect.soft(text, 'the comment of the deleted phone is gone with it').not.toContain('số cũ, đừng gọi')
+    > 80 |     expect.soft(text).toBe('---\nho_ten: Hai Số\ndien_thoai:\n  - nhan: Nhà riêng\n    so: 0281234567 # bàn\n    ghi: mẹ\nma: 007\n---\nThân bài.\n'.replace(/\n/g, eol))
+         |                       ^
+      81 |   })
+      82 |
+      83 | test('W3: Thêm người: a double click on Lưu makes one file and one log line; Escape and Huỷ with typed text ask first', async () => {
+        at F:\Church Manager App\evidence\T-93\t93.spec.ts:80:23
+
+    Error Context: evidence\T-93\test-results-t93\t93-W2-CRLF-MUST-FIX-delet-83377-ents-stay-with-their-items-\error-context.md
+
+  4 failed
+    evidence\T-93\t93.spec.ts:46:3 › W1 LF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so 
+    evidence\T-93\t93.spec.ts:46:3 › W1 CRLF MUST-FIX: a note with a link under a key written ~ (and one under null inside a map): renaming Mai leaves no old link, or the page says so 
+    evidence\T-93\t93.spec.ts:65:3 › W2 LF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) 
+    evidence\T-93\t93.spec.ts:65:3 › W2 CRLF MUST-FIX: delete the first phone line and change the label of the second in one save: only those lines change (the kept number keeps its 0, comments stay with their items) 
+  2 passed (20.1s)
+exit 1

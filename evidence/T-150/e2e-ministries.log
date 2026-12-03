@@ -1,0 +1,187 @@
+
+> church-manager@0.1.0 e2e:temp
+> node scripts/e2e-temp.mjs tests/e2e/ministries.spec.ts
+
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 90 modules transformed.
+[33m
+[1m(!)[22m outDir [37m[2mC:\Users\danng\AppData\Local\Temp\agent-team\e2e-IuQdIP\main[22m[33m is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+[39m
+rendering chunks...
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/main/index.js  292.24 kB
+
+[32m✓ built in 67ms[39m
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 2 modules transformed.
+[33m
+[1m(!)[22m outDir [37m[2mC:\Users\danng\AppData\Local\Temp\agent-team\e2e-IuQdIP\preload[22m[33m is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+[39m
+rendering chunks...
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/preload/index.js  1.03 kB
+
+[32m✓ built in 9ms[39m
+4:05:56 PM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+4:05:56 PM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:55:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+53:   // A rename that stopped after `ten` was saved: its sentence and Thử lại stay until it is done (shared with PersonPage).
+54:   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
+55:   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+                                                         ^
+56:   carry = null
+57:   let privText = $state<string | null>(carried?.privText ?? null)
+4:05:56 PM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:69:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+67:   let formDirty = $state(false)
+68:   let privDirty = $state(false)
+69:   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+                                                         ^
+70:   carry = null
+71:   let privText = $state<string | null>(carried?.privText ?? null)
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+28:     return l.items.filter(x => !l.hidden.includes(x))
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+                                                         ^
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+28:     return l.items.filter(x => !l.hidden.includes(x))
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+                                                               ^
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+                                  ^
+32: 
+33:   let ten = $state(str(data, 'ten'))
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+33:   let ten = $state(str(data, 'ten'))
+                               ^
+34:   let address = $state(str(data, 'dia_chi'))
+35:   let cp = $state('')
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+32: 
+33:   let ten = $state(str(data, 'ten'))
+34:   let address = $state(str(data, 'dia_chi'))
+                                   ^
+35:   let cp = $state('')
+36:   let member = $state(first ? personOf(first.nguoi) : '')
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+37:   let role = $state(first ? str(first, 'vai') || 'Chủ hộ' : 'Chủ hộ')
+38:   let since = $state('')
+39:   let note = $state(body)
+                            ^
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:41:23 This reference only captures the initial value of `address`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+39:   let note = $state(body)
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+                                  ^
+42:   let own = $state<Plain | null>(null)
+43: 
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:41:44 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+39:   let note = $state(body)
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+                                                    ^
+42:   let own = $state<Plain | null>(null)
+43: 
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/PrivateNote.svelte:14:28 This reference only captures the initial value of `rel`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+12:   let saved = $state(false)
+13: 
+14:   window.church.readPrivate(rel).then(t => { before = t; text ??= t }, e => { error = plainError(e, 'note') })
+                                   ^
+15:   $effect(() => { onDirty?.(before !== null && text !== before) })
+16: 
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:81:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+79:   const start = Object.fromEntries(FIELDS.map(([k, , kind]) => [k, show(k, kind)]))
+80:   let v = $state({ ...start })
+81:   let note = $state(body)
+                            ^
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:82:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+80:   let v = $state({ ...start })
+81:   let note = $state(body)
+82:   const startNote = body
+                            ^
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:84:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                       ^
+85:   const st0 = was || 'Khách'
+86:   let st = $state(st0)
+4:05:56 PM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:84:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                             ^
+85:   const st0 = was || 'Khách'
+86:   let st = $state(st0)
+✓ 156 modules transformed.
+rendering chunks...
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/index.html                                                    0.43 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff     6.56 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff     6.88 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff     6.88 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff      8.90 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff      9.20 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff      9.22 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2   11.53 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2   12.17 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2   12.17 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2    13.05 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2    13.54 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2    13.60 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff         16.43 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff         16.99 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff         17.01 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2        21.16 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2        21.89 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2        22.03 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/newsreader-vietnamese-opsz-normal-BjhtXyW2.woff2      27.24 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/newsreader-latin-ext-opsz-normal-BQn1nviT.woff2       86.60 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/newsreader-latin-opsz-normal-s-izfB6B.woff2          132.00 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/index-DizrwCVC.css                                    88.46 kB
+C:/Users/danng/AppData/Local/Temp/agent-team/e2e-IuQdIP/renderer/assets/index-D5hO6jDY.js                                    541.35 kB
+
+[32m✓ built in 488ms[39m
+
+Running 5 tests using 1 worker
+
+  ok 1 tests\e2e\ministries.spec.ts:78:1 › Ministries page: age ministries with range and count, functional ones, broken notes; Thêm ban asks name, kind and range (1.4s)
+  ok 2 tests\e2e\ministries.spec.ts:121:1 › Ministry page: member table, Thêm người, Đổi vai trò, Rời ban, Sửa độ tuổi; every change keeps the old entry and writes one log line (1.9s)
+  ok 3 tests\e2e\ministries.spec.ts:194:1 › Out-of-range alert: the 18-year-old in Thiếu niên, never the unknown age; Chuyển moves at once, asks which when two fit, and keeps every other line (1.6s)
+  ok 4 tests\e2e\ministries.spec.ts:240:1 › Person page: Ban ngành lists current memberships and roles; a known age with no age ministry gets Gợi ý and Thêm vào ban (1.6s)
+  ok 5 tests\e2e\ministries.spec.ts:274:1 › Safe saves: a broken ministry is read only; an Obsidian edit while a form is open is never overwritten (7.8s)
+
+  5 passed (14.9s)
