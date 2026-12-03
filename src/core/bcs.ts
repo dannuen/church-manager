@@ -73,6 +73,51 @@ export function nextTerm(term: Term, years = 2): { name: string; data: Record<st
   return { name: termName(term.to, to), data: termData(term.to, to, term.members) }
 }
 
+// Editing a term (decision 14). Built on the raw `thanh_vien` entries, not on `Term.members` (which skips a plain
+// link inside a list, T-154 optional 1): every entry not touched stays the same value in the same place.
+const rawMembers = (data: Record<string, unknown>) => entries(data, 'thanh_vien', 'nguoi')
+const whoOf = (x: unknown) => (isObj(x) ? personOf(x.nguoi) : personOf(x))
+const holds = (x: unknown, position: string) => isObj(x) && nfc(txt(x.vi_tri)) === position
+type Edit = { data: Record<string, unknown>; displaced: string | null }
+
+/** Anyone written in the term, a plain link inside the list included. */
+export const inTerm = (data: Record<string, unknown>, person: string): boolean => rawMembers(data).some(x => whoOf(x) === nfc(person))
+
+// A position other than Ủy viên has one holder: the others holding it become Ủy viên (named for the log line).
+function place(list: unknown[], person: string, position: string): Edit['displaced'] {
+  if (position === DEFAULT_POSITION) return null
+  const out: string[] = []
+  list.forEach((x, i) => {
+    if (isObj(x) && whoOf(x) !== person && holds(x, position)) { list[i] = { ...x, vi_tri: DEFAULT_POSITION }; out.push(whoOf(x)) }
+  })
+  return out.length ? [...new Set(out)].join(', ') : null
+}
+
+export function addDeacon(data: Record<string, unknown>, person: string, position: string): Edit {
+  const list = [...rawMembers(data)], p = nfc(person)
+  const displaced = place(list, p, position)
+  list.push({ nguoi: linkTo(p), vi_tri: position })
+  return { data: { ...data, thanh_vien: list }, displaced }
+}
+
+/** Sets `vi_tri` on that person's entries (a plain link becomes `{ nguoi: <the same text>, vi_tri }`). */
+export function setPosition(data: Record<string, unknown>, person: string, position: string): Edit {
+  const p = nfc(person)
+  const list = rawMembers(data).map(x => (whoOf(x) !== p ? x : isObj(x) ? { ...x, vi_tri: position } : { nguoi: x, vi_tri: position }))
+  const displaced = place(list, p, position)
+  return { data: { ...data, thanh_vien: list }, displaced }
+}
+
+/** Drops that person's entries (after the page's question). */
+export const removeDeacon = (data: Record<string, unknown>, person: string): Record<string, unknown> =>
+  ({ ...data, thanh_vien: rawMembers(data).filter(x => whoOf(x) !== nfc(person)) })
+
+/** Sửa ngày (decision 13): the new file name when the old one is app-made and the years change, else null. */
+export function renamedTerm(name: string, oldFrom: string, oldTo: string, from: string, to: string): string | null {
+  const next = termName(from, to)
+  return nfc(name) === termName(oldFrom, oldTo) && next !== termName(oldFrom, oldTo) ? next : null
+}
+
 /** current = members of the current term; former = members of any readable term that has ended, minus current. */
 export function deaconSets(terms: Term[], today: Date): { current: Set<string>; former: Set<string> } {
   const m = monthOf(today)

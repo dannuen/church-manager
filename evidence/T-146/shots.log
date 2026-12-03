@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+1280 Từ tháng caption bottom 370 box top 376
+1280 Đến tháng caption bottom 370 box top 376
+1280 checkbox {"x":706.4000244140625,"y":371.3999938964844,"width":13,"height":44} text {"x":730.4000244140625,"y":383.8000183105469,"width":284.11248779296875,"height":19.199981689453125}
+1920 Từ tháng caption bottom 370 box top 376
+1920 Đến tháng caption bottom 370 box top 376
+1920 checkbox {"x":1026.4000244140625,"y":371.3999938964844,"width":13,"height":44} text {"x":1050.4000244140625,"y":383.8000183105469,"width":284.112548828125,"height":19.199981689453125}
+  ok 1 evidence\T-146\shots.spec.ts:8:1 › forms (4.3s)
+
+  1 passed (4.9s)

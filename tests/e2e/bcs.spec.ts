@@ -198,3 +198,192 @@ test('a copy of a term in a sub-folder (same name): Các đời Chấp sự stil
   await expect(win.locator('.bcs-history tbody tr')).toHaveCount(2)
   expect(errs).toEqual([])
 })
+
+// ---- Term editing (plan 5 Task 3b, T-146; PLAN decisions 13, 14, 18; GOAL checks 6 and 9) ----
+const person = (name: string) => writeFile(join(vault, 'Người', `${name}.md`), `---\nho_ten: ${name}\nngay_sinh: "1970"\n---\n`)
+const termRaw = (name: string) => readFile(join(vault, 'Ban Chấp sự', `${name}.md`), 'utf8')
+const logCount = async (s: string) => (await logText()).split('\n').filter(l => l.includes(s)).length
+const openTerm = async (win: Page, name: string) => {
+  await rail(win).getByRole('button', { name: 'Ban Chấp sự' }).click()
+  const page = win.locator('.page[data-page="bcs"]')
+  await page.getByRole('button', { name, exact: true }).click()
+  await expect(page.locator('.bcs-title')).toHaveText(name)
+  return page
+}
+const row = (page: ReturnType<Page['locator']>, name: string) => page.locator('.bcs-members tbody tr').filter({ hasText: name })
+
+test('first term, add a Thư ký, Đổi vị trí, Bỏ asks first (Huỷ and Escape change nothing), each change one log line', async () => {
+  for (const n of ['Lê Văn Một', 'Lê Thị Hai', 'Lê Văn Ba']) await person(n)
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Ban Chấp sự' }).click()
+  const page = win.locator('.page[data-page="bcs"]')
+  await page.getByRole('button', { name: 'Nhiệm kỳ mới' }).click()
+  await page.getByRole('form', { name: 'Nhiệm kỳ mới' }).getByRole('button', { name: 'Lưu' }).click()
+  const name = `Nhiệm kỳ ${M.slice(0, 4)}-${Number(M.slice(0, 4)) + 2}`
+  await expect(page.locator('.bcs-missing')).toHaveText(['Chưa có Thư ký', 'Chưa có Thủ quỹ'])
+
+  // Thêm Chấp sự as Thư ký: the line goes; Escape closes the form and focus returns to Thêm Chấp sự.
+  const add = async (who: string, pos: string) => {
+    await page.getByRole('button', { name: 'Thêm Chấp sự' }).click()
+    const f = page.getByRole('form', { name: 'Thêm Chấp sự' })
+    await f.getByLabel('Người').fill(who)
+    await f.getByLabel('Vị trí').selectOption(pos)
+    await f.getByRole('button', { name: 'Lưu' }).click()
+    await expect(f).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Thêm Chấp sự' })).toBeFocused()
+  }
+  await add('Lê Văn Một', 'Thư ký')
+  await expect(page.locator('.bcs-missing')).toHaveText(['Chưa có Thủ quỹ'])
+  await add('Lê Thị Hai', 'Ủy viên')
+  expect(await logCount(`Thêm Chấp sự [[Lê Văn Một]] vào [[${name}]]: Thư ký`)).toBe(1)
+  // Someone already in the term, and someone who is not a person note: refused in the form, nothing saved.
+  await page.getByRole('button', { name: 'Thêm Chấp sự' }).click()
+  const f = page.getByRole('form', { name: 'Thêm Chấp sự' })
+  await f.getByLabel('Người').fill('Lê Văn Một')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText('Lê Văn Một đã có trong nhiệm kỳ này.')
+  await f.getByLabel('Người').fill('Không Có Ai')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
+  await f.getByLabel('Người').press('Escape')
+  await expect(f).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Thêm Chấp sự' })).toBeFocused()
+
+  // Đổi vị trí to the held Thư ký: the old holder becomes Ủy viên, one log line names both.
+  await row(page, 'Lê Thị Hai').getByRole('button', { name: 'Đổi vị trí' }).click()
+  const pf = page.getByRole('form', { name: 'Đổi vị trí' })
+  await pf.getByLabel('Vị trí mới').selectOption('Thư ký')
+  await pf.getByRole('button', { name: 'Lưu' }).click()
+  await expect(pf).toHaveCount(0)
+  await expect(row(page, 'Lê Thị Hai').locator('.bcs-position')).toHaveText('Thư ký')
+  await expect(row(page, 'Lê Văn Một').locator('.bcs-position')).toHaveText('Ủy viên')
+  expect(await logCount(`Đổi vị trí [[Lê Thị Hai]] trong [[${name}]]: Thư ký ([[Lê Văn Một]] thành Ủy viên)`)).toBe(1)
+  await expect(row(page, 'Lê Thị Hai').getByRole('button', { name: 'Đổi vị trí' })).toBeFocused()
+
+  // Bỏ khỏi nhiệm kỳ asks first, focus on Huỷ; Huỷ and Escape write nothing.
+  const before = await termRaw(name), lines = (await logText()).split('\n').length
+  const ask = page.getByRole('group', { name: 'Bỏ khỏi nhiệm kỳ' })
+  await row(page, 'Lê Văn Một').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' }).click()
+  await expect(ask).toContainText(`Bỏ Lê Văn Một khỏi ${name}? Các nhiệm kỳ khác vẫn giữ người này.`)
+  await expect(ask.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+  await ask.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(row(page, 'Lê Văn Một').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' })).toBeFocused()
+  await row(page, 'Lê Văn Một').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' }).click()
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  expect(await termRaw(name)).toBe(before)
+  expect((await logText()).split('\n').length).toBe(lines)
+  await row(page, 'Lê Văn Một').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' }).click()
+  await ask.getByRole('button', { name: 'Bỏ' }).click()
+  await expect(row(page, 'Lê Văn Một')).toHaveCount(0)
+  expect(await logCount(`Bỏ [[Lê Văn Một]] khỏi [[${name}]]`)).toBe(1)
+  expect(parseNote(await termRaw(name)).data.thanh_vien).toEqual([{ nguoi: '[[Lê Thị Hai]]', vi_tri: 'Thư ký' }])
+  await expect(page.getByRole('button', { name: 'Thêm Chấp sự' })).toBeFocused()
+})
+
+test('Sửa ngày: a month change keeps the name; a year change renames the file and its links; bad months refused', async () => {
+  const old = `Nhiệm kỳ ${Number(M.slice(0, 4)) - 1}-${Number(M.slice(0, 4)) + 1}`
+  const tu = `${Number(M.slice(0, 4)) - 1}-01`, den = `${Number(M.slice(0, 4)) + 1}-01`
+  await w(old, termFile(old, tu, den, [['Lê Văn Một', 'Thư ký']]))
+  await writeFile(join(vault, 'Người', 'Lê Văn Một.md'), `---\nho_ten: Lê Văn Một\nghi: "[[${old}]]"\n---\n`)
+  const win = await launch()
+  const page = await openTerm(win, old)
+  await page.getByRole('button', { name: 'Sửa ngày' }).click()
+  const f = page.getByRole('form', { name: 'Sửa ngày' })
+  await expect(f.getByLabel('Từ tháng')).toHaveValue(tu)
+  await f.getByLabel('Đến tháng').fill(tu)
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText(`Tháng kết thúc phải sau tháng bắt đầu (${tu}). Hãy gõ một tháng sau ${tu}.`)
+  await f.getByLabel('Đến tháng').fill('2027-13')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText('Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.')
+  // Month only: same file.
+  const tu2 = tu.replace('-01', '-03')
+  await f.getByLabel('Từ tháng').fill(tu2); await f.getByLabel('Đến tháng').fill(den)
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Sửa ngày' })).toBeFocused()
+  expect(parseNote(await termRaw(old)).data).toMatchObject({ ten: old, tu: tu2, den })
+  expect(await logCount(`Sửa ngày [[${old}]]: ${tu2} → ${den}`)).toBe(1)
+  // Across a year: the file and every link follow.
+  const nu = `Nhiệm kỳ ${Number(M.slice(0, 4))}-${Number(M.slice(0, 4)) + 2}`
+  await page.getByRole('button', { name: 'Sửa ngày' }).click()
+  await f.getByLabel('Từ tháng').fill(M); await f.getByLabel('Đến tháng').fill(plus2y(M))
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.bcs-title')).toHaveText(nu)
+  await expect(page.locator('.bcs-title')).toBeFocused()
+  await expect(readFile(join(vault, 'Ban Chấp sự', `${old}.md`))).rejects.toThrow()
+  expect(parseNote(await termRaw(nu)).data).toMatchObject({ ten: nu, tu: M, den: plus2y(M), thanh_vien: [{ nguoi: '[[Lê Văn Một]]', vi_tri: 'Thư ký' }] })
+  expect(await readFile(join(vault, 'Người', 'Lê Văn Một.md'), 'utf8')).toContain(`[[${nu}]]`)
+  expect(await logCount(`Sửa ngày [[${old}]]: ${M} → ${plus2y(M)}`) + await logCount(`Sửa ngày [[${nu}]]: ${M} → ${plus2y(M)}`)).toBe(1)
+  // Plan 1's rename line (main also writes one `… trong [[<note>]]` line per note whose links it fixed).
+  expect((await logText()).split('\n').filter(l => l.endsWith(`· Đổi tên ${old} → ${nu}`))).toHaveLength(1)
+  // A year change onto a name another note has: the exists (term) sentence, nothing saved.
+  await w('Nhiệm kỳ 2001-2003', termFile('Nhiệm kỳ 2001-2003', '2001-01', '2003-01', []))
+  await expect(page.locator('.bcs-terms').getByRole('button', { name: 'Nhiệm kỳ 2001-2003' })).toBeVisible()
+  await page.getByRole('button', { name: 'Sửa ngày' }).click()
+  await f.getByLabel('Từ tháng').fill('2001-01'); await f.getByLabel('Đến tháng').fill('2003-01')
+  const before = await termRaw(nu)
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText('Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè.')
+  expect(await termRaw(nu)).toBe(before)
+})
+
+test('safe saves on a hand-written term: plain-link list, comments and unknown keys kept; outside edit not overwritten; broken term read only', async () => {
+  for (const n of ['An Tay', 'Bình Tay', 'Chi Tay', 'Dũng Mới']) await person(n)
+  const raw = `---\nten: Nhiệm kỳ tay\ntu: "${addMonths(-5)}"\nden: "${addMonths(10)}"\nthanh_vien:\n  - "[[An Tay]]"\n  - nguoi: "[[Bình Tay]]"   # ghi tay\n    vi_tri: Thư ký\n    ghi_them: giữ\n  - "[[Chi Tay]]"\nkhoa_la: { a: 1 }\n---\nGhi chú tay.\n`
+  await w('Nhiệm kỳ tay', raw)
+  await w('Nhiệm kỳ hỏng', '---\nten: [oops\n---\n')
+  const win = await launch()
+  const page = await openTerm(win, 'Nhiệm kỳ tay')
+  // A plain link inside the list counts as in the term.
+  await page.getByRole('button', { name: 'Thêm Chấp sự' }).click()
+  const f = page.getByRole('form', { name: 'Thêm Chấp sự' })
+  await f.getByLabel('Người').fill('An Tay')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f.getByRole('alert')).toHaveText('An Tay đã có trong nhiệm kỳ này.')
+  await f.getByLabel('Người').fill('Dũng Mới')
+  await f.getByLabel('Vị trí').selectOption('Thủ quỹ')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(f).toHaveCount(0)
+  const after = await termRaw('Nhiệm kỳ tay')
+  expect(after).toContain('  - "[[An Tay]]"\n  - nguoi: "[[Bình Tay]]"   # ghi tay\n    vi_tri: Thư ký\n    ghi_them: giữ\n  - "[[Chi Tay]]"\n')
+  expect(after).toContain('khoa_la: { a: 1 }\n')
+  expect(after).toContain('Ghi chú tay.')
+  expect(parseNote(after).data.thanh_vien).toEqual(['[[An Tay]]', { nguoi: '[[Bình Tay]]', vi_tri: 'Thư ký', ghi_them: 'giữ' }, '[[Chi Tay]]', { nguoi: '[[Dũng Mới]]', vi_tri: 'Thủ quỹ' }])
+  // Đổi vị trí and Bỏ keep every other line too.
+  await row(page, 'Dũng Mới').getByRole('button', { name: 'Đổi vị trí' }).click()
+  await page.getByRole('form', { name: 'Đổi vị trí' }).getByLabel('Vị trí mới').selectOption('Thư ký')
+  await page.getByRole('form', { name: 'Đổi vị trí' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(row(page, 'Dũng Mới').locator('.bcs-position')).toHaveText('Thư ký')
+  await row(page, 'Dũng Mới').getByRole('button', { name: 'Bỏ khỏi nhiệm kỳ' }).click()
+  await page.getByRole('group', { name: 'Bỏ khỏi nhiệm kỳ' }).getByRole('button', { name: 'Bỏ' }).click()
+  await expect(row(page, 'Dũng Mới')).toHaveCount(0)
+  const end = parseNote(await termRaw('Nhiệm kỳ tay')).data
+  expect(end.thanh_vien).toEqual(['[[An Tay]]', { nguoi: '[[Bình Tay]]', vi_tri: 'Ủy viên', ghi_them: 'giữ' }, '[[Chi Tay]]'])
+  expect(await termRaw('Nhiệm kỳ tay')).toContain('  - "[[An Tay]]"\n')
+  expect(end.khoa_la).toEqual({ a: 1 })
+
+  // Sửa ngày after an outside edit: refused with the edit sentence; the outside text kept, no log line.
+  await page.getByRole('button', { name: 'Sửa ngày' }).click()
+  const d = page.getByRole('form', { name: 'Sửa ngày' })
+  await d.getByLabel('Đến tháng').fill(addMonths(11))
+  const file = join(vault, 'Ban Chấp sự', 'Nhiệm kỳ tay.md')
+  await writeFile(file, (await readFile(file, 'utf8')) + 'Thêm ngoài Ắ.\n')
+  await expect(page.locator('.bcs-body')).toContainText('Thêm ngoài Ắ.')
+  await win.waitForTimeout(3000)
+  await d.getByRole('button', { name: 'Lưu' }).click()
+  await expect(d.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
+  expect(parseNote(await termRaw('Nhiệm kỳ tay')).data.den).toBe(addMonths(10))
+  expect(await logCount('Sửa ngày [[Nhiệm kỳ tay]]')).toBe(0)
+  await d.getByRole('button', { name: 'Lưu' }).click()
+  await expect(d).toHaveCount(0)
+  expect(await termRaw('Nhiệm kỳ tay')).toContain('Thêm ngoài Ắ.')
+  expect(parseNote(await termRaw('Nhiệm kỳ tay')).data.den).toBe(addMonths(11))
+
+  // A broken term: no button that saves.
+  await page.locator('.bcs-terms').getByRole('button', { name: 'Nhiệm kỳ hỏng' }).click()
+  await expect(page.locator('.bcs-title')).toHaveText('Nhiệm kỳ hỏng')
+  await expect(page.getByRole('button', { name: /Thêm Chấp sự|Sửa ngày|Đổi vị trí|Bỏ khỏi nhiệm kỳ/ })).toHaveCount(0)
+})
