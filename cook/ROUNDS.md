@@ -52,3 +52,18 @@ Acted on (r13, r14): Từ ngày placeholder cut at 1280 (first member now full w
 Not acted on: Lưu outlined while the form is empty (the app-wide disabled style; it fills once a name is typed); terracotta border on the first field (focus ring, house style); page H1 above the group name (page-head pattern of every page); header at the window edges at 3840 (DF layout, open follow-up); column positions differ between empty and full tables (auto table layout); Rời gia đình column without a header (logic/markup scope).
 Measured: check-fam OK at all five widths (r14). npm run check exit 0; npm run build + npm run e2e 57/57 incl. @fullscreen (run on r12 code, re-run after r14 before commit).
 Before: cook/stills/r10/. After: cook/stills/r14/. Side by side: cook/compare/r14/fam.jpg.
+
+# Plan 5 pass: Ban ngành and Ban Chấp sự (requested by the starting session)
+Screens: Ban ngành list, Thêm ban form; Ban Chấp sự page, Thêm Chấp sự form, Nhiệm kỳ mới form; empty states. Same house look as 4de605d and 6888926.
+Harness: mock.js gains fake Ban ngành and Ban Chấp sự notes (?noban, ?nobcs for empty); shoot-p5.mjs, check-p5.mjs (also flags cut placeholders).
+
+## Round 20 (r20, before)
+check-p5 FAIL at every width: Thêm ban captions beside their boxes, Lưu/Huỷ on the next line against the table heading. Section heads plain serif text; ministry names as sand pills; empty tables replaced by a bare "Chưa có ban nào."; term title, dates, notes and term list as loose lines with bullets; two terracotta fills (Nhiệm kỳ mới and Thêm Chấp sự).
+
+## Round 21-23 (r21-r23)
+Changes: Thêm ban is a form card on the four-column grid with a serif title (Tên ban and Loại ban two columns each, ages one); the Ban Chấp sự forms get serif titles and Vị trí two columns. Tables always render, empty sentence in a tfoot row (left-aligned). Section labels (tracked caps, terracotta rule) over each table and card. Names serif links. Term: 40px title, dates, warnings as terracotta-tint pills; Ghi chú and Các nhiệm kỳ as two cards; Nhiệm kỳ mới a sand pill (fill only when no term exists); no-term empty card.
+Measured: check-p5 OK at 1280, 1920, 2560, 3072, 3840 (r23).
+Critic D (fresh Opus, images only, r23): form alignment 7, hierarchy 6, tables/empty 5, polish 6.
+Acted on (r24): two fills while Nhiệm kỳ mới is open (Thêm Chấp sự turns sand); term title 32px, room under the form; column widths fixed so empty and full tables match; last header over the numbers; datalist arrow hidden; checkbox in the accent, aligned to the boxes.
+Not acted on: header at the window edges at 3840 (DF layout, open follow-up); bcs-empty card vs table pattern (a term is not a table row; test pins the text); "Các đời Chấp sự" darker in bcs-new (hover from the harness click); ISO months and repeated end date (logic/text, tests pin them); wide gaps in tables at 3840 (shared table fills the column, CONSTITUTION 14).
+Measured: check-p5 OK at all five widths (r24). Before: cook/stills/r20/. After: cook/stills/r24/. Side by side: cook/compare/r24/.

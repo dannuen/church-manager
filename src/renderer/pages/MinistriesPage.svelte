@@ -53,20 +53,19 @@
 {#snippet table(label: string, list: Ministry[], age: boolean)}
   <section class="ministries-group" aria-label={label}>
     <h3>{label}</h3>
-    {#if list.length}
-      <table class="ministries-table data-table">
-        <thead><tr><th scope="col">Ban</th>{#if age}<th scope="col">Độ tuổi</th>{/if}<th scope="col">Số người</th></tr></thead>
-        <tbody>
-          {#each list as m (m.rec.rel)}
-            <tr>
-              <td><button class="ministry-name" onclick={() => go('ministry', m.name)}>{m.name}</button></td>
-              {#if age}<td class="ministry-range">{m.from !== undefined ? `${m.from}–${m.to} tuổi` : 'Chưa có độ tuổi'}</td>{/if}
-              <td class="ministry-count">{count(m)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    {:else}<p class="muted">Chưa có ban nào.</p>{/if}
+    <table class="ministries-table data-table">
+      <thead><tr><th scope="col">Ban</th>{#if age}<th scope="col">Độ tuổi</th>{/if}<th scope="col">Số người</th></tr></thead>
+      <tbody>
+        {#each list as m (m.rec.rel)}
+          <tr>
+            <td><button class="ministry-name" onclick={() => go('ministry', m.name)}>{m.name}</button></td>
+            {#if age}<td class="ministry-range">{m.from !== undefined ? `${m.from}–${m.to} tuổi` : 'Chưa có độ tuổi'}</td>{/if}
+            <td class="ministry-count">{count(m)}</td>
+          </tr>
+        {/each}
+      </tbody>
+      {#if !list.length}<tfoot><tr class="data-empty"><td colspan={age ? 3 : 2}><p class="muted">Chưa có ban nào.</p></td></tr></tfoot>{/if}
+    </table>
   </section>
 {/snippet}
 
@@ -77,8 +76,9 @@
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
   <form class="ministries-add" aria-label="Thêm ban" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+    <h3>Thêm ban</h3>
     <label class="span-2"><span>Tên ban</span><input bind:value={name} use:focus placeholder="Ví dụ: Thiếu niên" /></label>
-    <label><span>Loại ban</span>
+    <label class="span-2"><span>Loại ban</span>
       <select bind:value={kind}><option value="tuoi">Theo tuổi</option><option value="chuc_nang">Chức năng</option></select>
     </label>
     {#if kind === 'tuoi'}

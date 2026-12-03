@@ -191,13 +191,14 @@
 {/snippet}
 
 <div class="bcs-bar">
-  {#if !adding}<button class="primary" onclick={open} bind:this={newBtn}>Nhiệm kỳ mới</button>{/if}
+  {#if !adding}<button class:primary={!terms.length} onclick={open} bind:this={newBtn}>Nhiệm kỳ mới</button>{/if}
   <button onclick={() => go('bcs-history')}>Các đời Chấp sự</button>
 </div>
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
   <form class="bcs-new bcs-form" aria-label="Nhiệm kỳ mới" onsubmit={save} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+    <h3>Nhiệm kỳ mới</h3>
     <label><span>Từ tháng</span><input bind:value={from} use:focus placeholder="Ví dụ: 2027-01" /></label>
     <label><span>Đến tháng</span><input bind:value={to} placeholder="Ví dụ: 2029-01" /></label>
     {#if latest}<label class="span-2 check"><input type="checkbox" bind:checked={copy} /><span>Chép Chấp sự từ {latest.name}</span></label>{/if}
@@ -246,19 +247,22 @@
       <div class="bcs-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); stop() } }}>
         {#if mode === 'dates'}
           <form class="bcs-form" aria-label="Sửa ngày" onsubmit={saveDates}>
+            <h3>Sửa ngày</h3>
             <label><span>Từ tháng</span><input bind:value={from} use:focus placeholder="Ví dụ: 2025-01" /></label>
             <label><span>Đến tháng</span><input bind:value={to} placeholder="Ví dụ: 2027-01" /></label>
             {@render formEnd()}
           </form>
         {:else if mode === 'add'}
           <form class="bcs-form" aria-label="Thêm Chấp sự" onsubmit={addOne}>
+            <h3>Thêm Chấp sự</h3>
             <label class="span-2"><span>Người</span><input bind:value={who} list="bcs-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
             <datalist id="bcs-people">{#each persons.filter(r => !inTerm(shown!.rec.data, r.name)) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
-            <label><span>Vị trí</span><select bind:value={pos}>{#each POSITIONS as p (p)}<option value={p}>{p}</option>{/each}</select></label>
+            <label class="span-2"><span>Vị trí</span><select bind:value={pos}>{#each POSITIONS as p (p)}<option value={p}>{p}</option>{/each}</select></label>
             {@render formEnd()}
           </form>
         {:else if mode === 'pos'}
           <form class="bcs-form" aria-label="Đổi vị trí" onsubmit={changePos}>
+            <h3>Đổi vị trí</h3>
             <p>{who}</p>
             <label><span>Vị trí mới</span><select bind:value={pos} use:focus>{#each POSITIONS as p (p)}<option value={p}>{p}</option>{/each}</select></label>
             <p class="muted">Người đang giữ vị trí này (trừ Ủy viên) sẽ thành Ủy viên.</p>
@@ -289,15 +293,15 @@
             </tr>
           {/each}
         </tbody>
+        {#if !shown.members.length}<tfoot><tr class="data-empty"><td colspan={canEdit ? 3 : 2}><p class="muted">Chưa có Chấp sự nào trong nhiệm kỳ này.</p></td></tr></tfoot>{/if}
       </table>
-      {#if !shown.members.length}<p class="muted">Chưa có Chấp sự nào trong nhiệm kỳ này.</p>{/if}
-
-      {#if !shown.rec.error}
-        <section class="bcs-notes"><h4>Ghi chú</h4>{#if shown.rec.body.trim()}<p class="bcs-body">{shown.rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
-      {/if}
     </section>
   {/if}
 
+  <div class="bcs-more">
+  {#if shown && !shown.rec.error}
+    <section class="bcs-notes"><h4>Ghi chú</h4>{#if shown.rec.body.trim()}<p class="bcs-body">{shown.rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
+  {/if}
   <section class="bcs-terms" aria-label="Các nhiệm kỳ">
     <h3>Các nhiệm kỳ</h3>
     <ul>
@@ -311,4 +315,5 @@
       {/each}
     </ul>
   </section>
+  </div>
 {/if}
