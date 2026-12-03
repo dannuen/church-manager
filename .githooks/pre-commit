@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks a commit that fails typecheck or unit tests (npm run check). Wired by: git config core.hooksPath .githooks
+exec npm run check

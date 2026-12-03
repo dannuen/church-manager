@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 // 1280: smallest window. 1920: Full HD. 2560: 4K at 150 %. 3072: 4K at 125 % (the pastor's screen). 3840: 4K at 100 %.
 const WIDTHS = [1280, 1920, 2560, 3072, 3840]
 const BASE = 1920

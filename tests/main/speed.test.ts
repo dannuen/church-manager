@@ -5,6 +5,7 @@ import { VaultStore } from '../../src/main/vault'
 import { DEFAULT_LAYOUT } from '../../src/core/layout'
 import { parsePartialDate } from '../../src/core/dates'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { expectFast } from '../timing'
 
 let dir: string
 beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'cm-fake-')) })
@@ -18,8 +19,7 @@ test('1,000 people load warm in under 1 s', async () => {
   const t0 = performance.now()
   await s.load()
   const ms = performance.now() - t0
-  console.log(`warm load of 1000 people: ${ms.toFixed(0)} ms`)
-  expect(ms).toBeLessThan(1000)
+  expectFast(ms, 1000, 'warm load of 1000 people')
   expect(s.list('Người').length).toBe(1000)
 }, 60_000)
 

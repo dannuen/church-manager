@@ -8,8 +8,10 @@ import { parseNote } from '../../src/core/note'
 import { parseFamily } from '../../src/core/families'
 import { lock, unlock } from './lock'
 import { fold } from '../../src/core/text'
+import { expectFast } from '../timing'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
 test.beforeEach(async () => {
@@ -74,8 +76,7 @@ test('Families page on the 1,000-person church: count of current families, Gia Ä
     await new Promise(r => requestAnimationFrame(() => r(null)))
     return { ms: performance.now() - t0, n: document.querySelectorAll('.families-table tbody tr').length }
   })
-  console.log(`search "tran": ${t.n} rows in ${t.ms.toFixed(1)} ms`)
-  expect(t.ms).toBeLessThan(200)
+  expectFast(t.ms, 200, `search "tran" (${t.n} rows)`)
   const want = current.filter(f => [f.name, f.address, ...f.members.map(m => m.person)].some(s => fold(s).includes('tran')))
   expect(want.length).toBeGreaterThan(0)
   expect(want.length).toBeLessThan(current.length)
@@ -88,7 +89,7 @@ test('Families page on the 1,000-person church: count of current families, Gia Ä
     await new Promise(r => requestAnimationFrame(() => r(null)))
     return performance.now() - t0
   })
-  expect(t2).toBeLessThan(200)
+  expectFast(t2, 200, 'clear search')
   await expect(rows).toHaveCount(current.length)
   await win.getByRole('searchbox', { name: 'TÃ¬m gia Ä‘Ã¬nh' }).fill('zzzzqq')
   await expect(rows).toHaveCount(0)
