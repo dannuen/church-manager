@@ -55,6 +55,8 @@ test('a saveMany that stopped part-way says what was saved; one that wrote nothi
   expect(plainManyError(locked(['Người/An.md', 'Danh sách/Trạng thái.md']), 5).text)
     .toBe('Đã lưu một phần. Một chương trình khác đang mở An, Trạng thái. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.')
   expect(plainManyError(locked(['Người/An.md', 'Người/Bình.md']), 2).text).toMatch(/^Chưa có gì thay đổi\./)
+  // Nothing written: only the first note is held; the rest were not reached, so they are not named as open (T-181).
+  expect(plainManyError(locked(['Người/An.md', 'Thăm viếng/2026-12-04 An.md']), 2).text).toBe('Chưa có gì thay đổi. Một chương trình khác đang mở An. Hãy đóng chương trình đó rồi thử lại.')
   expect(plainManyError(fromMain(new Error('note_has_error')), 2).text).toMatch(/^Ghi chú này đang bị lỗi/)
 })
 

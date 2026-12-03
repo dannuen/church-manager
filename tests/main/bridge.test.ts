@@ -178,6 +178,21 @@ describe('writeMany', () => {
     expect(await logLines()).toBe(2) // a later, finished change logs again
   })
 
+  // T-179 finding 2: every visit to one person has the same log text. A part-way stop, then a DIFFERENT batch with the
+  // same text (another visit, its own new file last) is not "the same batch again" and logs its own line.
+  test('after a part-way stop, a different batch with the same log text still writes its line (T-181)', async () => {
+    const items = [rels[0], rels[1]].map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))
+    await chmod(join(dir, rels[1]), 0o444)
+    try { expect((await writeMany(store, items, 'Ghi lần thăm [[An]]', now).catch(e => e)).message).toBe('note_locked') }
+    finally { await chmod(join(dir, rels[1]), 0o666) }
+    expect(await logLines()).toBe(1)
+    expect(await writeMany(store, [{ rel: rels[2], data: { ho_ten: 'y' }, body: '' }], 'Ghi lần thăm [[An]]', now)).toBe(1)
+    expect(await logLines()).toBe(2)
+    // The stopped batch resent with what is left, its last note still last (ListsPage rename): no second line for it.
+    expect(await writeMany(store, [items[1]], 'Ghi lần thăm [[An]]', now)).toBe(1)
+    expect(await logLines()).toBe(2)
+  })
+
   test('a target edited outside after the screen read it, already seen by main: note_changed and no file changed (T-75 F1a)', async () => {
     const recs = listNotes(store, 'Người').filter(r => rels.includes(r.rel))
     await new Promise(r => setTimeout(r, 20))

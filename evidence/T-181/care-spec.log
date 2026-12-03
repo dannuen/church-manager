@@ -1,0 +1,10 @@
+
+Running 6 tests using 1 worker
+
+[1/6] tests\e2e\care.spec.ts:71:1 › flag Bệnh, then Ghi lần thăm clears it; a second visit the same day makes (2) and Giữ đánh dấu keeps the flag
+[2/6] tests\e2e\care.spec.ts:147:1 › the family page shows family and member visits newest first, and its own flag; the care page lists the family
+[3/6] tests\e2e\care.spec.ts:172:1 › a future date is refused and saves nothing; a hand-written future or broken visit is listed with a warning and not counted
+[4/6] tests\e2e\care.spec.ts:206:1 › a held person file stops Ghi lần thăm with nothing saved; Lưu again writes one visit and one log line
+[5/6] tests\e2e\care.spec.ts:238:1 › an unsaved private note on the visit form or the family page asks before it is dropped
+[6/6] tests\e2e\care.spec.ts:284:1 › with every Loại thăm hidden, Lưu is refused with a plain sentence and nothing is saved
+  6 passed (28.7s)
