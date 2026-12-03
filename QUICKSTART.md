@@ -201,7 +201,7 @@ To make a new church instead:
 ## Run the tests
 
 - `npm run check`: typecheck plus all unit tests. Every `git commit` runs it first and stops on a failure (`.githooks/pre-commit`).
-- `npm run e2e:temp`: the click-through test on a fresh build in `%TEMP%\cm-team\`, deleted after. Use it from an agent or while the app is open; it never touches `out/` or `node_modules`. Pass a spec to run one: `npm run e2e:temp -- tests/e2e/person.spec.ts`. (`npm run build; npm run e2e` does the same on `out/`.)
+- `npm run e2e:temp`: the click-through test on a fresh build in `%TEMP%\agent-team\`, deleted after. Use it from an agent or while the app is open; it never touches `out/` or `node_modules`. Pass a spec to run one: `npm run e2e:temp -- tests/e2e/person.spec.ts`. (`npm run build; npm run e2e` does the same on `out/`.)
 - `npm run test:timing`: the speed limits (1,000-person load, search, filter, rename). Plain `npm test` and e2e only log these times, since a busy PC makes them fail. Run it alone on a quiet PC.
 
 ## Where your data is kept
