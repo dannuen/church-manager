@@ -128,7 +128,7 @@
 {#if !shown.length && !(notes.loading && !notes.list.length)}
   <p class="people-none">{query.trim() ? `Không tìm thấy ai với “${query.trim()}”${group === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
 {/if}
-<table class="people-table">
+<table class="people-table data-table">
   <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi / Lớp</th><th scope="col">Trạng thái</th><th scope="col">Điện thoại</th></tr></thead>
   <tbody>
     {#each shown as { p, age, phone } (p.rec.rel)}

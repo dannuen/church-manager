@@ -52,7 +52,7 @@
 {/if}
 
 <p class="chiphai-count" aria-live="polite">{loading ? 'Đang đọc…' : `${groups.length} Chi phái`}</p>
-<table class="chiphai-table">
+<table class="chiphai-table data-table">
   <thead><tr><th scope="col">Chi phái</th><th scope="col">Trưởng Chi phái</th><th scope="col">Gia đình</th><th scope="col">Người</th></tr></thead>
   <tbody>
     {#each groups as g (g.cp.name)}

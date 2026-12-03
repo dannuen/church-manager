@@ -205,7 +205,7 @@
       {/if}
     </div>
 
-    <table class="family-members">
+    <table class="family-members data-table">
       <thead><tr><th scope="col">Họ tên</th><th scope="col">Vai trò</th><th scope="col">Tuổi</th><th scope="col">Lớp</th><th scope="col">Trạng thái</th><th scope="col"></th></tr></thead>
       <tbody>
         {#each f.members as m, i (`${m.person}|${i}`)}
