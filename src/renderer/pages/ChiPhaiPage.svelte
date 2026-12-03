@@ -230,7 +230,7 @@
       </section>
     {:else}
       <section aria-label="Theo người">
-        <table class="chiphai-people">
+        <table class="chiphai-people data-table">
           <thead><tr>
             {#each COLS as [c, label] (c)}
               <th scope="col" aria-sort={col === c ? (up ? 'ascending' : 'descending') : 'none'}><button onclick={() => sortBy(c)}>{label}</button></th>

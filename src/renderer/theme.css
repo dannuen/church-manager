@@ -177,7 +177,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 }
 
 /* People tile: the count with a tracked caption. */
-.tile[data-module='people'] .big { margin-top: 0; font-size: clamp(56px, min(40cqh, 32cqw), 240px); }
+.tile[data-module='people'] .big { margin-top: 0; font-size: clamp(56px, min(40cqh, 32cqw), var(--big-max)); }
 .tile[data-module='people'][data-h='1'] .people-main { justify-content: flex-start; }
 .tile[data-module='people'][data-h='1'] .big { margin: auto 0 !important; }
 .tile[data-module='people'][data-h='1'] .big-note { margin-top: 0 !important; }
@@ -384,7 +384,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 .people-more .bar { height: 8px; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) { display: grid; grid-template-columns: minmax(200px, 0.8fr) 1.2fr; grid-template-rows: auto 1fr auto; column-gap: 40px; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .tile-head { grid-column: 1 / 3; }
-.tile[data-module='people']:is([data-w='2'], [data-w='3']) .big { font-size: clamp(56px, min(32cqh, 17cqw), 200px); }
+.tile[data-module='people']:is([data-w='2'], [data-w='3']) .big { font-size: clamp(56px, min(32cqh, 17cqw), var(--big-max)); }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-main { grid-column: 1; grid-row: 2; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .people-more { grid-column: 2; grid-row: 2; justify-content: center; padding-top: 0; overflow: hidden; }
 .tile[data-module='people']:is([data-w='2'], [data-w='3']) .warn { grid-column: 1 / 3; }
@@ -448,7 +448,7 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .people-strip li { display: flex; flex-direction: column; gap: 2px; }
 .people-strip b { font-family: var(--serif); font-size: 22px; font-weight: 420; line-height: 1.1; color: var(--ink); }
 .people-strip span { font-size: 12.5px; color: var(--ink-soft); }
-.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(30cqh, 30cqw), 200px); }
+.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(30cqh, 30cqw), var(--big-max)); }
 /* Secondary lines a step larger and darker. */
 .pv-what small, .pv-who small { font-size: 13px; color: #5f6670; }
 .pv-more-jobs { color: var(--accent) !important; font-weight: 500; }
@@ -501,7 +501,7 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
 .editing .hero-art { overflow: hidden; border-radius: 21px 21px 0 0; }
 .editing .hero-art.hero-cover { border-radius: 21px 0 0 21px; }
 /* Bigger count in the small people tile. */
-.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(40cqh, 34cqw), 220px); }
+.tile[data-module='people'][data-w='1'][data-h='1'] .big { font-size: clamp(56px, min(40cqh, 34cqw), var(--big-max)); }
 /* Chart focus: the current month at full strength, past months softer; bars a little fuller. */
 .pv-month span { width: clamp(5px, 2cqw, 22px); }
 .pv-month:not(.now) span { opacity: 0.62; }
@@ -556,7 +556,7 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .ask p { font-size: 16px; color: #3b4652; }
 .ask p { text-wrap: pretty; }
 /* Plan 3 Task 5: a smaller number when birthday names need the room (beats the size rules above). */
-.tile[data-module='people'][data-w][data-h] .people-main.has-week .big { font-size: clamp(40px, min(22cqh, 20cqw), 160px); }
+.tile[data-module='people'][data-w][data-h] .people-main.has-week .big { font-size: clamp(40px, min(22cqh, 20cqw), var(--big-max)); }
 
 /* ===== D2: shared parts and the list, detail and form pages. Every value is a token from :root. ===== */
 
@@ -574,7 +574,7 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .person-sections h4::after, .people-add h3::after { content: ''; display: block; width: 24px; height: 2px; margin-top: var(--sp-2); background: var(--accent); }
 
 /* Card: paper with a soft edge. Shared by the list, the detail sections, the forms and the list groups. */
-.people-table, .person-sections > section, .people-add, .list-section {
+.data-table, .person-sections > section, .people-add, .list-section {
   background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 
 /* Search field and filter pills. */
@@ -587,22 +587,22 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .people-none { margin: 0 0 var(--sp-4); padding: var(--sp-5); border-radius: var(--r-lg); background: var(--card); color: var(--ink-soft); text-align: center; }
 
 /* List rows (the people table): name in the serif, status as a dot and word, numbers in the sans. */
-.people-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; }
-.people-table th { padding: 18px 20px 12px; text-align: left; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
-.people-table td { padding: 0 20px; height: 56px; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
-.people-table tr:last-child td { border-bottom: 0; }
-.people-table tbody tr:hover td { background: var(--row-hover); }
-.people-table th:first-child, .people-table td:first-child { padding-left: 28px; }
-.people-table td.name { width: 38%; }
+.data-table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.data-table th { padding: 18px 20px 12px; text-align: left; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.data-table td { padding: 0 20px; height: 56px; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.data-table tr:last-child td { border-bottom: 0; }
+.data-table tbody tr:hover td { background: var(--row-hover); }
+.data-table th:first-child, .data-table td:first-child { padding-left: 28px; }
+.data-table td.name { width: 38%; }
 .person-name { height: auto; padding: 0; background: transparent; color: var(--ink); font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; border-radius: var(--r-sm); }
 .person-name:hover:not(:disabled) { background: transparent; color: var(--accent); }
-.people-table td.status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--g, var(--quiet-line)); vertical-align: 1px; }
-.people-table tr[data-group='trong'] { --g: var(--g-trong); }
-.people-table tr[data-group='ngoai'] { --g: var(--g-ngoai); }
-.people-table tr[data-group='dang_den'] { --g: var(--g-dang-den); }
-.people-table tr[data-group='ket_thuc'] { --g: var(--g-ket-thuc); }
+.data-table td.status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--g, var(--quiet-line)); vertical-align: 1px; }
+.data-table tr[data-group='trong'] { --g: var(--g-trong); }
+.data-table tr[data-group='ngoai'] { --g: var(--g-ngoai); }
+.data-table tr[data-group='dang_den'] { --g: var(--g-dang-den); }
+.data-table tr[data-group='ket_thuc'] { --g: var(--g-ket-thuc); }
 .people-broken, .families-broken { color: var(--warn); font-weight: 500; }
-.people-table td.status:has(.people-broken)::before { background: var(--warn); }
+.data-table td.status:has(.people-broken)::before { background: var(--warn); }
 
 /* Form layout: a card, labels above fields, actions at the end. */
 .people-add { margin: 0 0 var(--sp-5); padding: var(--sp-5) 28px 28px; }
@@ -699,10 +699,10 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* D2 r2: row avatars, empty cells, page edge fade, quiet list actions, broken person card. */
 .row-initials { display: inline-grid; place-items: center; width: 36px; height: 36px; margin-right: 14px; vertical-align: middle; border-radius: 50%;
   background: var(--accent-soft); color: var(--accent-deep); font-family: var(--serif); font-size: var(--fs-sm); font-weight: 500; }
-.people-table tr[data-group='trong'] .row-initials { background: var(--success-soft); color: var(--success); }
-.people-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--sea); }
-.people-table td:empty::after { content: '—'; color: var(--quiet-line); }
-.people-table td.name { width: 36%; }
+.data-table tr[data-group='trong'] .row-initials { background: var(--success-soft); color: var(--success); }
+.data-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--sea); }
+.data-table td:empty::after { content: '—'; color: var(--quiet-line); }
+.data-table td.name { width: 36%; }
 .page { mask-image: linear-gradient(to bottom, transparent 0, black var(--sp-5)); }
 .list-actions button { opacity: 0; transition: opacity 0.15s, background-color 0.15s; }
 .list-row:hover .list-actions button, .list-row:focus-within .list-actions button { opacity: 1; }
@@ -735,12 +735,12 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .person-form textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* D2 r3: palette-true group tints, row chevrons, longer edge fade, grouped form, lists in two columns, centred broken card. */
-.people-table tr[data-group='trong'] .row-initials { background: var(--sea-soft); color: var(--sea); }
-.people-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--accent-deep); }
-.people-table td:last-child { position: relative; padding-right: 48px; }
-.people-table tbody td:last-child::before { content: ''; position: absolute; right: 26px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+.data-table tr[data-group='trong'] .row-initials { background: var(--sea-soft); color: var(--sea); }
+.data-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--accent-deep); }
+.data-table td:last-child { position: relative; padding-right: 48px; }
+.data-table tbody td:last-child::before { content: ''; position: absolute; right: 26px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
   border: solid var(--quiet-line); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
-.people-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
+.data-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
 .page { mask-image: linear-gradient(to bottom, transparent 0, black var(--sp-7)); padding-top: var(--sp-5); }
 .person-form > label:first-child { grid-column: span 2; }
 .person-form > label:first-child input { font-family: var(--serif); font-size: var(--fs-md); }
@@ -766,7 +766,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .page-head h2 { font-size: var(--fs-2xl); }
 .page { border-top: 1px solid var(--line); }
 .person:has(> .alert) { margin: 0; }
-.person-sections h4, .list-section h4, .people-add h3, .private-note label, .people-table th { color: var(--ink-soft); }
+.person-sections h4, .list-section h4, .people-add h3, .private-note label, .data-table th { color: var(--ink-soft); }
 .page { border-top: 0; mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.35) var(--sp-5), black 72px); padding-top: var(--sp-6); }
 .person:has(> .alert) { max-width: none; }
 .person:has(> .alert) textarea { min-height: 96px; height: 96px; }
@@ -812,8 +812,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .person-sections > section:nth-child(-n+4) { align-self: start; }
 .private-note textarea { resize: none; }
 /* D2 r6b: warm initials (no cool grey), one filled terracotta action on the person page, form fields keep a hairline. */
-.people-table tr[data-group='trong'] .row-initials { background: var(--accent-soft); color: var(--accent-deep); }
-.people-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--ink-soft); }
+.data-table tr[data-group='trong'] .row-initials { background: var(--accent-soft); color: var(--accent-deep); }
+.data-table tr[data-group='ngoai'] .row-initials { background: var(--sand); color: var(--ink-soft); }
 .person-actions button.primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 6px 16px -8px var(--accent); }
 .person-actions button.primary:hover:not(:disabled) { background: var(--accent-deep); }
 .people-add input, .people-add select, .people-add textarea { border-color: var(--line); }
@@ -887,8 +887,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* D2 r13: a longer, softer scroll fade so text passing under the title band dissolves instead of reading as a cut. The page pulls up by the extra height. */
 .page::before { height: 56px; margin-bottom: -24px; background: linear-gradient(to bottom, var(--ground) 0 18px, color-mix(in srgb, var(--ground) 70%, transparent) 34px, transparent); }
 /* r13b: row chevrons readable at rest (muted, not quiet-line). */
-.people-table tbody td:last-child::before { border-color: var(--muted); }
-.people-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
+.data-table tbody td:last-child::before { border-color: var(--muted); }
+.data-table tbody tr:hover td:last-child::before { border-color: var(--accent); }
 /* r13c: the round mark's "!" is decoration only: empty alt text keeps the heading's accessible name the person's name. */
 .person:has(> .alert) > h3::before { content: '!' / ''; }
 
@@ -905,3 +905,29 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .photo-field { display: flex; align-items: flex-end; gap: var(--sp-2); min-width: 0; }
 .photo-field label { flex: 1; min-width: 0; }
 .photo-field > button { height: 44px; flex: none; }
+
+/* ===== DF: full screen (CONSTITUTION 14). Pages sit in one centred column that fills a Full HD window and stops growing past it;
+   tables fill that column; the dashboard's big number stops at --big-max. ===== */
+:root { --page-max: 1760px; --big-max: 120px; }
+.page { padding-inline: max(var(--inset), calc((100% - var(--page-max)) / 2)); }
+.page[data-page='people'] > *, .page[data-page='people'] .people-add { max-width: none; }
+/* Group names in tables and lists read like person names: serif links, not grey pills. */
+.family-name, .chiphai-name { height: auto; padding: 0; background: transparent; color: var(--ink); font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; border-radius: var(--r-sm); }
+.family-name:hover:not(:disabled), .chiphai-name:hover:not(:disabled) { background: transparent; color: var(--accent); }
+.families-bar, .chiphai-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.families-bar input[type='search'] { flex: 1 1 200px; max-width: 480px; height: 42px; border-radius: var(--r-pill); padding: 0 20px; border-color: var(--line); }
+.families-bar > button.primary { margin-left: auto; }
+.families-count, .chiphai-count { margin: 0 0 var(--sp-3) var(--sp-1); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); }
+/* Members and addresses wrap inside their own column, so no line runs past about 100 letters. */
+.families-table td.name { width: 24%; }
+.families-table td:nth-child(3) { width: 36%; }
+.families-table td { padding-block: 12px; line-height: 1.45; }
+/* One Chi phái: its families flow as cards across the column. */
+.chiphai-families > ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--gap); }
+.chiphai-family { padding: var(--sp-5) 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.chiphai-members { list-style: none; margin: var(--sp-3) 0 0; padding: 0; color: var(--ink-soft); }
+.chiphai-members li { padding: 3px 0; }
+/* The visits placeholder in a wide tile: the sketch sits beside the painting, as the list will. */
+@container (min-width: 620px) {
+  .tile[data-module='care-week'] .ghost { margin-left: calc(38% + 26px); padding-top: 26px; }
+}

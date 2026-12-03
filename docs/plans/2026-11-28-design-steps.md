@@ -17,7 +17,7 @@ step, and a design step never adds features.
 | next | Plan 3: People + Lists | coding |
 | after plan 3 | **D2**: design system + list, detail and form pages | design |
 | done | Plan 4: Families + Chi phái | coding |
-| next | **DF**: full-screen pass on every screen built so far | design |
+| done | **DF**: full-screen pass on every screen built so far | design |
 | | Plans 5–7: Ministries + BCS, Care, Money | coding |
 | after plan 7 | **D3**: family, ministry, care and money screens; charts | design |
 | | Plans 8–9: Documents + Biên bản, History + Photos | coding |
@@ -81,7 +81,11 @@ and edit forms, plus the D1 screens for consistency.
   timeline, warning note, empty state, form layout.
 - Replace one-card rules (`.tile[data-module=...]`) with shared parts where possible.
 
-## DF: FULL-SCREEN PASS (NEXT, BEFORE PLAN 5)
+## DF: FULL-SCREEN PASS (DONE)
+
+Result (2026-12-03, `cook/ROUNDS.md`): one centred page column (`--page-max`), the shared `.data-table`, Chi phái families as cards,
+
+`--big-max` for the dashboard number. `@fullscreen` passes and now runs in every `npm run e2e`. Layout rule for new pages: `design/STYLE.md`, Rules.
 
 Asked by the pastor 2026-12-03: his screen is 4K and he always runs the app maximized. Today some
 

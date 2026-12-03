@@ -63,6 +63,8 @@ The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a
 | `--sp-1` … `--sp-7` | 4, 8, 12, 16, 24, 32, 48px | Spacing scale. |
 | `--gap` | 20px | Gap between cards and tiles. |
 | `--inset` | 32px | Page edge. |
+| `--page-max` | 1760px | Widest page column (DF). Pages fill it at Full HD and sit centred in it on wider windows. |
+| `--big-max` | 120px | Largest the dashboard's big number grows (DF; 1.5 times its Full HD size, CONSTITUTION 14). |
 | `--rail` / `--band` | 92px / 112px | Rail width, title band height. |
 | `--cols` | 3 | Dashboard columns. |
 | `--shadow` | soft two-layer navy | Cards. |
@@ -85,11 +87,13 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 | Field | `input`, `select`, `textarea` | `--field` on `--line`, radius `--r-md`; select has a drawn chevron. |
 | Form layout | `.person-form`, `.form-group`, `.wide`, `.form-actions` | Labels above fields, up to three columns with no gaps, `.wide` spans all; `.form-group` is a tracked-caps heading per group (Cơ bản, Liên hệ, Công việc, Hội Thánh). Fields inside a form card are soft ground fills with a hairline. |
 | Form card | `.people-add` | Card with a serif title; section heads (`.form-group`) are smaller serif titles over a hairline; field labels are tracked caps; fields are ground fill with a `--quiet-line` border, and list boxes grow with their text (`field-sizing: content`) so a row shares one height. While it is open the search and filters step aside. |
-| Card | `.people-table`, `.person-sections > section`, `.list-section` | `--card`, `--r-lg`, `--shadow`. |
+| Card | `.data-table`, `.person-sections > section`, `.list-section` | `--card`, `--r-lg`, `--shadow`. |
 | Section label | `h4` in cards, `.private-note label` | `--fs-xs` tracked caps, 24px terracotta rule under it. |
 | Scroll shade | `.page::before` | Sticky ground-colour band at the top of a scrolling page that fades in its last 12px; spans every grid column. |
 | Page head | `.page-head` | Outlined back pill with chevron on its own line above the serif title; on the person page the pill and a small breadcrumb share one row. |
-| List rows | `.people-table`, `tr[data-group]`, `.row-initials` | 56px rows, warm initials avatar (accent-soft for Trong, sand otherwise), serif name, status dot by group, tabular numbers, `—` for empty, chevron in `--muted` at rest, terracotta on hover. |
+| List rows | `.data-table` (People, Gia đình, Chi phái, family members, Theo người), `tr[data-group]`, `.row-initials` | 56px rows, warm initials avatar (accent-soft for Trong, sand otherwise), serif name, status dot by group, tabular numbers, `—` for empty, chevron in `--muted` at rest, terracotta on hover. |
+| Group names | `.family-name`, `.chiphai-name` | Serif links like `.person-name`, terracotta on hover. |
+| Group cards | `.chiphai-families`, `.chiphai-family` | One card per family, flowing across the page column (auto-fit, 260px minimum). |
 | Edit rows | `.list-row`, `.list-actions`, `.list-tag`, `.list-add` | 52px rows; actions show on hover or focus (disabled ones hidden); add field is a pill with an outlined button. On wide windows Trạng thái fills the left column and the other lists stack right. |
 | Person head | `.person-head`, `.person-initials`, `.person-sub`, `.person-status` | 84px initials, 40px serif name. |
 | Facts | `.person-facts`, `.person-sections` | Label in tracked caps above the value. From 1280px the four fact cards tile in four columns (Liên hệ and Hội Thánh tall, Công việc and Ngày đáng nhớ stacked across the right half); wide cards span two columns and hug their content. |
@@ -102,6 +106,8 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 | Tabs | none yet | No screen has tabs; the filter track is the pattern to reuse. |
 
 ## Rules
+
+- Full screen (CONSTITUTION 14): a page never sets its own width; it lives in the `--page-max` column. Wide content fills that column (tables at 100%, cards with auto-fit), long text columns get a width share so no line passes about 100 letters.
 
 - No raw colour, font, size or shadow in a component: add a variable here first.
 - Tracked caps only for short labels, never for sentences or buttons.
