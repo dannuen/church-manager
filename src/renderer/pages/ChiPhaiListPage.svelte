@@ -44,7 +44,7 @@
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the box inside the form) -->
   <form class="chiphai-add" aria-label="Thêm Chi phái" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
-    <label><span>Tên Chi phái</span><input bind:value={name} use:focus placeholder="Ví dụ: Chi phái 9" /></label>
+    <label class="span-2"><span>Tên Chi phái</span><input bind:value={name} use:focus placeholder="Ví dụ: Chi phái 9" /></label>
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>

@@ -182,7 +182,7 @@
       <div class="chiphai-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); close() } }}>
         {#if mode === 'leader'}
           <form class="chiphai-form" aria-label="Đổi Trưởng Chi phái" onsubmit={leader}>
-            <label><span>Trưởng mới</span><input bind:value={who} list="chiphai-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
+            <label class="span-2"><span>Trưởng mới</span><input bind:value={who} list="chiphai-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
             <datalist id="chiphai-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
             <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
             <p class="muted">Trưởng hiện tại được giữ trong Các Trưởng trước.</p>
@@ -190,12 +190,12 @@
           </form>
         {:else if mode === 'notes'}
           <form class="chiphai-form" aria-label="Sửa ghi chú Chi phái" onsubmit={notes}>
-            <label><span>Ghi chú chung</span><textarea bind:value={body} use:focus rows="5"></textarea></label>
+            <label class="wide"><span>Ghi chú chung</span><textarea bind:value={body} use:focus rows="5"></textarea></label>
             {@render actions()}
           </form>
         {:else if mode === 'rename'}
           <form class="chiphai-form" aria-label="Đổi tên Chi phái" onsubmit={rename}>
-            <label><span>Tên mới</span><input bind:value={newName} use:focus /></label>
+            <label class="span-2"><span>Tên mới</span><input bind:value={newName} use:focus /></label>
             <p class="muted">Mọi liên kết đến Chi phái này, cả trong các gia đình, sẽ theo tên mới.</p>
             {@render actions()}
           </form>

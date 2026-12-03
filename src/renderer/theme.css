@@ -934,7 +934,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 
 /* ===== People pass (before plan 5): the person form and the fact cards sit on one shared grid, grouped most used first. ===== */
 /* Sửa / Thêm người: each section is a four-column grid of the same width, so every column edge lines up down the whole form. */
-.person-fields { display: block; }
+.person-fields, .family-fields { display: block; }
 .form-section { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-5); align-items: start;
   min-width: 0; margin: var(--sp-5) 0 0; padding: var(--sp-5) 0 0; border: 0; border-top: 1px solid var(--line); }
 .form-section:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -950,8 +950,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .form-section > .person-form-family { align-self: end; margin: 0; padding: 0 2px 12px; }
 .person-fields .form-section:first-child > label:first-of-type input { font-family: var(--serif); font-size: var(--fs-md); }
 .person-fields > label.wide { margin-top: var(--sp-5); }
-.person-fields > .form-actions { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
-.person-fields > .alert { margin-top: var(--sp-4); }
+.person-fields > .form-actions, .family-fields > .form-actions { margin-top: var(--sp-5); padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+.person-fields > .alert, .family-fields > .alert { margin-block: 0 var(--sp-4); }
 .person-fields input, .person-fields select, .person-fields textarea { scroll-margin-top: 96px; }
 @container (max-width: 760px) { .form-section { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* While Sửa is open the cards it repeats, and the private note with its own Lưu, step aside; the timeline and links stay. */
@@ -970,3 +970,66 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 }
 /* Thêm người is as tall as the search field beside it. */
 .people-bar > button.primary { height: 42px; }
+
+/* ===== Families and Chi phái pass: the same form grid, cards and section labels as the People screens. ===== */
+/* Every form on these pages is a card on the shared four-column grid: caption above the box, .span-2 and .wide as in the person form. */
+.families-add, .family-mode > form, .family-mode > .family-edit, .chiphai-mode > form, .chiphai-add {
+  margin: var(--sp-5) 0; padding: var(--sp-5) 28px 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); container-type: inline-size; }
+.families-add > h3 { margin: 0 0 var(--sp-4); font-size: var(--fs-xl); font-weight: 450; }
+.family-form:not(.family-fields), .chiphai-form, .chiphai-add { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-5); align-items: start; }
+.family-form label, .chiphai-form label, .chiphai-add label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.family-form label > span, .chiphai-form label > span, .chiphai-add label > span {
+  padding-left: 2px; font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.family-form > .span-2, .chiphai-form > .span-2, .chiphai-add > .span-2 { grid-column: span 2; }
+.family-form > :is(.wide, p, .alert, .form-actions), .chiphai-form > :is(.wide, p, .alert, .form-actions), .chiphai-add > :is(.wide, p, .alert, .form-actions) { grid-column: 1 / -1; margin: 0; }
+.family-form > p, .chiphai-form > p { color: var(--ink-soft); }
+.family-form .muted, .chiphai-form .muted { font-size: var(--fs-sm); color: var(--muted); }
+.family-form:not(.family-fields) > .form-actions, .chiphai-form > .form-actions, .chiphai-add > .form-actions { padding-top: var(--sp-2); }
+:is(.families-add, .family-mode, .chiphai-mode, .chiphai-add) :is(input, select, textarea) { background-color: var(--ground); border-color: var(--quiet-line); }
+:is(.families-add, .family-mode, .chiphai-mode, .chiphai-add) :is(input, select, textarea):focus-visible { background-color: var(--field); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+@container (max-width: 760px) {
+  .family-form:not(.family-fields), .chiphai-form, .chiphai-add, .family-fields .form-section { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Families list: counts start at the page edge; the empty or no-match sentence sits inside the table; the lists below are cards. */
+.people-count, .families-count, .chiphai-count { margin-left: 0; }
+.data-table tfoot td { height: auto; padding: var(--sp-5) 28px; border-bottom: 0; }
+.data-table tfoot p { margin: 0; }
+.families-none { margin: 0; color: var(--ink-soft); }
+.families-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: stretch; margin-top: var(--gap); }
+.families-more > section { padding: var(--sp-5) 28px 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.families-more > .families-broken-section { grid-column: 1 / -1; }
+.families-more h3, .family-past h4, .family-notes h4, .chiphai-past h4, .chiphai-notes h4 {
+  margin: 0 0 var(--sp-4); font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-soft); }
+.families-more h3::after, .family-past h4::after, .family-notes h4::after, .chiphai-past h4::after, .chiphai-notes h4::after {
+  content: ''; display: block; width: 24px; height: 2px; margin-top: var(--sp-2); background: var(--accent); }
+.families-more p, .family-past p, .family-notes p, .chiphai-past p, .chiphai-notes p { margin: 0; }
+/* List rows inside these cards: name left, action right, a hairline between rows. */
+.families-more ul, .family-past ul, .chiphai-past ul { list-style: none; margin: 0; padding: 0; }
+.families-more li, .family-past li, .chiphai-past li { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.families-more li:first-child, .family-past li:first-child, .chiphai-past li:first-child { border-top: 0; }
+.families-alone li > button:last-child { margin-left: auto; height: 34px; padding: 0 16px; font-size: var(--fs-sm); }
+
+/* One family and one Chi phái read like the person page: big serif title, quiet facts, the action pills, then cards. */
+.family, .chiphai { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.family > *, .chiphai > * { grid-column: 1 / -1; }
+.family > .family-past, .family > .family-notes, .chiphai > .chiphai-past, .chiphai > .chiphai-notes { grid-column: auto; align-self: stretch; }
+.family > .family-past, .family > .family-notes, .chiphai > .chiphai-past, .chiphai > .chiphai-notes, .family > .private-note {
+  margin-top: var(--gap); padding: var(--sp-5) 28px 28px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.family-title, .chiphai-title { margin: 0 0 var(--sp-2); font-size: var(--fs-2xl); font-weight: 420; line-height: 1.1; }
+.family-chiphai, .family-address, .chiphai-leader, .chiphai-nonote { margin: 0 0 var(--sp-1); color: var(--ink-soft); }
+.family-actions, .chiphai-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-5); }
+.family-unbelievers { margin: var(--sp-3) 0 0 var(--sp-1); color: var(--ink-soft); font-size: var(--fs-sm); }
+.family-body, .chiphai-body { white-space: pre-wrap; font-family: var(--serif); font-size: var(--fs-md); line-height: 1.6; color: var(--ink); }
+.chiphai-views { display: inline-flex; justify-self: start; gap: var(--sp-1); margin: var(--gap) 0 var(--sp-4); padding: var(--sp-1); border-radius: var(--r-pill); background: var(--sand); }
+.chiphai-views button { height: 34px; padding: 0 16px; background: transparent; }
+.chiphai-views button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.chiphai-views ~ .chiphai-count { grid-column: 1 / -1; }
+.page[data-page='family'] > .family ~ button, .page[data-page='chiphai'] > .chiphai ~ button { margin-top: var(--sp-6); }
+.family:has(.family-edit) > .family-notes { display: none; }
+.family:has(.family-edit) > .family-past { grid-column: 1 / -1; }
+.families-add > h3 { margin-bottom: var(--sp-5); }
+.chiphai > .chiphai-past, .chiphai > .chiphai-notes { grid-column: 1 / -1; }
+.family-past li, .chiphai-past li { display: block; min-height: 0; padding: 14px 0; }
+.family-past li:first-child, .chiphai-past li:first-child { padding-top: 0; }

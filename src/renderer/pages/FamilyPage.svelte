@@ -169,7 +169,7 @@
     <div class="family-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); close() } }}>
       {#if mode === 'add'}
         <form class="family-form" aria-label="Thêm thành viên" onsubmit={add}>
-          <label><span>Người</span><input bind:value={who} list="family-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
+          <label class="span-2"><span>Người</span><input bind:value={who} list="family-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
           <datalist id="family-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
           <label><span>Vai trò</span><select bind:value={role}>{#each roles as x (x)}<option value={x}>{x}</option>{/each}</select></label>
           <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
@@ -183,7 +183,7 @@
         </form>
       {:else if mode === 'move'}
         <form class="family-form" aria-label="Đổi Chi phái" onsubmit={move}>
-          <label><span>Chi phái mới</span>
+          <label class="span-2"><span>Chi phái mới</span>
             <select bind:value={cp} use:focus>
               <option value="" disabled>Chọn Chi phái</option>
               {#each cpNames.filter(n => n !== f.chiPhai) as n (n)}<option value={n}>{n}</option>{/each}
@@ -194,12 +194,12 @@
         </form>
       {:else if mode === 'rename'}
         <form class="family-form" aria-label="Đổi tên gia đình" onsubmit={rename}>
-          <label><span>Tên mới</span><input bind:value={newName} use:focus /></label>
+          <label class="span-2"><span>Tên mới</span><input bind:value={newName} use:focus /></label>
           <p class="muted">Mọi liên kết đến gia đình này và ghi chú riêng sẽ theo tên mới.</p>
           {@render actions()}
         </form>
       {:else if mode === 'edit'}
-        <section aria-label="Sửa gia đình">
+        <section class="family-edit" aria-label="Sửa gia đình">
           <FamilyForm data={rec.data} body={rec.body} {busy} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} />
         </section>
       {/if}

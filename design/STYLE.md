@@ -86,6 +86,7 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 | Search field | `input[type=search]` | Pill-shaped field with a `--line` edge; 240 to 380px wide so the toolbar keeps one row down to 1024px (filter pills tighten below 1100px). |
 | Field | `input`, `select`, `textarea` | `--field` on `--line`, radius `--r-md`; select has a drawn chevron. |
 | Form layout | `.person-form`, `.person-fields`, `.form-section`, `.form-group`, `.span-2`, `.wide`, `.form-actions` | Labels above fields. The person form (`.person-fields`) is a stack of `fieldset.form-section`s, each a four-column grid of the same width (two columns below 760px), so every column edge lines up down the whole form; the `legend.form-group` heads each section. Fields are one column, `.span-2` two, `.wide` all four. Captions stay on one line and every box in a row starts at one top (list and note boxes grow with their text). Sections, most used first: Cơ bản (with Ảnh), Hội Thánh (Trạng thái first, Cách gặp full width), Liên hệ, Công việc, Ngày đáng nhớ và ghi chú. The display order is `SECTIONS` in `PersonForm.svelte`; `FIELDS` keeps the file's key order. Short forms (Đổi trạng thái, Thêm mốc, Tin Chúa) keep the plain `.person-form` grid. |
+| Group forms | `.family-fields`, `.family-form`, `.chiphai-form`, `.chiphai-add` | Lập gia đình mới and the family Sửa form use the person form's sections (`fieldset.form-section`): Gia đình (Tên and Chi phái two columns each, Địa chỉ full), Thành viên đầu tiên (member two columns, Vai trò, Từ ngày), Ghi chú (full). The short forms on the family and Chi phái pages (Thêm thành viên, Đổi Chi phái, Đổi tên, Đổi Trưởng, Sửa ghi chú, new Chi phái) are one four-column grid with captions above; names span two columns, notes all four. Each sits in a form card. |
 | Form card | `.people-add` | Card with a serif title; section heads (`.form-group`) are smaller serif titles over a hairline; field labels are tracked caps; fields are ground fill with a `--quiet-line` border, and list boxes grow with their text (`field-sizing: content`) so a row shares one height. While it is open the search and filters step aside. |
 | Card | `.data-table`, `.person-sections > section`, `.list-section` | `--card`, `--r-lg`, `--shadow`. |
 | Section label | `h4` in cards, `.private-note label` | `--fs-xs` tracked caps, 24px terracotta rule under it. |
@@ -101,7 +102,9 @@ Not yet moved (D5 sweep): about 60 raw colours inside D1's dashboard and start-s
 | Note card | `.private-note`, `.person-body` | Sand textarea in the serif. |
 | Link chips | `.person-links` | Sand pills. |
 | Warning note | `.alert` | Terracotta-tint note with a round "!" and a left rule. Used for broken files and refused saves. A broken person is laid out like a person page: 84px round mark with a serif "!", 40px name, the note full width, the private note in its own card. |
-| Empty state | `.people-none`, `.muted` | Centred sentence on a card. |
+| Empty state | `.people-none`, `.muted`, `tfoot .data-empty` | Centred sentence on a card. In a data table (Gia đình) the sentence sits in a `tfoot` row under the header, so the table never shows a bare header. |
+| More lists | `.families-more`, `.families-alone`, `.family-past`, `.chiphai-past` | Under the families table: Chưa có gia đình and Gia đình cũ as two cards with section labels; rows split by hairlines, the Lập gia đình một người button at the row end. Group pages: title, facts, actions in a row, then the table and cards; past-member lists are plain lines. |
+
 | Question dialog | `.ask`, `.ask-scrim` | Note card over a soft blur (D1). |
 | Tabs | none yet | No screen has tabs; the filter track is the pattern to reuse. |
 
