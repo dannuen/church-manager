@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
+import { lock, unlock } from './lock'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -198,4 +199,96 @@ test('a future date is refused and saves nothing; a hand-written future or broke
   await form.getByLabel('Ngày').press('Escape')
   await expect(form).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Ghi lần thăm' })).toBeFocused()
+})
+
+// T-181 (T-179 findings 1, 2): the flagged person is written before the new visit, so a person file another program holds
+// stops the save with nothing written; Lưu again writes ONE visit and ONE log line; a later visit gets its own line.
+test('a held person file stops Ghi lần thăm with nothing saved; Lưu again writes one visit and one log line', async () => {
+  const anFile = join(vault, 'Người', `${AN}.md`)
+  await writeFile(anFile, person(AN, `can_tham:\n  ly_do: Bệnh\n  tu: "${TODAY}"\n`))
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm', exact: true }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByLabel('Thăm ai').fill(AN)
+  const ps = await lock(anFile, 'Read')
+  try {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(form.getByRole('alert')).toBeVisible()
+  } finally { await unlock(ps) }
+  await expect(form.getByRole('alert')).toHaveText(`Chưa có gì thay đổi. Một chương trình khác đang mở ${AN}. Hãy đóng chương trình đó rồi thử lại.`)
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+  expect(await logText()).not.toContain('Ghi lần thăm')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([`${TODAY} ${AN}.md`])
+  expect((await logText()).match(/Ghi lần thăm \[\[/g)).toHaveLength(1)
+  expect((await read(`Người/${AN}.md`)).data.can_tham).toBeUndefined()
+  // A second, separate visit to him: its own file and its own log line.
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm', exact: true }).click()
+  await form.getByLabel('Thăm ai').fill(AN)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect((await readdir(join(vault, 'Thăm viếng'))).sort()).toEqual([`${TODAY} ${AN} (2).md`, `${TODAY} ${AN}.md`])
+  expect((await logText()).match(/Ghi lần thăm \[\[/g)).toHaveLength(2)
+})
+
+// T-181 (T-179 finding 3): Xong, the rail or Quay lại with an unsaved Ghi chú riêng asks first, on the visit form and the family page.
+test('an unsaved private note on the visit form or the family page asks before it is dropped', async () => {
+  const win = await launch()
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ chữ chưa lưu?' })
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByLabel('Thăm ai').fill(AN)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  await win.getByLabel('Ghi chú riêng').fill('Riêng tư chưa lưu')
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(win.getByLabel('Ghi chú riêng')).toHaveValue('Riêng tư chưa lưu')
+  await rail(win).getByRole('button', { name: 'Người' }).click() // leaving the page asks too
+  await expect(ask).toBeVisible()
+  await win.keyboard.press('Escape') // Escape in the question = Ở lại
+  await expect(ask).toHaveCount(0)
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await ask.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await expect(win.getByRole('button', { name: 'Ghi lần thăm' })).toBeVisible()
+  // Saved text closes with no question.
+  await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
+  await form.getByLabel('Thăm ai').fill(BINH)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await win.getByLabel('Ghi chú riêng').fill('Đã lưu riêng')
+  await win.getByRole('button', { name: 'Lưu ghi chú riêng' }).click()
+  await expect(win.getByText('Đã lưu.')).toBeVisible()
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Ghi lần thăm' })).toBeVisible()
+
+  // The family page holds the way out the same way.
+  await rail(win).getByRole('button', { name: 'Gia đình' }).click()
+  await win.locator('.family-name', { hasText: FAM }).first().click()
+  await win.getByLabel('Ghi chú riêng').fill('Gia đình riêng tư')
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(win.getByLabel('Ghi chú riêng')).toHaveValue('Gia đình riêng tư')
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.locator('.people-table')).toBeVisible()
+})
+
+// T-181 (T-179 finding 4): PLAN Data says `loai` is required; with every Loại thăm hidden the form refuses in a plain sentence.
+test('with every Loại thăm hidden, Lưu is refused with a plain sentence and nothing is saved', async () => {
+  await writeFile(join(vault, 'Danh sách', 'Loại thăm.md'), '---\nmuc:\n  - Tại nhà\n  - Bệnh viện\nan:\n  - Tại nhà\n  - Bệnh viện\n---\n')
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByLabel('Thăm ai').fill(AN)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toContainText('Chưa có Loại thăm nào để chọn')
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
 })

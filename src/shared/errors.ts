@@ -132,6 +132,8 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
 export function plainManyError(e: unknown, total: number): Plain {
   const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   const left = m?.[2] ? m[2].slice(1).split('|') : []
+  // Nothing written: note_locked names the held note first, then the ones not reached; only the first is open elsewhere.
+  if (left.length >= total && m![1] === 'note_locked') return plainError(new Error(`cm:note_locked|${left[0]}`), 'note')
   if (!left.length || left.length >= total) return plainError(e, 'note')
   // note_changed: main names the changed note first, then the ones not reached.
   if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }

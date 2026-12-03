@@ -45,6 +45,12 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 - You should see: "Ngày này chưa tới…", "Ngày chưa đúng…" or "Hãy chọn một người hoặc một gia đình có trong danh sách.", and nothing saved. Escape or `Huỷ` closes the form and the focus goes back to `Ghi lần thăm`.
 6. Open a family's page.
 - You should see: its own `Cần thăm` box, and `Các lần thăm` with the visits to the family and to each current member, newest first (a member's name shows in the Thăm column). A person's page lists the visits to that person and to their current family.
+7. Log a visit, type something in `Ghi chú riêng`, and click `Xong` (or click another rail item) before `Lưu ghi chú riêng`. Do the same on a family's page.
+- You should see: "Bỏ chữ chưa lưu?" with `Ở lại` (or Escape), which keeps the text, and `Bỏ chữ đã gõ` (`Bỏ và rời đi` on the family page), which drops it. After `Lưu ghi chú riêng`, `Xong` closes with no question.
+8. Have a marked person's file open in a program that stops others writing it (for example Word), then `Ghi lần thăm` for that person and `Lưu`.
+- You should see: "Chưa có gì thay đổi. Một chương trình khác đang mở <tên>. Hãy đóng chương trình đó rồi thử lại." and no visit file. Close that program and click `Lưu` again: one visit file, one log line, the mark gone.
+9. On the `Danh sách` page hide every `Loại thăm`, then try `Ghi lần thăm`.
+- You should see: "Chưa có Loại thăm nào để chọn. Hãy hiện ít nhất một loại trong trang Danh sách rồi bấm Lưu." and nothing saved.
 
 ### Plan 6, US2: Choose the weekly number, and "Thăm tuần này" (planned)
 1. Click `Cài đặt` in the rail. Set `Số lần thăm mỗi tuần` (1 to 20) and `Tính theo` (`Người` or `Gia đình`), click `Lưu`. Close and open the app.

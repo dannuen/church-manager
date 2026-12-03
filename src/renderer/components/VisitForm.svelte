@@ -1,8 +1,9 @@
 <script lang="ts">
   // Ghi lần thăm (plan 6 decisions 2, 4, 5, 8): one saveMany writes the new visit and, when the target note is flagged and
   // Giữ đánh dấu is not ticked, the target without `can_tham`; one log line. After the save, a private note for the visit
-  // (kept in the Hub only) and Xong.
+  // (kept in the Hub only) and Xong; Xong or leaving the page with that note typed and not saved asks first (T-179 finding 3).
   import { useNotes, saveMany } from '../data.svelte'
+  import { holdLeave } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import PrivateNote from './PrivateNote.svelte'
   import { flagOf, logVisitChanges } from '../../core/care'
@@ -28,6 +29,10 @@
   let kind = $state(''), note = $state(''), keep = $state(false)
   let error = $state<Plain | null>(null), busy = $state(false)
   let saved = $state<string | null>(null) // the new visit's rel
+  let privDirty = $state(false), asking = $state<(() => void) | null>(null)
+  $effect(() => holdLeave(proceed => { if (!privDirty) return false; asking = proceed; return true }))
+  const done = () => { if (privDirty) asking = onDone; else onDone() }
+  const drop = () => { const go = asking; asking = null; privDirty = false; go?.() }
   $effect(() => { if (!kind && kinds.length) kind = kinds[0] })
 
   const targetRec = $derived(choices.find(r => nfc(r.name) === nfc(who.trim())))
@@ -64,10 +69,13 @@
     if (d > isoDay(clock.now)) { error = VISIT_FUTURE; return }
     const rec = targetRec
     if (!rec) { error = { text: 'Hãy chọn một người hoặc một gia đình có trong danh sách.', retry: false }; return }
+    if (!kind) { error = { text: 'Chưa có Loại thăm nào để chọn. Hãy hiện ít nhất một loại trong trang Danh sách rồi bấm Lưu.', retry: false }; return }
     if ([...note].length > 500) { error = { text: 'Ghi chú ngắn chỉ được dài tối đa 500 chữ cái. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.', retry: false }; return }
     const ch = logVisitChanges({ date: d, target: rec.name, with: goers, kind, note: note.normalize('NFC').trim(), keepFlag: flagged && keep }, rec)
     const visit = { ...ch.visit, rel: freeRel(ch.visit.rel), mtimeMs: null }
-    const items: NoteItem[] = [visit, ...(ch.target ? [{ ...ch.target, mtimeMs: rec.mtimeMs }] : [])]
+    // The target first: a file another program holds stops the save before the visit is written, so Lưu again never
+    // makes a second visit file (T-179 finding 1). The new visit is last, which keeps its log line its own in main.
+    const items: NoteItem[] = [...(ch.target ? [{ ...ch.target, mtimeMs: rec.mtimeMs }] : []), visit]
     busy = true; error = null
     try { await saveMany(items, `Ghi lần thăm ${linkTo(rec.name)}`); saved = visit.rel }
     catch (e) { error = plainManyError(e, items.length) } // a file that appeared meanwhile: Lưu again picks the next number
@@ -75,12 +83,25 @@
   }
 </script>
 
+<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = null } }} />
+
 {#if saved}
   <section class="people-add visit-done" aria-label="Đã ghi lần thăm">
     <p role="status">Đã ghi lần thăm.</p>
-    <PrivateNote rel={saved} />
-    <div class="form-actions"><button class="primary" use:focus onclick={onDone}>Xong</button></div>
+    <PrivateNote rel={saved} onDirty={d => (privDirty = d)} />
+    <div class="form-actions"><button class="primary" use:focus onclick={done}>Xong</button></div>
   </section>
+  {#if asking}
+    <div class="ask-scrim" aria-hidden="true"></div>
+    <div class="ask" role="alertdialog" aria-labelledby="visit-ask-title" aria-describedby="visit-ask-text" tabindex="-1">
+      <h2 id="visit-ask-title">Bỏ chữ chưa lưu?</h2>
+      <p id="visit-ask-text">Bạn đã gõ Ghi chú riêng nhưng chưa bấm Lưu ghi chú riêng. Nếu đóng, chữ vừa gõ sẽ mất.</p>
+      <div class="ask-actions">
+        <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
+        <button class="drop" onclick={drop}>Bỏ chữ đã gõ</button>
+      </div>
+    </div>
+  {/if}
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
   <form class="people-add person-form visit-form" aria-label="Ghi lần thăm" onsubmit={save}
