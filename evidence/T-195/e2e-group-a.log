@@ -1,0 +1,62 @@
+
+Running 50 tests using 1 worker
+
+[1/50] tests\e2e\bcs.spec.ts:58:1 › tile and page show the current term by position, the reminder and a missing Thủ quỹ; Các đời Chấp sự lists everyone once
+[2/50] tests\e2e\bcs.spec.ts:96:1 › Nhiệm kỳ mới makes the next term with the same members; the page switches to a term once it has started; two running terms warn
+[3/50] tests\e2e\bcs.spec.ts:151:1 › an empty church: no term yet; Nhiệm kỳ mới from this month makes a term that lacks Thư ký and Thủ quỹ
+[4/50] tests\e2e\bcs.spec.ts:181:1 › the same person written twice as Thư ký: the tile still shows the term
+[5/50] tests\e2e\bcs.spec.ts:190:1 › a copy of a term in a sub-folder (same name): Các đời Chấp sự still opens
+[6/50] tests\e2e\bcs.spec.ts:215:1 › first term, add a Thư ký, Đổi vị trí, Bỏ asks first (Huỷ and Escape change nothing), each change one log line
+[7/50] tests\e2e\bcs.spec.ts:285:1 › Sửa ngày: a month change keeps the name; a year change renames the file and its links; bad months refused
+[8/50] tests\e2e\bcs.spec.ts:333:1 › only ended terms: the tile and the page say the same sentence (plan 6 decision 16a)
+[9/50] tests\e2e\bcs.spec.ts:341:1 › Sửa ngày on a stuck rename (old file name, new ten and months): the file takes the new name, every name equals its ten (plan 6 decision 16c)
+[10/50] tests\e2e\bcs.spec.ts:356:1 › safe saves on a hand-written term: plain-link list, comments and unknown keys kept; outside edit not overwritten; broken term read only
+[11/50] tests\e2e\bcs.spec.ts:419:1 › a person removed in Obsidian while Đổi vị trí or the Bỏ question is open: nothing written, the Thư ký kept
+[12/50] tests\e2e\bcs.spec.ts:452:1 › another term becomes current outside the app while Sửa ngày, Thêm Chấp sự or the Bỏ question is open: the form closes, nothing written
+[13/50] tests\e2e\care-week.spec.ts:55:1 › 0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuần sau swaps in the next name; next Monday starts at 0/2
+[14/50] tests\e2e\care-week.spec.ts:105:1 › Đủ số lần thăm, an empty pool, and Gia đình mode counts the family
+[15/50] tests\e2e\care-week.spec.ts:158:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau
+[16/50] tests\e2e\care.spec.ts:71:1 › flag Bệnh, then Ghi lần thăm clears it; a second visit the same day makes (2) and Giữ đánh dấu keeps the flag
+[17/50] tests\e2e\care.spec.ts:147:1 › the family page shows family and member visits newest first, and its own flag; the care page lists the family
+[18/50] tests\e2e\care.spec.ts:172:1 › a future date is refused and saves nothing; a hand-written future or broken visit is listed with a warning and not counted
+[19/50] tests\e2e\care.spec.ts:207:1 › a held person file stops Ghi lần thăm with nothing saved; Lưu again writes one visit and one log line
+[20/50] tests\e2e\care.spec.ts:239:1 › an unsaved private note on the visit form or the family page asks before it is dropped
+[21/50] tests\e2e\care.spec.ts:285:1 › with every Loại thăm hidden, Lưu is refused with a plain sentence and nothing is saved
+[22/50] tests\e2e\care.spec.ts:298:1 › a companion typed in Đi cùng but not added with Thêm is saved; an unknown one is refused and nothing is saved
+[23/50] tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence
+[24/50] tests\e2e\care.spec.ts:330:1 › a half-typed visit form asks before it is dropped by the rail, Huỷ or Escape; an untouched one closes at once
+[25/50] tests\e2e\care.spec.ts:374:1 › bad visit rows name the file to fix
+[26/50] tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways
+[27/50] tests\e2e\chiphai.spec.ts:74:1 › Chi phái list: Trưởng, family count and people count (current members only), a link-only Chi phái and a broken note; Thêm Chi phái
+[28/50] tests\e2e\chiphai.spec.ts:128:1 › Chi phái page: Theo gia đình, Theo người sortable by each column, Đổi Trưởng Chi phái keeps the old one under Các Trưởng trước
+[29/50] tests\e2e\chiphai.spec.ts:197:1 › A link-only Chi phái shows Tạo ghi chú, then Đổi tên; renaming refuses a taken name and every family link follows; a broken note is read-only
+[30/50] tests\e2e\chiphai.spec.ts:243:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước
+[31/50] tests\e2e\chiphai.spec.ts:261:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại
+[32/50] tests\e2e\chiphai.spec.ts:292:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+[33/50] tests\e2e\chiphai.spec.ts:316:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file
+[34/50] tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note
+tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note
+filter change to Tất cả with the deacon mark (1000 rows): 14 ms (limit 200 ms)
+
+[35/50] tests\e2e\deacon-mark.spec.ts:110:1 › a term note edited outside the app moves the mark at once: a new current deacon is marked, a removed one is not
+[36/50] tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart
+[37/50] tests\e2e\deacon-mark.spec.ts:191:1 › Quay lại from a person keeps Tất cả pressed and the same row in view; the rail keeps it too
+[38/50] tests\e2e\families.spec.ts:57:1 › Families page on the 1,000-person church: count of current families, Gia đình cũ, accent-free search under 200 ms
+tests\e2e\families.spec.ts:57:1 › Families page on the 1,000-person church: count of current families, Gia đình cũ, accent-free search under 200 ms
+search "tran" (88 rows): 14 ms (limit 200 ms)
+
+clear search: 38 ms (limit 200 ms)
+
+[39/50] tests\e2e\families.spec.ts:99:1 › Lập gia đình mới: Lưu waits for name, Chi phái and a first member; the file has the plan keys; the same name never overwrites
+[40/50] tests\e2e\families.spec.ts:154:1 › Chưa có gia đình lists an Inside person with no family; Lập gia đình một người makes a one-person family after a Chi phái is picked
+[41/50] tests\e2e\families.spec.ts:186:1 › T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia đình cũ, and nobody is offered a one-person family; a family named like a Chi phái is refused
+[42/50] tests\e2e\families.spec.ts:247:1 › T-107 family page: member table, Chưa tin Chúa, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa; a blank date is this month
+[43/50] tests\e2e\families.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[44/50] tests\e2e\families.spec.ts:366:1 › T-107 a broken family note: its page shows Ghi chú có lỗi with no button to save; its member is not offered as a first member
+[45/50] tests\e2e\families.spec.ts:393:1 › T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (PLAN decision 6)
+[46/50] tests\e2e\families.spec.ts:420:1 › T-108 person page: Gia đình links, Gia đình trước đây with dates, "Đang ở 2 gia đình", the form shows the family address; a broken family note is named, not "no family"
+[47/50] tests\e2e\families.spec.ts:492:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them
+[48/50] tests\e2e\families.spec.ts:522:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file
+[49/50] tests\e2e\families.spec.ts:565:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit
+[50/50] tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up
+  50 passed (3.8m)

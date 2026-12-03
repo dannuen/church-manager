@@ -141,9 +141,13 @@ const uncovered = (win: Page) => tile(win).evaluate(t => {
     return top === x || x.contains(top) ? 'visible' : `covered by ${(top as Element)?.className ?? top?.tagName}`
   }
   const [a, b] = [...t.querySelectorAll('.care-week-list li:first-child .care-week-actions button')]
-  return { seeAll: hit(t.querySelector('.see-all')!), ghi: hit(a), later: hit(b) }
+  // T-195 (T-194 finding 5): the progress line keeps clear of the painted band (or of the cover beside it).
+  const band = [...t.querySelectorAll('.hero-art')].find(e => getComputedStyle(e).display !== 'none')!.getBoundingClientRect()
+  const p = t.querySelector('.care-week-count')!.getBoundingClientRect()
+  const clear = p.left >= band.right || p.top >= band.bottom + 6 ? 'clear' : `${Math.round(p.top - band.bottom)}px below the band`
+  return { seeAll: hit(t.querySelector('.see-all')!), ghi: hit(a), later: hit(b), progress: clear }
 })
-const all = { seeAll: 'visible', ghi: 'visible', later: 'visible' }
+const all = { seeAll: 'visible', ghi: 'visible', later: 'visible', progress: 'clear' }
 async function size(win: Page, w: number, h: number) {
   await app!.evaluate(({ BrowserWindow }, s) => { const b = BrowserWindow.getAllWindows()[0]; b.unmaximize(); b.setContentSize(s[0], s[1]) }, [w, h])
   await win.setViewportSize({ width: w, height: h })

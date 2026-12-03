@@ -1,0 +1,63 @@
+
+Running 53 tests using 1 worker
+
+[1/53] tests\e2e\lists.spec.ts:36:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged
+tests\e2e\lists.spec.ts:36:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged
+rename of 751 people: 3048 ms (limit 6000 ms)
+
+[2/53] tests\e2e\lists.spec.ts:90:1 › add, hide and show an item; each is one log line in the list file only
+[3/53] tests\e2e\lists.spec.ts:117:1 › a list edited in Obsidian just before Lưu: note_changed sentence, typed text kept, the edit kept, Thử lại works
+[4/53] tests\e2e\ministries.spec.ts:78:1 › Ministries page: age ministries with range and count, functional ones, broken notes; Thêm ban asks name, kind and range
+[5/53] tests\e2e\ministries.spec.ts:121:1 › Ministry page: member table, Thêm người, Đổi vai trò, Rời ban, Sửa độ tuổi; every change keeps the old entry and writes one log line
+[6/53] tests\e2e\ministries.spec.ts:194:1 › Out-of-range alert: the 18-year-old in Thiếu niên, never the unknown age; Chuyển moves at once, asks which when two fit, and keeps every other line
+[7/53] tests\e2e\ministries.spec.ts:240:1 › Person page: Ban ngành lists current memberships and roles; a known age with no age ministry gets Gợi ý and Thêm vào ban
+[8/53] tests\e2e\ministries.spec.ts:274:1 › Safe saves: a broken ministry is read only; an Obsidian edit while a form is open is never overwritten
+[9/53] tests\e2e\ministries.spec.ts:320:1 › Chuyển refuses an end before a future start; focus returns after Thêm ban, Thêm người and Chuyển; Escape cancels the choice
+[10/53] tests\e2e\ministries.spec.ts:370:1 › Person page: no suggestion while the person is in a ministry whose note is broken
+[11/53] tests\e2e\ministries.spec.ts:384:1 › a member who left in Obsidian while Đổi vai trò or Rời ban is open: Lưu writes nothing and says why
+[12/53] tests\e2e\nav.spec.ts:26:1 › rail goes to a page, Alt+← and Quay lại go back, every rail item is a focusable button
+[13/53] tests\e2e\nav.spec.ts:85:1 › every rail item shows whole in a short window, label included
+[14/53] tests\e2e\people.spec.ts:38:1 › people tile: Inside count, Thân hữu, birthdays this week
+[15/53] tests\e2e\people.spec.ts:60:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule
+tests\e2e\people.spec.ts:60:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule
+filter change to Tất cả (1000 rows): 7 ms (limit 200 ms)
+
+[16/53] tests\e2e\people.spec.ts:139:1 › Thêm người refuses a name with / or \ and writes nothing
+[17/53] tests\e2e\people.spec.ts:157:1 › Thêm người explains a colon, dot or Windows names and a too-long name, and writes nothing
+[18/53] tests\e2e\people.spec.ts:178:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it
+[19/53] tests\e2e\person.spec.ts:54:1 › Tin Chúa on a Thân hữu, only for a Thân hữu; Đổi trạng thái keeps the old entry; the unknown field keeps its place
+[20/53] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[21/53] tests\e2e\person.spec.ts:128:1 › a broken person file shows the warning, read-only, with no Lưu or Sửa
+[22/53] tests\e2e\person.spec.ts:137:1 › unsaved typed text: Alt+← and Quay lại ask first; Ở lại keeps it, Bỏ và rời đi leaves
+[23/53] tests\e2e\person.spec.ts:173:1 › every spec §6.2 field is editable; untouched and unknown keys stay
+[24/53] tests\e2e\person.spec.ts:203:1 › an Obsidian edit just before Lưu: plain sentence, typed text kept, the edit kept, a second Lưu keeps both
+[25/53] tests\e2e\person.spec.ts:233:1 › T-85: Thử lại finishes a rename whose links were left in a broken note, once the note is repaired
+[26/53] tests\e2e\person.spec.ts:251:1 › T-85: no Tin Chúa button once the milestone is there; impossible dates are refused with a plain sentence
+[27/53] tests\e2e\person.spec.ts:286:1 › T-92 (T-84 finding 1): the person header keeps its spaces
+[28/53] tests\e2e\person.spec.ts:291:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error
+[29/53] tests\e2e\person.spec.ts:305:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes
+[30/53] tests\e2e\person.spec.ts:339:1 › T-94/T-96: a save the write guard refuses shows the plain sentence naming the note, writes nothing and keeps the typed text
+[31/53] tests\e2e\person.spec.ts:354:1 › T-100 (T-99 finding 4): Sửa puts the keyboard in the first field, so Escape with nothing typed closes it
+[32/53] tests\e2e\person.spec.ts:363:1 › T-100 (T-99 finding 3): a note with an empty top part gets no status the pastor did not pick
+[33/53] tests\e2e\person.spec.ts:375:1 › T-100 (T-99 finding 2): a body typed into a CRLF note is saved with CRLF
+[34/53] tests\e2e\person.spec.ts:386:1 › T-110: Chọn ảnh… opens the photo folder for images only, fills the path, refuses a file outside, never touches the file
+[35/53] tests\e2e\person.spec.ts:428:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu
+[36/53] tests\e2e\rename-t125.spec.ts:63:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused
+[37/53] tests\e2e\rename-t125.spec.ts:107:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused
+[38/53] tests\e2e\rename-t125.spec.ts:134:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one
+[39/53] tests\e2e\settings.spec.ts:40:1 › Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a restart, in the Hub and not in the vault
+[40/53] tests\e2e\settings.spec.ts:64:1 › a number outside 1 to 20 is refused with a plain sentence and nothing is saved
+[41/53] tests\e2e\settings.spec.ts:81:1 › a broken settings file is moved aside byte for byte, the page says so, and the other keys of a good file stay
+[42/53] tests\e2e\settings.spec.ts:108:1 › keys the page does not show stay in the file after Lưu
+[43/53] tests\e2e\settings.spec.ts:122:1 › a file that breaks while the app is open is moved aside on Lưu and the page says so (T-187 finding 1)
+[44/53] tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4)
+[45/53] tests\e2e\settings.spec.ts:158:1 › a radio button is a small round control, not a 44px box (T-188 finding 1)
+[46/53] tests\e2e\smoke.spec.ts:35:1 › open a church, live people tile, edit with undo, layout kept after restart
+[47/53] tests\e2e\smoke.spec.ts:70:1 › create church: a double click makes one church; a raw error shows a plain sentence
+[48/53] tests\e2e\smoke.spec.ts:99:1 › the window stays on the app page and opens no other window (T-46)
+[49/53] tests\e2e\smoke.spec.ts:116:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47)
+[50/53] tests\e2e\smoke.spec.ts:141:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50)
+[51/53] tests\e2e\smoke.spec.ts:162:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53)
+[52/53] tests\e2e\smoke.spec.ts:216:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57)
+[53/53] tests\e2e\smoke.spec.ts:258:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53)
+  53 passed (2.9m)
