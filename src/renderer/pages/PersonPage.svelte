@@ -7,6 +7,7 @@
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
   import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
   import PersonForm from '../components/PersonForm.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -45,6 +46,10 @@
     const mo = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
     await write(joinMinistry(rec.data, m.name, '', mo), rec.body, `Thêm ${linkTo(rec.name)} vào ${linkTo(m.name)}`)
   }
+  // Deacon line (plan 5 decision 17): current deacon with the term's name, else a small note for a former one.
+  const dc = $derived(deacons())
+  const isDeacon = $derived(!!rec && dc.current.has(nfc(rec.name)))
+  const wasDeacon = $derived(!!rec && !isDeacon && dc.former.has(nfc(rec.name)))
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
 
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -242,6 +247,7 @@
           <!-- Spaces at the edge of a block are dropped by Svelte, so they are written as text (T-84 finding 1). -->
           {#if ag?.grade}{`${ag.grade} · `}{/if}{#if ag?.age !== null && ag?.age !== undefined}{`${ag.age} tuổi · `}{/if}<span class="person-status">{p.status ?? 'Chưa có trạng thái'}</span>{#if p.statusSince}{` từ ${p.statusSince}`}{/if}
         </p>
+        {#if isDeacon}<p class="person-deacon">Chấp sự ({dc.term?.name})</p>{:else if wasDeacon}<p class="person-deacon-former"><small>Từng là Chấp sự</small></p>{/if}
       </div>
     </header>
 
