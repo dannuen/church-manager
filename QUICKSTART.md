@@ -69,7 +69,7 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 4. Click `Để tuần sau` beside a name.
 - You should see: the next name takes its place at once. The Hub file `_app\settings\<church id>.json` has `care.skipped` with that name and this week's key (e.g. `2026-W49`). Nothing is written in the church folder.
 5. Leave the app open past Monday 00:00 (the test moves the screens' clock to next Monday with `window.__setToday`).
-- You should see: the tile starts again at `0/2` without restarting (the real clock is checked every minute), and a name moved with `Để tuần sau` can come back. When the week's number is reached the tile says "Đã đủ số lần thăm tuần này."; with nobody to visit, "Chưa có ai để thăm.". With `Tính theo` `Gia đình`, a family is one row (its name opens the family page). (Seen in `tests/e2e/care-week.spec.ts`.)
+- You should see: the tile starts again at `0/3` (`3` is the number you set in step 1) without restarting (the real clock is checked every minute), and a name moved with `Để tuần sau` can come back. When the week's number is reached the tile says "Đã đủ số lần thăm tuần này."; with nobody to visit, "Chưa có ai để thăm.". With `Tính theo` `Gia đình`, a family is one row (its name opens the family page). (Seen in `tests/e2e/care-week.spec.ts`.)
 
 ### Plan 6, US3: Three small fixes (planned)
 - Ban Chấp sự tile: when every term has ended it says "Chưa có nhiệm kỳ nào đang chạy", the same as the page (and "Chưa có nhiệm kỳ nào." when there is no term at all).
