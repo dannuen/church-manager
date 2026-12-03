@@ -1143,3 +1143,5 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .visit-list td { height: auto; padding-top: 14px; padding-bottom: 14px; vertical-align: top; }
 .visit-list .visit-note { white-space: pre-wrap; max-width: 60ch; }
 .visit-warn { color: var(--warn); font-weight: 500; }
+/* A reason, note or file name with no spaces wraps inside its cell instead of squeezing the names or scrolling the page (T-180 finding 5, CONSTITUTION 14). */
+.care-reason, .visit-list .visit-note, .visit-warn, .care-flag-line { overflow-wrap: anywhere; }

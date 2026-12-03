@@ -128,16 +128,17 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
-/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */
-export function plainManyError(e: unknown, total: number): Plain {
+/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6).
+ *  `button` is the button that finishes the save on that page (the visit form has only Lưu, T-182 note 2). */
+export function plainManyError(e: unknown, total: number, button = 'Thử lại'): Plain {
   const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   const left = m?.[2] ? m[2].slice(1).split('|') : []
   // Nothing written: note_locked names the held note first, then the ones not reached; only the first is open elsewhere.
   if (left.length >= total && m![1] === 'note_locked') return plainError(new Error(`cm:note_locked|${left[0]}`), 'note')
   if (!left.length || left.length >= total) return plainError(e, 'note')
   // note_changed: main names the changed note first, then the ones not reached.
-  if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.`, retry: true }
-  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.`, retry: true }
+  if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm ${button} để làm nốt.`, retry: true }
+  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm ${button} để làm nốt.`, retry: true }
 }
 
 /** An end date before the start of the entry it closes (T-121 finding 3): Rời gia đình, Đổi Chi phái, Đổi Trưởng Chi phái. */
