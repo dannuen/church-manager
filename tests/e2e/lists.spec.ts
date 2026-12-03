@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { insideCount } from './inside'
+import { expectFast } from '../timing'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
 test.beforeEach(async () => {
@@ -57,8 +59,7 @@ test('rename Tín hữu on a 1,000-person church: one log line, untouched files 
   await expect(win.getByRole('button', { name: 'Đổi tên Tín hữu chính thức', exact: true })).toBeVisible({ timeout: 20000 })
   // T-100 (T-99 finding 1): 751 files in a few seconds again (4.5 to 17 s on this PC before, 19 to 24 s for T-99). Quiet machine only.
   const ms = Date.now() - t0
-  console.log(`rename of ${users.length} people: ${ms} ms`)
-  expect(ms).toBeLessThan(6000)
+  expectFast(ms, 6000, `rename of ${users.length} people`)
 
   expect(await logLines()).toBe(log0 + 1)
   const log = (await Promise.all((await readdir(join(vault, '_log'))).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')

@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { insideCount } from './inside'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, pkg: string, churchId: string
 const apps: ElectronApplication[] = []
 

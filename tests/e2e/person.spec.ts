@@ -7,7 +7,8 @@ import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
 import { lock, unlock } from './lock'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, pkg: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
 
 const person = (rel: string, text: string) => writeFile(join(vault, 'Người', rel), text)

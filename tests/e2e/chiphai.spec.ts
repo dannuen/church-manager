@@ -8,7 +8,8 @@ import { parseNote } from '../../src/core/note'
 import { parseFamily } from '../../src/core/families'
 import { lock, unlock } from './lock'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
 test.beforeEach(async () => {

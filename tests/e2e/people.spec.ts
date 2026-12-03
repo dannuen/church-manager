@@ -7,8 +7,10 @@ import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
 import { fold } from '../../src/core/text'
 import { insideCount } from './inside'
+import { expectFast } from '../timing'
 
-const MAIN = resolve('out/main/index.js')
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
 test.beforeEach(async () => {
@@ -76,8 +78,7 @@ test('People page on 1,000 people: filters, accent-free search, fast filter, add
     return { ms: performance.now() - t0, n: document.querySelectorAll('.people-table tbody tr').length }
   })
   expect(t.n).toBe(1000)
-  console.log(`filter change to Tất cả: ${t.n} rows in ${t.ms.toFixed(1)} ms`)
-  expect(t.ms).toBeLessThan(200)
+  expectFast(t.ms, 200, `filter change to Tất cả (${t.n} rows)`)
 
   await chip('Ngoài').click()
   const outside = await win.locator('.people-table tbody td.status').allTextContents()
