@@ -2,6 +2,7 @@
   // Ghi lần thăm (plan 6 decisions 2, 4, 5, 8): one saveMany writes the new visit and, when the target note is flagged and
   // Giữ đánh dấu is not ticked, the target without `can_tham`; one log line. After the save, a private note for the visit
   // (kept in the Hub only) and Xong; Xong or leaving the page with that note typed and not saved asks first (T-179 finding 3).
+  // A half-typed form asks the same way before the rail, Quay lại, Huỷ or Escape drops it, as the person edit form does (T-183).
   import { useNotes, saveMany } from '../data.svelte'
   import { holdLeave } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
@@ -29,10 +30,14 @@
   let kind = $state(''), note = $state(''), keep = $state(false)
   let error = $state<Plain | null>(null), busy = $state(false)
   let saved = $state<string | null>(null) // the new visit's rel
-  let privDirty = $state(false), asking = $state<(() => void) | null>(null)
-  $effect(() => holdLeave(proceed => { if (!privDirty) return false; asking = proceed; return true }))
+  let privDirty = $state(false), asking = $state<(() => void) | null>(null), askClose = $state(false), dropped = $state(false)
+  // svelte-ignore state_referenced_locally (typed means changed from what the form opened with)
+  const start = { who, date }
+  const formDirty = $derived(!saved && !dropped && (who !== start.who || date !== start.date || !!withName.trim() || goers.length > 0 || !!note.trim() || keep))
+  $effect(() => holdLeave(proceed => { if (!privDirty && !formDirty) return false; askClose = false; asking = proceed; return true }))
   const done = () => { if (privDirty) asking = onDone; else onDone() }
-  const drop = () => { const go = asking; asking = null; privDirty = false; go?.() }
+  const cancel = () => { if (formDirty) { askClose = true; asking = onDone } else onDone() }
+  const drop = () => { const go = asking; asking = null; privDirty = false; dropped = true; go?.() }
   $effect(() => { if (!kind && kinds.length) kind = kinds[0] })
 
   const targetRec = $derived(choices.find(r => nfc(r.name) === nfc(who.trim())))
@@ -45,12 +50,13 @@
     return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d
   }
 
-  function addGoer() {
+  function addGoer(unknown = 'Hãy chọn một người có trong danh sách Người.'): boolean {
     const n = nfc(withName.trim())
-    if (!people.list.some(r => !r.error && nfc(r.name) === n)) { error = { text: 'Hãy chọn một người có trong danh sách Người.', retry: false }; return }
+    if (!people.list.some(r => !r.error && nfc(r.name) === n)) { error = { text: unknown, retry: false }; return false }
     error = null
     if (!goers.includes(n) && n !== nfc(who.trim())) goers = [...goers, n]
     withName = ''
+    return true
   }
 
   /** `Thăm viếng/<ngay> <tên>.md`, else ` (2)`, ` (3)`… (letter case ignored, NFC; PLAN decision 2). */
@@ -70,6 +76,8 @@
     const rec = targetRec
     if (!rec) { error = { text: 'Hãy chọn một người hoặc một gia đình có trong danh sách.', retry: false }; return }
     if (!kind) { error = { text: 'Chưa có Loại thăm nào để chọn. Hãy hiện ít nhất một loại trong trang Danh sách rồi bấm Lưu.', retry: false }; return }
+    // A name typed in Đi cùng without Thêm is added, never dropped; an unknown one stops the save (T-180 finding 1).
+    if (withName.trim() && !addGoer('Tên trong ô Đi cùng không có trong danh sách Người. Hãy chọn một người trong danh sách, hoặc xoá tên đó, rồi bấm Lưu.')) return
     if ([...note].length > 500) { error = { text: 'Ghi chú ngắn chỉ được dài tối đa 500 chữ cái. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.', retry: false }; return }
     const ch = logVisitChanges({ date: d, target: rec.name, with: goers, kind, note: note.normalize('NFC').trim(), keepFlag: flagged && keep }, rec)
     const visit = { ...ch.visit, rel: freeRel(ch.visit.rel), mtimeMs: null }
@@ -78,7 +86,7 @@
     const items: NoteItem[] = [...(ch.target ? [{ ...ch.target, mtimeMs: rec.mtimeMs }] : []), visit]
     busy = true; error = null
     try { await saveMany(items, `Ghi lần thăm ${linkTo(rec.name)}`); saved = visit.rel }
-    catch (e) { error = plainManyError(e, items.length) } // a file that appeared meanwhile: Lưu again picks the next number
+    catch (e) { error = plainManyError(e, items.length, 'Lưu') } // a file that appeared meanwhile: Lưu again picks the next number
     finally { busy = false }
   }
 </script>
@@ -91,21 +99,10 @@
     <PrivateNote rel={saved} onDirty={d => (privDirty = d)} />
     <div class="form-actions"><button class="primary" use:focus onclick={done}>Xong</button></div>
   </section>
-  {#if asking}
-    <div class="ask-scrim" aria-hidden="true"></div>
-    <div class="ask" role="alertdialog" aria-labelledby="visit-ask-title" aria-describedby="visit-ask-text" tabindex="-1">
-      <h2 id="visit-ask-title">Bỏ chữ chưa lưu?</h2>
-      <p id="visit-ask-text">Bạn đã gõ Ghi chú riêng nhưng chưa bấm Lưu ghi chú riêng. Nếu đóng, chữ vừa gõ sẽ mất.</p>
-      <div class="ask-actions">
-        <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
-        <button class="drop" onclick={drop}>Bỏ chữ đã gõ</button>
-      </div>
-    </div>
-  {/if}
 {:else}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
   <form class="people-add person-form visit-form" aria-label="Ghi lần thăm" onsubmit={save}
-    onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); onDone() } }}>
+    onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancel() } }}>
     <h3 class="wide">Ghi lần thăm</h3>
     <label><span>Ngày</span><input bind:value={date} use:focus placeholder="Năm-tháng-ngày" /></label>
     <label><span>Thăm ai</span><input bind:value={who} list="visit-targets" placeholder="Gõ tên rồi chọn trong danh sách" /></label>
@@ -126,6 +123,22 @@
     <p class="wide muted">Ghi chú ngắn nằm trong thư mục Hội Thánh. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.</p>
     {#if flagged}<label class="wide visit-keep"><input type="checkbox" bind:checked={keep} /><span>Giữ đánh dấu</span></label>{/if}
     {#if error}<div role="alert" class="alert wide">{error.text}</div>{/if}
-    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={onDone}>Huỷ</button></div>
+    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
   </form>
+{/if}
+
+{#if asking}
+  <div class="ask-scrim" aria-hidden="true"></div>
+  <div class="ask" role="alertdialog" aria-labelledby="visit-ask-title" aria-describedby="visit-ask-text" tabindex="-1">
+    <h2 id="visit-ask-title">Bỏ chữ chưa lưu?</h2>
+    {#if saved}
+      <p id="visit-ask-text">Bạn đã gõ Ghi chú riêng nhưng chưa bấm Lưu ghi chú riêng. Nếu đóng, chữ vừa gõ sẽ mất.</p>
+    {:else}
+      <p id="visit-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? 'Nếu đóng ô Ghi lần thăm, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
+    {/if}
+    <div class="ask-actions">
+      <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
+      <button class="drop" onclick={drop}>{saved || askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'}</button>
+    </div>
+  </div>
 {/if}

@@ -68,6 +68,10 @@ test('a saveMany stopped part-way by an outside edit says some files were saved 
   expect(r.text).toBe('Đã lưu một phần. Ghi chú Bình vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm Thử lại để làm nốt.')
   expect(r.retry).toBe(true)
   expect(plainManyError(changed(), 3).text).toMatch(/chưa thay đổi gì/) // nothing written: the old sentence
+  // The visit form has no Thử lại, only Lưu: its part-way sentence names Lưu (T-182 optional note 2).
+  expect(plainManyError(changed(['Người/Bình.md', 'Danh sách/Trạng thái.md']), 3, 'Lưu').text).toMatch(/rồi bấm Lưu để làm nốt\.$/)
+  const lockedPart = fromMain(Object.assign(new Error('note_locked'), { notes: ['Thăm viếng/2026-12-04 An.md'] }))
+  expect(plainManyError(lockedPart, 2, 'Lưu').text).toBe('Đã lưu một phần. Một chương trình khác đang mở 2026-12-04 An. Hãy đóng chương trình đó rồi bấm Lưu để làm nốt.')
   expect(plainError(changed(['Người/Bình.md'])).text).toMatch(/chưa thay đổi gì/) // a single save keeps its sentence
 })
 

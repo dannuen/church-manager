@@ -34,7 +34,7 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 ### Plan 6, US1: Mark who needs a visit, and log visits
 The fake church has 300 visits spread over the two years before today (about 6 in 10 to families) and 12 notes marked "Cần thăm" (8 people, 4 families; reasons `Bệnh`, `Mới đến`, `Ngưng nhóm` and one in the pastor's own words).
 1. Click `Thăm viếng` in the rail.
-- You should see: `Ghi lần thăm`, then `Cần thăm` (every marked person and family, oldest mark first: the name, "· Gia đình" after a family, the reason, `từ <ngày>`, and `Ghi lần thăm` on each row), then `Các lần thăm` (every visit, newest first: Ngày, Thăm, Loại, Đi cùng, Ghi chú). A visit file whose date is not a real day or is after today is listed apart under `Lần thăm có ngày chưa đúng` with "Ngày chưa đúng, hãy sửa trong Obsidian" or "Ngày ở tương lai", and is never counted; that part is hidden when there is none.
+- You should see: `Ghi lần thăm`, then `Cần thăm` (every marked person and family, oldest mark first: the name, "· Gia đình" after a family, the reason, `từ <ngày>`, and `Ghi lần thăm` on each row), then `Các lần thăm` (every visit, newest first: Ngày, Thăm, Loại, Đi cùng, Ghi chú). A visit file whose date is not a real day or is after today is listed apart under `Lần thăm có ngày chưa đúng` with "Ngày chưa đúng. Hãy sửa tệp Thăm viếng/<tên tệp>.md trong Obsidian." (or "Ngày ở tương lai. …", "Ghi chú có lỗi. …" for a file whose top part is broken), and is never counted; that part is hidden when there is none.
 2. Open a person's page (or a family's page). In the `Cần thăm` box click `Đánh dấu cần thăm`, choose `Bệnh` (or `Mới đến`, `Ngưng nhóm`, or `Khác` and type your own reason), click `Lưu`.
 - You should see: "Cần thăm: Bệnh (từ <hôm nay>)" with `Sửa lý do` and `Bỏ đánh dấu`; the file gets `can_tham` (`ly_do`, `tu`) as its last key, and every other key stays; the person is listed under `Cần thăm` on `Thăm viếng` with the reason; the log line `Đánh dấu cần thăm [[<tên>]]: Bệnh`. `Khác` with an empty reason says "Hãy gõ lý do cần thăm, tối đa 200 chữ cái." `Bỏ đánh dấu` takes the mark off at once (no question) and the log line keeps the old reason: `Bỏ đánh dấu cần thăm [[<tên>]] (<lý do>)`.
 3. In the `Các lần thăm` box of that page click `Ghi lần thăm`.
@@ -42,7 +42,7 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 4. Mark the person again and log a second visit today with `Giữ đánh dấu` ticked.
 - You should see: a new file `… <tên> (2).md`, and the mark still there.
 5. On the `Thăm viếng` page click `Ghi lần thăm`, and try a date after today, `2026-13-01`, or a name that is not in the list.
-- You should see: "Ngày này chưa tới…", "Ngày chưa đúng…" or "Hãy chọn một người hoặc một gia đình có trong danh sách.", and nothing saved. Escape or `Huỷ` closes the form and the focus goes back to `Ghi lần thăm`.
+- You should see: "Ngày này chưa tới…", "Ngày chưa đúng…" or "Hãy chọn một người hoặc một gia đình có trong danh sách.", and nothing saved. Escape or `Huỷ` on a form you typed in asks "Bỏ chữ chưa lưu?" first; `Bỏ chữ đã gõ` closes the form and the focus goes back to `Ghi lần thăm`. On a form you did not type in, they close it at once.
 6. Open a family's page.
 - You should see: its own `Cần thăm` box, and `Các lần thăm` with the visits to the family and to each current member, newest first (a member's name shows in the Thăm column). A person's page lists the visits to that person and to their current family.
 7. Log a visit, type something in `Ghi chú riêng`, and click `Xong` (or click another rail item) before `Lưu ghi chú riêng`. Do the same on a family's page.
@@ -51,6 +51,12 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 - You should see: "Chưa có gì thay đổi. Một chương trình khác đang mở <tên>. Hãy đóng chương trình đó rồi thử lại." and no visit file. Close that program and click `Lưu` again: one visit file, one log line, the mark gone.
 9. On the `Danh sách` page hide every `Loại thăm`, then try `Ghi lần thăm`.
 - You should see: "Chưa có Loại thăm nào để chọn. Hãy hiện ít nhất một loại trong trang Danh sách rồi bấm Lưu." and nothing saved.
+10. In `Ghi lần thăm` type a name in `Đi cùng` and click `Lưu` without `Thêm`.
+- You should see: a name in the list is saved as a companion (`nguoi_di` in the file). A name not in the list stops the save with "Tên trong ô Đi cùng không có trong danh sách Người. Hãy chọn một người trong danh sách, hoặc xoá tên đó, rồi bấm Lưu." and nothing is saved.
+11. Type something in the `Ghi lần thăm` form, then click another rail item.
+- You should see: "Bỏ chữ chưa lưu?" with `Ở lại` (or Escape), which keeps the text, and `Bỏ và rời đi`, which drops it and leaves.
+12. Give a note a `Cần thăm` reason of 200 letters with no spaces (by hand in Obsidian).
+- You should see: on `Thăm viếng` and on the person's page the reason wraps inside its column; the names stay on one line and the page does not scroll sideways.
 
 ### Plan 6, US2: Choose the weekly number, and "Thăm tuần này" (planned)
 1. Click `Cài đặt` in the rail. Set `Số lần thăm mỗi tuần` (1 to 20) and `Tính theo` (`Người` or `Gia đình`), click `Lưu`. Close and open the app.

@@ -178,7 +178,7 @@ test('a future date is refused and saves nothing; a hand-written future or broke
   await expect(bad).toBeVisible()
   await expect(bad.locator('tbody tr')).toHaveCount(2)
   await expect(bad).toContainText('Ngày ở tương lai')
-  await expect(bad).toContainText('Ngày chưa đúng, hãy sửa trong Obsidian')
+  await expect(bad).toContainText('Ngày chưa đúng. Hãy sửa tệp')
   await expect(win.locator('.care-visits')).toContainText('Chưa có lần thăm nào.')
 
   await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
@@ -195,8 +195,9 @@ test('a future date is refused and saves nothing; a hand-written future or broke
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form.getByRole('alert')).toContainText('Hãy chọn một người hoặc một gia đình có trong danh sách.')
   expect((await readdir(join(vault, 'Thăm viếng'))).sort()).toEqual([`${day(3)} ${AN}.md`, `2026-02-30 ${AN}.md`].sort())
-  // Huỷ (Escape) closes the form with nothing saved.
+  // Huỷ (Escape) on typed text asks first (T-183), then closes the form with nothing saved.
   await form.getByLabel('Ngày').press('Escape')
+  await win.getByRole('alertdialog', { name: 'Bỏ chữ chưa lưu?' }).getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
   await expect(form).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Ghi lần thăm' })).toBeFocused()
 })
@@ -291,4 +292,98 @@ test('with every Loại thăm hidden, Lưu is refused with a plain sentence and 
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form.getByRole('alert')).toContainText('Chưa có Loại thăm nào để chọn')
   expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+})
+
+// T-183 (T-180 finding 1): a name typed in Đi cùng without Thêm is not dropped on Lưu; an unknown one stops the save.
+test('a companion typed in Đi cùng but not added with Thêm is saved; an unknown one is refused and nothing is saved', async () => {
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm' }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByLabel('Thăm ai').fill(AN)
+  await form.getByLabel('Đi cùng').fill('Không có ai')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Tên trong ô Đi cùng không có trong danh sách Người. Hãy chọn một người trong danh sách, hoặc xoá tên đó, rồi bấm Lưu.')
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+  expect(await logText()).not.toContain('Ghi lần thăm')
+  await form.getByLabel('Đi cùng').fill(BINH)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect((await read(`Thăm viếng/${TODAY} ${AN}.md`)).data.nguoi_di).toEqual([`[[${BINH}]]`])
+})
+
+// T-183 (T-180 finding 2): the visit form asks before typed text is dropped, as the person edit form does.
+test('a half-typed visit form asks before it is dropped by the rail, Huỷ or Escape; an untouched one closes at once', async () => {
+  const win = await launch()
+  const ask = win.getByRole('alertdialog', { name: 'Bỏ chữ chưa lưu?' })
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  const opener = win.locator('.care-actions').getByRole('button', { name: 'Ghi lần thăm' })
+  await opener.click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByRole('button', { name: 'Huỷ' }).click() // nothing typed: no question
+  await expect(form).toHaveCount(0)
+  await expect(ask).toHaveCount(0)
+
+  await opener.click()
+  await form.getByLabel('Ghi chú ngắn').fill('Ghi dở')
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(form.getByLabel('Ghi chú ngắn')).toHaveValue('Ghi dở')
+  await form.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(ask).toBeVisible()
+  await win.keyboard.press('Escape') // Escape in the question = Ở lại
+  await expect(ask).toHaveCount(0)
+  await form.getByLabel('Ghi chú ngắn').press('Escape')
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await expect(form).toHaveCount(0)
+
+  await opener.click()
+  await form.getByLabel('Đi cùng').fill(BINH) // a typed companion counts too
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.locator('.people-table')).toBeVisible()
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+
+  // Opened from a person page, Huỷ goes back there: one question only, then the person page.
+  await openPerson(win, AN)
+  await win.locator('section[aria-label="Các lần thăm"]').getByRole('button', { name: 'Ghi lần thăm' }).click()
+  await form.getByLabel('Ghi chú ngắn').fill('Ghi dở')
+  await form.getByRole('button', { name: 'Huỷ' }).click()
+  await ask.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.page[data-page="person"] .person-head h3')).toHaveText(AN)
+})
+
+// T-183 (T-180 finding 3): a bad visit row names the file the pastor must fix, also when its YAML is broken.
+test('bad visit rows name the file to fix', async () => {
+  await writeFile(join(vault, 'Thăm viếng', `2026-02-30 ${AN}.md`), visitFile('2026-02-30', AN))
+  await writeFile(join(vault, 'Thăm viếng', 'Hỏng.md'), '---\nngay: [\n---\n')
+  const win = await launch()
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  const bad = win.locator('.care-bad')
+  await expect(bad.locator('tbody tr')).toHaveCount(2)
+  await expect(bad).toContainText(`Ngày chưa đúng. Hãy sửa tệp Thăm viếng/2026-02-30 ${AN}.md trong Obsidian.`)
+  await expect(bad).toContainText('Ghi chú có lỗi. Hãy sửa tệp Thăm viếng/Hỏng.md trong Obsidian.')
+})
+
+// T-183 (T-180 finding 5, CONSTITUTION 14): a 200-letter reason or note with no spaces wraps; no side scroll, names stay whole.
+test('a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways', async () => {
+  const long = 'x'.repeat(200)
+  await writeFile(join(vault, 'Người', `${AN}.md`), person(AN, `can_tham:\n  ly_do: ${long}\n  tu: "${TODAY}"\n`))
+  await writeFile(join(vault, 'Thăm viếng', `${TODAY} ${AN}.md`), visitFile(TODAY, AN, 'Tại nhà', `${'y'.repeat(300)}\n`))
+  const win = await launch()
+  const noSideScroll = () => win.locator('.page').evaluate(el => el.scrollWidth <= el.clientWidth)
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  const name = win.locator('.care-flagged tbody tr td').first()
+  await expect(name).toContainText(AN)
+  expect(await noSideScroll()).toBe(true)
+  // The name keeps its words on one line (about one line high), not one word per line.
+  expect((await name.locator('.person-name').boundingBox())!.height).toBeLessThan(40)
+  const note = win.locator('.care-visits .visit-note')
+  expect(await note.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await openPerson(win, AN)
+  await expect(win.locator('.care-flag-line')).toContainText(long.slice(0, 20))
+  expect(await noSideScroll()).toBe(true)
 })

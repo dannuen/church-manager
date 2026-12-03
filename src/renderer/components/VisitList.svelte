@@ -24,13 +24,15 @@
     return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d
   }
   // The same test as core lastVisits: a real day not after today, linked to a person or family note.
+  // Each warning names the file to fix, so a row with broken YAML is never blank (T-180 finding 3).
   function warning(v: NoteRec, today: string): string | null {
-    if (v.error) return 'Ghi chú có lỗi, hãy sửa trong Obsidian'
+    const fix = `Hãy sửa tệp ${v.rel} trong Obsidian.`
+    if (v.error) return `Ghi chú có lỗi. ${fix}`
     const day = typeof v.data.ngay === 'string' ? v.data.ngay.trim() : ''
-    if (!realDay(day)) return 'Ngày chưa đúng, hãy sửa trong Obsidian'
-    if (day > today) return 'Ngày ở tương lai'
+    if (!realDay(day)) return `Ngày chưa đúng. ${fix}`
+    if (day > today) return `Ngày ở tương lai. ${fix}`
     const who = linkName(v.data.tham)
-    if (!who || !(personSet.has(who) || famSet.has(who))) return 'Không rõ thăm ai, hãy sửa trong Obsidian'
+    if (!who || !(personSet.has(who) || famSet.has(who))) return `Không rõ thăm ai. ${fix}`
     return null
   }
   const rows = $derived.by(() => {
