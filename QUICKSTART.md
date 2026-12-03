@@ -29,15 +29,22 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`, term editing, and the mark on current deacons); all of these are built.
 
-Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is being built now. Its sections below are marked "planned": they say what PLAN.md asks for, not yet what was seen on screen. Each build Task rewrites its section from what it saw and removes the mark.
+Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is being built now. US1 (Thăm viếng) is built. The other plan 6 sections below are marked "planned": they say what PLAN.md asks for, not yet what was seen on screen. Each build Task rewrites its section from what it saw and removes the mark.
 
-### Plan 6, US1: Mark who needs a visit, and log visits (planned)
-1. Open a person's page (or a family's page) and click `Đánh dấu cần thăm`. Choose `Bệnh` (or `Mới đến`, `Ngưng nhóm`, or `Khác` and type your own reason), click `Lưu`.
-- You should see (planned): "Cần thăm: Bệnh (từ <hôm nay>)" on the page, with `Sửa lý do` and `Bỏ đánh dấu`; the person listed under `Cần thăm` on the `Thăm viếng` page (in the rail) with the reason; the log line `Đánh dấu cần thăm [[<tên>]]: Bệnh`.
-2. On that page click `Ghi lần thăm`. Keep today's date, choose a kind (for example `Bệnh viện`), type a short note, click `Lưu`.
-- You should see (planned): "Đã ghi lần thăm." and a private-note box for this visit (what you type there stays in your Hub folder, never in the church folder); after `Xong`, the person's page again, with the visit first under `Các lần thăm` and the mark gone. A new file `Thăm viếng\<hôm nay> <tên>.md` in the notes folder, and the log line `Ghi lần thăm [[<tên>]]`. Tick `Giữ đánh dấu` to keep the mark. A second visit the same day makes `… (2).md`. A date after today is refused with a sentence.
-3. Open a family's page.
-- You should see (planned): `Các lần thăm` with the visits to the family and to its members, newest first.
+### Plan 6, US1: Mark who needs a visit, and log visits
+The fake church has 300 visits spread over the two years before today (about 6 in 10 to families) and 12 notes marked "Cần thăm" (8 people, 4 families; reasons `Bệnh`, `Mới đến`, `Ngưng nhóm` and one in the pastor's own words).
+1. Click `Thăm viếng` in the rail.
+- You should see: `Ghi lần thăm`, then `Cần thăm` (every marked person and family, oldest mark first: the name, "· Gia đình" after a family, the reason, `từ <ngày>`, and `Ghi lần thăm` on each row), then `Các lần thăm` (every visit, newest first: Ngày, Thăm, Loại, Đi cùng, Ghi chú). A visit file whose date is not a real day or is after today is listed apart under `Lần thăm có ngày chưa đúng` with "Ngày chưa đúng, hãy sửa trong Obsidian" or "Ngày ở tương lai", and is never counted; that part is hidden when there is none.
+2. Open a person's page (or a family's page). In the `Cần thăm` box click `Đánh dấu cần thăm`, choose `Bệnh` (or `Mới đến`, `Ngưng nhóm`, or `Khác` and type your own reason), click `Lưu`.
+- You should see: "Cần thăm: Bệnh (từ <hôm nay>)" with `Sửa lý do` and `Bỏ đánh dấu`; the file gets `can_tham` (`ly_do`, `tu`) as its last key, and every other key stays; the person is listed under `Cần thăm` on `Thăm viếng` with the reason; the log line `Đánh dấu cần thăm [[<tên>]]: Bệnh`. `Khác` with an empty reason says "Hãy gõ lý do cần thăm, tối đa 200 chữ cái." `Bỏ đánh dấu` takes the mark off at once (no question) and the log line keeps the old reason: `Bỏ đánh dấu cần thăm [[<tên>]] (<lý do>)`.
+3. In the `Các lần thăm` box of that page click `Ghi lần thăm`.
+- You should see: the `Thăm viếng` page with the form filled in: `Ngày` today, `Thăm ai` the person, `Loại` the first kind, and an unticked `Giữ đánh dấu` (only when this note is marked). Add a name in `Đi cùng` with `Thêm` (`Bỏ` takes it off), choose `Bệnh viện`, type `Cầu nguyện chung`, click `Lưu`: "Đã ghi lần thăm." and a `Ghi chú riêng` box for this visit (what you type there is saved in the Hub, `private\<church id>\Thăm viếng\…`, never in the church folder). Click `Xong`: you are back on the person's page, the mark is gone, and the visit is the first row of `Các lần thăm`. The notes folder has `Thăm viếng\<hôm nay> <tên>.md` with `ngay`, `tham`, `nguoi_di`, `loai` and the short note; the log line is `Ghi lần thăm [[<tên>]]` (the short note and the private note are never in the log).
+4. Mark the person again and log a second visit today with `Giữ đánh dấu` ticked.
+- You should see: a new file `… <tên> (2).md`, and the mark still there.
+5. On the `Thăm viếng` page click `Ghi lần thăm`, and try a date after today, `2026-13-01`, or a name that is not in the list.
+- You should see: "Ngày này chưa tới…", "Ngày chưa đúng…" or "Hãy chọn một người hoặc một gia đình có trong danh sách.", and nothing saved. Escape or `Huỷ` closes the form and the focus goes back to `Ghi lần thăm`.
+6. Open a family's page.
+- You should see: its own `Cần thăm` box, and `Các lần thăm` with the visits to the family and to each current member, newest first (a member's name shows in the Thăm column). A person's page lists the visits to that person and to their current family.
 
 ### Plan 6, US2: Choose the weekly number, and "Thăm tuần này" (planned)
 1. Click `Cài đặt` in the rail. Set `Số lần thăm mỗi tuần` (1 to 20) and `Tính theo` (`Người` or `Gia đình`), click `Lưu`. Close and open the app.

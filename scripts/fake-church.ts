@@ -4,8 +4,11 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { serializeNote } from '../src/core/note'
 import { DEFAULT_LAYOUT } from '../src/core/layout'
-import { defaultListFiles, readStatusLists } from '../src/core/lists'
+import { defaultListFiles, readStatusLists, LISTS } from '../src/core/lists'
 import { parsePerson, isInside, ageAndGrade } from '../src/core/people'
+import { parseFamily } from '../src/core/families'
+import { pool } from '../src/core/care'
+import type { NoteRec } from '../src/core/records'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -84,6 +87,42 @@ async function fakeTerms(vault: string, files: [string, Record<string, unknown>]
   }
 }
 
+// Plan 6 visits and Cần thăm flags (PLAN decision 13), from their own stream so everything made before stays the same.
+// Run before the people and family files are written: the flags go on their data as the last key.
+async function fakeCare(vault: string, files: [string, Record<string, unknown>][], fams: [string, Record<string, unknown>][], today: Date): Promise<void> {
+  const r = mulberry32(20261205)
+  const pick = <T>(a: T[]) => a[Math.floor(r() * a.length)]
+  const lists = readStatusLists(undefined)
+  const rec = (folder: string) => ([name, data]: [string, Record<string, unknown>]): NoteRec => ({ rel: `${folder}/${name}.md`, name, data, body: '', mtimeMs: 0 })
+  const people = files.map(rec('Người')).map(x => parsePerson(x, lists))
+  const families = fams.map(rec('Gia đình')).map(parseFamily)
+  const persons = pool(people, families, 'nguoi').map(i => i.name)
+  const homes = pool(people, families, 'gia_dinh').filter(i => i.kind === 'gia_dinh').map(i => i.name)
+  if (!persons.length) return // an empty church: nobody to visit
+  const goers = people.filter(p => isInside(p) && (ageAndGrade(p, today).age ?? 0) >= 25).map(p => p.rec.name)
+  const kinds = LISTS.loai_tham.defaults
+  const NOTES = ['', '', 'Cầu nguyện chung.', 'Hỏi thăm sức khoẻ, gia đình bình an.', 'Đọc Thi thiên 23 và cầu nguyện.', 'Mang quà Giáng Sinh.', 'Hẹn Chúa nhật này đi nhóm.']
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const day = (back: number) => { const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` }
+  const used = new Set<string>()
+  for (let i = 0; i < 300; i++) {
+    const ngay = day(1 + Math.floor(r() * 730))
+    const tham = homes.length && r() < 0.6 ? pick(homes) : pick(persons)
+    const nguoi_di = [...new Set(Array.from({ length: Math.floor(r() * 3) }, () => pick(goers)))].filter(n => n && n !== tham).map(n => `[[${n}]]`)
+    const base = `${ngay} ${tham}`
+    let file = base
+    for (let k = 2; used.has(file.toLowerCase()); k++) file = `${base} (${k})` // a second visit the same day (PLAN decision 2)
+    used.add(file.toLowerCase())
+    await writeFile(join(vault, 'Thăm viếng', `${file}.md`), serializeNote(null, { ngay, tham: `[[${tham}]]`, nguoi_di, loai: pick(kinds) }, pick(NOTES)), 'utf8')
+  }
+  const REASONS = ['Bệnh', 'Mới đến', 'Ngưng nhóm', 'Vừa sinh em bé']
+  const flag = (data: Record<string, unknown>, k: number) => { data.can_tham = { ly_do: REASONS[k % 4], tu: day(Math.floor(r() * 60)) } }
+  const byName = new Map(files), famByName = new Map(fams)
+  const shuffle = <T>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  shuffle([...persons]).slice(0, 8).forEach((n, k) => flag(byName.get(n)!, k))
+  shuffle([...homes]).slice(0, 4).forEach((n, k) => flag(famByName.get(n)!, k))
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -148,7 +187,6 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   }
   await fakeMinistries(vault, files, today)
   await fakeTerms(vault, files, today)
-  for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
 
   // Families and Chi phái (plan 4) from a third stream, so people and statuses stay the same as before.
   // Everyone is in exactly one household of 1-6; some households list a member who left to head another one.
@@ -184,6 +222,8 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     const dia_chi = `${1 + Math.floor(r3() * 300)} đường ${pick3(['Lê Lợi', 'Trần Hưng Đạo', 'Nguyễn Huệ', 'Hai Bà Trưng', 'Lý Thường Kiệt', 'Phan Đình Phùng'])}, Phường ${1 + Math.floor(r3() * 15)}`
     fams.push([ten, { ten, dia_chi, chi_phai, thanh_vien }])
   })
+  await fakeCare(vault, files, fams, today)
+  for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {
     const someone = () => `[[${files[Math.floor(r3() * people)][0]}]]`

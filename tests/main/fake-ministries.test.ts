@@ -66,7 +66,7 @@ test('a 1,000-person fake church has 7 ministries, 80 % of Inside people with a 
   for (const p of people) {
     const list = entries(p.rec.data, 'ban_nganh', 'ten') as Record<string, unknown>[]
     if (!list.length) continue
-    expect(Object.keys(p.rec.data).at(-1)).toBe('ban_nganh')
+    expect(Object.keys(p.rec.data).filter(k => k !== 'can_tham').at(-1)).toBe('ban_nganh')
     for (const e of list) { expect(byName.has(linkName(e.ten)!)).toBe(true); if (e.den) closed++ }
   }
   expect(closed).toBeGreaterThanOrEqual(8)

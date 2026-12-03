@@ -13,6 +13,8 @@
     ministries: 'M8 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM16 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 17.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM4 20.5h16',
     // A shield with a check: the church board (Ban Chấp sự).
     bcs: 'M12 3.5 5 6v5.5c0 4.2 3 7.7 7 9 4-1.3 7-4.8 7-9V6zM9 12l2 2 4-4',
+    // A heart: Thăm viếng (care), the same shape as the Thăm tuần này tile.
+    care: 'M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z',
     lists: 'M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01',
     swap: 'M7 4 3.5 7.5 7 11M3.5 7.5H16M17 13l3.5 3.5L17 20M20.5 16.5H8',
     edit: 'M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 8l3 3',

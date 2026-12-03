@@ -13,6 +13,8 @@
   import PersonName from '../components/PersonName.svelte'
   import Timeline from '../components/Timeline.svelte'
   import PrivateNote from '../components/PrivateNote.svelte'
+  import CareFlag from '../components/CareFlag.svelte'
+  import VisitList from '../components/VisitList.svelte'
   import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
   import { arr, str, linkName } from '../../core/records'
@@ -356,6 +358,13 @@
         {#if pastRows.length}
           <ul>{#each pastRows as row, i (i)}<li><button class="family-name" onclick={() => go('family', row.f)}>{row.f}</button>{row.text}</li>{/each}</ul>
         {:else}<p class="muted">Chưa có.</p>{/if}
+      </section>
+      <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the person or a current family, newest first. -->
+      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} /></section>
+      <section class="wide person-visits" aria-label="Các lần thăm">
+        <h4>Các lần thăm</h4>
+        <div class="form-actions"><button onclick={() => go('care', rec.name)}>Ghi lần thăm</button></div>
+        <VisitList names={[rec.name, ...current.map(f => f.name)]} />
       </section>
       <section class="half person-timeline"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>
       <section class="half"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="person-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
