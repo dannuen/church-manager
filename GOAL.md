@@ -2,127 +2,173 @@
 
 Status: approved
 
-Team version: 0.2.0
+Team version: 0.2.2
 
-Task cap: 25
+Task cap: 60
 
 ## Outcome
 
-"Redesign the church manager from the ground up on markdown files, one per person, linked like Obsidian. The app compiles all the markdown files and displays them on a dashboard. It must be beautiful and snappy." This Goal builds **plan 3 of 11: People + Lists**. The pastor can list, search, add and edit people (every field in spec §6.2), see each person's status and milestone timeline, convert a Thân hữu with "Tin Chúa", keep a private note per person in the Hub, and edit the lists (statuses, chức vụ, family roles, visit kinds). It also lays the shared ground every later plan uses: the note bridge, private notes, page navigation from the rail, and a shared note cache.
+"Redesign the church manager from the ground up on markdown files, one per person, linked like Obsidian. The app compiles all the markdown files and displays them on a dashboard. It must be beautiful and snappy." This Goal builds **plan 5 of 11: Ministries (Ban ngành) + Ban Chấp sự**. The pastor can keep age and functional ministries with dated members and roles, see who has outgrown a ministry and move them, keep deacon terms with positions and history, and see current deacons marked wherever their name appears.
 
-Full design (approved by the user 2026-11-27): `docs/specs/2026-11-27-markdown-vault-redesign-design.md`
+Full design (approved by the user 2026-11-27): `docs/specs/2026-11-27-markdown-vault-redesign-design.md` (§5 Membership history, §6.5 Ministries, §6.6 Ban Chấp sự)
 
-Task-by-task build plan (the source of truth for every Task): `docs/plans/2026-11-28-vault-app-3-people-lists.md`
+Task-by-task build plan (the source of truth for every Task): `docs/plans/2026-11-28-vault-app-5-ministries-bcs.md`
 
-Earlier Goal (plan 1, foundation, reached 2026-11-28): `goals/2026-11-27-plan-1-foundation/`
+Earlier Goals: `goals/2026-11-27-plan-1-foundation/`, `goals/2026-11-29-plan-3-people-lists/`, `goals/2026-12-03-plan-4-families-chi-phai/`.
 
 ## User stories
 
-### US1 (P1) FIND AND SEE PEOPLE
+### US1 (P1) MINISTRIES AND THEIR MEMBERS
 
-- Why it matters: "the app is essentially compiling all the markdown files and displaying them on a dashboard"; the pastor needs to find a person fast.
-- Given the dashboard, when the pastor clicks `Người` in the rail, then the People page lists the church people (the Inside group by default) with age or grade, status and phone, and a search without accents finds them.
-- Given a person, when the pastor opens them, then the page shows all their details and one timeline of statuses and milestones.
+- Why it matters: the pastor needs to see who serves in which ministry and in what role.
+- Given the dashboard, when the pastor opens the Ministries page, then he sees age ministries (with age range) and functional ministries, each with a member count, and `Thêm ban` makes a new one.
+- Given a ministry, when the pastor adds a person, changes a role or ends a membership, then the member table updates and the old entry is kept with its dates.
 
-### US2 (P2) KEEP PEOPLE UP TO DATE
+### US2 (P2) AGE SUGGESTION AND NEW-YEAR MOVE
 
-- Why it matters: people come, believe, get baptised, move away; the history must never be lost.
-- Given a person, when the pastor edits a field, changes the status, adds a milestone, presses `Tin Chúa` for a Thân hữu, or renames them, then the file is updated, past statuses are kept with dates, and every `[[link]]` follows a rename.
-- Given the Lists page, when the pastor adds, renames or hides a status, chức vụ, family role or visit kind, then every person file using it follows, with one change-log line.
+- Why it matters: people grow out of age ministries.
+- Given a person with a known age and no age ministry, when the pastor opens their page, then a suggested ministry shows with a button to add them.
+- Given a member outside the ministry's age range, when the pastor opens the ministry, then an alert lists them with `Chuyển`.
 
-### US3 (P3) PRIVATE STAYS PRIVATE, FILES STAY SAFE
+### US3 (P2) BAN CHẤP SỰ TERMS
 
-- Why it matters: "private notes must never reach a church folder or a handover"; the vault is synced with git and edited in Obsidian.
-- Given a person, when the pastor writes a private note, then it is saved only in the Hub, never in the church folder or its log.
-- Given a file edited in Obsidian (unknown fields, broken YAML), when the app shows or saves it, then unknown fields keep their place and a broken file is shown read-only with a warning, never overwritten.
+- Why it matters: deacons serve in terms, and the pastor must not miss the end of one.
+- Given the Ban Chấp sự page, when a term is running, then it shows the members by position, and `Nhiệm kỳ mới` copies them into the next term.
+- Given a term ending within a month, when the pastor looks at the dashboard, then he sees "Nhiệm kỳ sắp hết".
+- Given past terms, when the pastor opens `Các đời Chấp sự`, then every deacon ever is listed with their terms.
+
+### US4 (P3) DEACON MARK
+
+- Why it matters: current deacons' names are highlighted everywhere.
+- Given a current deacon, when their name appears in any list, then it carries the deacon mark; a former deacon has a small note on their own page only.
 
 ## Done checks
 
-1. Rail navigation: every rail item is a button reachable with Tab and a visible focus; `Người` opens the People page; `Alt+←` and `Quay lại` go back to the dashboard.
-   - Story: US1
-   - How to check: run `npx playwright test tests/e2e/nav.spec.ts`; click through by hand.
+1. Ministry rules: suggestion by age, no suggestion for unknown age, out-of-range list, Move closes the old entry and opens a new one with the role back to Ban viên.
+   - Story: US1, US2
+   - How to check: `npx vitest run tests/core/ministries.test.ts`.
+   - Who checks: team
+   - You will see: nothing on screen; the tests pass.
    - Status: not checked
    - Date:
    - Evidence:
-2. People page on the 1,000-person fake church: search `nguyen van` (no accents) filters the table; filters `Trong` (default), `Ngoài`, `Đang đến`, `Đã kết thúc`, `Tất cả`; a filter change renders in under 200 ms; `Thêm người` creates `Người/<Họ tên>.md` with status `Khách`; a second person with the same name gets ` (YYYY)` or is asked for a short tag, and nothing is overwritten.
+2. Ministries page and ministry page: age and functional ministries with member counts; `Thêm ban` asks name, kind and (age kind) range; member table (Họ tên, Vai trò, Tuổi); `Thêm người`, `Đổi vai trò`, `Rời ban`, `Sửa độ tuổi`. Age roles: Trưởng ban, Phó ban, Thư ký, Thủ quỹ, Ủy viên. Functional: only Trưởng ban.
    - Story: US1
-   - How to check: `npx playwright test tests/e2e/people.spec.ts`; screenshot.
+   - How to check: `npx playwright test tests/e2e/ministries.spec.ts`; screenshot.
+   - Who checks: team
+   - You will see: the two pages in plain style; the styled look comes later (design step D3).
    - Status: not checked
    - Date:
    - Evidence:
-3. Person page: all spec §6.2 fields are editable; `Đổi trạng thái` keeps the old status with an end date; the timeline shows statuses and milestones newest first; `Tin Chúa` on a Thân hữu adds the milestone, sets `Tân tín hữu`, and makes the Người phụ trách the người chăm sóc; renaming a person updates every `[[link]]` to them.
+3. Out-of-range alert: an 18-year-old in Thiếu niên (12–17) shows under "1 người không còn trong độ tuổi"; `Chuyển` moves them (asking which when two ministries fit) and writes one log line; unknown age is never flagged.
    - Story: US2
-   - How to check: `npx playwright test tests/e2e/person.spec.ts`; `npx vitest run tests/core/people.test.ts`.
+   - How to check: `npx playwright test tests/e2e/ministries.spec.ts`.
+   - Who checks: team
+   - You will see: the alert on the ministry page, gone after the move.
    - Status: not checked
    - Date:
    - Evidence:
-4. Lists page: renaming `Tín hữu` on the 1,000-person fake church updates every file that used it, writes exactly one `_log` line, leaves every other file byte-identical, and the people count does not change.
-   - Story: US2
-   - How to check: `npx playwright test tests/e2e/lists.spec.ts`; `npx vitest run tests/core/lists.test.ts`.
+4. Person page: section `Ban ngành` with current memberships and roles; a person with a known age and no age ministry shows "Gợi ý: <ban>" and `Thêm vào ban`.
+   - Story: US1, US2
+   - How to check: `npx playwright test tests/e2e/ministries.spec.ts`.
+   - Who checks: team
+   - You will see: the new section on the person page.
    - Status: not checked
    - Date:
    - Evidence:
-5. Private notes: a private note is written under `<Hub>/private/<church id>/Người/`; a search of the whole church package for its text finds nothing; the Hub log line has no note text; a path like `../x` is refused.
+5. Ban Chấp sự rules: current term, overlap warning, "ending soon" from one month before the end, missing Thư ký / Thủ quỹ, next term (2 years, same members).
    - Story: US3
-   - How to check: `npx vitest run tests/main/private.test.ts`; the private-note step of `tests/e2e/person.spec.ts`.
+   - How to check: `npx vitest run tests/core/bcs.test.ts`.
+   - Who checks: team
+   - You will see: nothing on screen; the tests pass.
    - Status: not checked
    - Date:
    - Evidence:
-6. Safe edits: saving a person keeps an unknown field and its position; a broken person file shows the warning "Ghi chú này có lỗi, hãy sửa trong Obsidian" with no `Lưu` button; `saveNote` refuses paths outside the vault, in `_log/` or `_app/`, or not ending `.md`.
+6. Ban Chấp sự page and tile: members by position; "Chưa có Thư ký" / "Chưa có Thủ quỹ" when empty; the pastor can create the first term, change a term's dates, add a member, change a position and remove a member (it asks first); `Nhiệm kỳ mới` creates the next term; the dashboard tile shows the current term and the "Nhiệm kỳ sắp hết" line when due.
    - Story: US3
-   - How to check: `npx vitest run tests/main/bridge.test.ts`; `tests/e2e/person.spec.ts`.
+   - How to check: `npx playwright test tests/e2e/bcs.spec.ts`; screenshot.
+   - Who checks: team
+   - You will see: the page and a new dashboard tile in plain style.
    - Status: not checked
    - Date:
    - Evidence:
-7. People tile: shows the Inside count, `Thân hữu: N`, and the names of Inside people with a birthday this week (Monday to Sunday).
-   - Story: US1
-   - How to check: screenshot of the dashboard on the fake church; `npx vitest run tests/core/week.test.ts`.
-   - Status: not checked
-   - Date:
-   - Evidence:
-8. `npm test` and `npm run e2e` pass, including the core purity test; opening and closing the app on a git-committed fake vault leaves `git status` clean.
+7. `Các đời Chấp sự` lists every deacon ever once, with their terms, newest first.
    - Story: US3
-   - How to check: run both; `git init` + commit the fake vault, open and close the app, run `git status`.
+   - How to check: `npx playwright test tests/e2e/bcs.spec.ts`.
+   - Who checks: team
+   - You will see: the history page.
    - Status: not checked
    - Date:
    - Evidence:
+8. Deacon mark: a current deacon's name is marked in the People table, a family member table and the Chi phái person view; the person page shows "Chấp sự (<term>)" or "Từng là Chấp sự"; filtering 1,000 people stays under 200 ms.
+   - Story: US4
+   - How to check: `npx playwright test tests/e2e/deacon-mark.spec.ts`.
+   - Who checks: team
+   - You will see: a plain mark on current deacons; its final look comes in D3.
+   - Status: not checked
+   - Date:
+   - Evidence:
+9. Safe saves: saving a ministry, term or person keeps unknown fields and past entries; a broken note is read-only; a note edited in Obsidian while a form is open is never silently overwritten; every change writes a log line.
+   - Story: US1, US3
+   - How to check: `npx playwright test tests/e2e/ministries.spec.ts tests/e2e/bcs.spec.ts`.
+   - Who checks: team
+   - You will see: the same warnings the family pages already use.
+   - Status: not checked
+   - Date:
+   - Evidence:
+10. Fake church has 5 age ministries, 2 functional ministries, memberships for 80 % of Inside people with a known age, 3 members out of range, and 3 deacon terms with 9 to 11 deacons each.
+    - Story: US1, US3
+    - How to check: `npx vitest run` on the fake church tests; count the files.
+    - Who checks: team
+    - You will see: nothing on screen by itself.
+    - Status: not checked
+    - Date:
+    - Evidence:
+11. All tests and the type check pass, every new page is in the full-screen test (1280 to 3840 wide), and opening and closing the app on a git-committed fake church leaves it unchanged.
+    - Story: US1, US2, US3, US4
+    - How to check: `npm test`, `npm run e2e`, type check, `git status` on the fake church.
+    - Who checks: team
+    - You will see: nothing on screen; the results go in the report.
+    - Status: not checked
+    - Date:
+    - Evidence:
 
 ## Edge cases
 
-- Vietnamese names in NFD form (from git or another OS) still match by search, name and `[[link]]`.
-- Two people with the same name and no known birth year.
-- A person file edited in Obsidian with fields the app does not know.
-- A broken person file (bad YAML).
-- A status renamed while 300 people use it.
-- People of unknown age (`ngay_sinh: ?`): no age, no grade, no crash.
+- A person with unknown age: no suggestion, never flagged, can be added by hand.
+- Two age ministries with overlapping ranges.
+- A term missing Thư ký or Thủ quỹ.
+- Two terms whose dates overlap: the latest start wins and the page warns.
+- No ministry or no term yet (empty church).
+- Broken or hand-edited ministry and term notes.
 
 ## Assumptions
 
-- The app lives in `F:\Church Manager App\` (this folder).
-- Styling stays plain in this Goal: design step D2 (`docs/plans/2026-11-28-design-steps.md`) styles these screens later in its own cook session. Use only the CSS variables in `src/renderer/theme.css`; hard-code no colors or fonts in components.
-- The plan 1 Goal's rule still holds: no "Vault" word on any screen (say Hub and Hội Thánh; the disk folder stays `Vault`).
+- The build plan has no step for creating the first term or editing a term's members. Check 6 adds it, because a real church could not use the page without it (added 2026-12-03).
+- Screens stay plain; design step D3 (after plan 7) styles them.
+- Renaming or deleting a ministry or a term is not in this Goal.
+- The known plan 4 problems (date sanity checks, `Huỷ` dropping typed text, rename log lines) stay as logged.
 
 ## Out of scope
 
-- Families, Chi phái, ministries, Ban Chấp sự, care, money, documents, history, photos, roster, handover (plans 4–11, each its own Goal later).
-- The dashboard's final look and arrangement (design steps D2-D5).
-- Importing data from the old SQLite app.
+- Care, money, documents, history, photos, roster, handover (plans 6 to 11).
+- The look of these screens (design step D3).
+- Importing data from the old app.
 
 ## Constraints
 
 - See CONSTITUTION.md for the rules every Task follows.
-- Follow the build plan file above task by task; it fixes file names, interfaces and tests.
-- Stack: Electron + TypeScript + Svelte 5 (user decided 2026-11-27). No new package in this Goal.
-- Never use the user's real church copies or real vaults. Use the fake church in a temp folder outside OneDrive.
+- Stack: Electron + TypeScript + Svelte 5. No new package.
+- Every write goes through the existing safe-write bridge.
+- Fake church only, in a temp folder outside OneDrive.
+- Task ids continue from T-142.
 
 ## Clarifications
 
-### 2026-11-28
+### 2026-12-03
 
-- Q: Grill again? -> A: No. Every decision is in the approved design doc and the build plan; read them instead of asking.
-- Q: Anything special for this app? -> A: Same as before, see "This app's own rules" in CONSTITUTION.md.
-- Q: Packages? -> A: No new package. The approved list from the plan 1 Goal stays.
+- Q: Approve this goal, with nothing special to add for this app? -> A: "yes" (the pastor).
 
 ## Changes
 
-- 2026-11-28: GOAL, BOARD pre-written from the approved build plan 3, so the Orchestrator resumes instead of grilling. Plan 1's Goal was filed in `goals/2026-11-27-plan-1-foundation/`.
+- 2026-12-03: GOAL drafted from the approved build plan 5 and design doc. Approved by "yes" (the pastor, 2026-12-03).
