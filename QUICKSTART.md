@@ -27,7 +27,9 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation) and plan 3 (People, a page for each person, private notes, Lists). This Goal (plan 4) adds the Families pages (`Gia đình` in the rail), the Chi phái pages (`Chi phái` in the rail), current and past families on each person's page, and a `Chọn ảnh…` button on the person form. The Families list, the family page, the families on a person's page and the Chi phái pages are built (steps below); the rest is not built yet, and each build Task adds its steps here when it is built.
+The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists) and plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`); all of these are built.
+
+This Goal (plan 5) will add the Ban ngành pages (`Ban ngành` in the rail, a page per ministry, the `Ban ngành` section and age suggestion on a person's page, the out-of-range alert with `Chuyển`), the Ban Chấp sự page with its terms (`Ban Chấp sự` in the rail and a new dashboard tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`) and a mark on current deacons' names. None of these is built yet: there are no steps for them below, and each build Task adds its steps here when it is built.
 
 ### Plan 4: The Families list (Gia đình)
 1. Open the fake church and click `Gia đình` in the rail.
