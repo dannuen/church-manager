@@ -48,6 +48,15 @@ export const GROUP: Record<string, Plain> = {
   ...GROUP_NAME
 }
 
+// A new ministry from createNote (plan 5 decision 11).
+const MINISTRY: Record<string, Plain> = {
+  exists: { text: 'Đã có một ban hoặc một ghi chú khác tên này. Hãy đặt tên khác. Không có gì bị ghi đè.', retry: false },
+  ...GROUP_NAME
+}
+
+/** Thêm ban and Sửa độ tuổi: not two whole numbers 0 to 150 in order (plan 5 decision 3). */
+export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
+
 const WITH_NOTES: Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
@@ -87,7 +96,7 @@ export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof
 const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
 
 /** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'edit' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'edit' = 'church'): Plain {
   if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
@@ -96,7 +105,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */

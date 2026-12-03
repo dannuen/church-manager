@@ -1,6 +1,6 @@
 // T-143: ministry rules (plan 5 Task 1; PLAN.md decisions 1-4, 6, 10). Fake data only.
 import {
-  parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole,
+  parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole, currentMinistries,
   ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
 } from '../../src/core/ministries'
 import { parsePerson } from '../../src/core/people'
@@ -146,4 +146,27 @@ test('setRole: closes the open entry and appends the new role; same month allowe
     { ten: '[[Thiếu niên]]', vai: 'Phó ban', tu: '2020' }
   ])
   expect((setRole(base, 'Thiếu niên', 'Ban viên', '2026-12').ban_nganh as unknown[])[2]).toEqual({ ten: '[[Thiếu niên]]', tu: '2026-12' })
+})
+
+// T-144 (T-148 finding 3): Chuyển into a ministry the person is already in only closes the old one.
+test('moveMinistry: a target the person already has open keeps its entry and role; no second open entry', () => {
+  const data = { ho_ten: 'C', ban_nganh: [{ ten: '[[Thiếu niên]]', tu: '2020' }, { ten: '[[Thanh niên]]', vai: 'Thư ký', tu: '2025' }] }
+  const out = moveMinistry(data, 'Thiếu niên', 'Thanh niên', '2027-01')
+  expect(out.ban_nganh).toEqual([{ ten: '[[Thiếu niên]]', tu: '2020', den: '2027-01' }, { ten: '[[Thanh niên]]', vai: 'Thư ký', tu: '2025' }])
+  expect((out.ban_nganh as unknown[])[1]).toBe(data.ban_nganh[1])
+})
+
+test('currentMinistries: one row per ministry with an open entry, latest tu wins; closed ones and other keys left out', () => {
+  const data = { ban_nganh: [
+    { ten: '[[Thiếu niên]]', tu: '2018', den: '2020' },
+    { ten: '[[Thanh niên]]', tu: '2020' },
+    { ten: '[[Thanh niên]]', vai: 'Thư ký', tu: '2024' },
+    { ten: '[[Ban Hát]]', vai: 'Trưởng ban' },
+    'rác'
+  ] }
+  expect(currentMinistries(data)).toEqual([
+    { ministry: 'Thanh niên', role: 'Thư ký', since: '2024' },
+    { ministry: 'Ban Hát', role: 'Trưởng ban' }
+  ])
+  expect(currentMinistries({ ho_ten: 'x' })).toEqual([])
 })

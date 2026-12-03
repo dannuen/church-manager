@@ -90,6 +90,8 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Một gia đình', async () => { await win.locator('.family-name').first().click(); await expect(win.locator('.page[data-page="family"]')).toBeVisible() }],
     ['Chi phái', async () => { await rail.getByRole('button', { name: 'Chi phái' }).click(); await expect(win.locator('.chiphai-name').first()).toBeVisible() }],
     ['Một Chi phái', async () => { await win.locator('.chiphai-name').first().click(); await expect(win.locator('.page[data-page="chiphai"]')).toBeVisible() }],
+    ['Ban ngành', async () => { await rail.getByRole('button', { name: 'Ban ngành' }).click(); await expect(win.locator('.ministry-name').first()).toBeVisible() }],
+    ['Một ban', async () => { await win.locator('.ministry-name').nth(1).click(); await expect(win.locator('.ministry-members')).toBeVisible() }],
     ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
   ]
 

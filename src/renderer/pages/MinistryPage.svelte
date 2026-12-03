@@ -1,0 +1,245 @@
+<script lang="ts">
+  // One ministry (plan 5 Task 2, PLAN "Bridge and pages (plan 5)", decisions 4-10, 18): kind and range, Sửa độ tuổi,
+  // the out-of-range alert with Chuyển, the member table with Đổi vai trò and Rời ban, Thêm người, notes (read only).
+  // Membership lives on the person (ban_nganh): every member action is one saveNote of that person's file, built from the
+  // copy on screen at Lưu with its mtimeMs. Sửa độ tuổi is an edit form: it sends the mtimeMs from when it opened (decision 18).
+  import { tick } from 'svelte'
+  import { useNotes, saveNote } from '../data.svelte'
+  import PersonName from '../components/PersonName.svelte'
+  import { parseMinistry, membersOf, outOfRange, suggest, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
+  import { parsePerson, ageAndGrade, txt, type Person } from '../../core/people'
+  import { LISTS, readStatusLists } from '../../core/lists'
+  import { endsBefore } from '../../core/families'
+  import { linkTo } from '../../core/records'
+  import { parsePartialDate } from '../../core/dates'
+  import { nfc } from '../../core/links'
+  import { plainError, changed, EARLY_END, AGE_RANGE, type Plain } from '../../shared/errors'
+  import { ageRange } from '../age-range'
+
+  let { arg = '' }: { arg?: string } = $props()
+
+  const bans = useNotes('Ban ngành'), people = useNotes('Người'), lists = useNotes('Danh sách')
+  const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
+  const persons = $derived(people.list.filter(r => !r.error).map(r => parsePerson(r, status)))
+  const rec = $derived(bans.list.find(r => nfc(r.name) === nfc(arg)))
+  const m = $derived(rec ? parseMinistry(rec) : null)
+  const ministries = $derived(bans.list.filter(r => !r.error).map(parseMinistry))
+  const today = new Date()
+  const ageOf = (p: Person) => ageAndGrade(p, today).age
+  const members = $derived(m ? membersOf(m, persons).sort((a, b) => a.person.rec.name.localeCompare(b.person.rec.name, 'vi')) : [])
+  const out = $derived(m ? outOfRange(m, persons, today) : [])
+  const targets = (p: Person) => suggest(ageOf(p), ministries).filter(t => t.name !== m?.name)
+  const roles = $derived([DEFAULT_ROLE, ...(m?.kind === 'tuoi' ? ROLES_AGE : ROLES_FUNCTIONAL)])
+  const canSave = $derived(!!rec && !rec.error)
+
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
+  const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
+
+  type Mode = '' | 'range' | 'add' | 'role' | 'leave'
+  let mode = $state<Mode>(''), who = $state(''), role = $state(DEFAULT_ROLE), date = $state(''), from = $state(''), to = $state('')
+  let choosing = $state('') // Chuyển with two or more fitting ministries: the person whose choice is open
+  let error = $state<Plain | null>(null), busy = $state(false)
+  let base: number | null = null // Sửa độ tuổi: the copy the form opened on
+  let opener: HTMLElement | null = null
+  const focus = (el: HTMLElement) => el.focus()
+
+  function open(e: MouseEvent, md: Mode, name = '', cur = DEFAULT_ROLE) {
+    opener = e.currentTarget as HTMLElement
+    mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
+    from = txt(rec?.data.tuoi_tu); to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
+  }
+  async function close() { mode = ''; error = null; choosing = ''; await tick(); opener?.isConnected && opener.focus() }
+
+  // The person's copy now on screen (decision 5): a later Obsidian edit is in it, or main refuses with note_changed.
+  const personRec = (name: string) => people.list.find(r => !r.error && nfc(r.name) === nfc(name))
+
+  async function savePerson(name: string, change: (data: Record<string, unknown>) => Record<string, unknown>, logText: string): Promise<boolean> {
+    const r = personRec(name)
+    if (!r) { error = plainError(new Error('cm:not_found'), 'note'); return false }
+    busy = true; error = null
+    try { await saveNote(r.rel, change(r.data), r.body, logText, r.mtimeMs); return true }
+    catch (e) { error = plainError(e, 'note'); return false }
+    finally { busy = false }
+  }
+
+  // A blank date is this month; a typed one must be a real date and not before the open entry's start.
+  function dateFor(since?: string): string | null {
+    const d = date.normalize('NFC').trim()
+    if (d && !realDate(d)) { error = BAD_DATE; return null }
+    if (since && endsBefore(d || month, since)) { error = EARLY_END(since); return null }
+    return d || month
+  }
+
+  async function addPerson(e: SubmitEvent) {
+    e.preventDefault()
+    if (!m) return
+    const p = who.normalize('NFC').trim()
+    if (!personRec(p)) { error = { text: 'Hãy chọn một người có trong danh sách Người.', retry: false }; return }
+    if (members.some(x => x.person.rec.name === nfc(p))) { error = { text: `${p} đang ở trong ban này.`, retry: false }; return }
+    const d = dateFor()
+    if (d && await savePerson(p, data => joinMinistry(data, m.name, role, d), `Thêm ${linkTo(p)} vào ${linkTo(m.name)}`)) await close()
+  }
+
+  async function changeRole(e: SubmitEvent) {
+    e.preventDefault()
+    const x = members.find(y => y.person.rec.name === who)
+    if (!m || !x) return
+    if (role === x.role) { error = { text: `${who} đang là ${role} trong ban này. Hãy chọn vai trò khác.`, retry: false }; return }
+    const d = dateFor(x.since)
+    if (d && await savePerson(who, data => setRole(data, m.name, role, d), `Đổi vai trò ${linkTo(who)} trong ${linkTo(m.name)}: ${role}`)) await close()
+  }
+
+  async function leave(e: SubmitEvent) {
+    e.preventDefault()
+    const x = members.find(y => y.person.rec.name === who)
+    if (!m || !x) return
+    const d = dateFor(x.since)
+    if (d && await savePerson(who, data => leaveMinistry(data, m.name, d), `${linkTo(who)} rời ${linkTo(m.name)}`)) await close()
+  }
+
+  // Chuyển (decision 7): this month, no date box; one target moves at once, two or more ask which.
+  async function move(p: Person, t: Ministry) {
+    if (!m) return
+    if (await savePerson(p.rec.name, data => moveMinistry(data, m.name, t.name, month), `Chuyển ${linkTo(p.rec.name)} từ ${linkTo(m.name)} sang ${linkTo(t.name)}`)) choosing = ''
+  }
+  function startMove(p: Person) {
+    const ts = targets(p)
+    error = null; mode = ''
+    if (ts.length === 1) move(p, ts[0])
+    else choosing = p.rec.name
+  }
+
+  async function saveRange(e: SubmitEvent) {
+    e.preventDefault()
+    const r = rec
+    if (!r || !m) return
+    const range = ageRange(from, to)
+    if (!range) { error = AGE_RANGE; return }
+    busy = true; error = null
+    try {
+      await saveNote(r.rel, { ...r.data, tuoi_tu: range[0], tuoi_den: range[1] }, r.body, `Sửa độ tuổi ${linkTo(m.name)}: ${range[0]}–${range[1]}`, base)
+      await close()
+    } catch (e) { error = plainError(e, 'edit'); if (changed(e)) base = rec?.mtimeMs ?? null } // only after the outside-edit warning may the next Lưu save over the newer copy
+    finally { busy = false }
+  }
+</script>
+
+{#snippet actions()}
+  {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
+  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+{/snippet}
+{#snippet dateBox()}
+  <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
+{/snippet}
+
+{#if !rec || !m}
+  <p>{bans.loading ? 'Đang đọc…' : 'Không tìm thấy ban này. Có thể ghi chú đã được đổi tên hoặc xoá bên ngoài ứng dụng.'}</p>
+{:else}
+  <section class="ministry" aria-label={m.name}>
+    <h3 class="ministry-title">{m.name}</h3>
+    {#if rec.error}
+      <!-- A broken note is read-only (decision 9): no form, no button that saves. -->
+      <div role="alert" class="alert">Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.</div>
+    {:else}
+      <p class="ministry-kind">{m.kind === 'tuoi' ? `Ban theo tuổi · ${m.from !== undefined ? `${m.from}–${m.to} tuổi` : 'Chưa có độ tuổi'}` : 'Ban chức năng'}</p>
+    {/if}
+
+    {#if canSave && mode === ''}
+      <div class="ministry-actions">
+        <button class="primary" onclick={e => open(e, 'add')}>Thêm người</button>
+        {#if m.kind === 'tuoi'}<button onclick={e => open(e, 'range')}>Sửa độ tuổi</button>{/if}
+      </div>
+      {#if error && !choosing}<div role="alert" class="alert">{error.text}</div>{/if}
+    {/if}
+    {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
+
+    <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes inside the forms) -->
+    <div class="ministry-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); close() } }}>
+      {#if mode === 'range'}
+        <form class="ministry-form" aria-label="Sửa độ tuổi" onsubmit={saveRange}>
+          <label><span>Từ tuổi</span><input bind:value={from} use:focus inputmode="numeric" /></label>
+          <label><span>Đến tuổi</span><input bind:value={to} inputmode="numeric" /></label>
+          {@render actions()}
+        </form>
+      {:else if mode === 'add'}
+        <form class="ministry-form" aria-label="Thêm người" onsubmit={addPerson}>
+          <label class="span-2"><span>Người</span><input bind:value={who} list="ministry-people" use:focus placeholder="Gõ tên rồi chọn trong danh sách" /></label>
+          <datalist id="ministry-people">{#each persons as p (p.rec.rel)}<option value={p.rec.name}></option>{/each}</datalist>
+          <label><span>Vai trò</span><select bind:value={role}>{#each roles as r (r)}<option value={r}>{r}</option>{/each}</select></label>
+          {@render dateBox()}
+          {@render actions()}
+        </form>
+      {:else if mode === 'role'}
+        <form class="ministry-form" aria-label="Đổi vai trò" onsubmit={changeRole}>
+          <p class="span-2">{who}</p>
+          <label><span>Vai trò mới</span><select bind:value={role} use:focus>{#each roles as r (r)}<option value={r}>{r}</option>{/each}</select></label>
+          {@render dateBox()}
+          <p class="muted">Vai trò cũ được giữ lại cùng ngày tháng.</p>
+          {@render actions()}
+        </form>
+      {:else if mode === 'leave'}
+        <form class="ministry-form" aria-label="Rời ban" onsubmit={leave}>
+          <p class="span-2">{who}</p>
+          <label><span>Đến ngày</span><input bind:value={date} use:focus placeholder={`Để trống là tháng này (${month})`} /></label>
+          <p class="muted">Người này vẫn được ghi lại là từng ở trong ban.</p>
+          {@render actions()}
+        </form>
+      {/if}
+    </div>
+
+    {#if out.length}
+      <section class="ministry-alert" aria-label="Không còn trong độ tuổi">
+        <h4>{`${out.length} người không còn trong độ tuổi`}</h4>
+        <ul>
+          {#each out as p (p.rec.rel)}
+            {@const ts = targets(p)}
+            <li>
+              <PersonName name={p.rec.name} />{` · ${ageOf(p)} tuổi`}
+              {#if !canSave}
+                <!-- read only -->
+              {:else if !ts.length}
+                <span class="muted">{' · Không có ban nào hợp tuổi'}</span>
+              {:else if choosing === p.rec.name}
+                <span class="ministry-choose">
+                  {#each ts as t (t.rec.rel)}<button onclick={() => move(p, t)} disabled={busy}>{`Chuyển sang ${t.name}`}</button>{/each}
+                  <button onclick={() => (choosing = '')}>Huỷ</button>
+                </span>
+              {:else}
+                <button onclick={() => startMove(p)} disabled={busy}>Chuyển</button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        {#if error && choosing}<p class="alert">{error.text}</p>{/if}
+      </section>
+    {/if}
+
+    <p class="ministry-count">{`${members.length} người`}</p>
+    <table class="ministry-members data-table">
+      <thead><tr><th scope="col">Họ tên</th><th scope="col">Vai trò</th><th scope="col">Tuổi</th>{#if canSave}<th scope="col">Việc</th>{/if}</tr></thead>
+      <tbody>
+        {#each members as x (x.person.rec.rel)}
+          {@const n = x.person.rec.name}
+          <tr>
+            <td><PersonName name={n} /></td>
+            <td class="ministry-role">{x.role}</td>
+            <td>{ageOf(x.person) ?? ''}</td>
+            {#if canSave}
+              <td class="row-actions">
+                <button onclick={e => open(e, 'role', n, x.role)}>Đổi vai trò</button>
+                <button onclick={e => open(e, 'leave', n)}>Rời ban</button>
+              </td>
+            {/if}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+    {#if !members.length}<p class="muted">Chưa có ai trong ban này.</p>{/if}
+
+    {#if !rec.error}
+      <section class="ministry-notes"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="ministry-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
+    {/if}
+  </section>
+{/if}

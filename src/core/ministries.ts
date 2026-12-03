@@ -80,8 +80,20 @@ export const joinMinistry = (data: Data, ministry: string, role: string, since: 
 
 export const leaveMinistry = (data: Data, ministry: string, until: string): Data => close(data, ministry, until)
 
-/** Closes the old ministry and opens the new one on `date`, role back to Ban viên (decision 7). */
-export const moveMinistry = (data: Data, from: string, to: string, date: string): Data => append(close(data, from, date), entry(to, '', date))
+/** Closes the old ministry and opens the new one on `date`, role back to Ban viên (decision 7).
+ *  Already in `to` (T-148 finding 3): only the old one closes; the open `to` entry and its role stay. */
+export const moveMinistry = (data: Data, from: string, to: string, date: string): Data =>
+  open(data, to) ? close(data, from, date) : append(close(data, from, date), entry(to, '', date))
+
+/** The person's current memberships (PLAN decision 8): one per ministry with an open entry (latest `tu`), in file order. */
+export function currentMinistries(data: Data): { ministry: string; role: string; since?: string }[] {
+  const names = [...new Set(list(data).filter(isObj).map(e => personOf(e.ten)).filter(Boolean))]
+  return names.flatMap(ministry => {
+    const e = open(data, ministry)
+    if (!e) return []
+    return [{ ministry, role: nfc(txt(e.vai)) || DEFAULT_ROLE, ...(txt(e.tu) ? { since: txt(e.tu) } : {}) }]
+  })
+}
 
 /** Closes the open entry (`den = since`) and appends the new role (decision 6). */
 export const setRole = (data: Data, ministry: string, role: string, since: string): Data => append(close(data, ministry, since), entry(ministry, role, since))

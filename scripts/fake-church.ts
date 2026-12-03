@@ -4,7 +4,8 @@ import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { serializeNote } from '../src/core/note'
 import { DEFAULT_LAYOUT } from '../src/core/layout'
-import { defaultListFiles } from '../src/core/lists'
+import { defaultListFiles, readStatusLists } from '../src/core/lists'
+import { parsePerson, isInside, ageAndGrade } from '../src/core/people'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -22,6 +23,43 @@ function mulberry32(seed: number) {
 
 export const MAX_PEOPLE = 5000
 
+// Plan 5 ministries (PLAN decision 20), from their own stream so people, statuses and families stay as before.
+const AGE_MINISTRIES: [string, number, number][] = [['Thiếu nhi', 6, 11], ['Thiếu niên', 12, 17], ['Thanh niên', 18, 35], ['Trung niên', 36, 59], ['Cao niên', 60, 120]]
+const FUNCTIONAL = ['Ban Âm nhạc', 'Ban Tiếp tân']
+
+async function fakeMinistries(vault: string, files: [string, Record<string, unknown>][], today: Date): Promise<void> {
+  for (const [ten, tuoi_tu, tuoi_den] of AGE_MINISTRIES) await writeFile(join(vault, 'Ban ngành', `${ten}.md`), serializeNote(null, { ten, loai: 'tuoi', tuoi_tu, tuoi_den }, ''), 'utf8')
+  for (const ten of FUNCTIONAL) await writeFile(join(vault, 'Ban ngành', `${ten}.md`), serializeNote(null, { ten, loai: 'chuc_nang' }, ''), 'utf8')
+  const r = mulberry32(20261130)
+  const shuffle = <T>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+  const lists = readStatusLists(undefined)
+  const inside = files.map(([name, data]) => ({ name, data, p: parsePerson({ rel: `Người/${name}.md`, name, data, body: '', mtimeMs: 0 }, lists) })).filter(x => isInside(x.p))
+  const known = inside.map(x => ({ ...x, age: ageAndGrade(x.p, today).age })).filter((x): x is typeof x & { age: number } => x.age !== null)
+  const fits = (age: number) => AGE_MINISTRIES.findIndex(([, a, b]) => a <= age && age <= b)
+  const y = today.getFullYear()
+  const chosen = shuffle(known.filter(x => fits(x.age) >= 0)).slice(0, Math.round(0.8 * known.length))
+  const ban: Map<Record<string, unknown>, Record<string, unknown>[]> = new Map()
+  const add = (data: Record<string, unknown>, e: Record<string, unknown>) => ban.set(data, [...(ban.get(data) ?? []), e])
+  let tooOld = 0, closed = 0
+  const byMinistry: Record<string, unknown>[][] = AGE_MINISTRIES.map(() => [])
+  for (const x of chosen) {
+    let k = fits(x.age)
+    if (tooOld < 3 && k > 0) { k--; tooOld++ } // in the ministry just below: out of range
+    else if (closed < 10 && k > 0) { add(x.data, { ten: `[[${AGE_MINISTRIES[k - 1][0]}]]`, tu: String(y - 8), den: String(y - 4) }); closed++ }
+    const e: Record<string, unknown> = { ten: `[[${AGE_MINISTRIES[k][0]}]]`, tu: String(y - 1 - Math.floor(r() * 4)) }
+    add(x.data, e)
+    byMinistry[k].push(e)
+  }
+  // One Trưởng ban and a few other roles per age ministry; `vai` goes after `ten` like the app writes it.
+  const role = (e: Record<string, unknown>, vai: string) => { const tu = e.tu; delete e.tu; Object.assign(e, { vai, tu }) }
+  for (const es of byMinistry) ['Trưởng ban', 'Phó ban', 'Thư ký', 'Thủ quỹ', 'Ủy viên'].forEach((vai, i) => { if (es[i * 3]) role(es[i * 3], vai) })
+  for (const ten of FUNCTIONAL) {
+    const mem = shuffle([...inside]).slice(0, 10 + Math.floor(r() * 11))
+    mem.forEach((x, i) => add(x.data, { ten: `[[${ten}]]`, ...(i === 0 ? { vai: 'Trưởng ban' } : {}), tu: String(y - 1 - Math.floor(r() * 4)) }))
+  }
+  for (const [data, list] of ban) data.ban_nganh = list // the last key (PLAN decision 2)
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -35,9 +73,10 @@ export async function refuseOneDrive(path: string): Promise<void> {
   if (/onedrive/i.test(resolve(path)) || /onedrive/i.test(p)) throw new Error('onedrive')
 }
 
-export async function makeFakeChurch(dir: string, opts: { people?: number; name?: string } = {}): Promise<string> {
+export async function makeFakeChurch(dir: string, opts: { people?: number; name?: string; today?: Date } = {}): Promise<string> {
   const name = opts.name ?? 'Ân Điển'
   const people = opts.people ?? 1000
+  const today = opts.today ?? new Date()
   if (!name || /[\\/:]|\.\./.test(name)) throw new Error('bad_name') // the package must stay directly inside dir
   if (people > MAX_PEOPLE) throw new Error('too_many')
   const pkg = join(resolve(dir), `Hội Thánh ${name}`)
@@ -83,6 +122,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     else { const end = year(from + 1, 2026); data.trang_thai = [{ ten: 'Tín hữu', tu: year(from, Number(end) - 1), den: end }, { ten: ENDED[Math.floor(r2() * 4)], tu: end }] }
     if (k < 0.78 && r2() < 0.3) data.moc = [{ loai: 'Báp-têm', ngay: (data.trang_thai as { tu: string }[]).at(-1)!.tu.slice(0, 4) }]
   }
+  await fakeMinistries(vault, files, today)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
 
   // Families and Chi phái (plan 4) from a third stream, so people and statuses stay the same as before.

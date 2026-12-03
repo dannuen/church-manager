@@ -18,6 +18,8 @@
   import { parsePartialDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
+  import { parseMinistry, suggest, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
+  import { linkTo } from '../../core/records'
   import { plainError, changed, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   let { arg = '' }: { arg?: string } = $props()
@@ -32,6 +34,18 @@
   const fams = useNotes('Gia đình')
   const famOf = $derived(rec && !rec.error ? familiesOf(rec.name, fams.list.filter(r => !r.error).map(parseFamily)) : { current: [], past: [] })
   const current = $derived([...famOf.current].sort((a, b) => a.name.localeCompare(b.name, 'vi')))
+  // Ban ngành (plan 5 decision 8): current memberships from the person's ban_nganh, and the age suggestion.
+  const bans = useNotes('Ban ngành')
+  const minis = $derived(bans.list.map(parseMinistry))
+  const kindOf = (name: string) => minis.find(m => m.name === name)
+  const curMin = $derived(rec && !rec.error ? currentMinistries(rec.data) : [])
+  const inAgeMinistry = $derived(curMin.some(c => kindOf(c.ministry)?.kind === 'tuoi'))
+  const sugg = $derived(p && ag?.age != null && !inAgeMinistry && p.group !== 'ket_thuc' ? suggest(ag.age, minis) : [])
+  async function addTo(m: Ministry) {
+    if (!rec) return
+    const mo = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+    await write(joinMinistry(rec.data, m.name, '', mo), rec.body, `Thêm ${linkTo(rec.name)} vào ${linkTo(m.name)}`)
+  }
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
 
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -306,6 +320,19 @@
           {#if link('nguoi_cham_soc')}<dt>Người chăm sóc</dt><dd><PersonName name={link('nguoi_cham_soc')!} /></dd>{/if}
           {#if str(rec.data, 'cach_gap')}<dt>Cách gặp</dt><dd>{str(rec.data, 'cach_gap')}</dd>{/if}
         </dl>
+      </section>
+      <section class="person-ministries" aria-label="Ban ngành">
+        <h4>Ban ngành</h4>
+        {#if curMin.length}
+          <ul>{#each curMin as c (c.ministry)}<li>{#if kindOf(c.ministry)}<button class="ministry-name" onclick={() => go('ministry', c.ministry)}>{c.ministry}</button>{:else}{c.ministry}<span class="muted">{' (chưa có ghi chú)'}</span>{/if}{` · ${c.role}${c.since ? ` · từ ${c.since}` : ''}`}</li>{/each}</ul>
+        {:else}<p class="muted">Chưa ở ban nào.</p>{/if}
+        {#if sugg.length}
+          <p class="person-suggest">{`Gợi ý: ${sugg.map(m => m.name).join(', ')}`}</p>
+          <div class="person-suggest-actions">
+            {#if sugg.length === 1}<button onclick={() => addTo(sugg[0])} disabled={busy}>Thêm vào ban</button>
+            {:else}{#each sugg as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy}>{`Thêm vào ${m.name}`}</button>{/each}{/if}
+          </div>
+        {/if}
       </section>
       <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
       <section class="person-families" aria-label="Gia đình">
