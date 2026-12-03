@@ -257,6 +257,7 @@ test('T-107 family page: member table, Chưa tin Chúa, Thêm thành viên, Rờ
   await expect(cha.locator('td')).toHaveText(['Lê Văn Cha', 'Chủ hộ', String(now.getFullYear() - 1975), '', 'Tín hữu', 'Rời gia đình'])
   await expect(table.locator('tbody tr', { hasText: 'Lê Thị Con' }).locator('td').nth(3)).not.toHaveText('')
   await expect(page.locator('.family-unbelievers')).toHaveText('Chưa tin Chúa: Lê Thị Con')
+  await expect(page.locator('.family-unbelievers .person-name')).toHaveText(['Lê Thị Con']) // T-164: names in the line are marked like any list
 
   // Thêm thành viên: a current member is refused; a blank date never reaches the core.
   const log0 = await logText(), text0 = await readFile(join(vault, 'Gia đình', 'Gia đình Lê Văn Cha.md'), 'utf8')

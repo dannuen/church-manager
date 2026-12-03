@@ -71,7 +71,7 @@
       <tr>
         <td class="name"><button class="family-name" onclick={() => go('family', f.name)}>{f.name}</button></td>
         <td>{f.chiPhai ?? 'Chưa có Chi phái'}</td>
-        <td>{f.members.map(m => m.person).join(', ')}</td>
+        <td class="families-members">{#each f.members as m, i (`${m.person}|${i}`)}{i ? ', ' : ''}<PersonName name={m.person} />{/each}</td>
         <td>{f.address}</td>
       </tr>
     {/each}

@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  x  1 tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart (5.5s)
+
+
+  1) tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1036
+
+      179 |   const person = win.locator('.page[data-page="person"]')
+      180 |   await expect(person.locator('.person h3')).toBeVisible()
+    > 181 |   expect(await page.evaluate(e => e.scrollTop)).toBe(0)
+          |                                                 ^
+      182 |   await expect(person.locator('.person h3')).toBeInViewport()
+      183 |   // Quay lại: back where the list was, not at the top.
+      184 |   await person.getByRole('button', { name: 'Quay lại' }).click()
+        at F:\Church Manager App\tests\e2e\deacon-mark.spec.ts:181:49
+
+    Error Context: test-results\deacon-mark-the-families-l-7edd5-deacon-and-non-deacon-apart\error-context.md
+
+  1 failed
+    tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 

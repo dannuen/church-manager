@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  x  1 tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart (7.1s)
+
+
+  1) tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "rgb(23, 43, 59)"
+    Received: "rgb(41, 48, 58)"
+
+      159 |   const plainRest = await color(nameBtn(row, plain))
+      160 |   await nameBtn(row, plain).hover()
+    > 161 |   expect(await color(nameBtn(row, plain))).toBe(plainRest)
+          |                                            ^
+      162 |   await nameBtn(row, deacon).hover()
+      163 |   expect(await color(nameBtn(row, deacon))).toBe(deaconRest)
+      164 |
+        at F:\Church Manager App\tests\e2e\deacon-mark.spec.ts:161:44
+
+    Error Context: test-results\deacon-mark-the-families-l-7edd5-deacon-and-non-deacon-apart\error-context.md
+
+  1 failed
+    tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 
