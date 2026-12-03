@@ -295,15 +295,19 @@
       </form>
     {/if}
 
+    <!-- Look only: cards in reading order, most used first; every fact is a label over its value. -->
     <div class="person-sections">
-      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
-      <section><h4>Công việc</h4>{@render rows([['Công ty', str(rec.data, 'cong_ty')], ['Chức danh', str(rec.data, 'chuc_danh')], ['Phòng ban', str(rec.data, 'phong_ban')]])}</section>
+      <section><h4>Cơ bản</h4>{@render rows([['Tên gọi', p.nickname], ['Giới tính', p.gender], ['Ngày sinh', str(rec.data, 'ngay_sinh')], ['Ngày đáng nhớ khác', days]])}</section>
       <section>
         <h4>Hội Thánh</h4>
-        {@render rows([['Chức vụ', str(rec.data, 'chuc_vu')], ['Cách gặp', str(rec.data, 'cach_gap')], ['Tên gọi', p.nickname], ['Giới tính', p.gender]])}
-        {#if link('nguoi_phu_trach')}<p>Người phụ trách: <PersonName name={link('nguoi_phu_trach')!} /></p>{/if}
-        {#if link('nguoi_cham_soc')}<p>Người chăm sóc: <PersonName name={link('nguoi_cham_soc')!} /></p>{/if}
+        <dl class="person-facts">
+          {#if str(rec.data, 'chuc_vu')}<dt>Chức vụ</dt><dd>{str(rec.data, 'chuc_vu')}</dd>{/if}
+          {#if link('nguoi_phu_trach')}<dt>Người phụ trách</dt><dd><PersonName name={link('nguoi_phu_trach')!} /></dd>{/if}
+          {#if link('nguoi_cham_soc')}<dt>Người chăm sóc</dt><dd><PersonName name={link('nguoi_cham_soc')!} /></dd>{/if}
+          {#if str(rec.data, 'cach_gap')}<dt>Cách gặp</dt><dd>{str(rec.data, 'cach_gap')}</dd>{/if}
+        </dl>
       </section>
+      <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
       <section class="person-families" aria-label="Gia đình">
         <h4>Gia đình</h4>
         {#if current.length > 1}
@@ -314,16 +318,16 @@
         {#each brokenFams as r (r.rel)}<p class="person-family-broken">{'Gia đình: ghi chú có lỗi '}<button class="family-name" onclick={() => go('family', r.name)}>{r.name}</button></p>{/each}
         {#if !current.length && !brokenFams.length}<p class="muted">Chưa có gia đình.</p>{/if}
       </section>
+      <section><h4>Công việc</h4>{@render rows([['Công ty', str(rec.data, 'cong_ty')], ['Chức danh', str(rec.data, 'chuc_danh')], ['Phòng ban', str(rec.data, 'phong_ban')]])}</section>
       <section class="person-families-past" aria-label="Gia đình trước đây">
         <h4>Gia đình trước đây</h4>
         {#if pastRows.length}
           <ul>{#each pastRows as row, i (i)}<li><button class="family-name" onclick={() => go('family', row.f)}>{row.f}</button>{row.text}</li>{/each}</ul>
         {:else}<p class="muted">Chưa có.</p>{/if}
       </section>
-      <section><h4>Ngày đáng nhớ</h4>{@render rows([['Ngày sinh', str(rec.data, 'ngay_sinh')], ['Ngày khác', days]])}</section>
-      <section class="wide"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>
-      <section class="wide"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="person-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
-      <section class="wide"><PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} /></section>
+      <section class="half person-timeline"><h4>Dòng thời gian</h4><Timeline items={timeline(p)} /></section>
+      <section class="half"><h4>Ghi chú</h4>{#if rec.body.trim()}<p class="person-body">{rec.body}</p>{:else}<p class="muted">Chưa có ghi chú.</p>{/if}</section>
+      <section class="half"><PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} /></section>
       <section class="wide">
         <h4>Liên kết đến đây</h4>
         {#if links.length}
