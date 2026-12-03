@@ -32,7 +32,8 @@ export async function groupNameError(api: RenameApi, rel: string, name: string, 
 }
 
 /** The file rename, from Lưu or Thử lại; run again, it finishes (the PersonPage rules, T-83, T-86). Returns the error when the file did not move. */
-export async function moveGroupFile(api: RenameApi, pending: Pending, cur: string, from: string, to: string): Promise<unknown> {
+/** `label`: what was saved before the file rename (`Ngày nhiệm kỳ` for Sửa ngày, PLAN plan 5 decision 13). */
+export async function moveGroupFile(api: RenameApi, pending: Pending, cur: string, from: string, to: string, label = 'Tên'): Promise<unknown> {
   cur = nfc(cur)
   try {
     await api.renameNote(from, to)
@@ -42,7 +43,7 @@ export async function moveGroupFile(api: RenameApi, pending: Pending, cur: strin
     const moved = /cm:links_not_fixed/.test(msg(e))
     const was = pending[cur], there = !moved && cur === nfc(to) && was
     delete pending[cur]
-    pending[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e, 'Tên') }
+    pending[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e, label) }
     return moved ? null : e
   }
 }
