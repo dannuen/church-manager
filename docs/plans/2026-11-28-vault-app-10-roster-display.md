@@ -14,6 +14,7 @@
 
 ## Global Constraints
 
+- Full screen first (CONSTITUTION 14, added 2026-12-03): every new page and tile is built for a maximized window from 1280 to 3840 wide; it fills the width or sits centred, never stuck to the left. Each Task that adds a page adds it to `tests/e2e/fullscreen.spec.ts` in the same commit, and the Goal's test Done check includes that spec.
 - Plan 1 and plan 3 Global Constraints hold.
 - The year comes from frontmatter `year: 2026`. When the month goes backwards inside one file (12 → 01), the year goes up by 1.
 - Any cell that looks like a date (`04/10`, `**04/10**`) puts its row in that week; the first date in the row wins.
