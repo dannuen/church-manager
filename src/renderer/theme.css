@@ -191,7 +191,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 /* Visits this week is the hero: a painted band with the title set on it. */
 .tile[data-module='care-week'] { padding-top: 0; }
 .hero-art { flex-shrink: 0; width: calc(100% + 48px); height: clamp(96px, 36%, 320px); margin: 0 -24px; }
-.tile[data-module='care-week'] .tile-head { margin-top: -52px; padding: 0 0 16px; position: relative; z-index: 1; }
+.tile[data-module='care-week'] .tile-head { margin-top: -48px; padding: 0 0 16px; position: relative; z-index: 1; }
 .tile[data-module='care-week'] .tile-title { color: #f7f0e5; font-size: 27px; text-shadow: 0 1px 12px rgba(14, 28, 40, 0.45); }
 .tile[data-module='care-week'] .chip, .tile[data-module='care-week'] .soon { color: #f7f0e5; }
 .tile[data-module='care-week'] .pv { padding-top: 20px; gap: 6px; }
@@ -1182,4 +1182,20 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 @container (max-height: 300px) and (max-width: 619px) {
   .tile[data-module='care-week'] .hero-art.hero-band { height: 64px; }
   .tile[data-module='care-week'] .care-week { padding-top: 6px; }
+}
+/* T-195: the title sits lower in that thin band, so the progress line below starts clear of the painting
+   (same total height, so the row above Xem tất cả keeps its room). */
+@container (max-height: 300px) and (max-width: 619px) {
+  .tile[data-module='care-week'] .hero-art.hero-band { height: 55px; }
+  .tile[data-module='care-week'] .tile-head { margin-top: -37px; padding-bottom: 6px; }
+  .tile[data-module='care-week'] .care-week { padding-top: 10px; }
+}
+
+/* T-195 (CONSTITUTION 14): in a short window (1280 × 680) every rail item stays whole on screen.
+   The rail packs tighter there; if it still runs out of room it scrolls instead of cutting items off. */
+.rail { overflow-y: auto; }
+.rail-item { flex-shrink: 0; }
+@media (max-height: 800px) {
+  .rail { padding: 10px 0; gap: 2px; }
+  .rail-item { padding: 5px 0 4px; gap: 3px; }
 }

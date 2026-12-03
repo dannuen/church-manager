@@ -48,8 +48,9 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.getByRole('button', { name: 'Về trang chủ' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 
-  // Only the people and Ban Chấp sự tiles have a page: the people tile's Xem tất cả opens the People page.
-  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(2)
+  // Only the people, Ban Chấp sự and Thăm tuần này tiles have a page (the care tile opens Thăm viếng, plan 6 decision 9):
+  // the people tile's Xem tất cả opens the People page.
+  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(3)
   await win.locator('.tile[data-module="people"]').getByRole('button', { name: 'Xem tất cả' }).click()
   await expect(win.locator('.people-table')).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()
@@ -76,4 +77,24 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await expect(win.getByRole('button', { name: 'Xong' })).toBeVisible()
   await win.getByRole('button', { name: 'Hoàn tác' }).click()
   await win.getByRole('button', { name: 'Xong' }).click()
+})
+
+// T-195 (T-194 finding 2, CONSTITUTION 14): in a short window (1280 × 680, Full HD at 150 %; 1280 × 736 maximized here)
+// every rail item, Cài đặt last, sits whole inside the window with its label, and a click at its centre lands on it.
+// Measured without scrolling: Playwright's own clicks scroll by themselves, so they cannot see this.
+test('every rail item shows whole in a short window, label included', async () => {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  for (const [w, h] of [[1280, 680], [1280, 736]]) {
+    await app.evaluate(({ BrowserWindow }, s) => { const b = BrowserWindow.getAllWindows()[0]; b.unmaximize(); b.setContentSize(s[0], s[1]) }, [w, h])
+    await win.waitForFunction(s => window.innerWidth === s[0] && window.innerHeight === s[1], [w, h])
+    const bad = await win.evaluate(() => [...document.querySelectorAll('.rail .rail-item')].flatMap(b => {
+      const r = b.getBoundingClientRect(), label = b.querySelector('.rail-label')!.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+      const ok = r.top >= 0 && r.bottom <= window.innerHeight && label.height >= 10 && label.bottom <= r.bottom && !!hit && b.contains(hit)
+      return ok ? [] : [`${b.getAttribute('aria-label')} ${Math.round(r.top)}-${Math.round(r.bottom)} label ${Math.round(label.height)}`]
+    }))
+    expect({ w, h, bad }).toEqual({ w, h, bad: [] })
+  }
 })

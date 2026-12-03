@@ -29,7 +29,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`, term editing, and the mark on current deacons); all of these are built.
 
-Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is being built now. US1 (Thăm viếng) and US2 (`Cài đặt` and the "Thăm tuần này" tile) are built. The other plan 6 sections below are marked "planned": they say what PLAN.md asks for, not yet what was seen on screen. Each build Task rewrites its section from what it saw and removes the mark.
+Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too; its steps come first below.
 
 ### Plan 6, US1: Mark who needs a visit, and log visits
 The fake church has 300 visits spread over the two years before today (about 6 in 10 to families) and 12 notes marked "Cần thăm" (8 people, 4 families; reasons `Bệnh`, `Mới đến`, `Ngưng nhóm` and one in the pastor's own words).
