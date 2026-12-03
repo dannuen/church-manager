@@ -27,9 +27,36 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 ## Try each feature
 
-The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists) and plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`); all of these are built.
+The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 so far (Ban ngành); all of these are built.
 
-This Goal (plan 5) will add the Ban ngành pages (`Ban ngành` in the rail, a page per ministry, the `Ban ngành` section and age suggestion on a person's page, the out-of-range alert with `Chuyển`), the Ban Chấp sự page with its terms (`Ban Chấp sự` in the rail and a new dashboard tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`) and a mark on current deacons' names. None of these is built yet: there are no steps for them below, and each build Task adds its steps here when it is built.
+This Goal (plan 5) will still add the Ban Chấp sự page with its terms (`Ban Chấp sự` in the rail and a new dashboard tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`) and a mark on current deacons' names. These are not built yet: there are no steps for them below, and each build Task adds its steps here when it is built.
+
+### Plan 5: Ministries (Ban ngành)
+The fake church has 5 age ministries (`Thiếu nhi` 6–11, `Thiếu niên` 12–17, `Thanh niên` 18–35, `Trung niên` 36–59, `Cao niên` 60–120) and 2 functional ones (`Ban Âm nhạc`, `Ban Tiếp tân`); 80 % of the church's people with a known age are in an age ministry, and 3 of them are in a ministry too young for them.
+1. Click `Ban ngành` in the rail.
+- You should see: `Ban theo tuổi` (each ministry with `<từ>–<đến> tuổi` and its number of current members, youngest first) and `Ban chức năng` (each with its number). A ministry note with broken YAML is under `Ghi chú có lỗi` and not counted.
+2. Click `Thêm ban`. Type `Ban Sinh viên`, keep `Theo tuổi`, type `25` and `18`, click `Lưu`.
+- You should see: "Độ tuổi chưa đúng…" and nothing saved. Type `18` and `25`, click `Lưu`: the ministry is listed with `18–25 tuổi` and 0 people, the file `Ban ngành\Ban Sinh viên.md` has `ten`, `loai: tuoi`, `tuoi_tu`, `tuoi_den`, and the log has `Thêm ban: [[Ban Sinh viên]]`. Choose `Chức năng` and the age boxes go away. A name another note already uses (a person's name, `Thiếu niên`, also in other letter case) shows "Đã có một ban hoặc một ghi chú khác tên này…" and no file is made.
+3. Click a ministry's name, for example `Thiếu niên`.
+- You should see: `Ban ngành` marked in the rail, "Ban theo tuổi · 12–17 tuổi" (or "Ban chức năng"), the members table (Họ tên, Vai trò, Tuổi) with `Đổi vai trò` and `Rời ban` on each row, `Thêm người`, `Sửa độ tuổi` (age ministries only) and the notes.
+4. Click `Thêm người`, pick a person, a role and leave `Từ ngày` empty, click `Lưu`.
+- You should see: the person in the table; their file gets `ban_nganh` with `{ ten: "[[Thiếu niên]]", vai, tu: <this month> }` (no `vai` for `Ban viên`); log line `Thêm [[<người>]] vào [[Thiếu niên]]`. The same person again shows "<tên> đang ở trong ban này." The roles offered are `Ban viên`, `Trưởng ban`, `Phó ban`, `Thư ký`, `Thủ quỹ`, `Ủy viên` (a functional ministry: only `Ban viên` and `Trưởng ban`).
+5. Click `Đổi vai trò` on a row, pick another role, click `Lưu`.
+- You should see: the new role in the table; in the file the old entry keeps its dates and gets `den`, and a new entry is added; log line `Đổi vai trò [[<người>]] trong [[<ban>]]: <vai>`. A date before the entry's start shows "Ngày này sớm hơn ngày bắt đầu…".
+6. Click `Rời ban` on a row, click `Lưu`.
+- You should see: the row goes; the entry stays in the file with `den`; log line `[[<người>]] rời [[<ban>]]`.
+7. Click `Sửa độ tuổi`, change the ages, click `Lưu`.
+- You should see: the new range; log line `Sửa độ tuổi [[<ban>]]: <từ>–<đến>`. If the ministry note is changed in Obsidian while this form is open, `Lưu` says "Ghi chú vừa được sửa bên ngoài ứng dụng…" and writes nothing; a second `Lưu` saves on top of the new copy.
+8. Open each age ministry of the fake church until one shows "<n> người không còn trong độ tuổi".
+- You should see: the people whose age is outside the range (never someone with an unknown age), each with `Chuyển`. Click `Chuyển`: when one ministry fits their age they move at once (the old entry gets `den` this month, the new one starts this month as `Ban viên`), the alert goes, and the log has one line `Chuyển [[<người>]] từ [[<ban cũ>]] sang [[<ban mới>]]`. When two ministries fit, it asks with one `Chuyển sang <ban>` button each and `Huỷ`. When none fits it says "Không có ban nào hợp tuổi". Someone who is already in the ministry they move to keeps that entry and its role; only the old one is closed.
+9. Break a ministry note in Obsidian (an open quote in `ten:`) and open it.
+- You should see: "Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này." and no button that saves.
+
+### Plan 5: Ban ngành on a person's page
+1. Open a person who is in a ministry.
+- You should see: a `Ban ngành` box with each current ministry, the role (`Ban viên` when none) and `từ <ngày>`; click the ministry's name to open its page. A ministry link with no note shows the name and "(chưa có ghi chú)".
+2. Open a person with a known age who is in no age ministry (add one on the People page with a birth date, status `Tín hữu`).
+- You should see: "Gợi ý: <ban>" and `Thêm vào ban`; click it and the person is in that ministry since this month, with the log line `Thêm [[<người>]] vào [[<ban>]]`. When two ministries fit, each has its own `Thêm vào <ban>` button. No suggestion for an unknown age or a person whose status has ended.
 
 ### Plan 4: The Families list (Gia đình)
 1. Open the fake church and click `Gia đình` in the rail.

@@ -27,7 +27,7 @@
 <div class="frame">
   <nav class="rail" aria-label="Các mục">
     {#each [{ id: 'home', title: 'Trang chủ' }, ...modules.filter(m => m.rail !== false)] as m (m.id)}
-      {@const active = nav.page === m.id || (m.id === 'people' && nav.page === 'person') || (m.id === 'families' && nav.page === 'family') || (m.id === 'chiphai-list' && nav.page === 'chiphai')}
+      {@const active = nav.page === m.id || (m.id === 'people' && nav.page === 'person') || (m.id === 'families' && nav.page === 'family') || (m.id === 'chiphai-list' && nav.page === 'chiphai') || (m.id === 'ministries' && nav.page === 'ministry')}
       <button class="rail-item" class:active data-module={m.id} aria-label={m.title} aria-current={active ? 'page' : undefined}
         onclick={() => go(m.id)}><Icon name={m.id} size={24} /><span class="rail-label" aria-hidden="true">{m.title}</span></button>
     {/each}

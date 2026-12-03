@@ -9,6 +9,8 @@ import FamiliesPage from '../pages/FamiliesPage.svelte'
 import FamilyPage from '../pages/FamilyPage.svelte'
 import ChiPhaiListPage from '../pages/ChiPhaiListPage.svelte'
 import ChiPhaiPage from '../pages/ChiPhaiPage.svelte'
+import MinistriesPage from '../pages/MinistriesPage.svelte'
+import MinistryPage from '../pages/MinistryPage.svelte'
 
 export type Module = {
   id: string
@@ -37,6 +39,7 @@ export const moduleById = (id: string): Module => modules.find(m => m.id === id)
 registerModule({ id: 'people', title: 'Người', icon: 'N', tile: PeopleTile, page: PeoplePage })
 registerPage('families', 'Gia đình', 'families', FamiliesPage)
 registerPage('chiphai-list', 'Chi phái', 'chiphai-list', ChiPhaiListPage)
+registerPage('ministries', 'Ban ngành', 'ministries', MinistriesPage)
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: Placeholder })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
@@ -47,3 +50,5 @@ registerPage('person', 'Người', 'people', PersonPage, false)
 registerPage('family', 'Gia đình', 'families', FamilyPage, false)
 // One Chi phái; the rail marks Chi phái.
 registerPage('chiphai', 'Chi phái', 'chiphai-list', ChiPhaiPage, false)
+// One ministry; the rail marks Ban ngành.
+registerPage('ministry', 'Ban ngành', 'ministries', MinistryPage, false)

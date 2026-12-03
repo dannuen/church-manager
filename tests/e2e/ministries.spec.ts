@@ -1,0 +1,317 @@
+// Ministry pages (plan 5 Task 2, T-144; GOAL checks 2, 3, 4, 9 for ministries). Run `npm run build` first.
+// Fake data in a temp folder only (CONSTITUTION 13). Ages are built from the real today (PLAN decision 19).
+import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { parseNote } from '../../src/core/note'
+
+// CM_MAIN: a build outside out/ (see npm run e2e:temp).
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, userData: string, vault: string, app: ElectronApplication | null = null
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  const hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  // No fake people: the fake church's 7 ministries with only the people below, so every count is known.
+  const pkg = await makeFakeChurch(hub, { people: 0, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  const id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+  await fixture()
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const now = new Date(), Y = now.getFullYear(), month = `${Y}-${pad(now.getMonth() + 1)}`
+const born = (age: number) => `${Y - age}-01-01` // the birthday is past (or today), so the age is exact
+const logText = async () => {
+  let s = ''
+  for (const f of await readdir(join(vault, '_log')).catch(() => [] as string[])) s += await readFile(join(vault, '_log', f), 'utf8')
+  return s
+}
+const note = async (folder: string, name: string) => parseNote(await readFile(join(vault, folder, `${name}.md`), 'utf8'))
+const ban = async (name: string) => (await note('Người', name)).data.ban_nganh as Record<string, unknown>[]
+
+const P = (name: string, birth: string, ban = '', extra = '') =>
+  `---\nho_ten: ${name}\nngay_sinh: "${birth}"\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2010"\n${extra}${ban ? `ban_nganh:\n${ban}` : ''}---\n`
+const E = (ten: string, tu: string, vai = '', den = '') => `  - ten: "[[${ten}]]"\n${vai ? `    vai: ${vai}\n` : ''}    tu: "${tu}"\n${den ? `    den: "${den}"\n` : ''}`
+
+async function fixture() {
+  const w = (folder: string, name: string, text: string) => writeFile(join(vault, folder, `${name}.md`), text)
+  // Too old for Thiếu niên; an unknown key and a closed entry that every save must keep.
+  await w('Người', 'Lâm Văn Mười Tám', P('Lâm Văn Mười Tám', born(18), E('Thiếu nhi', '2014', '', '2020') + E('Thiếu niên', '2020'), 'ghi_rieng: giữ nguyên dòng này\n'))
+  await w('Người', 'Lâm Thị Không Tuổi', P('Lâm Thị Không Tuổi', '?', E('Thiếu niên', '2021')))
+  await w('Người', 'Lâm Văn Mười Lăm', P('Lâm Văn Mười Lăm', born(15), E('Thiếu niên', '2020', 'Thư ký')))
+  await w('Người', 'Lâm Văn Mười Hai', P('Lâm Văn Mười Hai', born(12)))
+  await w('Người', 'Lâm Văn Ba Ba', P('Lâm Văn Ba Ba', born(33)))
+  // 32 in Thiếu nhi: Thanh niên and Ban Ba Mươi both fit, so Chuyển asks which.
+  await w('Người', 'Lâm Văn Ba Hai', P('Lâm Văn Ba Hai', born(32), E('Thiếu nhi', '2000')))
+  // T-148 finding 3: 45 in Cao niên and already Thư ký in Trung niên.
+  await w('Người', 'Lâm Văn Bốn Lăm', P('Lâm Văn Bốn Lăm', born(45), E('Cao niên', '2022') + E('Trung niên', '2023', 'Thư ký')))
+  await w('Người', 'Lâm Thị Hát', P('Lâm Thị Hát', born(50), E('Ban Âm nhạc', '2019', 'Trưởng ban')))
+  await w('Ban ngành', 'Ban Ba Mươi', '---\nten: Ban Ba Mươi\nloai: tuoi\ntuoi_tu: 30\ntuoi_den: 40\n---\n')
+  await w('Ban ngành', 'Ban Hỏng', '---\nten: "Ban Hỏng\nloai: chuc_nang\n---\n')
+}
+
+async function openList(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Ban ngành' }).click()
+  await expect(win.getByRole('heading', { name: 'Ban ngành', exact: true })).toBeVisible()
+  await expect(win.locator('.ministry-name').first()).toBeVisible()
+  return win
+}
+async function openMinistry(win: Page, name: string) {
+  await win.locator('.page[data-page="ministries"]').getByRole('button', { name, exact: true }).click()
+  await expect(win.locator('.ministry-title')).toHaveText(name)
+  return win.locator('.page[data-page="ministry"]')
+}
+const memberRow = (page: ReturnType<Page['locator']>, name: string) => page.locator('.ministry-members tbody tr').filter({ hasText: name })
+
+test('Ministries page: age ministries with range and count, functional ones, broken notes; Thêm ban asks name, kind and range', async () => {
+  const win = await openList()
+  const page = win.locator('.page[data-page="ministries"]')
+  const age = page.getByRole('region', { name: 'Ban theo tuổi' })
+  await expect(age.locator('tbody tr')).toHaveCount(6)
+  await expect(age.locator('tbody tr').first()).toHaveText(/Thiếu nhi\s*6–11 tuổi\s*1/)
+  await expect(age.locator('tbody tr', { hasText: 'Thiếu niên' })).toHaveText(/12–17 tuổi\s*3/)
+  await expect(age.locator('tbody tr', { hasText: 'Ban Ba Mươi' })).toHaveText(/30–40 tuổi\s*0/)
+  const fn = page.getByRole('region', { name: 'Ban chức năng' })
+  await expect(fn.locator('tbody tr')).toHaveCount(2)
+  await expect(fn.locator('tbody tr', { hasText: 'Ban Âm nhạc' })).toHaveText(/Ban Âm nhạc\s*1/)
+  await expect(page.getByRole('region', { name: 'Ghi chú có lỗi' })).toContainText('Ban Hỏng')
+
+  // Thêm ban, age kind: a bad range is refused and nothing is written.
+  await page.getByRole('button', { name: 'Thêm ban' }).click()
+  const form = page.getByRole('form', { name: 'Thêm ban' })
+  await form.getByLabel('Tên ban').fill('Ban Sinh viên')
+  await expect(form.getByLabel('Loại ban')).toHaveValue('tuoi')
+  await form.getByLabel('Từ tuổi').fill('25'); await form.getByLabel('Đến tuổi').fill('18')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.')
+  await form.getByLabel('Từ tuổi').fill('18'); await form.getByLabel('Đến tuổi').fill('25')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(age.locator('tbody tr', { hasText: 'Ban Sinh viên' })).toHaveText(/18–25 tuổi\s*0/)
+  const n = await note('Ban ngành', 'Ban Sinh viên')
+  expect(Object.keys(n.data)).toEqual(['ten', 'loai', 'tuoi_tu', 'tuoi_den'])
+  expect(n.data).toEqual({ ten: 'Ban Sinh viên', loai: 'tuoi', tuoi_tu: 18, tuoi_den: 25 })
+  await expect.poll(logText).toContain('Thêm ban: [[Ban Sinh viên]]')
+
+  // Functional kind: no range boxes. A name a person already has is refused.
+  await page.getByRole('button', { name: 'Thêm ban' }).click()
+  await form.getByLabel('Tên ban').fill('Lâm Văn Mười Lăm')
+  await form.getByLabel('Loại ban').selectOption('chuc_nang')
+  await expect(form.getByLabel('Từ tuổi')).toHaveCount(0)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Đã có một ban hoặc một ghi chú khác tên này. Hãy đặt tên khác. Không có gì bị ghi đè.')
+  await form.getByLabel('Tên ban').fill('Ban Khánh tiết')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(fn.locator('tbody tr', { hasText: 'Ban Khánh tiết' })).toBeVisible()
+  expect((await note('Ban ngành', 'Ban Khánh tiết')).data).toEqual({ ten: 'Ban Khánh tiết', loai: 'chuc_nang' })
+})
+
+test('Ministry page: member table, Thêm người, Đổi vai trò, Rời ban, Sửa độ tuổi; every change keeps the old entry and writes one log line', async () => {
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  await expect(page.locator('.ministry-kind')).toHaveText('Ban theo tuổi · 12–17 tuổi')
+  await expect(page.locator('.ministry-members thead th')).toHaveText(['Họ tên', 'Vai trò', 'Tuổi', 'Việc'])
+  await expect(memberRow(page, 'Lâm Văn Mười Lăm')).toHaveText(/Lâm Văn Mười Lăm\s*Thư ký\s*15/)
+  await expect(memberRow(page, 'Lâm Thị Không Tuổi')).toHaveText(/Ban viên\s*Đổi vai trò/) // empty Tuổi cell
+
+  // Thêm người, with the age-ministry roles; a second time is refused.
+  await page.getByRole('button', { name: 'Thêm người' }).click()
+  let form = page.getByRole('form', { name: 'Thêm người' })
+  await expect(form.getByLabel('Vai trò').locator('option')).toHaveText(['Ban viên', 'Trưởng ban', 'Phó ban', 'Thư ký', 'Thủ quỹ', 'Ủy viên'])
+  await form.getByLabel('Người').fill('Lâm Văn Mười Hai')
+  await form.getByLabel('Vai trò').selectOption('Phó ban')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(memberRow(page, 'Lâm Văn Mười Hai')).toHaveText(/Phó ban\s*12/)
+  expect(await ban('Lâm Văn Mười Hai')).toEqual([{ ten: '[[Thiếu niên]]', vai: 'Phó ban', tu: month }])
+  await expect.poll(logText).toContain('Thêm [[Lâm Văn Mười Hai]] vào [[Thiếu niên]]')
+  await page.getByRole('button', { name: 'Thêm người' }).click()
+  await form.getByLabel('Người').fill('Lâm Văn Mười Hai')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Lâm Văn Mười Hai đang ở trong ban này.')
+  await form.getByRole('button', { name: 'Huỷ' }).click()
+
+  // Đổi vai trò: a date before the entry's start is refused; then the old entry is closed and a new one added.
+  await memberRow(page, 'Lâm Văn Mười Lăm').getByRole('button', { name: 'Đổi vai trò' }).click()
+  form = page.getByRole('form', { name: 'Đổi vai trò' })
+  await form.getByLabel('Vai trò mới').selectOption('Trưởng ban')
+  await form.getByLabel('Từ ngày').fill('2019')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày bắt đầu (từ 2020). Hãy gõ một ngày từ 2020 trở về sau.')
+  await form.getByLabel('Từ ngày').fill('')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form).toHaveCount(0)
+  await expect(memberRow(page, 'Lâm Văn Mười Lăm')).toHaveText(/Trưởng ban/)
+  expect(await ban('Lâm Văn Mười Lăm')).toEqual([
+    { ten: '[[Thiếu niên]]', vai: 'Thư ký', tu: '2020', den: month },
+    { ten: '[[Thiếu niên]]', vai: 'Trưởng ban', tu: month }
+  ])
+  await expect.poll(logText).toContain('Đổi vai trò [[Lâm Văn Mười Lăm]] trong [[Thiếu niên]]: Trưởng ban')
+
+  // Rời ban: the entry gets an end date; the person leaves the table.
+  await memberRow(page, 'Lâm Văn Mười Hai').getByRole('button', { name: 'Rời ban' }).click()
+  await page.getByRole('form', { name: 'Rời ban' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(memberRow(page, 'Lâm Văn Mười Hai')).toHaveCount(0)
+  expect(await ban('Lâm Văn Mười Hai')).toEqual([{ ten: '[[Thiếu niên]]', vai: 'Phó ban', tu: month, den: month }])
+  await expect.poll(logText).toContain('[[Lâm Văn Mười Hai]] rời [[Thiếu niên]]')
+
+  // Sửa độ tuổi: a bad range is refused; a good one is saved with one log line.
+  await page.getByRole('button', { name: 'Sửa độ tuổi' }).click()
+  form = page.getByRole('form', { name: 'Sửa độ tuổi' })
+  await expect(form.getByLabel('Từ tuổi')).toHaveValue('12')
+  await form.getByLabel('Đến tuổi').fill('151')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText(/^Độ tuổi chưa đúng/)
+  await form.getByLabel('Đến tuổi').fill('18')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.ministry-kind')).toHaveText('Ban theo tuổi · 12–18 tuổi')
+  expect((await note('Ban ngành', 'Thiếu niên')).data).toEqual({ ten: 'Thiếu niên', loai: 'tuoi', tuoi_tu: 12, tuoi_den: 18 })
+  await expect.poll(logText).toContain('Sửa độ tuổi [[Thiếu niên]]: 12–18')
+  // 18 now fits: the alert is gone.
+  await expect(page.getByRole('region', { name: 'Không còn trong độ tuổi' })).toHaveCount(0)
+
+  // A functional ministry offers only Trưởng ban, and no Sửa độ tuổi.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  const fn = await openMinistry(win, 'Ban Âm nhạc')
+  await expect(fn.locator('.ministry-kind')).toHaveText('Ban chức năng')
+  await expect(fn.getByRole('button', { name: 'Sửa độ tuổi' })).toHaveCount(0)
+  await fn.getByRole('button', { name: 'Thêm người' }).click()
+  await expect(fn.getByRole('form', { name: 'Thêm người' }).getByLabel('Vai trò').locator('option')).toHaveText(['Ban viên', 'Trưởng ban'])
+})
+
+test('Out-of-range alert: the 18-year-old in Thiếu niên, never the unknown age; Chuyển moves at once, asks which when two fit, and keeps every other line', async () => {
+  const win = await openList()
+  let page = await openMinistry(win, 'Thiếu niên')
+  const alert = page.getByRole('region', { name: 'Không còn trong độ tuổi' })
+  await expect(alert.getByRole('heading')).toHaveText('1 người không còn trong độ tuổi')
+  await expect(alert).toContainText('Lâm Văn Mười Tám')
+  await expect(alert).not.toContainText('Lâm Thị Không Tuổi')
+  const before = await readFile(join(vault, 'Người', 'Lâm Văn Mười Tám.md'), 'utf8')
+  await alert.getByRole('button', { name: 'Chuyển' }).click()
+  await expect(alert).toHaveCount(0)
+  await expect(memberRow(page, 'Lâm Văn Mười Tám')).toHaveCount(0)
+  const after = await readFile(join(vault, 'Người', 'Lâm Văn Mười Tám.md'), 'utf8')
+  expect(after).toContain('ghi_rieng: giữ nguyên dòng này')
+  expect(after.startsWith(before.split('ban_nganh:')[0])).toBe(true) // every line before ban_nganh is the same text
+  expect(await ban('Lâm Văn Mười Tám')).toEqual([
+    { ten: '[[Thiếu nhi]]', tu: '2014', den: '2020' },
+    { ten: '[[Thiếu niên]]', tu: '2020', den: month },
+    { ten: '[[Thanh niên]]', tu: month }
+  ])
+  await expect.poll(logText).toContain('Chuyển [[Lâm Văn Mười Tám]] từ [[Thiếu niên]] sang [[Thanh niên]]')
+  expect((await logText()).match(/Chuyển \[\[Lâm Văn Mười Tám\]\]/g)).toHaveLength(1)
+
+  // Two ministries fit a 32-year-old: Chuyển asks which; Huỷ changes nothing.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Thiếu nhi')
+  const a2 = page.getByRole('region', { name: 'Không còn trong độ tuổi' })
+  await expect(a2.getByRole('heading')).toHaveText('1 người không còn trong độ tuổi')
+  await a2.getByRole('button', { name: 'Chuyển', exact: true }).click()
+  await expect(a2.getByRole('button', { name: /^Chuyển sang / })).toHaveText(['Chuyển sang Ban Ba Mươi', 'Chuyển sang Thanh niên'])
+  await a2.getByRole('button', { name: 'Huỷ' }).click()
+  expect(await ban('Lâm Văn Ba Hai')).toEqual([{ ten: '[[Thiếu nhi]]', tu: '2000' }])
+  await a2.getByRole('button', { name: 'Chuyển', exact: true }).click()
+  await a2.getByRole('button', { name: 'Chuyển sang Ban Ba Mươi' }).click()
+  await expect(a2).toHaveCount(0)
+  expect(await ban('Lâm Văn Ba Hai')).toEqual([{ ten: '[[Thiếu nhi]]', tu: '2000', den: month }, { ten: '[[Ban Ba Mươi]]', tu: month }])
+  await expect.poll(logText).toContain('Chuyển [[Lâm Văn Ba Hai]] từ [[Thiếu nhi]] sang [[Ban Ba Mươi]]')
+
+  // T-148 finding 3: already Thư ký in the target: only the old entry closes; no second open entry, the role stays.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Cao niên')
+  await page.getByRole('region', { name: 'Không còn trong độ tuổi' }).getByRole('button', { name: 'Chuyển' }).click()
+  await expect(page.getByRole('region', { name: 'Không còn trong độ tuổi' })).toHaveCount(0)
+  expect(await ban('Lâm Văn Bốn Lăm')).toEqual([{ ten: '[[Cao niên]]', tu: '2022', den: month }, { ten: '[[Trung niên]]', vai: 'Thư ký', tu: '2023' }])
+  await expect.poll(logText).toContain('Chuyển [[Lâm Văn Bốn Lăm]] từ [[Cao niên]] sang [[Trung niên]]')
+})
+
+test('Person page: Ban ngành lists current memberships and roles; a known age with no age ministry gets Gợi ý and Thêm vào ban', async () => {
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  await memberRow(page, 'Lâm Văn Mười Lăm').getByRole('button', { name: 'Lâm Văn Mười Lăm' }).click()
+  const person = win.locator('.page[data-page="person"]')
+  const sec = person.getByRole('region', { name: 'Ban ngành' })
+  await expect(sec.locator('li')).toHaveText(['Thiếu niên · Thư ký · từ 2020'])
+  await expect(sec.locator('.person-suggest')).toHaveCount(0)
+
+  // Lâm Văn Mười Hai: 12, in no ministry.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.locator('.people-table').getByRole('button', { name: 'Lâm Văn Mười Hai', exact: true }).click()
+  await expect(sec.locator('.person-suggest')).toHaveText('Gợi ý: Thiếu niên')
+  await expect(sec).toContainText('Chưa ở ban nào.')
+  await sec.getByRole('button', { name: 'Thêm vào ban' }).click()
+  await expect(sec.locator('li')).toHaveText([`Thiếu niên · Ban viên · từ ${month}`])
+  await expect(sec.locator('.person-suggest')).toHaveCount(0)
+  expect(await ban('Lâm Văn Mười Hai')).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+  await expect.poll(logText).toContain('Thêm [[Lâm Văn Mười Hai]] vào [[Thiếu niên]]')
+
+  // 33: two age ministries fit, one button each. The ministry name opens its page.
+  await person.getByRole('button', { name: 'Quay lại' }).click()
+  await win.locator('.people-table').getByRole('button', { name: 'Lâm Văn Ba Ba', exact: true }).click()
+  await expect(sec.locator('.person-suggest')).toHaveText('Gợi ý: Ban Ba Mươi, Thanh niên')
+  await expect(sec.getByRole('button', { name: /^Thêm vào / })).toHaveText(['Thêm vào Ban Ba Mươi', 'Thêm vào Thanh niên'])
+  // Unknown age: no suggestion.
+  await person.getByRole('button', { name: 'Quay lại' }).click()
+  await win.locator('.people-table').getByRole('button', { name: 'Lâm Thị Không Tuổi', exact: true }).click()
+  await expect(sec.locator('li')).toHaveText(['Thiếu niên · Ban viên · từ 2021'])
+  await expect(sec.locator('.person-suggest')).toHaveCount(0)
+  await sec.getByRole('button', { name: 'Thiếu niên' }).click()
+  await expect(win.locator('.ministry-title')).toHaveText('Thiếu niên')
+})
+
+test('Safe saves: a broken ministry is read only; an Obsidian edit while a form is open is never overwritten', async () => {
+  const win = await openList()
+  // Broken note: no button that saves.
+  let page = await openMinistry(win, 'Ban Hỏng')
+  await expect(page.getByRole('alert')).toHaveText('Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.')
+  for (const b of ['Thêm người', 'Sửa độ tuổi', 'Đổi vai trò', 'Rời ban', 'Lưu']) await expect(page.getByRole('button', { name: b })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+
+  // Đổi vai trò form open, then the person file is edited in Obsidian: the outside edit survives the save.
+  page = await openMinistry(win, 'Thiếu niên')
+  const file = join(vault, 'Người', 'Lâm Văn Mười Lăm.md')
+  await memberRow(page, 'Lâm Văn Mười Lăm').getByRole('button', { name: 'Đổi vai trò' }).click()
+  const form = page.getByRole('form', { name: 'Đổi vai trò' })
+  await form.getByLabel('Vai trò mới').selectOption('Thủ quỹ')
+  await writeFile(file, (await readFile(file, 'utf8')).replace('ho_ten: Lâm Văn Mười Lăm\n', 'ho_ten: Lâm Văn Mười Lăm\nzalo: "0909 sửa ngoài"\n'))
+  await win.waitForTimeout(3000)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  // Either the copy on screen already had the edit (saved on top of it) or main refused (note_changed): never lost.
+  await expect.poll(async () => (await readFile(file, 'utf8')).includes('zalo: "0909 sửa ngoài"')).toBe(true)
+  if (await form.count()) await expect(form.getByRole('alert')).toHaveText(/^Ghi chú vừa được sửa bên ngoài ứng dụng/)
+  else expect(await ban('Lâm Văn Mười Lăm')).toContainEqual({ ten: '[[Thiếu niên]]', vai: 'Thủ quỹ', tu: month })
+  expect(await readFile(file, 'utf8')).toContain('zalo: "0909 sửa ngoài"')
+
+  // Sửa độ tuổi after an outside edit: refused with the edit sentence; nothing written over, no log line.
+  if (await form.count()) await form.getByRole('button', { name: 'Huỷ' }).click()
+  const mfile = join(vault, 'Ban ngành', 'Thiếu niên.md')
+  await page.getByRole('button', { name: 'Sửa độ tuổi' }).click()
+  const edit = page.getByRole('form', { name: 'Sửa độ tuổi' })
+  await edit.getByLabel('Đến tuổi').fill('19')
+  await writeFile(mfile, (await readFile(mfile, 'utf8')) + 'Ghi chú thêm ngoài Ắ.\n')
+  await expect(page.locator('.ministry-body')).toHaveText('Ghi chú thêm ngoài Ắ.')
+  await win.waitForTimeout(3000)
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit.getByRole('alert')).toHaveText('Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại. Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.')
+  expect((await note('Ban ngành', 'Thiếu niên')).data.tuoi_den).toBe(17)
+  expect(await logText()).not.toContain('Sửa độ tuổi [[Thiếu niên]]')
+  // Lưu again: saved on top of the newer copy, the outside line kept.
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit).toHaveCount(0)
+  const n = await note('Ban ngành', 'Thiếu niên')
+  expect(n.data.tuoi_den).toBe(19)
+  expect(n.body).toContain('Ghi chú thêm ngoài Ắ.')
+  await expect.poll(logText).toContain('Sửa độ tuổi [[Thiếu niên]]: 12–19')
+})

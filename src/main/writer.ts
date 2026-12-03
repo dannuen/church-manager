@@ -135,7 +135,7 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   if (!resume && (store.get(newRel) || (!caseOnly && await stat(to).then(() => true, () => false)))) throw new Error('exists')
   // A family or Chi phái takes no name another note uses (createNote's rule, T-120): bare [[links]] to both would merge.
   const low = newName.toLowerCase()
-  if (!resume && /^(gia đình|chi phái)\//i.test(newRel) && store.list('').some(f => f.note && f.rel !== oldRel && noteName(f.rel).toLowerCase() === low)) throw new Error('exists')
+  if (!resume && GROUP_DIR.test(newRel) && store.list('').some(f => f.note && f.rel !== oldRel && noteName(f.rel).toLowerCase() === low)) throw new Error('exists')
   // Only links that point to this note change: a path link to another note with the same name stays.
   const swap = (s: string) => renameLinks(s, oldName, newName, { from: oldRel.replace(/\.md$/i, ''), to: newRel.replace(/\.md$/i, '') })
   // A note we could not read may link here: read it again, and refuse while another program still holds it.
@@ -222,6 +222,9 @@ export async function markOutsideEdits(store: VaultStore, changed: string[], now
   await log(store, lines, now)
 }
 
+// Group folders (family, Chi phái, ministry, term): person name rules and no name another note uses (plan 5 decision 11).
+const GROUP_DIR = /^(gia đình|chi phái|ban ngành|ban chấp sự)\//i
+
 /** The note-path check for the screens' note calls (PLAN decision 1): NFC, normalized, inside the vault, a `.md` outside `_log/` and `_app/`. */
 // No `:` anywhere: it is a drive letter or, on Windows, an NTFS stream name that leaves a stray file.
 export function checkNotePath(rel: string): string {
@@ -242,10 +245,10 @@ export async function createNote(store: VaultStore, rel: string, data: Record<st
   if (rel !== raw || (/^người\//i.test(rel) && rel.split('/').length !== 2)) throw new Error('bad_path')
   // A person's file name follows the Thêm người rules: no dot-only, Windows device or over-long name (T-81 findings 2-3).
   // A family or Chi phái directly in its folder follows the same rules (PLAN decision 9).
-  const bad = /^người\//i.test(rel) || (/^(gia đình|chi phái)\//i.test(rel) && rel.split('/').length === 2) ? personNameError(noteName(rel)) : null
+  const bad = /^người\//i.test(rel) || (GROUP_DIR.test(rel) && rel.split('/').length === 2) ? personNameError(noteName(rel)) : null
   if (bad) throw new Error(bad)
   // A family or Chi phái must not share its name with any other note: a later rename would move every bare [[link]] to it (T-117 finding 2).
-  const group = /^(gia đình|chi phái)\//i.test(rel), low = noteName(rel).toLowerCase()
+  const group = GROUP_DIR.test(rel), low = noteName(rel).toLowerCase()
   if (group && store.list('').some(f => f.note && noteName(f.rel).toLowerCase() === low)) throw new Error('exists')
   if (store.get(rel)|| await stat(await store.realAbs(rel)).then(() => true, () => false)) throw new Error('exists')
   await writeNote(store, rel, data, body, logText, now)
