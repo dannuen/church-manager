@@ -20,7 +20,8 @@
   {#if !ready}
     <p aria-live="polite">…</p>
   {:else if !term}
-    <p class="bcs-none">Chưa có nhiệm kỳ</p>
+    <!-- The page's own two sentences (plan 6 decision 16a): no term note at all, or terms but none running. -->
+    <p class="bcs-none">{notes.list.length ? 'Chưa có nhiệm kỳ nào đang chạy' : 'Chưa có nhiệm kỳ nào.'}</p>
   {:else}
     <p class="bcs-term">{term.name}</p>
     {#if endingSoon(term, today)}<p class="bcs-soon">Nhiệm kỳ sắp hết</p>{/if}

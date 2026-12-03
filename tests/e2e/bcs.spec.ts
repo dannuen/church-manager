@@ -150,7 +150,7 @@ test('Nhiệm kỳ mới makes the next term with the same members; the page swi
 
 test('an empty church: no term yet; Nhiệm kỳ mới from this month makes a term that lacks Thư ký and Thủ quỹ', async () => {
   const win = await launch()
-  await expect(win.locator('.tile[data-module="bcs"] .bcs-none')).toHaveText('Chưa có nhiệm kỳ')
+  await expect(win.locator('.tile[data-module="bcs"] .bcs-none')).toHaveText('Chưa có nhiệm kỳ nào.')
   await rail(win).getByRole('button', { name: 'Ban Chấp sự' }).click()
   const page = win.locator('.page[data-page="bcs"]')
   await expect(page.locator('.bcs-empty')).toHaveText('Chưa có nhiệm kỳ nào.')
@@ -328,6 +328,29 @@ test('Sửa ngày: a month change keeps the name; a year change renames the file
   await f.getByRole('button', { name: 'Lưu' }).click()
   await expect(f.getByRole('alert')).toHaveText('Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè.')
   expect(await termRaw(nu)).toBe(before)
+})
+
+test('only ended terms: the tile and the page say the same sentence (plan 6 decision 16a)', async () => {
+  await w('Nhiệm kỳ cũ', termFile('Nhiệm kỳ cũ', addMonths(-48), addMonths(-23), [['Cũ Một', 'Thư ký']]))
+  const win = await launch()
+  await expect(win.locator('.tile[data-module="bcs"] .bcs-none')).toHaveText('Chưa có nhiệm kỳ nào đang chạy')
+  await rail(win).getByRole('button', { name: 'Ban Chấp sự' }).click()
+  await expect(win.locator('.page[data-page="bcs"] .bcs-none')).toHaveText('Chưa có nhiệm kỳ nào đang chạy')
+})
+
+test('Sửa ngày on a stuck rename (old file name, new ten and months): the file takes the new name, every name equals its ten (plan 6 decision 16c)', async () => {
+  // The file a part-way stop leaves: named 2025-2027, but ten, tu, den already 2026-2028.
+  await w('Nhiệm kỳ 2025-2027', termFile('Nhiệm kỳ 2026-2028', '2026-01', '2028-01', [['Lê Văn Một', 'Thư ký']]))
+  const win = await launch()
+  const page = await openTerm(win, 'Nhiệm kỳ 2025-2027')
+  await page.getByRole('button', { name: 'Sửa ngày' }).click()
+  const f = page.getByRole('form', { name: 'Sửa ngày' })
+  await f.getByLabel('Từ tháng').fill('2027-01'); await f.getByLabel('Đến tháng').fill('2029-01')
+  await f.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.locator('.bcs-title')).toHaveText('Nhiệm kỳ 2027-2029')
+  expect(await readdir(join(vault, 'Ban Chấp sự'))).toEqual(['Nhiệm kỳ 2027-2029.md'])
+  expect(parseNote(await termRaw('Nhiệm kỳ 2027-2029')).data).toMatchObject({ ten: 'Nhiệm kỳ 2027-2029', tu: '2027-01', den: '2029-01' })
+  for (const file of await readdir(join(vault, 'Ban Chấp sự'))) expect(parseNote(await termRaw(file.slice(0, -3))).data.ten).toBe(file.slice(0, -3))
 })
 
 test('safe saves on a hand-written term: plain-link list, comments and unknown keys kept; outside edit not overwritten; broken term read only', async () => {

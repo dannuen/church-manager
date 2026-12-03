@@ -61,10 +61,16 @@ test('inTerm sees a plain link inside the list too (NFC and NFD the same)', () =
   expect(inTerm(d, 'Chi')).toBe(false)
 })
 
-test('renamedTerm: an app-made name follows a year change; a month-only change or a hand-made name stays', () => {
-  expect(renamedTerm('Nhiệm kỳ 2025-2027', '2025-01', '2027-01', '2026-01', '2028-01')).toBe('Nhiệm kỳ 2026-2028')
-  expect(renamedTerm('Nhiệm kỳ 2025-2027', '2025-01', '2027-01', '2025-03', '2027-03')).toBeNull()
-  expect(renamedTerm('Nhiệm kỳ này', '2025-01', '2027-01', '2026-01', '2028-01')).toBeNull()
+test('renamedTerm: an app-made name follows a year change; a month-only change keeps the name; a hand-made name gives null', () => {
+  expect(renamedTerm('Nhiệm kỳ 2025-2027', '', '2025-01', '2027-01', '2026-01', '2028-01')).toBe('Nhiệm kỳ 2026-2028')
+  expect(renamedTerm('Nhiệm kỳ 2025-2027', 'Nhiệm kỳ 2025-2027', '2025-01', '2027-01', '2025-03', '2027-03')).toBe('Nhiệm kỳ 2025-2027')
+  expect(renamedTerm('Nhiệm kỳ này', 'Nhiệm kỳ này', '2025-01', '2027-01', '2026-01', '2028-01')).toBeNull()
+})
+
+test('renamedTerm: a stuck rename (old file name, new ten and months) still counts as app-named (plan 6 decision 16c)', () => {
+  // The file a part-way stop leaves: name 2025-2027, but ten and months already 2026-2028.
+  expect(renamedTerm('Nhiệm kỳ 2025-2027', 'Nhiệm kỳ 2026-2028', '2026-01', '2028-01', '2027-01', '2029-01')).toBe('Nhiệm kỳ 2027-2029')
+  expect(renamedTerm('Nhiệm kỳ 2025-2027', 'Nhiệm kỳ 2026-2028', '2026-01', '2028-01', '2025-01', '2027-01')).toBe('Nhiệm kỳ 2025-2027')
 })
 
 // The data-loss trap: a plain-link list written in Obsidian must keep its exact lines through every save.

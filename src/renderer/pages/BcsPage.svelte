@@ -114,16 +114,18 @@
     const f = from.trim(), t = to.trim()
     const bad = termDatesError(f, t)
     if (bad) { error = bad === 'month' ? TERM_MONTH : TERM_END(f); return }
-    const next = renamedTerm(r.name, txt(r.data.tu), txt(r.data.den), f, t)
+    const next = renamedTerm(r.name, txt(r.data.ten), txt(r.data.tu), txt(r.data.den), f, t)
+    const move = next !== null && next !== nfc(r.name) // equal: the file already has this name (a stuck rename undone)
     busy = true; error = null
     try {
-      if (next) {
+      if (move) {
         const low = next.toLowerCase() // the same rule as main renameNote: any note in the vault, letter case ignored
         if ((await api.notes('')).some(x => nfc(x.rel) !== nfc(r.rel) && nfc(x.name).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'term'); return }
       }
-      try { await saveNote(r.rel, next ? { ...r.data, ten: next, tu: f, den: t } : { ...r.data, tu: f, den: t }, r.body, `Sửa ngày ${linkTo(r.name)}: ${f} → ${t}`, base) }
+      const ten = next && next !== (txt(r.data.ten) || nfc(r.name)) ? { ten: next } : {}
+      try { await saveNote(r.rel, { ...r.data, ...ten, tu: f, den: t }, r.body, `Sửa ngày ${linkTo(r.name)}: ${f} → ${t}`, base) }
       catch (e) { error = plainError(e, 'edit'); if (changed(e)) base = shown?.rec.mtimeMs ?? null; return } // only after the outside-edit warning may the next Lưu save over the newer copy
-      if (!next) return await stop()
+      if (!move) { if (next) delete pendingRenames[nfc(r.rel)]; return await stop() }
       const err = await moveTerm(r.rel, r.rel, `${r.rel.slice(0, r.rel.lastIndexOf('/') + 1)}${next}.md`)
       if (err && /cm:(exists|bad_name|bad_path)(\||$)/.test(err instanceof Error ? err.message : '')) await undoDates(r, err)
     } finally { busy = false }

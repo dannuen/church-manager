@@ -186,3 +186,36 @@ test('the families list marks current deacons; a person page opened from low in 
   await expect.poll(() => page.evaluate(e => e.scrollTop)).toBe(y)
   await expect(nameBtn(table, low)).toBeInViewport()
 })
+
+// Plan 6 decision 16b: the People filter is kept across Quay lại (and the rail), so the remembered scroll lands on the same rows.
+test('Quay lại from a person keeps Tất cả pressed and the same row in view; the rail keeps it too', async () => {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  const table = win.locator('.people-table')
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  const all = win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true })
+  await all.click()
+  await expect(all).toHaveAttribute('aria-pressed', 'true')
+  const page = win.locator('.page')
+  await page.evaluate(e => { e.scrollTop = e.scrollHeight * 0.8 })
+  const y = await page.evaluate(e => e.scrollTop)
+  expect(y).toBeGreaterThan(1000)
+  const low = await win.evaluate(() => {
+    const vh = window.innerHeight
+    const b = [...document.querySelectorAll('.people-table .person-name')].find(x => { const r = x.getBoundingClientRect(); return r.top > vh / 3 && r.bottom < vh }) as HTMLElement
+    return b.textContent!
+  })
+  await nameBtn(table, low).click()
+  const person = win.locator('.page[data-page="person"]')
+  await expect(person.locator('.person h3')).toBeVisible()
+  await person.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(all).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => page.evaluate(e => e.scrollTop)).toBe(y)
+  await expect(nameBtn(table, low)).toBeInViewport()
+  // Away by the rail and back: still Tất cả.
+  await rail(win).getByRole('button', { name: 'Gia đình' }).click()
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await expect(all).toHaveAttribute('aria-pressed', 'true')
+})

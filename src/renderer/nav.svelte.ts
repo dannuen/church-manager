@@ -1,7 +1,11 @@
 // The page router: which page shows, with a history stack for Quay lại and Alt+←. Standard library only.
+import type { StatusGroup } from '../core/lists'
 // y: where the page scroller should stand once the move lands (0 for a new page, the remembered spot for Quay lại);
 // n counts moves, so the same y twice still scrolls (T-164).
 export const nav = $state<{ page: string; arg?: string; y: number; n: number }>({ page: 'home', y: 0, n: 0 })
+
+// The People filter and search text, kept while the church is open so Quay lại and the rail find the same rows (plan 6 decision 16b).
+export const kept = $state<{ peopleGroup: StatusGroup | 'all'; peopleQuery: string }>({ peopleGroup: 'trong', peopleQuery: '' })
 
 const history: { page: string; arg?: string; y: number }[] = []
 const scrollY = () => document.querySelector('.page')?.scrollTop ?? 0
@@ -50,6 +54,8 @@ export function replaceArg(arg: string): void {
 export function reset(): void {
   history.length = 0
   guard = null
+  kept.peopleGroup = 'trong'
+  kept.peopleQuery = ''
   nav.page = 'home'
   nav.arg = undefined
   nav.y = 0

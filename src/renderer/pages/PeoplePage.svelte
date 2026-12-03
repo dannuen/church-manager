@@ -9,6 +9,7 @@
   import { parsePartialDate } from '../../core/dates'
   import { arr, str } from '../../core/records'
   import { matches } from '../../core/text'
+  import { kept } from '../nav.svelte' // filter and search outlive this page (plan 6 decision 16b)
   import { plainError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Người')
@@ -25,9 +26,7 @@
   })
 
   const FILTERS: StatusGroup[] = ['trong', 'ngoai', 'dang_den', 'ket_thuc'] // Trong first: it is the default
-  let query = $state('')
-  let group = $state<StatusGroup | 'all'>('trong')
-  const shown = $derived(people.filter(({ p, phone }) => (group === 'all' || p.group === group) && (!query.trim() || matches(query, p.name, p.rec.name, p.nickname, phone))))
+  const shown = $derived(people.filter(({ p, phone }) => (kept.peopleGroup === 'all' || p.group === kept.peopleGroup) && (!kept.peopleQuery.trim() || matches(kept.peopleQuery, p.name, p.rec.name, p.nickname, phone))))
 
   // Thêm người. A taken name gets ` (YYYY)`; when that is taken too (or no year), ask for a short tag.
   let adding = $state(false)
@@ -85,10 +84,10 @@
 </script>
 
 <div class="people-bar">
-  <input type="search" aria-label="Tìm người" placeholder="Tìm theo tên hoặc số điện thoại" bind:value={query} />
+  <input type="search" aria-label="Tìm người" placeholder="Tìm theo tên hoặc số điện thoại" bind:value={kept.peopleQuery} />
   <div class="people-filters" role="group" aria-label="Lọc theo nhóm trạng thái">
-    {#each FILTERS as g (g)}<button aria-pressed={group === g} onclick={() => (group = g)}>{GROUP_LABEL[g]}</button>{/each}
-    <button aria-pressed={group === 'all'} onclick={() => (group = 'all')}>Tất cả</button>
+    {#each FILTERS as g (g)}<button aria-pressed={kept.peopleGroup === g} onclick={() => (kept.peopleGroup = g)}>{GROUP_LABEL[g]}</button>{/each}
+    <button aria-pressed={kept.peopleGroup === 'all'} onclick={() => (kept.peopleGroup = 'all')}>Tất cả</button>
   </div>
   {#if !adding}<button class="primary" bind:this={addBtn} onclick={open}>Thêm người</button>{/if}
 </div>
@@ -126,7 +125,7 @@
 
 <p class="people-count" aria-live="polite">{notes.loading && !notes.list.length ? 'Đang đọc…' : `${shown.length} người`}</p>
 {#if !shown.length && !(notes.loading && !notes.list.length)}
-  <p class="people-none">{query.trim() ? `Không tìm thấy ai với “${query.trim()}”${group === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
+  <p class="people-none">{kept.peopleQuery.trim() ? `Không tìm thấy ai với “${kept.peopleQuery.trim()}”${kept.peopleGroup === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
 {/if}
 <table class="people-table data-table">
   <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi / Lớp</th><th scope="col">Trạng thái</th><th scope="col">Điện thoại</th></tr></thead>
