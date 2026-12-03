@@ -56,7 +56,7 @@ The fake church has 300 visits spread over the two years before today (about 6 i
 11. Type something in the `Ghi lần thăm` form, then click another rail item.
 - You should see: "Bỏ chữ chưa lưu?" with `Ở lại` (or Escape), which keeps the text, and `Bỏ và rời đi`, which drops it and leaves.
 12. Give a note a `Cần thăm` reason of 200 letters with no spaces (by hand in Obsidian).
-- You should see: on `Thăm viếng` and on the person's page the reason wraps inside its column; the names stay on one line and the page does not scroll sideways.
+- You should see: on `Thăm viếng` and on the person's page the reason wraps inside its column; the names stay on one line and the page does not scroll sideways. In the `Cần thăm` table every other name, date and `Ghi lần thăm` button also stays on one line, from 1280 to 3840 wide.
 
 ### Plan 6, US2: Choose the weekly number, and "Thăm tuần này" (planned)
 1. Click `Cài đặt` in the rail. Set `Số lần thăm mỗi tuần` (1 to 20) and `Tính theo` (`Người` or `Gia đình`), click `Lưu`. Close and open the app.
