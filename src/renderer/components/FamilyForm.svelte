@@ -96,37 +96,47 @@
   const focus = (el: HTMLElement) => el.focus()
 </script>
 
-<form class="family-form" onsubmit={save}>
+<form class="family-form family-fields" onsubmit={save}>
   {#if shown}<div role="alert" class="alert">{shown.text}</div>{/if}
+  <!-- Look only: the shared four-column form grid (design/STYLE.md, Form layout), in sections. -->
+  <fieldset class="form-section">
+    <legend class="form-group">Gia đình</legend>
+    {#if isNew}
+      <label class="span-2"><span>Tên gia đình</span><input bind:value={ten} use:focus placeholder="Ví dụ: Gia đình Trần Văn Hùng" /></label>
+    {/if}
+    {#if isNew || !hasCp}
+      <label class="span-2">
+        <span>Chi phái</span>
+        <select bind:value={cp}>
+          <option value="" disabled>Chọn Chi phái</option>
+          {#each cpNames as n (n)}<option value={n}>{n}</option>{/each}
+        </select>
+      </label>
+    {/if}
+    <label class="wide"><span>Địa chỉ</span><input bind:value={address} /></label>
+  </fieldset>
   {#if isNew}
-    <label><span>Tên gia đình</span><input bind:value={ten} use:focus placeholder="Ví dụ: Gia đình Trần Văn Hùng" /></label>
+    <fieldset class="form-section">
+      <legend class="form-group">Thành viên đầu tiên</legend>
+      <label class="wide">
+        <span>Thành viên đầu tiên</span>
+        <input bind:value={member} list="family-form-people" placeholder="Gõ tên rồi chọn trong danh sách" />
+      </label>
+      <datalist id="family-form-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
+      <label class="span-2">
+        <span>Vai trò</span>
+        <select bind:value={role}>
+          {#if role && !roles.includes(role)}<option value={role}>{role}</option>{/if}
+          {#each roles as x (x)}<option value={x}>{x}</option>{/each}
+        </select>
+      </label>
+      <label class="span-2"><span>Từ ngày</span><input bind:value={since} placeholder={`Để trống là tháng này (${month})`} /></label>
+    </fieldset>
   {/if}
-  {#if isNew || !hasCp}
-    <label>
-      <span>Chi phái</span>
-      <select bind:value={cp}>
-        <option value="" disabled>Chọn Chi phái</option>
-        {#each cpNames as n (n)}<option value={n}>{n}</option>{/each}
-      </select>
-    </label>
-  {/if}
-  <label><span>Địa chỉ</span><input bind:value={address} /></label>
-  {#if isNew}
-    <label>
-      <span>Thành viên đầu tiên</span>
-      <input bind:value={member} list="family-form-people" placeholder="Gõ tên rồi chọn trong danh sách" />
-    </label>
-    <datalist id="family-form-people">{#each people.list.filter(r => !r.error) as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
-    <label>
-      <span>Vai trò</span>
-      <select bind:value={role}>
-        {#if role && !roles.includes(role)}<option value={role}>{role}</option>{/if}
-        {#each roles as x (x)}<option value={x}>{x}</option>{/each}
-      </select>
-    </label>
-    <label><span>Từ ngày</span><input bind:value={since} placeholder={`Để trống là tháng này (${month})`} /></label>
-  {/if}
-  <label class="wide"><span>Ghi chú chung</span><textarea bind:value={note} rows="3"></textarea></label>
+  <fieldset class="form-section">
+    <legend class="form-group">Ghi chú</legend>
+    <label class="wide"><span>Ghi chú chung</span><textarea bind:value={note} rows="3"></textarea></label>
+  </fieldset>
   <div class="form-actions">
     <button class="primary" type="submit" disabled={busy || !ready}>Lưu</button>
     <button type="button" onclick={onCancel}>Huỷ</button>

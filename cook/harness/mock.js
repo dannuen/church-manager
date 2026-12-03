@@ -108,12 +108,27 @@ const recs = [...PEOPLE.map(d => ({ name: d.ho_ten, data: d })), { name: ANH.ho_
   .map(({ name, data, body = '' }) => ({ rel: `Người/${name}.md`, name, data, body, mtimeMs: 1 }))
 if (q.has('brokenlist')) recs.splice(3, 0, { rel: 'Người/Trương Văn Bảo.md', name: 'Trương Văn Bảo', data: {}, body: '', error: 'yaml', mtimeMs: 1 })
 if (q.has('brokenperson')) recs.push({ rel: 'Người/Trương Văn Bảo.md', name: 'Trương Văn Bảo', data: {}, body: '', error: 'yaml', mtimeMs: 1 })
+// Families and Chi phái (plan 4 screens). ?nofam shows the empty Families page of the pastor's screenshot.
+const L = n => `[[${n}]]`
+const FAM = (ten, dia_chi, cp, members, past = []) => ({ ten, dia_chi, chi_phai: [{ ten: L(cp), tu: '2020' }],
+  thanh_vien: [...members.map(([n, vai]) => ({ nguoi: L(n), vai, tu: '2020' })), ...past.map(([n, vai, den]) => ({ nguoi: L(n), vai, tu: '2015', den }))] })
+const FAMS = q.has('nofam') ? [] : [
+  FAM('Gia đình Nguyễn Văn An', '12 Lê Lợi, Phường Bến Nghé, Quận 1', 'Chi phái 1', [['Nguyễn Văn An', 'Chủ hộ'], ['Trần Thị Bích', 'Vợ'], ['Lê Minh Châu', 'Cháu']], [['Phạm Quang Huy', 'Con', '2024-08']]),
+  FAM('Gia đình Võ Thành Nhân', '88 Trần Hưng Đạo, Quận 5', 'Chi phái 2', [['Võ Thành Nhân', 'Chủ hộ'], ['Hoàng Thị Lan', 'Mẹ'], ['Võ Minh Khang', 'Con']]),
+  FAM('Gia đình Bùi Văn Hải', '5 Hai Bà Trưng, Quận 3', 'Chi phái 1', [['Bùi Văn Hải', 'Chủ hộ'], ['Đỗ Thị Ngọc', 'Vợ'], ['Dương Hữu Phúc', 'Con']]),
+  FAM('Gia đình Hồ Văn Tâm', '214 Nguyễn Thị Minh Khai, Quận 3', 'Chi phái 2', [['Hồ Văn Tâm', 'Chủ hộ'], ['Ngô Kim Oanh', 'Con dâu']]),
+]
+const FAMREC = FAMS.map(d => ({ rel: `Gia đình/${d.ten}.md`, name: d.ten, data: d, body: d.ten.includes('An') ? 'Họp nhóm tại nhà mỗi tối thứ Sáu.' : '', mtimeMs: 1 }))
+const CPREC = [['Chi phái 1', 'Nguyễn Văn An'], ['Chi phái 2', 'Võ Thành Nhân']].map(([n, t]) => ({ rel: `Chi phái/${n}.md`, name: n,
+  data: { truong: [{ nguoi: L('Lý Văn Sáu'), tu: '2010', den: '2019' }, { nguoi: L(t), tu: '2019' }] }, body: '', mtimeMs: 1 }))
 const LISTREC = defaultListFiles().map(f => ({ rel: f.rel, name: f.rel.split('/').pop().replace(/\.md$/, ''), data: f.data, body: '', mtimeMs: 1 }))
 Object.assign(window.church, {
-  notes: async f => (f === 'Người' ? recs : f === 'Danh sách' ? LISTREC : []),
+  notes: async f => (f === 'Người' ? recs : f === 'Danh sách' ? LISTREC : f === 'Gia đình' ? FAMREC : f === 'Chi phái' ? CPREC : []),
   backlinks: async n => (n === ANH.ho_ten ? ['Gia đình/Gia đình Trịnh Văn Long.md', 'Thăm viếng/2026-10-18 Trịnh Thu Hà.md'] : []),
   readPrivate: async rel => (rel.includes('Trịnh') ? 'Đang cầu nguyện cho chồng chị. Hỏi thăm việc nhà vào tháng 12.' : ''),
   savePrivate: async () => {}, saveNote: async () => 'written', createNote: async () => {}, saveMany: async () => 0, renameNote: async () => [], mediaDir: async () => ''
 })
 if (q.get('page')) go(q.get('page'))
 if (q.get('person')) go('person', q.get('person'))
+if (q.get('family')) go('family', q.get('family'))
+if (q.get('chiphai')) go('chiphai', q.get('chiphai'))

@@ -37,3 +37,18 @@ Not acted on: header in the centred column (DF scope, proposed as a follow-up); 
 
 ## Round 3 (r04)
 Measured: check-align OK at all five widths. Stills: cook/stills/r04/ (final), before: cook/stills/r00/.
+
+# Families and Chi phái pass (round 2 of the user's feedback)
+User's words (via the starting session): the Families list with "Lập gia đình mới" open still looks wrong. Labels and inputs on one line, textarea alone, placeholders cut; Lưu/Huỷ stuck to the count and the count's left edge off; the table shows only a header, columns spread far, "Chưa có gia đình" outside the table; "Chưa có gia đình" / "Gia đình cũ" not styled as headings, the "Lập gia đình một người" list not aligned. Also check the Chi phái pages and the family page.
+
+## Round 10 (r10, before)
+Stills: cook/stills/r10/ (fam-empty-open, fam-list, fam-list-open, family, family-edit, family-add, cp-list-open, cp, cp-leader, cp-notes at 5 widths). check-fam.mjs: FAIL at every width (captions beside boxes, box tops differ).
+
+## Round 11-12 (r11, r12)
+Changes: FamilyForm in three `fieldset.form-section`s (Gia đình, Thành viên đầu tiên, Ghi chú) on the person form's four-column grid; short forms on the family and Chi phái pages on one four-column grid with captions above (names `.span-2`, notes `.wide`); forms in cards. Families table empty state moved into a `tfoot` row (tests count tbody rows). Counts start at the table edge. Chưa có gia đình / Gia đình cũ as two cards with section labels; rows split by hairlines, buttons at the row end. Family and Chi phái pages: titles, actions row, past lists as plain lines, notes full width.
+Measured (check-fam.mjs r12): OK at 1280, 1920, 2560, 3072, 3840 (23 fields: every caption above its box, one caption top and one box top per row).
+Critic C (fresh Opus, images only, r12): form alignment 7, hierarchy 6, tables 7, lists 7, polish 6.5.
+Acted on (r13, r14): Từ ngày placeholder cut at 1280 (first member now full width, Vai trò and Từ ngày two columns each); family Sửa card sat against the address line (card margin now above and below); Địa chỉ half width in Sửa (now full); Ghi chú chung shown twice while editing (the note card steps aside; Thành viên cũ goes full width).
+Not acted on: Lưu outlined while the form is empty (the app-wide disabled style; it fills once a name is typed); terracotta border on the first field (focus ring, house style); page H1 above the group name (page-head pattern of every page); header at the window edges at 3840 (DF layout, open follow-up); column positions differ between empty and full tables (auto table layout); Rời gia đình column without a header (logic/markup scope).
+Measured: check-fam OK at all five widths (r14). npm run check exit 0; npm run build + npm run e2e 57/57 incl. @fullscreen (run on r12 code, re-run after r14 before commit).
+Before: cook/stills/r10/. After: cook/stills/r14/. Side by side: cook/compare/r14/fam.jpg.

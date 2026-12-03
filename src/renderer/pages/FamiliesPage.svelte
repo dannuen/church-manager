@@ -64,9 +64,6 @@
 {/if}
 
 <p class="families-count" aria-live="polite">{loading ? 'Đang đọc…' : `${current.length} gia đình`}</p>
-{#if query.trim() && !shown.length && !loading}
-  <p class="families-none">Không tìm thấy gia đình nào với “{query.trim()}”. Hãy gõ chữ khác.</p>
-{/if}
 <table class="families-table data-table">
   <thead><tr><th scope="col">Gia đình</th><th scope="col">Chi phái</th><th scope="col">Thành viên</th><th scope="col">Địa chỉ</th></tr></thead>
   <tbody>
@@ -79,7 +76,15 @@
       </tr>
     {/each}
   </tbody>
+  <!-- Look only: the empty and no-match sentences sit inside the table, under its head. -->
+  {#if !shown.length && !loading}
+    <tfoot><tr class="data-empty"><td colspan="4">
+      {#if query.trim()}<p class="families-none">Không tìm thấy gia đình nào với “{query.trim()}”. Hãy gõ chữ khác.</p>
+      {:else}<p class="muted">Chưa có gia đình nào. Bấm Lập gia đình mới để thêm.</p>{/if}
+    </td></tr></tfoot>
+  {/if}
 </table>
+<div class="families-more">
 
 {#if broken.length}
   <section class="families-broken-section" aria-label="Ghi chú có lỗi">
@@ -115,3 +120,4 @@
     <p class="muted">Chưa có gia đình nào mà mọi thành viên đã rời đi.</p>
   {/if}
 </section>
+</div>
