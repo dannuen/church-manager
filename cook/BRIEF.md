@@ -1,11 +1,8 @@
-# Brief: DF, full-screen pass
+# Brief: People screens design pass (before plan 5)
 
-Target: every screen built so far (dashboard, People, Person, Lists, Families, Family, Chi phái list, Chi phái page, the forms) looks right in a maximized window from 1280 to 3840 CSS px wide (CONSTITUTION 14): fills the width or sits centred, nothing past 1.5x its Full HD size, running text under about 100 letters a line, no side scroll.
-Step source: docs/plans/2026-11-28-design-steps.md, section DF.
-References: the D1/D2 look as shipped (cook-archive/2026-11-29-D2/refs). design/references/ glass set not used (clashes with D1; glowing orbs banned).
-Bar: `npm run e2e:fullscreen` passes (measured). Stills at 1920, 2560, 3072, 3840 eyeballed for balance. Then delete `grepInvert` in playwright.config.ts.
-Rules: design-step may-touch rules (theme.css, Art.svelte, design/, cook/, look-only markup/classes). No logic, no src/core, src/main, src/shared, no tests except the planned grepInvert removal. New sizes become variables, listed in design/STYLE.md.
-Logic needs (more table columns etc.) go to plan 5 as a Task in the hand-over notes.
-Time: hard cap 3h. Started 2026-12-03 06:38 UTC, cap 09:38 UTC.
-Test: `npm run e2e:temp` (app may be open). `npm run check` runs on every commit.
-Deliverable: restyled renderer, STYLE.md, stills; npm test and npm run e2e pass with @fullscreen included. One local commit per round, no push.
+Target: the person page (view and Sửa form, `PersonPage.svelte`, `PersonForm.svelte`) and the People list. Every label and input on one shared grid at 1280, 1920, 2560, 3072, 3840 wide; fields grouped under clear section headings, most-used first, so the page reads in one pass.
+References: the shipped D2/DF look (cook-archive/2026-12-03-DF). No new look; this is order and alignment.
+Bar: measured — in every form row the captions share one top and the boxes share one top and one height; every section's columns share the same x edges; no empty holes inside a row. Critics (fresh context, screenshots only) find no misaligned row and no confusing group at 1280 and 3840.
+Rules: design-step may-touch rules (theme.css, design/, cook/, look-only markup and classes). The edit guard (`base`, `changed(e)`) and all script logic stay. FIELDS order stays (it is the key order of a new file); display order is a separate look-only list. Fake data (cook harness mock).
+Time: hard cap 3h. Started 2026-12-03 06:55 UTC.
+Deliverable: restyled screens, STYLE.md updated, before/after stills in cook/stills, `npm run check` and `npm run e2e` pass, one local commit, no push.

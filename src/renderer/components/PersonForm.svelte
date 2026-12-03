@@ -39,8 +39,18 @@
     ['ngay_rieng', 'Ngày đáng nhớ khác', 'dates'],
     ['chuc_vu', 'Chức vụ', 'text'], ['nguoi_phu_trach', 'Người phụ trách', 'link'], ['nguoi_cham_soc', 'Người chăm sóc', 'link'], ['cach_gap', 'Cách gặp', 'text'],
   ]
-  // Look only (design step D2): a small heading before the first field of each group.
-  const GROUP_HEADS: Record<string, string> = { ho_ten: 'Cơ bản', dien_thoai: 'Liên hệ', cong_ty: 'Công việc', chuc_vu: 'Hội Thánh' }
+  // Look only: the order the form shows its fields, in sections, most used first. FIELDS above keeps the file's key order.
+  // Every FIELDS key appears once, plus the status select and the note. WIDE fields take two of the four columns, FULL all four.
+  const SECTIONS: [title: string, keys: string[]][] = [
+    ['Cơ bản', ['ho_ten', 'danh_xung', 'ten_goi', 'gioi_tinh', 'ngay_sinh', 'anh']],
+    ['Hội Thánh', ['trang_thai', 'chuc_vu', 'nguoi_phu_trach', 'nguoi_cham_soc', 'cach_gap']],
+    ['Liên hệ', ['dien_thoai', 'email', 'dia_chi', 'zalo', 'facebook']],
+    ['Công việc', ['cong_ty', 'chuc_danh', 'phong_ban']],
+    ['Ngày đáng nhớ và ghi chú', ['ngay_rieng', 'ghi_chu']],
+  ]
+  const WIDE = new Set(['ho_ten', 'dien_thoai', 'email', 'dia_chi', 'cong_ty', 'ngay_rieng', 'ghi_chu', 'anh'])
+  const FULL = new Set(['cach_gap'])
+  const FIELD = Object.fromEntries(FIELDS.map(f => [f[0], f]))
   const HINT: Record<string, string> = {
     ngay_sinh: 'Năm, năm-tháng hoặc năm-tháng-ngày',
     anh: 'Ví dụ: Người/Nguyễn Văn An.jpg',
@@ -111,14 +121,31 @@
   }
 </script>
 
-<form class="person-form" onsubmit={save}>
-  {#each FIELDS as [k, label, kind] (k)}
-    {#if GROUP_HEADS[k]}<h4 class="form-group">{GROUP_HEADS[k]}</h4>{/if}
+{#snippet field(k: string)}
+  {#if k === 'trang_thai'}
+    <label>
+      <span>Trạng thái</span>
+      <select bind:value={st} disabled={readOnly}>
+        {#if was && !GROUPS.some(g => status.groups[g].includes(was))}<option value={was}>{was}</option>{/if}
+        {#each GROUPS as g (g)}
+          <optgroup label={GROUP_LABEL[g]}>
+            {#each status.groups[g].filter(s => s === was || !status.hidden.includes(s)) as s (s)}<option value={s}>{s}</option>{/each}
+          </optgroup>
+        {/each}
+      </select>
+    </label>
+  {:else if k === 'ghi_chu'}
+    <label class="span-2">
+      <span>Ghi chú chung</span>
+      <textarea bind:value={note} readonly={readOnly} rows="4"></textarea>
+    </label>
+  {:else}
+    {@const [, label, kind] = FIELD[k]}
     {#if k === 'dia_chi' && family}
-      <p class="wide muted person-form-family">{`Địa chỉ của ${family.name}: ${family.address || 'chưa có'}. Hãy sửa địa chỉ ở trang của gia đình.`}</p>
+      <p class="span-2 muted person-form-family">{`Địa chỉ của ${family.name}: ${family.address || 'chưa có'}. Hãy sửa địa chỉ ở trang của gia đình.`}</p>
     {:else if k === 'anh'}
     <!-- The button sits outside the label, so the label names only the box. -->
-    <div class="photo-field">
+    <div class="photo-field span-2">
       <label>
         <span>{label}</span>
         <input bind:value={v[k]} readonly={readOnly} placeholder={HINT[k]} />
@@ -127,7 +154,7 @@
     </div>
     {#if photoError}<div role="alert" class="alert wide">{photoError.text}</div>{/if}
     {:else}
-    <label>
+    <label class:span-2={WIDE.has(k)} class:wide={FULL.has(k)}>
       <span>{label}</span>
       {#if kind === 'gender'}
         <select bind:value={v[k]} disabled={readOnly}>
@@ -144,24 +171,18 @@
       {/if}
     </label>
     {/if}
+  {/if}
+{/snippet}
+
+<form class="person-form person-fields" onsubmit={save}>
+  {#each SECTIONS as [title, keys] (title)}
+    <fieldset class="form-section">
+      <legend class="form-group">{title}</legend>
+      {#each keys as k (k)}{@render field(k)}{/each}
+    </fieldset>
   {/each}
   <datalist id="person-form-people">{#each people.list as r (r.rel)}<option value={r.name}></option>{/each}</datalist>
   <datalist id="person-form-roles">{#each roles.items.filter(x => !roles.hidden.includes(x)) as x (x)}<option value={x}></option>{/each}</datalist>
-  <label>
-    <span>Trạng thái</span>
-    <select bind:value={st} disabled={readOnly}>
-      {#if was && !GROUPS.some(g => status.groups[g].includes(was))}<option value={was}>{was}</option>{/if}
-      {#each GROUPS as g (g)}
-        <optgroup label={GROUP_LABEL[g]}>
-          {#each status.groups[g].filter(s => s === was || !status.hidden.includes(s)) as s (s)}<option value={s}>{s}</option>{/each}
-        </optgroup>
-      {/each}
-    </select>
-  </label>
-  <label class="wide">
-    <span>Ghi chú chung</span>
-    <textarea bind:value={note} readonly={readOnly} rows="4"></textarea>
-  </label>
   {@render children?.()}
   <div class="form-actions">
     {#if !readOnly}<button class="primary" type="submit" disabled={busy}>Lưu</button>{/if}
