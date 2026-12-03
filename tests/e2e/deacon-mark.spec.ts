@@ -132,3 +132,57 @@ test('a term note edited outside the app moves the mark at once: a new current d
   await expect(nameBtn(table, newcomer)).toHaveClass(/\bdeacon\b/)
   await expect(nameBtn(table, dropped)).not.toHaveClass(/\bdeacon\b/)
 })
+
+// T-164 (T-163 findings 1-3): the families list marks deacons, a person page opens at the top, hover keeps the mark apart.
+test('the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart', async () => {
+  const terms = (await recs('Ban Chấp sự')).map(parseTerm)
+  const { current } = deaconSets(terms, new Date())
+  const fam = (await recs('Gia đình')).map(parseFamily).filter(f => !f.ended).find(f => f.members.some(m => current.has(m.person)) && f.members.some(m => !current.has(m.person)))!
+  expect(fam).toBeTruthy()
+  const deacon = fam.members.find(m => current.has(m.person))!.person
+  const plain = fam.members.find(m => !current.has(m.person))!.person
+
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+
+  // Finding 1: Thành viên column.
+  await rail(win).getByRole('button', { name: 'Gia đình' }).click()
+  await win.getByRole('searchbox', { name: 'Tìm gia đình' }).fill(fam.name)
+  const row = win.locator('.families-table tbody tr').filter({ has: win.getByRole('button', { name: fam.name, exact: true }) })
+  await expect(nameBtn(row, deacon)).toHaveClass(/\bdeacon\b/)
+  await expect(nameBtn(row, plain)).not.toHaveClass(/\bdeacon\b/)
+
+  // Finding 3: hovering a non-deacon must not make it look like a deacon; hovering a deacon keeps its colour.
+  const color = (l: ReturnType<Page['locator']>) => l.evaluate(e => getComputedStyle(e).color)
+  const deaconRest = await color(nameBtn(row, deacon))
+  const plainRest = await color(nameBtn(row, plain))
+  await nameBtn(row, plain).hover()
+  expect(await color(nameBtn(row, plain))).toBe(plainRest)
+  await nameBtn(row, deacon).hover()
+  expect(await color(nameBtn(row, deacon))).toBe(deaconRest)
+
+  // Finding 2: open a person from low in the People table.
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  const table = win.locator('.people-table')
+  await expect(table.locator('tbody tr').first()).toBeVisible()
+  const page = win.locator('.page')
+  await page.evaluate(e => { e.scrollTop = e.scrollHeight / 2 })
+  const y = await page.evaluate(e => e.scrollTop)
+  expect(y).toBeGreaterThan(1000)
+  const low = await win.evaluate(() => {
+    const vh = window.innerHeight
+    const b = [...document.querySelectorAll('.people-table .person-name')].find(x => { const r = x.getBoundingClientRect(); return r.top > vh / 3 && r.bottom < vh }) as HTMLElement
+    return b.textContent!
+  })
+  await nameBtn(table, low).click()
+  const person = win.locator('.page[data-page="person"]')
+  await expect(person.locator('.person h3')).toBeVisible()
+  expect(await page.evaluate(e => e.scrollTop)).toBe(0)
+  await expect(person.locator('.person h3')).toBeInViewport()
+  // Quay lại: back where the list was, not at the top.
+  await person.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(table.locator('tbody tr').first()).toBeAttached()
+  await expect.poll(() => page.evaluate(e => e.scrollTop)).toBe(y)
+  await expect(nameBtn(table, low)).toBeInViewport()
+})

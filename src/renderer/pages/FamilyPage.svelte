@@ -221,7 +221,7 @@
         {/each}
       </tbody>
     </table>
-    {#if unbelievers.length}<p class="family-unbelievers">{`Chưa tin Chúa: ${unbelievers.join(', ')}`}</p>{/if}
+    {#if unbelievers.length}<p class="family-unbelievers">{'Chưa tin Chúa: '}{#each unbelievers as n, i (`${n}|${i}`)}{i ? ', ' : ''}<PersonName name={n} />{/each}</p>{/if}
 
     <section class="family-past" aria-label="Thành viên cũ">
       <h4>Thành viên cũ</h4>

@@ -32,9 +32,9 @@ The steps below are from plan 1 (the foundation), plan 3 (People, a page for eac
 ### Plan 5: The deacon mark
 The fake church's current term is `Nhiệm kỳ 2025-2027` (counted from today).
 1. Click `Người` in the rail, then `Tất cả`.
-- You should see: the names of the current term's deacons drawn in the deacon colour, and "Chấp sự" when you rest the mouse on one. Former deacons look like everyone else here. The same mark shows wherever a name is listed: a family's member table, a Chi phái's `Theo người`, the dashboard tile and the Ban Chấp sự pages. Its final look comes with design step D3.
+- You should see: the names of the current term's deacons drawn in the deacon colour, and "Chấp sự" when you rest the mouse on one. Resting the mouse on any name underlines it and keeps its colour. Former deacons look like everyone else here. The same mark shows wherever a name is listed: the `Thành viên` column of `Gia đình`, a family's member table and its `Chưa tin Chúa` line, a Chi phái's `Theo người`, the dashboard tile and the Ban Chấp sự pages. Its final look comes with design step D3.
 2. Click a current deacon's name.
-- You should see: "Chấp sự (Nhiệm kỳ 2025-2027)" under the name. A former deacon's page shows a small "Từng là Chấp sự" instead; anyone else shows neither.
+- You should see: their page start at the top, even when the name was far down the list. `Quay lại` brings you back to the same spot in the list. Under the name: "Chấp sự (Nhiệm kỳ 2025-2027)". A former deacon's page shows a small "Từng là Chấp sự" instead; anyone else shows neither.
 3. In Obsidian, take a deacon out of the current term (or add one) and save.
 - You should see: the mark follow at once, without restarting the app.
 

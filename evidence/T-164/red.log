@@ -1,0 +1,33 @@
+
+Running 1 test using 1 worker
+
+  x  1 tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart (11.4s)
+
+
+  1) tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: locator('.families-table tbody tr').filter({ has: getByRole('button', { name: 'Gia đình Bùi Kim Nga', exact: true }) }).getByRole('button', { name: 'Huỳnh Quốc An', exact: true })
+    Expected pattern: /\bdeacon\b/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveClass" locator('.families-table tbody tr').filter({ has: getByRole('button', { name: 'Gia đình Bùi Kim Nga', exact: true }) }).getByRole('button', { name: 'Huỳnh Quốc An', exact: true }) with timeout 5000ms
+      - waiting for locator('.families-table tbody tr').filter({ has: getByRole('button', { name: 'Gia đình Bùi Kim Nga', exact: true }) }).getByRole('button', { name: 'Huỳnh Quốc An', exact: true })
+
+
+      151 |   await win.getByRole('searchbox', { name: 'Tìm gia đình' }).fill(fam.name)
+      152 |   const row = win.locator('.families-table tbody tr').filter({ has: win.getByRole('button', { name: fam.name, exact: true }) })
+    > 153 |   await expect(nameBtn(row, deacon)).toHaveClass(/\bdeacon\b/)
+          |                                      ^
+      154 |   await expect(nameBtn(row, plain)).not.toHaveClass(/\bdeacon\b/)
+      155 |
+      156 |   // Finding 3: hovering a non-deacon must not make it look like a deacon; hovering a deacon keeps its colour.
+        at F:\Church Manager App\tests\e2e\deacon-mark.spec.ts:153:38
+
+    Error Context: test-results\deacon-mark-the-families-l-7edd5-deacon-and-non-deacon-apart\error-context.md
+
+  1 failed
+    tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart 

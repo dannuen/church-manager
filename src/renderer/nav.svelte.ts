@@ -1,7 +1,10 @@
 // The page router: which page shows, with a history stack for Quay lại and Alt+←. Standard library only.
-export const nav = $state<{ page: string; arg?: string }>({ page: 'home' })
+// y: where the page scroller should stand once the move lands (0 for a new page, the remembered spot for Quay lại);
+// n counts moves, so the same y twice still scrolls (T-164).
+export const nav = $state<{ page: string; arg?: string; y: number; n: number }>({ page: 'home', y: 0, n: 0 })
 
-const history: { page: string; arg?: string }[] = []
+const history: { page: string; arg?: string; y: number }[] = []
+const scrollY = () => document.querySelector('.page')?.scrollTop ?? 0
 
 // A page with unsaved typed text holds the way out: it gets the move and returns true when it asks first.
 let guard: ((proceed: () => void) => boolean) | null = null
@@ -20,17 +23,21 @@ export function leave(fn: () => void): void {
 export function go(page: string, arg?: string): void {
   if (page === nav.page && arg === nav.arg) return
   leave(() => {
-    history.push({ page: nav.page, arg: nav.arg })
+    history.push({ page: nav.page, arg: nav.arg, y: scrollY() })
     nav.page = page
     nav.arg = arg
+    nav.y = 0
+    nav.n++
   })
 }
 
 export function back(): void {
   leave(() => {
-    const prev = history.pop() ?? { page: 'home' }
+    const prev = history.pop() ?? { page: 'home', y: 0 }
     nav.page = prev.page
     nav.arg = prev.arg
+    nav.y = prev.y
+    nav.n++
   })
 }
 
@@ -45,4 +52,6 @@ export function reset(): void {
   guard = null
   nav.page = 'home'
   nav.arg = undefined
+  nav.y = 0
+  nav.n++
 }

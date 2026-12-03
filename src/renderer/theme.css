@@ -596,8 +596,10 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .data-table th:first-child, .data-table td:first-child { padding-left: 28px; }
 .data-table td.name { width: 38%; }
 .person-name { height: auto; padding: 0; background: transparent; color: var(--ink); font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; border-radius: var(--r-sm); }
-.person-name:hover:not(:disabled) { background: transparent; color: var(--accent); }
-.person-name.deacon { color: var(--deacon); }
+.person-name:hover:not(:disabled) { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+/* T-164: hover underlines and keeps the colour, so a hovered name never looks like (or stops looking like) a deacon. */
+.person-name.deacon, .person-name.deacon:hover:not(:disabled) { color: var(--deacon); }
+.families-members .person-name, .family-unbelievers .person-name { font-family: inherit; font-size: inherit; font-weight: inherit; }
 .data-table td.status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--g, var(--quiet-line)); vertical-align: 1px; }
 .data-table tr[data-group='trong'] { --g: var(--g-trong); }
 .data-table tr[data-group='ngoai'] { --g: var(--g-ngoai); }

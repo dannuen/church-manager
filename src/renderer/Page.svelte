@@ -4,9 +4,12 @@
   // The page's title is the module's; a page component draws only what goes under it.
   // An unknown page id never shows as the heading (T-71 finding 2).
   const m = $derived(modules.find(x => x.id === nav.page))
+  // One scroller serves every page: a new page starts at the top, Quay lại returns to the spot it left (T-164).
+  let el = $state<HTMLElement>()
+  $effect(() => { void nav.n; if (el) el.scrollTop = nav.y })
 </script>
 
-<div class="page" data-page={nav.page}>
+<div class="page" data-page={nav.page} bind:this={el}>
   <div class="page-head">
     <button onclick={back}>Quay lại</button>
     <h2>{m?.title ?? 'Chưa có trang này'}</h2>
