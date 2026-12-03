@@ -54,6 +54,16 @@ const MINISTRY: Record<string, Plain> = {
   ...GROUP_NAME
 }
 
+// A new or renamed term from createNote / renameNote or the page's own check (plan 5 decisions 13, 15).
+const TERM: Record<string, Plain> = {
+  exists: { text: 'Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên. Hãy đổi năm, hoặc mở nhiệm kỳ đó để sửa. Không có gì bị ghi đè.', retry: false },
+  ...GROUP_NAME
+}
+
+/** Nhiệm kỳ mới and Sửa ngày (plan 5 decision 12): a month box is not YYYY-MM, or Đến tháng is not after Từ tháng. */
+export const TERM_MONTH: Plain = { text: 'Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.', retry: false }
+export const TERM_END = (from: string): Plain => ({ text: `Tháng kết thúc phải sau tháng bắt đầu (${from}). Hãy gõ một tháng sau ${from}.`, retry: false })
+
 /** Thêm ban and Sửa độ tuổi: not two whole numbers 0 to 150 in order (plan 5 decision 3). */
 export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
 
@@ -96,7 +106,7 @@ export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof
 const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
 
 /** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'edit' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' = 'church'): Plain {
   if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
@@ -105,7 +115,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6). */

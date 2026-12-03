@@ -1037,3 +1037,5 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* Plan 5 ministry pages (T-144): layout only, so the tables reach the right edge (CONSTITUTION 14); D3 styles them. */
 .ministries-table :is(th, td):last-child, .ministry-members :is(th, td):last-child { text-align: right; }
 .ministry-members .row-actions button + button { margin-left: var(--sp-2); }
+/* Plan 5 Ban Chấp sự pages (T-145): the same layout-only rule, so the tables reach the right edge; D3 styles them. */
+.bcs-members :is(th, td):last-child, .bcs-history :is(th, td):last-child { text-align: right; }

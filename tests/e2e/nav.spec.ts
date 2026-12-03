@@ -48,8 +48,8 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.getByRole('button', { name: 'Về trang chủ' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 
-  // Only the people tile has a page (Task 5): its Xem tất cả opens the People page.
-  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(1)
+  // Only the people and Ban Chấp sự tiles have a page: the people tile's Xem tất cả opens the People page.
+  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(2)
   await win.locator('.tile[data-module="people"]').getByRole('button', { name: 'Xem tất cả' }).click()
   await expect(win.locator('.people-table')).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()
@@ -72,7 +72,7 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.getByRole('button', { name: 'Bỏ ô Tài chính' }).click()
   await rail.getByRole('button', { name: 'Người' }).click()
   await win.keyboard.press('Alt+ArrowLeft')
-  await expect(win.locator('.tile')).toHaveCount(3)
+  await expect(win.locator('.tile')).toHaveCount(4)
   await expect(win.getByRole('button', { name: 'Xong' })).toBeVisible()
   await win.getByRole('button', { name: 'Hoàn tác' }).click()
   await win.getByRole('button', { name: 'Xong' }).click()
