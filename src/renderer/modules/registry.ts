@@ -15,6 +15,7 @@ import BcsTile from './BcsTile.svelte'
 import BcsPage from '../pages/BcsPage.svelte'
 import BcsHistoryPage from '../pages/BcsHistoryPage.svelte'
 import CarePage from '../pages/CarePage.svelte'
+import SettingsPage from '../pages/SettingsPage.svelte'
 
 export type Module = {
   id: string
@@ -52,6 +53,8 @@ registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'T', tile: P
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
+// Cài đặt (plan 6 decision 6): the open church's settings from the Hub; last in the rail.
+registerPage('settings', 'Cài đặt', 'settings', SettingsPage)
 // One person; the heading stays Người (the person's name is on the page), the rail marks Người.
 registerPage('person', 'Người', 'people', PersonPage, false)
 // One family; the rail marks Gia đình.

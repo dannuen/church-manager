@@ -1,0 +1,8 @@
+
+Running 4 tests using 1 worker
+
+[1/4] tests\e2e\settings.spec.ts:40:1 › Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a restart, in the Hub and not in the vault
+[2/4] tests\e2e\settings.spec.ts:64:1 › a number outside 1 to 20 is refused with a plain sentence and nothing is saved
+[3/4] tests\e2e\settings.spec.ts:81:1 › a broken settings file is moved aside byte for byte, the page says so, and the other keys of a good file stay
+[4/4] tests\e2e\settings.spec.ts:108:1 › keys the page does not show stay in the file after Lưu
+  4 passed (9.2s)

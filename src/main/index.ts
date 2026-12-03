@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { isLocalUrl, isAppPage } from './local-url'
-import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, type Settings, type HubChurch } from './settings'
+import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, type ChurchPackage } from './package'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
@@ -91,6 +91,11 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     await hubSaveLayout(needHub(), needChurch().pkg.info.id, layout)
   },
   resetLayout: async () => churchDefault(needChurch().pkg),
+  churchSettings: async () => hubChurchSettings(needHub(), needChurch().pkg.info.id),
+  saveChurchSettings: async (patch: unknown) => {
+    if (typeof patch !== 'object' || patch === null || Array.isArray(patch)) throw new Error('bad_settings')
+    await hubSaveChurchSettings(needHub(), needChurch().pkg.info.id, patch as Record<string, unknown>)
+  },
   count: async (folder: string) => {
     const notes = needChurch().store.list(String(folder)).filter(f => f.note)
     return { n: notes.length, broken: notes.filter(f => f.note!.error).map(f => noteName(f.rel)).sort((a, b) => a.localeCompare(b, 'vi')) }

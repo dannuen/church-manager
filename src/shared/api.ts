@@ -23,6 +23,10 @@ export interface ChurchApi {
   saveLayout(l: Layout): Promise<void>
   /** The church's default (Vault/_app/layout.json, else DEFAULT_LAYOUT). Saves nothing. */
   resetLayout(): Promise<Layout>
+  /** The open church's settings from the Hub (`_app/settings/<id>.json`). `movedTo`: the file name a broken file was moved to, else null. */
+  churchSettings(): Promise<{ values: Record<string, unknown>; movedTo: string | null }>
+  /** Merges `patch` over the top-level keys and saves to the Hub; other keys stay. */
+  saveChurchSettings(patch: Record<string, unknown>): Promise<void>
   /** Number of notes (.md) in a vault folder, and the names of the broken or unreadable ones (never written). */
   count(folder: string): Promise<{ n: number; broken: string[] }>
   onVaultChange(cb: (diff: VaultDiff) => void): () => void

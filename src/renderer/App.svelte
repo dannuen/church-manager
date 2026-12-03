@@ -10,6 +10,7 @@
   import Page from './Page.svelte'
   import { nav, reset } from './nav.svelte'
   import { clearNotes } from './data.svelte'
+  import { settingsStore } from './churchSettings.svelte'
   import type { ChurchInfo } from '../shared/api'
 
   let church = $state<ChurchInfo | null>(null)
@@ -20,6 +21,8 @@
   window.church.settings().then(async s => {
     if (s.hubDir && s.lastChurch) church = await window.church.openChurch(s.lastChurch).then(r => r.info, () => null)
   }).finally(() => { ready = true })
+  // Per-church settings follow the open church (plan 6 decision 6).
+  $effect(() => settingsStore.open(church?.id ?? null))
 </script>
 
 {#if ready}

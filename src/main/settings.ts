@@ -1,4 +1,4 @@
-import { readFile, writeFile, rename, mkdir, unlink } from 'node:fs/promises'
+import { readFile, writeFile, rename, mkdir, unlink, copyFile, constants } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { Layout } from '../core/layout'
@@ -38,24 +38,28 @@ export async function hubChurches(hubDir: string): Promise<HubChurch[]> {
 }
 
 let hubQueue: Promise<unknown> = Promise.resolve()
-
-// Adds the church, or replaces the entry with the same id. Also makes the empty private/ folder.
-// Calls run one after another, so two adds at once never read the same old list.
-export function hubAddChurch(hubDir: string, entry: HubChurch): Promise<void> {
-  const run = hubQueue.then(async () => {
-    await mkdir(join(hubDir, 'private'), { recursive: true })
-    const list = (await hubChurches(hubDir)).filter(c => c.id !== entry.id)
-    await writeJson(listFile(hubDir), [...list, entry])
-  })
+// Hub file changes run one after another, so two at once never read the same old file.
+function queued<T>(work: () => Promise<T>): Promise<T> {
+  const run = hubQueue.then(work)
   hubQueue = run.catch(() => {})
   return run
 }
 
-// The id comes from church.json, which can be edited outside the app: keep it from naming another path.
-function layoutFile(hubDir: string, id: string): string {
-  if (!/^[\w-]+$/.test(id)) throw new Error('bad_path')
-  return join(hubDir, '_app', 'layouts', `${id}.json`)
+// Adds the church, or replaces the entry with the same id. Also makes the empty private/ folder.
+export function hubAddChurch(hubDir: string, entry: HubChurch): Promise<void> {
+  return queued(async () => {
+    await mkdir(join(hubDir, 'private'), { recursive: true })
+    const list = (await hubChurches(hubDir)).filter(c => c.id !== entry.id)
+    await writeJson(listFile(hubDir), [...list, entry])
+  })
 }
+
+// The id comes from church.json, which can be edited outside the app: keep it from naming another path.
+function hubFile(hubDir: string, folder: string, id: string): string {
+  if (!/^[\w-]+$/.test(id)) throw new Error('bad_path')
+  return join(hubDir, '_app', folder, `${id}.json`)
+}
+const layoutFile = (hubDir: string, id: string) => hubFile(hubDir, 'layouts', id)
 
 export async function hubLayout(hubDir: string, id: string): Promise<Layout | null> {
   const l: any = await readJson(layoutFile(hubDir, id))
@@ -64,4 +68,39 @@ export async function hubLayout(hubDir: string, id: string): Promise<Layout | nu
 
 export async function hubSaveLayout(hubDir: string, id: string, layout: Layout): Promise<void> {
   await writeJson(layoutFile(hubDir, id), layout)
+}
+
+export type ChurchSettings = { values: Record<string, unknown>; movedTo: string | null }
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const stamp = (d: Date) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+
+// A per-church settings file that is not a JSON object is moved aside (never overwritten), byte for byte (plan 6 decision 6).
+async function readChurchSettings(file: string, id: string): Promise<ChurchSettings> {
+  let text: string
+  try { text = await readFile(file, 'utf8') } catch (e: any) { if (e.code === 'ENOENT') return { values: {}, movedTo: null }; throw e }
+  try {
+    const v = JSON.parse(text)
+    if (typeof v === 'object' && v !== null && !Array.isArray(v)) return { values: v, movedTo: null }
+  } catch { /* broken JSON: moved aside below */ }
+  const base = `${id}.broken-${stamp(new Date())}`
+  for (let k = 1; ; k++) {
+    const name = k === 1 ? `${base}.json` : `${base} (${k}).json`
+    try { await copyFile(file, join(dirname(file), name), constants.COPYFILE_EXCL) } catch (e: any) { if (e.code === 'EEXIST') continue; throw e }
+    await unlink(file)
+    return { values: {}, movedTo: name }
+  }
+}
+
+/** `<Hub>/_app/settings/<id>.json`: missing gives `{}`; a broken file is moved aside and `movedTo` names the new file. */
+export function hubChurchSettings(hubDir: string, id: string): Promise<ChurchSettings> {
+  return queued(() => readChurchSettings(hubFile(hubDir, 'settings', id), id))
+}
+
+/** Merges `patch` over the top-level keys (unknown keys stay) and writes atomically. */
+export function hubSaveChurchSettings(hubDir: string, id: string, patch: Record<string, unknown>): Promise<void> {
+  return queued(async () => {
+    const file = hubFile(hubDir, 'settings', id)
+    await writeJson(file, { ...(await readChurchSettings(file, id)).values, ...patch })
+  })
 }
