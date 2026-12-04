@@ -1,6 +1,6 @@
 // Ban Chấp sự page, tile and history (plan 5 Task 3, T-145; GOAL checks 5, 6 view and tile, 7). Run `npm run build` first.
 // Fake data in a temp folder only (CONSTITUTION 13). Months are built from the real today (PLAN decision 19).
-import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'

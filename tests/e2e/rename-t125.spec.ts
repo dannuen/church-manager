@@ -2,7 +2,7 @@
 // (a list note) and a blank name with nothing saved, typing the file name back repairs a wrong `ten`, an end date before
 // the start is refused, and a person form never saves the hidden own address. Needs the build in out/.
 // Fake church in a temp folder only (CONSTITUTION rule 13).
-import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'

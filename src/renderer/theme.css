@@ -80,6 +80,10 @@
   --art-shore-rock: #1c3245;
 }
 html, body, #app { margin: 0; height: 100%; overflow: hidden; background: var(--ground); }
+/* CONSTITUTION 14: a long word someone typed (a name, a reason, a note) breaks onto the next line instead of pushing the
+   page sideways. Inherited everywhere; `anywhere` (not `break-word`) so table cells and flex items shrink too.
+   Text kept on one line on purpose sets white-space: nowrap. fullscreen.spec.ts checks every page with a 200-letter word. */
+body { overflow-wrap: anywhere; }
 * { box-sizing: border-box; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 450; letter-spacing: -0.01em; color: var(--ink); }
@@ -729,7 +733,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .page[data-page='person'] .page-head h2 { font-family: var(--sans); font-size: var(--fs-sm); font-weight: 500; color: var(--muted); letter-spacing: 0; }
 .page[data-page='person'] .page-head { margin-bottom: var(--sp-4); }
 .person-facts dd, .timeline-date, .person-sub { font-variant-numeric: tabular-nums; }
-.person-facts dd { overflow-wrap: normal; }
+.person-facts dd { overflow-wrap: break-word; min-width: 0; } /* a date never breaks; a long typed word still does */
 .person-sections > section:nth-child(-n+4) { align-self: stretch; }
 .person-form { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); max-width: 1080px; }
 .person-form textarea[rows='2'] { min-height: 46px; height: 46px; }

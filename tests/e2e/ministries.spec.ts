@@ -1,6 +1,6 @@
 // Ministry pages (plan 5 Task 2, T-144; GOAL checks 2, 3, 4, 9 for ministries). Run `npm run build` first.
 // Fake data in a temp folder only (CONSTITUTION 13). Ages are built from the real today (PLAN decision 19).
-import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'

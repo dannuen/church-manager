@@ -14,6 +14,11 @@ import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
 
+// End-to-end runs pin the display scale (playwright.config.ts sets it), so layout tests do not depend on this PC's
+// Windows scaling. A spec that passes its own --force-device-scale-factor keeps it.
+const pinScale = process.env['CM_E2E_SCALE']
+if (pinScale && !app.commandLine.hasSwitch('force-device-scale-factor')) app.commandLine.appendSwitch('force-device-scale-factor', pinScale)
+
 let win: BrowserWindow | null = null
 let settings: Settings = { hubDir: null, lastChurch: null }
 // The open church. Its church.json `media` path is not used anywhere (it can point outside the package).

@@ -1,5 +1,5 @@
 // Page router and rail navigation (plan 3 Task 2). Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13).
-import { test, expect, _electron, type ElectronApplication } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
