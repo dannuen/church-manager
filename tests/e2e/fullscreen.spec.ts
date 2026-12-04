@@ -1,7 +1,7 @@
 // Full screen (CONSTITUTION 14): every page in a maximized window, from 1280 wide up to 4K. Run `npm run build` first.
 // Fake data in a temp folder only (CONSTITUTION 13). The window is maximized on this screen; the zoom factor then sets
 // the page width in CSS pixels, so one PC checks every size (zoom 0.5 on a 1920 window = a 3840 page, like 4K at 100%).
-import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -119,6 +119,34 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       if (s.maxButton > 1.5 * base.maxButton) problems.push(`${at}: tallest button ${Math.round(s.maxButton)}px, ${Math.round(base.maxButton)}px at ${BASE}`)
       if (s.longLine) problems.push(`${at}: a line of text is too long to read ("${s.longLine}…")`)
     }
+    // A 200-letter word with no spaces (someone pasted a link or held a key) added to every piece of text on the page
+    // must wrap, not push anything past the window or make a box scroll sideways. The word is taken off again after.
+    await setWidth(win, BASE)
+    const spill = await win.evaluate(() => {
+      const word = 'X'.repeat(200)
+      const main = document.querySelector('main.body')!
+      const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT)
+      const texts: Text[] = []
+      // Left out: column and field labels (th, dt), buttons and menus, and text the design keeps on one line on
+      // purpose (white-space: nowrap, usually with an ellipsis).
+      while (walk.nextNode()) {
+        const t = walk.currentNode as Text, p = t.parentElement!
+        if (t.data.trim() && !p.closest('th, dt, button, select, option, script, style') && getComputedStyle(p).whiteSpace !== 'nowrap') texts.push(t)
+      }
+      for (const t of texts) t.data += word
+      const out: string[] = []
+      for (const e of main.querySelectorAll<HTMLElement>('*')) {
+        const s = getComputedStyle(e)
+        if (/(auto|scroll)/.test(s.overflowX) && e.scrollWidth > e.clientWidth + 1) out.push(`${e.tagName}.${e.className} scrolls sideways`)
+      }
+      for (const t of texts) {
+        const g = document.createRange(); g.selectNodeContents(t)
+        if ([...g.getClientRects()].some(r => r.width > 0 && r.right > window.innerWidth + 1)) out.push(`${t.parentElement!.tagName}.${t.parentElement!.className} runs past the window`)
+      }
+      for (const t of texts) t.data = t.data.slice(0, -word.length) // the next page may reuse this text
+      return [...new Set(out)].slice(0, 5)
+    })
+    for (const p of spill) problems.push(`${name} with a 200-letter word: ${p}`)
   }
   await setWidth(win, BASE)
   expect(problems, problems.join('\n')).toEqual([])

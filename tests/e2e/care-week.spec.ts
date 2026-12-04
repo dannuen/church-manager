@@ -1,6 +1,6 @@
 // Thăm tuần này: the live dashboard tile (plan 6 Task 4, T-176; GOAL check 5; PLAN decisions 9–12).
 // Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13). Dates come from the real today (decision 12).
-import { test, expect, _electron, type ElectronApplication, type Page } from '@playwright/test'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
