@@ -136,8 +136,8 @@
     <label class="wide"><span>Ghi chú ngắn</span><textarea bind:value={note} rows="3" maxlength="500"></textarea></label>
     <p class="wide muted">Ghi chú ngắn nằm trong thư mục Hội Thánh. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.</p>
     {#if off.length}
-      <p class="wide visit-marks">{keep ? `Đánh dấu cần thăm được giữ: ${offText}.` : `Lưu sẽ bỏ đánh dấu cần thăm: ${offText}.`}</p>
-      <label class="wide visit-keep"><input type="checkbox" bind:checked={keep} /><span>Giữ đánh dấu</span></label>
+      <p class="wide visit-marks" id="visit-marks" aria-live="polite">{keep ? `Đánh dấu cần thăm được giữ: ${offText}.` : `Lưu sẽ bỏ đánh dấu cần thăm: ${offText}.`}</p>
+      <label class="wide visit-keep"><input type="checkbox" bind:checked={keep} aria-describedby="visit-marks" /><span>Giữ đánh dấu</span></label>
     {/if}
     {#if error}<div role="alert" class="alert wide">{error.text}</div>{/if}
     <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>

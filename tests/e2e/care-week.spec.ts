@@ -42,8 +42,8 @@ test.afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-async function launch(): Promise<Page> {
-  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+async function launch(...extra: string[]): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`, ...extra] })
   const win = await app.firstWindow()
   await expect(win.locator('.grid')).toBeVisible()
   return win
@@ -154,6 +154,16 @@ async function size(win: Page, w: number, h: number) {
   await win.waitForFunction(w => Math.abs(window.innerWidth - w) <= 2, w)
   await win.waitForTimeout(200) // container queries settle
 }
+
+// T-200 (T-199 finding 1): at 1280 × 680 the progress line keeps clear of the band whatever the Windows display scale.
+test('at 1280 × 680 the progress line keeps clear of the band at display scale 100, 125, 150 and 200 %', async () => {
+  for (const f of [1, 1.25, 1.5, 2]) {
+    const win = await launch(`--force-device-scale-factor=${f}`)
+    await size(win, 1280, 680)
+    expect({ f, ...(await uncovered(win)) }).toEqual({ f, ...all })
+    await app!.close(); app = null
+  }
+})
 
 test('Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau', async () => {
   const win = await launch()
