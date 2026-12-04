@@ -425,3 +425,118 @@ test('a 200-letter reason or short note with no spaces does not squeeze the tabl
   await expect(win.locator('.care-flag-line')).toContainText(long.slice(0, 20))
   expect(await noSideScroll()).toBe(true)
 })
+
+// T-198 (GOAL check 4 as changed 2026-12-04, PLAN plan 6 decision 18): a visit also takes off related family marks.
+const flagLine = (ly_do: string) => `can_tham:\n  ly_do: ${ly_do}\n  tu: "${day(-5)}"\n`
+const famFile = (name: string, members: string, extra = '') => `---\nten: ${name}\ndia_chi: ""\nchi_phai:\n  - ten: "[[Chi phái 1]]"\n    tu: "2010"\nthanh_vien:\n${members}${extra}---\n`
+const member = (who: string, den = '') => `  - nguoi: "[[${who}]]"\n    vai: Con\n    tu: "2010"\n${den ? `    den: "${den}"\n` : ''}`
+async function visitFor(win: Page, who: string) {
+  await rail(win).getByRole('button', { name: 'Thăm viếng' }).click()
+  await win.getByRole('button', { name: 'Ghi lần thăm', exact: true }).click()
+  const form = win.getByRole('form', { name: 'Ghi lần thăm' })
+  await form.getByLabel('Thăm ai').fill(who)
+  return form
+}
+
+test('counting people: a visit to a member takes off the family mark too, Giữ đánh dấu keeps it; a left family and a non-flag value stay', async () => {
+  const OLD = 'Gia đình Cũ', TWO = 'Gia đình Hai'
+  await writeFile(join(vault, 'Người', `${AN}.md`), person(AN, flagLine('Bệnh')))
+  await writeFile(join(vault, 'Gia đình', `${FAM}.md`), famFile(FAM, member(AN) + member(BINH), flagLine('Mới đến')))
+  await writeFile(join(vault, 'Gia đình', `${OLD}.md`), famFile(OLD, member(AN, '2015') + member(BINH, '2015') + member('Ai Khác'), flagLine('Ngưng nhóm')))
+  await writeFile(join(vault, 'Gia đình', `${TWO}.md`), famFile(TWO, member(AN), 'can_tham: ""\n'))
+  const win = await launch()
+
+  // Bình has no mark of her own, but the box shows because her family's mark would come off; ticked, nothing comes off.
+  let form = await visitFor(win, BINH)
+  await expect(form.locator('.visit-marks')).toHaveText(`Lưu sẽ bỏ đánh dấu cần thăm: ${FAM} (Mới đến).`)
+  await form.getByLabel('Giữ đánh dấu').check()
+  await expect(form.locator('.visit-marks')).toHaveText(`Đánh dấu cần thăm được giữ: ${FAM} (Mới đến).`)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await win.getByRole('button', { name: 'Xong' }).click()
+  expect((await read(`Gia đình/${FAM}.md`)).data.can_tham).toEqual({ ly_do: 'Mới đến', tu: day(-5) })
+
+  // An: his own mark and his current family's come off together; the family he left and Gia đình Hai's "" are untouched.
+  form = await visitFor(win, AN)
+  await expect(form.locator('.visit-marks')).toHaveText(`Lưu sẽ bỏ đánh dấu cần thăm: ${AN} (Bệnh), ${FAM} (Mới đến).`)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect((await read(`Người/${AN}.md`)).data.can_tham).toBeUndefined()
+  const fam = await read(`Gia đình/${FAM}.md`)
+  expect(fam.data.can_tham).toBeUndefined()
+  expect(Object.keys(fam.data)).toEqual(['ten', 'dia_chi', 'chi_phai', 'thanh_vien'])
+  expect((await read(`Gia đình/${OLD}.md`)).data.can_tham).toEqual({ ly_do: 'Ngưng nhóm', tu: day(-5) })
+  expect(await readFile(join(vault, 'Gia đình', `${TWO}.md`), 'utf8')).toBe(famFile(TWO, member(AN), 'can_tham: ""\n'))
+  const log = await logText()
+  expect(log).toContain(`Ghi lần thăm [[${BINH}]]\n`)
+  expect(log).toContain(`Ghi lần thăm [[${AN}]]; bỏ đánh dấu cần thăm [[${AN}]] (Bệnh), [[${FAM}]] (Mới đến)`)
+
+  // Counting people, a visit to the family takes off only its own mark: Bình's stays, and with nothing to take off no box shows.
+  await win.getByRole('button', { name: 'Xong' }).click()
+  await writeFile(join(vault, 'Người', `${BINH}.md`), person(BINH, flagLine('Bệnh')))
+  form = await visitFor(win, FAM)
+  await expect(form.getByLabel('Giữ đánh dấu')).toHaveCount(0)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect((await read(`Người/${BINH}.md`)).data.can_tham).toEqual({ ly_do: 'Bệnh', tu: day(-5) })
+})
+
+test('counting families: a family visit takes off its current members\' marks; a held or outside-edited member file is all or nothing', async () => {
+  const OLDM = 'Lê Văn Cũ'
+  await mkdir(join(hub, '_app', 'settings'), { recursive: true })
+  await writeFile(join(hub, '_app', 'settings', `${id}.json`), JSON.stringify({ care: { perWeek: 2, mode: 'gia_dinh' } }))
+  await writeFile(join(vault, 'Người', `${BINH}.md`), person(BINH, flagLine('Bệnh')))
+  await writeFile(join(vault, 'Người', `${OLDM}.md`), person(OLDM, flagLine('Bệnh')))
+  await writeFile(join(vault, 'Gia đình', `${FAM}.md`), famFile(FAM, member(AN) + member(BINH) + member(OLDM, '2020'), flagLine('Mới đến')))
+  const win = await launch()
+  const form = await visitFor(win, FAM)
+  await expect(form.locator('.visit-marks')).toHaveText(`Lưu sẽ bỏ đánh dấu cần thăm: ${FAM} (Mới đến), ${BINH} (Bệnh).`)
+
+  // Bình's file held by another program: nothing is written, not the visit, not the family.
+  const binhFile = join(vault, 'Người', `${BINH}.md`)
+  const ps = await lock(binhFile)
+  try {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(form.getByRole('alert')).toBeVisible()
+  } finally { await unlock(ps) }
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+  expect((await read(`Gia đình/${FAM}.md`)).data.can_tham).toEqual({ ly_do: 'Mới đến', tu: day(-5) })
+  expect(await logText()).not.toContain('Ghi lần thăm')
+
+  // Bình's file edited outside the app: the form shows the new reason, and Lưu keeps the outside text.
+  await writeFile(binhFile, person(BINH, flagLine('Ngưng nhóm')) + 'Sửa ngoài Ắ.\n')
+  await expect(form.locator('.visit-marks')).toHaveText(`Lưu sẽ bỏ đánh dấu cần thăm: ${FAM} (Mới đến), ${BINH} (Ngưng nhóm).`)
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([`${TODAY} ${FAM}.md`])
+  expect((await read(`Gia đình/${FAM}.md`)).data.can_tham).toBeUndefined()
+  const binh = await read(`Người/${BINH}.md`)
+  expect(binh.data.can_tham).toBeUndefined()
+  expect(binh.body).toContain('Sửa ngoài Ắ.')
+  expect((await read(`Người/${OLDM}.md`)).data.can_tham).toEqual({ ly_do: 'Bệnh', tu: day(-5) })
+  expect((await logText()).match(/Ghi lần thăm \[\[/g)).toHaveLength(1)
+  expect(await logText()).toContain(`Ghi lần thăm [[${FAM}]]; bỏ đánh dấu cần thăm [[${FAM}]] (Mới đến), [[${BINH}]] (Ngưng nhóm)`)
+})
+
+test('counting families: a member file held for writing stops part-way; Lưu again finishes with one log line naming every mark', async () => {
+  await mkdir(join(hub, '_app', 'settings'), { recursive: true })
+  await writeFile(join(hub, '_app', 'settings', `${id}.json`), JSON.stringify({ care: { perWeek: 2, mode: 'gia_dinh' } }))
+  await writeFile(join(vault, 'Người', `${BINH}.md`), person(BINH, flagLine('Bệnh')))
+  await writeFile(join(vault, 'Gia đình', `${FAM}.md`), famFile(FAM, member(AN) + member(BINH), flagLine('Mới đến')))
+  const win = await launch()
+  const form = await visitFor(win, FAM)
+  await expect(form.locator('.visit-marks')).toHaveText(`Lưu sẽ bỏ đánh dấu cần thăm: ${FAM} (Mới đến), ${BINH} (Bệnh).`)
+  const ps = await lock(join(vault, 'Người', `${BINH}.md`), 'Read')
+  try {
+    await form.getByRole('button', { name: 'Lưu' }).click()
+    await expect(form.getByRole('alert')).toContainText('Đã lưu một phần.')
+  } finally { await unlock(ps) }
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([])
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText('Đã ghi lần thăm.')).toBeVisible()
+  expect(await readdir(join(vault, 'Thăm viếng'))).toEqual([`${TODAY} ${FAM}.md`])
+  expect((await read(`Gia đình/${FAM}.md`)).data.can_tham).toBeUndefined()
+  expect((await read(`Người/${BINH}.md`)).data.can_tham).toBeUndefined()
+  const log = await logText()
+  expect(log.match(/Ghi lần thăm \[\[/g)).toHaveLength(1)
+  expect(log).toContain(`Ghi lần thăm [[${FAM}]]; bỏ đánh dấu cần thăm [[${FAM}]] (Mới đến), [[${BINH}]] (Bệnh)`)
+})

@@ -1,5 +1,5 @@
 // T-173: care rules (plan 6 Task 1, PLAN decision 1). Fake data only; today is passed in.
-import { pool, lastVisits, order, weekPlan, logVisitChanges, flagOf, DEFAULT_CARE, type CareItem } from '../../src/core/care'
+import { pool, lastVisits, order, weekPlan, logVisitChanges, marksOff, flagOf, DEFAULT_CARE, type CareItem } from '../../src/core/care'
 import { parsePerson } from '../../src/core/people'
 import { parseFamily } from '../../src/core/families'
 import { readStatusLists } from '../../src/core/lists'
@@ -161,19 +161,20 @@ test('lastVisits: names match in NFC', () => {
 test('logVisitChanges keepFlag false on a flagged person: visit data in order, target without can_tham', () => {
   const target = rec('Người', 'An', { ho_ten: 'An', can_tham: { ly_do: 'Bệnh', tu: '2026-11-20' }, la: 1 })
   target.body = 'ghi chú'
-  const out = logVisitChanges({ date: '2026-12-03', target: 'An', with: ['Bình'], kind: 'Bệnh viện', note: 'Cầu nguyện chung', keepFlag: false }, target)
+  const out = logVisitChanges({ date: '2026-12-03', target: 'An', with: ['Bình'], kind: 'Bệnh viện', note: 'Cầu nguyện chung', keepFlag: false }, marksOff(target, [], [], 'nguoi'))
   expect(out.visit).toEqual({ rel: 'Thăm viếng/2026-12-03 An.md', data: { ngay: '2026-12-03', tham: '[[An]]', nguoi_di: ['[[Bình]]'], loai: 'Bệnh viện' }, body: 'Cầu nguyện chung' })
   expect(Object.keys(out.visit.data)).toEqual(['ngay', 'tham', 'nguoi_di', 'loai'])
-  expect(out.target).toEqual({ rel: 'Người/An.md', data: { ho_ten: 'An', la: 1 }, body: 'ghi chú' })
+  expect(out.cleared).toEqual([{ rel: 'Người/An.md', data: { ho_ten: 'An', la: 1 }, body: 'ghi chú' }])
   expect(target.data.can_tham).toBeDefined() // the input record is not changed
 })
 
 test('logVisitChanges: keepFlag true, or a target with no flag, changes no target', () => {
   const flagged = rec('Người', 'An', { ho_ten: 'An', can_tham: { ly_do: 'Bệnh', tu: '2026-11-20' } })
   const input = { date: '2026-12-03', target: 'An', with: [], kind: 'Tại nhà', note: '', keepFlag: true }
-  expect(logVisitChanges(input, flagged).target).toBeUndefined()
-  expect(logVisitChanges({ ...input, keepFlag: false }, rec('Người', 'An', { ho_ten: 'An' })).target).toBeUndefined()
-  expect(logVisitChanges(input, flagged).visit.data.nguoi_di).toEqual([])
+  const off = (r: NoteRec) => marksOff(r, [], [], 'nguoi')
+  expect(logVisitChanges(input, off(flagged)).cleared).toEqual([])
+  expect(logVisitChanges({ ...input, keepFlag: false }, off(rec('Người', 'An', { ho_ten: 'An' }))).cleared).toEqual([])
+  expect(logVisitChanges(input, off(flagged)).visit.data.nguoi_di).toEqual([])
 })
 
 // T-175: the care settings from the Hub file; a value out of range or of the wrong type reads as its default (PLAN Data section).
@@ -189,4 +190,43 @@ test('careSettings reads the Hub values and falls back to the defaults', async (
   expect(careSettings({ mode: 'ca_hai' }).mode).toBe('nguoi')
   expect(careSettings({ skipped: ['a'] }).skipped).toEqual({})
   expect(careSettings({ skipped: { A: '2026-W49', B: 3 } }).skipped).toEqual({ A: '2026-W49' })
+})
+
+// T-198: a visit also takes off related family marks (GOAL check 4 as changed 2026-12-04, PLAN plan 6 decision 18).
+describe('marksOff', () => {
+  const BENH = { can_tham: { ly_do: 'Bệnh', tu: '2026-11-20' } }
+  const MOI = { can_tham: { ly_do: 'Mới đến', tu: '2026-11-25' } }
+  const an = rec('Người', 'An', { ho_ten: 'An', ...BENH })
+  const binh = rec('Người', 'Bình', { ho_ten: 'Bình', ...MOI })
+  const cu = rec('Người', 'Cũ', { ho_ten: 'Cũ', ...MOI })
+  const hung = family(HUNG, ['An', 'Bình'], { ...MOI })
+  hung.past.push({ person: 'Cũ', role: 'Con', until: '2024' })
+  const old = parseFamily(rec('Gia đình', 'Gia đình Cũ', { ten: 'Gia đình Cũ', thanh_vien: [{ nguoi: '[[An]]', vai: 'Con', tu: '2000', den: '2010' }, { nguoi: '[[X]]', vai: 'Con' }], ...BENH }))
+  const people = [an, binh, cu]
+  const names = (l: { rec: NoteRec }[]) => l.map(x => x.rec.name)
+
+  test('a person visit takes off their own mark and each current family\'s, in either mode; a family they left keeps it', () => {
+    for (const mode of ['nguoi', 'gia_dinh'] as const) expect(names(marksOff(an, people, [hung, old], mode))).toEqual(['An', HUNG])
+    expect(marksOff(an, people, [hung], 'nguoi')[1].flag).toEqual({ reason: 'Mới đến', since: '2026-11-25' })
+  })
+  test('a family visit: its own mark only by person count; with its current members\' by family count, never a past member\'s', () => {
+    expect(names(marksOff(hung.rec, people, [hung], 'nguoi'))).toEqual([HUNG])
+    expect(names(marksOff(hung.rec, people, [hung], 'gia_dinh'))).toEqual([HUNG, 'An', 'Bình'])
+  })
+  test('a can_tham the app does not read as a flag is never taken off; broken notes are left alone', () => {
+    const odd = (v: unknown) => rec('Người', 'An', { ho_ten: 'An', can_tham: v })
+    for (const v of [false, '', null, { ly_do: '' }, 3]) expect(marksOff(odd(v), [], [], 'nguoi')).toEqual([])
+    const broken = family('Gia đình Hỏng', ['An'], { ...MOI }, 'bad_yaml')
+    expect(names(marksOff(an, people, [broken], 'nguoi'))).toEqual(['An'])
+    expect(names(marksOff(hung.rec, [rec('Người', 'An', { ...BENH }, 'bad_yaml'), binh], [hung], 'gia_dinh'))).toEqual([HUNG, 'Bình'])
+  })
+  test('logVisitChanges writes every mark taken off and the log names them; Giữ đánh dấu keeps all', () => {
+    const input = { date: '2026-12-03', target: 'An', with: [], kind: 'Tại nhà', note: '', keepFlag: false }
+    const off = marksOff(an, people, [hung], 'nguoi')
+    const out = logVisitChanges(input, off)
+    expect(out.cleared).toEqual([{ rel: 'Người/An.md', data: { ho_ten: 'An' }, body: '' }, { rel: `Gia đình/${HUNG}.md`, data: { ten: HUNG, thanh_vien: hung.rec.data.thanh_vien }, body: '' }])
+    expect(out.log).toBe(`Ghi lần thăm [[An]]; bỏ đánh dấu cần thăm [[An]] (Bệnh), [[${HUNG}]] (Mới đến)`)
+    const kept = logVisitChanges({ ...input, keepFlag: true }, off)
+    expect(kept.cleared).toEqual([]); expect(kept.log).toBe('Ghi lần thăm [[An]]')
+  })
 })

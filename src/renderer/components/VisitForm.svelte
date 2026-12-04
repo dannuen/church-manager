@@ -1,15 +1,17 @@
 <script lang="ts">
-  // Ghi lần thăm (plan 6 decisions 2, 4, 5, 8): one saveMany writes the new visit and, when the target note is flagged and
-  // Giữ đánh dấu is not ticked, the target without `can_tham`; one log line. After the save, a private note for the visit
+  // Ghi lần thăm (plan 6 decisions 2, 4, 5, 8, 18): one saveMany writes the new visit and, unless Giữ đánh dấu is ticked,
+  // every note whose mark the visit takes off (the target, a person's current families, and in family mode a family's
+  // current members) without `can_tham`; the form lists them first; one log line names them. After the save, a private note for the visit
   // (kept in the Hub only) and Xong; Xong or leaving the page with that note typed and not saved asks first (T-179 finding 3).
   // A half-typed form asks the same way before the rail, Quay lại, Huỷ or Escape drops it, as the person edit form does (T-183).
   import { useNotes, saveMany } from '../data.svelte'
   import { holdLeave } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import PrivateNote from './PrivateNote.svelte'
-  import { flagOf, logVisitChanges } from '../../core/care'
+  import { careSettings, logVisitChanges, marksOff } from '../../core/care'
+  import { parseFamily } from '../../core/families'
+  import { settingsStore } from '../churchSettings.svelte'
   import { LISTS, readList } from '../../core/lists'
-  import { linkTo } from '../../core/records'
   import { nfc } from '../../core/links'
   import { plainManyError, VISIT_DATE, VISIT_FUTURE, type Plain } from '../../shared/errors'
   import type { NoteItem } from '../../shared/api'
@@ -30,6 +32,9 @@
   let kind = $state(''), note = $state(''), keep = $state(false)
   let error = $state<Plain | null>(null), busy = $state(false)
   let saved = $state<string | null>(null) // the new visit's rel
+  // After a part-way stop the marks already taken off no longer show, so Lưu again keeps the first try's log line: main
+  // writes it once per batch, and it still names every mark that came off.
+  let partLog: { rel: string; log: string } | null = null
   let privDirty = $state(false), asking = $state<(() => void) | null>(null), askClose = $state(false), dropped = $state(false)
   // svelte-ignore state_referenced_locally (typed means changed from what the form opened with)
   const start = { who, date }
@@ -41,7 +46,10 @@
   $effect(() => { if (!kind && kinds.length) kind = kinds[0] })
 
   const targetRec = $derived(choices.find(r => nfc(r.name) === nfc(who.trim())))
-  const flagged = $derived(!!targetRec && !!flagOf(targetRec.data))
+  $effect(() => { void settingsStore.load() })
+  const mode = $derived(careSettings(settingsStore.get('care', null)).mode)
+  const off = $derived(targetRec ? marksOff(targetRec, people.list, fams.list.map(parseFamily), mode) : [])
+  const offText = $derived(off.map(o => `${o.rec.name} (${o.flag.reason})`).join(', '))
   const focus = (el: HTMLElement) => el.focus()
 
   const realDay = (s: string) => {
@@ -79,14 +87,20 @@
     // A name typed in Đi cùng without Thêm is added, never dropped; an unknown one stops the save (T-180 finding 1).
     if (withName.trim() && !addGoer('Tên trong ô Đi cùng không có trong danh sách Người. Hãy chọn một người trong danh sách, hoặc xoá tên đó, rồi bấm Lưu.')) return
     if ([...note].length > 500) { error = { text: 'Ghi chú ngắn chỉ được dài tối đa 500 chữ cái. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.', retry: false }; return }
-    const ch = logVisitChanges({ date: d, target: rec.name, with: goers, kind, note: note.normalize('NFC').trim(), keepFlag: flagged && keep }, rec)
+    await settingsStore.load() // the counting mode decides whose marks come off
+    const marks = off
+    const ch = logVisitChanges({ date: d, target: rec.name, with: goers, kind, note: note.normalize('NFC').trim(), keepFlag: keep }, marks)
     const visit = { ...ch.visit, rel: freeRel(ch.visit.rel), mtimeMs: null }
     // The target first: a file another program holds stops the save before the visit is written, so Lưu again never
     // makes a second visit file (T-179 finding 1). The new visit is last, which keeps its log line its own in main.
-    const items: NoteItem[] = [...(ch.target ? [{ ...ch.target, mtimeMs: rec.mtimeMs }] : []), visit]
+    const items: NoteItem[] = [...ch.cleared.map((c, i) => ({ ...c, mtimeMs: marks[i].rec.mtimeMs })), visit]
     busy = true; error = null
-    try { await saveMany(items, `Ghi lần thăm ${linkTo(rec.name)}`); saved = visit.rel }
-    catch (e) { error = plainManyError(e, items.length, 'Lưu') } // a file that appeared meanwhile: Lưu again picks the next number
+    const logText = partLog?.rel === visit.rel ? partLog.log : ch.log
+    try { await saveMany(items, logText); saved = visit.rel }
+    catch (e) {
+      error = plainManyError(e, items.length, 'Lưu')
+      if (error.text.startsWith('Đã lưu một phần')) partLog = { rel: visit.rel, log: logText }
+    } // a file that appeared meanwhile: Lưu again picks the next number
     finally { busy = false }
   }
 </script>
@@ -121,7 +135,10 @@
     </div>
     <label class="wide"><span>Ghi chú ngắn</span><textarea bind:value={note} rows="3" maxlength="500"></textarea></label>
     <p class="wide muted">Ghi chú ngắn nằm trong thư mục Hội Thánh. Điều riêng tư hãy ghi trong Ghi chú riêng sau khi lưu.</p>
-    {#if flagged}<label class="wide visit-keep"><input type="checkbox" bind:checked={keep} /><span>Giữ đánh dấu</span></label>{/if}
+    {#if off.length}
+      <p class="wide visit-marks">{keep ? `Đánh dấu cần thăm được giữ: ${offText}.` : `Lưu sẽ bỏ đánh dấu cần thăm: ${offText}.`}</p>
+      <label class="wide visit-keep"><input type="checkbox" bind:checked={keep} /><span>Giữ đánh dấu</span></label>
+    {/if}
     {#if error}<div role="alert" class="alert wide">{error.text}</div>{/if}
     <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
   </form>
