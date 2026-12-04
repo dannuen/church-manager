@@ -126,21 +126,43 @@ export function weekPlan(items: CareItem[], settings: CareSettings, today: Date)
 }
 
 type Write = { rel: string; data: Record<string, unknown>; body: string }
+export type MarkOff = { rec: NoteRec; flag: CareFlag }
 
 /**
- * What `Ghi lần thăm` writes: the new visit (keys in the Data-section order; the page picks a free file name, PLAN decision 2)
- * and, when the target note has its own flag and `keepFlag` is false, the target with `can_tham` removed.
+ * The marks a visit to `target` takes off (GOAL check 4, PLAN plan 6 decision 18): the target's own; a visited person's
+ * current families' (either mode); a visited family's current members' (family mode only). Only a `can_tham` that reads as a
+ * flag (`flagOf`); broken notes, past members and families the person has left are not touched. Target first, no repeats.
+ */
+export function marksOff(target: NoteRec, people: NoteRec[], families: Family[], mode: CareMode): MarkOff[] {
+  const fams = readable(families)
+  const fam = fams.find(f => f.rec.rel === target.rel)
+  const related = fam
+    ? (mode === 'gia_dinh' ? fam.members.map(m => people.find(r => !r.error && nfc(r.name) === m.person)).filter((r): r is NoteRec => !!r) : [])
+    : familiesOf(nfc(target.name), fams).current.map(f => f.rec)
+  const out: MarkOff[] = []
+  for (const rec of [target, ...related]) {
+    const flag = rec.error ? null : flagOf(rec.data)
+    if (flag && !out.some(o => o.rec.rel === rec.rel)) out.push({ rec, flag })
+  }
+  return out
+}
+
+/**
+ * What `Ghi lần thăm` writes: the new visit (keys in the Data-section order; the page picks a free file name, PLAN decision 2),
+ * each note in `off` with `can_tham` removed unless `keepFlag`, and the log line, which names every mark taken off.
  */
 export function logVisitChanges(
   input: { date: string; target: string; with: string[]; kind: string; note: string; keepFlag: boolean },
-  targetRec: NoteRec
-): { visit: Write; target?: Write } {
+  off: MarkOff[]
+): { visit: Write; cleared: Write[]; log: string } {
   const visit: Write = {
     rel: `Thăm viếng/${input.date} ${nfc(input.target)}.md`,
     data: { ngay: input.date, tham: linkTo(input.target), nguoi_di: input.with.map(linkTo), loai: input.kind },
     body: input.note
   }
-  if (input.keepFlag || !flagOf(targetRec.data)) return { visit }
-  const { can_tham: _, ...data } = targetRec.data
-  return { visit, target: { rel: targetRec.rel, data, body: targetRec.body } }
+  const gone = input.keepFlag ? [] : off
+  const cleared = gone.map(({ rec }) => { const { can_tham: _, ...data } = rec.data; return { rel: rec.rel, data, body: rec.body } })
+  const log = `Ghi lần thăm ${linkTo(input.target)}` +
+    (gone.length ? `; bỏ đánh dấu cần thăm ${gone.map(o => `${linkTo(o.rec.name)} (${o.flag.reason})`).join(', ')}` : '')
+  return { visit, cleared, log }
 }
