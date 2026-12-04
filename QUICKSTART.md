@@ -29,7 +29,32 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 The steps below are from plan 1 (the foundation), plan 3 (People, a page for each person, private notes, Lists), plan 4 (Families, Chi phái, the families on a person's page, `Chọn ảnh…`) and plan 5 (Ban ngành; Ban Chấp sự with its tile, `Nhiệm kỳ mới`, `Các đời Chấp sự`, term editing, and the mark on current deacons); all of these are built.
 
-Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too; its steps come first below.
+Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too.
+
+Plan 7 (Tài chính: the money page, its graph, the money tile and the year-end report) is NOT built yet. Its steps below are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen; each Task that builds a part replaces its steps with what it saw or what its test checks.
+
+### Plan 7, US1: Monthly Thu and Chi (planned, not built yet)
+The fake church will have `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
+1. Click `Tài chính` in the rail.
+- Planned: a year picker (2026, 2025, `Năm mới`), Tổng thu, Tổng chi, Còn lại, four switches `Thu`, `Chi`, `TB Thu`, `TB Chi`, the graph (a Thu bar and a Chi bar for each month, a dashed line for each average), `Báo cáo năm`, and a table of 12 months: Tháng, Thu, Chi, Còn lại, Ghi chú, `Lưu`.
+2. In the row `Tháng 12` type Thu `52.400.000`, Chi `41 200 000` and a note, then click `Lưu`.
+- Planned: "Đã lưu."; the totals and the graph change; the file `Tài chính/2026.md` gets only the December entry and the note under `## Tháng 12`; every other month's lines stay exactly as they were; one log line `Sửa tài chính tháng 12/2026`. After closing and opening the app the numbers are still there.
+3. Type `52,4tr`, `-5` or `1.5` in a Thu box and click `Lưu`.
+- Planned: "Hãy nhập số tiền bằng đồng, ví dụ 52400000" under the row, and nothing saved.
+4. Click `TB Chi`, then close and open the app.
+- Planned: the Chi average line hides at once and is still hidden after the restart; the Hub file `_app\settings\<church id>.json` holds `money.show`. Nothing is written in the church folder.
+5. Click `Năm mới`, type `2027`.
+- Planned: 12 empty rows; no file is made until the first `Lưu`.
+
+### Plan 7, US2: Money on the dashboard (planned, not built yet)
+1. Go to the dashboard.
+- Planned: the `Tài chính` tile shows `Thu tháng N`, `Chi tháng N`, `Còn lại` and a small graph; in a month with no numbers it shows "Chưa nhập tháng N" and `Nhập ngay`, which opens the Tài chính page with the focus in that month's Thu box. A change to the year file made in Obsidian shows on the tile within 2 seconds.
+
+### Plan 7, US3: Year-end report (planned, not built yet)
+1. On the Tài chính page click `Báo cáo năm`.
+- Planned: the report: totals, the 12-month table, the graph, every month's note, and "So với năm <năm trước>" only when last year has numbers.
+2. Click `Lưu báo cáo`, then click it again.
+- Planned: the file `Tài chính/Báo cáo <năm>.md` and one log line `Lưu báo cáo tài chính <năm>`; the second click writes nothing ("Báo cáo không có gì mới."). If the saved report differs from the new one, the app asks "Thay bằng báo cáo mới?" first. The year file is never changed.
 
 ### Plan 6, US1: Mark who needs a visit, and log visits
 The fake church has 300 visits spread over the two years before today (about 6 in 10 to families) and 12 notes marked "Cần thăm" (8 people, 4 families; reasons `Bệnh`, `Mới đến`, `Ngưng nhóm` and one in the pastor's own words).
@@ -322,5 +347,5 @@ To make a new church instead:
 ## Where your data is kept
 
 - The church folder `Hội Thánh <tên>\` (its notes folder and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in the notes folder.
-- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`.
+- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`. From plan 7 (planned, not built yet) the same file keeps the Tài chính graph switches (`money`); the money numbers, notes and saved reports are in the church folder under `Tài chính\`.
 - App settings (which Hub, last church): `%APPDATA%\<app name>\settings.json`. Nothing to back up; the app makes it again.
