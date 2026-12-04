@@ -480,6 +480,29 @@ test('counting people: a visit to a member takes off the family mark too, Giữ 
   expect((await read(`Người/${BINH}.md`)).data.can_tham).toEqual({ ly_do: 'Bệnh', tu: day(-5) })
 })
 
+// T-200 (T-199 findings 3, 6): a 200-letter family reason with no spaces wraps in the form's marks line at 1280 wide;
+// the line is announced when it changes and is tied to the Giữ đánh dấu tick box.
+test('the marks line wraps a 200-letter reason with no spaces at 1280 wide, is announced and describes Giữ đánh dấu', async () => {
+  const long = 'x'.repeat(200)
+  await writeFile(join(vault, 'Gia đình', `${FAM}.md`), famFile(FAM, member(AN), flagLine(long)))
+  const win = await launch()
+  await app!.evaluate(({ BrowserWindow }) => {
+    const bw = BrowserWindow.getAllWindows()[0]
+    bw.maximize()
+    bw.webContents.setZoomFactor(bw.getContentSize()[0] / 1280)
+  })
+  await win.waitForFunction(() => Math.abs(window.innerWidth - 1280) <= 2)
+  const form = await visitFor(win, AN)
+  const marks = form.locator('.visit-marks')
+  await expect(marks).toContainText(long)
+  expect(await win.locator('.page').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(await marks.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expect(marks).toHaveAttribute('aria-live', 'polite')
+  await expect(form.getByLabel('Giữ đánh dấu')).toHaveAccessibleDescription(`Lưu sẽ bỏ đánh dấu cần thăm: ${FAM} (${long}).`)
+  await form.getByLabel('Giữ đánh dấu').check()
+  await expect(form.getByLabel('Giữ đánh dấu')).toHaveAccessibleDescription(`Đánh dấu cần thăm được giữ: ${FAM} (${long}).`)
+})
+
 test('counting families: a family visit takes off its current members\' marks; a held or outside-edited member file is all or nothing', async () => {
   const OLDM = 'Lê Văn Cũ'
   await mkdir(join(hub, '_app', 'settings'), { recursive: true })
