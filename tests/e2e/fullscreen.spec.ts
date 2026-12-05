@@ -52,8 +52,8 @@ function measure(win: Page): Promise<Shape> {
       for (const r of boxes) {
         if (r.width <= 0) continue
         left = Math.min(left, r.left); if (r.right > right) { right = r.right; who = e.tagName + '.' + (e.getAttribute('class') ?? '') + ' ' + (e.textContent ?? '').trim().slice(0, 20) }
-        // A line of running text longer than about 100 letters is hard to read.
-        if (e.tagName !== 'BUTTON' && r.width > 50 * parseFloat(s.fontSize) && !longLine) longLine = (e.textContent ?? '').trim().slice(0, 40)
+        // A line of running text longer than about 100 letters is hard to read. A graph (svg) is not running text (T-205).
+        if (e.tagName !== 'BUTTON' && e.tagName !== 'svg' && r.width > 50 * parseFloat(s.fontSize) && !longLine) longLine = (e.textContent ?? '').trim().slice(0, 40)
       }
       maxFont = Math.max(maxFont, parseFloat(s.fontSize))
       if (e.tagName === 'BUTTON') maxButton = Math.max(maxButton, e.getBoundingClientRect().height)
@@ -95,6 +95,7 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Ban Chấp sự', async () => { await rail.getByRole('button', { name: 'Ban Chấp sự' }).click(); await expect(win.locator('.bcs-members')).toBeVisible() }],
     ['Các đời Chấp sự', async () => { await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await expect(win.locator('.bcs-history')).toBeVisible() }],
     ['Thăm viếng', async () => { await rail.getByRole('button', { name: 'Thăm viếng' }).click(); await expect(win.locator('.care-visits tbody tr').first()).toBeVisible() }],
+    ['Tài chính', async () => { await rail.getByRole('button', { name: 'Tài chính' }).click(); await expect(win.locator('.money-chart svg')).toBeVisible() }],
     ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
