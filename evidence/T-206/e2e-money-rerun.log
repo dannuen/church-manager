@@ -1,0 +1,22 @@
+
+Running 17 tests using 1 worker
+
+  ok  1 tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up (39.8s)
+  ok  2 tests\e2e\money-tile.spec.ts:40:1 › November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile (1.8s)
+  ok  3 tests\e2e\money-tile.spec.ts:78:1 › December 2026 has no data: Chưa nhập tháng 12; a warned value counts as none; an outside edit shows within 2 s (4.6s)
+  ok  4 tests\e2e\money-tile.spec.ts:103:1 › Nhập ngay opens the money page at that month: the focus is in its Thu box, also for a year with no file yet (3.2s)
+  ok  5 tests\e2e\money.spec.ts:47:1 › the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing (2.0s)
+  ok  6 tests\e2e\money.spec.ts:85:1 › a month is saved by its own Lưu (or Enter in a money box): only that month changes, with one log line (2.6s)
+  ok  7 tests\e2e\money.spec.ts:115:1 › letters, a comma, a decimal or a negative number are refused with the plain sentence and nothing is saved (2.5s)
+  ok  8 tests\e2e\money.spec.ts:132:1 › a hand-typed decimal shows as written with a warning, is not counted, and a note-only save cannot drop it (2.0s)
+  ok  9 tests\e2e\money.spec.ts:149:1 › saving only a note keeps a hand-written number line and its comment as they are (1.9s)
+  ok 10 tests\e2e\money.spec.ts:165:1 › the four switches hide and show their marks at once and are remembered after a restart, in the Hub only (3.5s)
+  ok 11 tests\e2e\money.spec.ts:192:1 › Năm mới opens an empty year in memory; the year file is made by the first Lưu; a wrong year is refused (2.4s)
+  ok 12 tests\e2e\money.spec.ts:218:1 › typed text not saved holds the way out with a question (2.4s)
+  ok 13 tests\e2e\money.spec.ts:230:1 › a row typed before an outside edit is not saved over it: Lưu is refused once, the typed text stays, Lưu again saves (3.3s)
+  ok 14 tests\e2e\money.spec.ts:250:1 › saving one row does not refuse another row typed before it (2.1s)
+  ok 15 tests\e2e\money.spec.ts:264:1 › a row typed before an outside edit is still refused after another row was saved (3.2s)
+  ok 16 tests\e2e\nav.spec.ts:26:1 › rail goes to a page, Alt+← and Quay lại go back, every rail item is a focusable button (4.0s)
+  ok 17 tests\e2e\nav.spec.ts:86:1 › every rail item shows whole in a short window, label included (2.4s)
+
+  17 passed (1.4m)

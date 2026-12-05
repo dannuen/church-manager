@@ -31,7 +31,7 @@ The steps below are from plan 1 (the foundation), plan 3 (People, a page for eac
 
 Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too.
 
-Plan 7 (Tài chính) is being built. US1 (the money page and its graph) is built (T-205): its steps say what `tests/e2e/money.spec.ts` checks on screen. US2 (the money tile) and US3 (the year-end report) are NOT built yet: their steps are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen.
+Plan 7 (Tài chính) is being built. US1 (the money page and its graph) is built (T-205) and US2 (the money tile) is built (T-206): their steps say what `tests/e2e/money.spec.ts` and `tests/e2e/money-tile.spec.ts` check on screen. US3 (the year-end report) is NOT built yet: its steps are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen.
 
 The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
 
@@ -54,9 +54,15 @@ The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.
 
 Not built yet on this page: `Báo cáo năm` (US3, Task 4).
 
-### Plan 7, US2: Money on the dashboard (planned, not built yet)
-1. Go to the dashboard.
-- Planned: the `Tài chính` tile shows `Thu tháng N`, `Chi tháng N`, `Còn lại` and a small graph; in a month with no numbers it shows "Chưa nhập tháng N" and `Nhập ngay`, which opens the Tài chính page with the focus in that month's Thu box. A change to the year file made in Obsidian shows on the tile within 2 seconds.
+### Plan 7, US2: Money on the dashboard (built, T-206)
+1. Open the fake church. In DevTools run `window.__setToday('2026-11-15')` (or use a real month that has numbers).
+- You should see: the `Tài chính` tile (1×1) shows `Thu tháng 11`, `Chi tháng 11` and `Còn lại` with their amounts (e.g. `63.781.000 đ`), and below them a small graph of the year with the same switches as the page (a switch turned off on the page is off here too). The numbers, the graph and `Xem tất cả` fit inside the tile at 1280 and 3840 wide. `Xem tất cả` opens the Tài chính page. (Seen in `tests/e2e/money-tile.spec.ts`; screenshot `evidence/T-206/tile-nov-2026.png`.)
+2. Run `window.__setToday('2026-12-15')` (December 2026 has no numbers in the fake church).
+- You should see: "Chưa nhập tháng 12" and a `Nhập ngay` button; the year's graph still shows. A value typed in the file as `52400000.5` still counts as no value.
+3. In Obsidian (or any editor) add December's `thu` and `chi` to `Tài chính6.md` and save.
+- You should see: within 2 seconds, without a restart, the tile shows `Thu tháng 12`, `Chi tháng 12` and `Còn lại` (the test writes 61.000.000 and 45.500.000 and sees `15.500.000 đ`).
+4. Back in a month with no numbers, click `Nhập ngay`.
+- You should see: the Tài chính page on that year with the keyboard focus in that month's Thu box, scrolled into view. In a year with no file yet (e.g. January 2027) it opens that year with 12 empty rows and writes nothing until you press `Lưu`.
 
 ### Plan 7, US3: Year-end report (planned, not built yet)
 1. On the Tài chính page click `Báo cáo năm`.
