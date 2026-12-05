@@ -101,8 +101,9 @@
     try {
       await saveNote(rec?.rel ?? `Tài chính/${y}.md`, next.data, next.body, `Sửa tài chính tháng ${r.month}/${y}`, base)
       delete drafts[id]; delete bases[id]; delete errors[id]; saved[id] = true
-      // The app's own write is not an outside edit: the year's other drafts now stand on the new copy.
-      for (const other of Object.keys(bases)) if (other.startsWith(`${y}-`)) bases[other] = yearRecs.get(y)?.mtimeMs ?? null
+      // The app's own write is not an outside edit: the year's other drafts typed on the copy this save started from now
+      // stand on the new copy. A draft typed on an older copy keeps its base and is refused once (T-212 finding 1).
+      for (const other of Object.keys(bases)) if (other.startsWith(`${y}-`) && bases[other] === base) bases[other] = yearRecs.get(y)?.mtimeMs ?? null
     } catch (e) {
       errors[id] = plainError(e, 'edit') // the typed text stays
       if (changed(e)) base = bases[id] = yearRecs.get(y)?.mtimeMs ?? null // Lưu again writes the typed text over the new copy

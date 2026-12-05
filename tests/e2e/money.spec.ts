@@ -258,3 +258,22 @@ test('saving one row does not refuse another row typed before it', async () => {
   const rows = rowsOf(await read(2026))
   expect([rows[4].note, rows[5].note]).toEqual(['Tháng năm', 'Tháng sáu'])
 })
+
+// T-214 (T-212 finding 1): saving one row moves only the drafts typed on that same copy; a row typed before an outside
+// edit is still refused once, even after another row was saved on the new copy.
+test('a row typed before an outside edit is still refused after another row was saved', async () => {
+  const win = await openMoney()
+  const tb = (name: string) => win.getByRole('textbox', { name, exact: true })
+  await tb('Thu tháng 6').fill('7000')
+  const outside = (await read(2026)).replace('## Tháng 6\n', '## Tháng 6\nSửa trong Obsidian\n').replace('## Tháng 3\n', '## Tháng 3\nDấu hiệu\n')
+  expect(outside).toContain('Sửa trong Obsidian')
+  await writeFile(file(2026), outside, 'utf8')
+  await expect(tb('Ghi chú tháng 3')).toHaveValue('Dấu hiệu')
+  await tb('Ghi chú tháng 5').fill('Tháng năm')
+  await win.getByRole('button', { name: 'Lưu tháng 5', exact: true }).click()
+  await expect(row(win, 5).getByRole('status')).toHaveText('Đã lưu.')
+  await win.getByRole('button', { name: 'Lưu tháng 6', exact: true }).click()
+  await expect(row(win, 6).getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng')
+  expect(await read(2026)).toContain('Sửa trong Obsidian')
+  await expect(tb('Thu tháng 6')).toHaveValue('7000')
+})
