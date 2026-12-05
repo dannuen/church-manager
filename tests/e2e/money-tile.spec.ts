@@ -100,6 +100,72 @@ test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts a
   await win.screenshot({ path: 'evidence/T-206/tile-dec-outside-edit.png' })
 })
 
+// T-218 (T-217 finding 1): the largest amounts are never cut with "…", wrapped or pushed outside the tile,
+// at 1×1 and 1×2, from 1280 to 3840 wide. The zoom factor sets the page width, like fullscreen.spec.ts.
+async function setWidth(win: Page, w: number): Promise<void> {
+  await app!.evaluate(({ BrowserWindow }, w) => {
+    const bw = BrowserWindow.getAllWindows()[0]
+    bw.maximize()
+    bw.webContents.setZoomFactor(bw.getContentSize()[0] / w)
+  }, w)
+  await win.waitForFunction(w => Math.abs(window.innerWidth - w) <= 2, w)
+  await win.waitForTimeout(150)
+}
+const TALL: { tiles: object[] } = { tiles: [ // money 1×2 in the first column; people gives up its cell
+  { module: 'money', col: 0, row: 0, w: 1, h: 2 },
+  { module: 'care-week', col: 1, row: 0, w: 1, h: 1 },
+  { module: 'roster-week', col: 2, row: 0, w: 1, h: 2 },
+  { module: 'bcs', col: 1, row: 1, w: 1, h: 1 }
+] }
+
+for (const size of ['1×1', '1×2'] as const) {
+  test(`@fullscreen amounts up to 999.999.999.999 đ show whole on a ${size} tile from 1280 to 3840 wide`, async () => {
+    test.setTimeout(120_000)
+    if (size === '1×2') {
+      await mkdir(join(hub, '_app', 'layouts'), { recursive: true })
+      await writeFile(join(hub, '_app', 'layouts', `${id}.json`), JSON.stringify(TALL))
+    }
+    const before = await readFile(file(2026), 'utf8')
+    const n = parseNote(before)
+    const win = await launch('2026-12-15')
+    await expect(tile(win)).toHaveAttribute('data-h', size === '1×2' ? '2' : '1')
+    await expect(tile(win)).toHaveAttribute('data-w', '1')
+    // Big Thu with big Còn lại, then big Chi with the longest figure, a negative Còn lại.
+    for (const [thu, chi] of [[999_999_999_999, 0], [0, 999_999_999_999]]) {
+      const next = setMonth(n.data, n.body, 12, thu, chi, '')
+      await writeFile(file(2026), serializeNote(n, next.data, next.body))
+      await expect(kpi(win, 'con')).toContainText(formatDong(thu - chi), { timeout: 2000 })
+      for (const w of [1280, 1366, 1920, 2560, 3840]) {
+        await setWidth(win, w)
+        const bad = await tile(win).evaluate(el => {
+          const box = el.getBoundingClientRect(), out: string[] = []
+          for (const dd of el.querySelectorAll('.money-kpis dd')) {
+            const r = document.createRange(); r.selectNodeContents(dd)
+            const lines = r.getClientRects().length, t = r.getBoundingClientRect(), s = getComputedStyle(dd)
+            if (dd.scrollWidth > dd.clientWidth + 1) out.push(`${dd.textContent} cut by ${dd.scrollWidth - dd.clientWidth}px`)
+            if (lines > 1) out.push(`${dd.textContent} on ${lines} lines`)
+            if (t.left < box.left - 1 || t.right > box.right + 1 || t.bottom > box.bottom + 1) out.push(`${dd.textContent} outside the tile`)
+            if (parseFloat(s.fontSize) < 15) out.push(`${dd.textContent} at ${s.fontSize}`)
+          }
+          if (el.scrollWidth > el.clientWidth) out.push(`tile scrolls sideways by ${el.scrollWidth - el.clientWidth}px`)
+          const g = el.querySelector('svg[role=img]')!.getBoundingClientRect(), see = el.querySelector('.see-all')!.getBoundingClientRect()
+          if (g.bottom > see.top + 1) out.push(`graph runs under Xem tất cả by ${Math.round(g.bottom - see.top)}px`)
+          return out
+        })
+        expect(bad, `${size} at ${w}`).toEqual([])
+        await expect(tile(win).locator('.money-chart.compact').getByRole('img')).toBeVisible()
+      }
+      // Playwright's screenshot misplaces a zoomed page, so Electron takes the picture.
+      const shot = async (w: number) => {
+        await setWidth(win, w)
+        const png = await app!.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
+        await writeFile(`evidence/T-218/tile-${size.replace('×', 'x')}-${thu ? 'thu' : 'chi'}-${w}.png`, Buffer.from(png, 'base64'))
+      }
+      await shot(3840); await shot(1280)
+    }
+  })
+}
+
 test('Nhập ngay opens the money page at that month: the focus is in its Thu box, also for a year with no file yet', async () => {
   let win = await launch('2026-12-15')
   await tile(win).getByRole('button', { name: 'Nhập ngay' }).click()

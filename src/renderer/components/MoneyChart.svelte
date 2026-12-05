@@ -49,11 +49,12 @@
       </svg>
     {/if}
   </div>
-  <table class="sr-only">
+  <!-- A table ignores width: 1px and overflow, so the hiding box is a div: the table no longer widens the tile (T-218). -->
+  <div class="sr-only"><table>
     <caption>Thu và Chi từng tháng</caption>
     <thead><tr><th scope="col">Tháng</th><th scope="col">Thu</th><th scope="col">Chi</th></tr></thead>
     <tbody>
       {#each rows as r (r.month)}<tr><th scope="row">Tháng {r.month}</th><td>{r.thu === null ? '' : formatDong(r.thu)}</td><td>{r.chi === null ? '' : formatDong(r.chi)}</td></tr>{/each}
     </tbody>
-  </table>
+  </table></div>
 </div>
