@@ -7,6 +7,8 @@ You need Node 26.
 - First time: `npm install`
 - Start the app: `npm start`
 - Tests: `npm test` (unit), `npm run build; npm run e2e` (click-through of the real window, `tests/e2e/*.spec.ts`: smoke, nav, lists, people, person, families, chiphai, ministries, bcs, care, settings, money, money-tile, money-report, fullscreen and more; fake church in a temp folder)
+- Whole check: `npm run check:full` (typecheck, unit tests, the `.md` control-character check, build, every e2e spec). It can take longer than 10 minutes, so it is also split in two: `npm run check:part1` (check, build, e2e shard 1/2), then `npm run check:part2` (e2e shard 2/2, uses the build from part 1). Both green is a green full check.
+- E2e screenshots go to `test-results/` (git-ignored), never to `evidence/`.
 - Developer mode with live reload: `npm run dev` (its reload server listens on `127.0.0.1` only)
 
 See `QUICKSTART.md` for how to use it, and `PLAN.md` for the design.

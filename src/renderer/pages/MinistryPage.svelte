@@ -1,5 +1,5 @@
 <script lang="ts">
-  // One ministry (plan 5 Task 2, PLAN "Bridge and pages (plan 5)", decisions 4-10, 18): kind and range, Sửa độ tuổi,
+  // One ministry (plan 5 Task 2, docs/plans/plan-5.md "Bridge and pages (plan 5)", decisions 4-10, 18): kind and range, Sửa độ tuổi,
   // the out-of-range alert with Chuyển, the member table with Đổi vai trò and Rời ban, Thêm người, notes (read only).
   // Membership lives on the person (ban_nganh): every member action is one saveNote of that person's file, built from the
   // copy on screen at Lưu with its mtimeMs. Sửa độ tuổi is an edit form: it sends the mtimeMs from when it opened (decision 18).

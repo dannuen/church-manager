@@ -1,4 +1,4 @@
-// Đổi tên of a family or a Chi phái (PLAN decision 7), shared by FamilyPage and ChiPhaiPage (T-125).
+// Đổi tên of a family or a Chi phái (docs/plans/plan-4.md decision 7), shared by FamilyPage and ChiPhaiPage (T-125).
 // Order: check the name (the same rule as main renameNote: no other note in the vault, letter case ignored), save `ten`,
 // then rename the file. A refusal from main after `ten` was saved puts the old `ten` back. Typing the file's own name
 // repairs a `ten` that differs from it. The bridge calls come in as `api`, so a test can run this on the real main writer.

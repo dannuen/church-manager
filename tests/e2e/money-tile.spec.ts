@@ -69,7 +69,7 @@ test('November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with
   }
   expect(await tile(win).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await expect(tile(win).getByRole('button', { name: 'Nhập ngay' })).toHaveCount(0)
-  await win.screenshot({ path: 'evidence/T-206/tile-nov-2026.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-206/tile-nov-2026.png' })
 
   await tile(win).getByRole('button', { name: 'Xem tất cả' }).click()
   await expect(win.locator('.page[data-page="money"] h2')).toHaveText('Tài chính')
@@ -81,7 +81,7 @@ test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts a
   await expect(tile(win)).toContainText('Chưa nhập tháng 12')
   await expect(tile(win).getByRole('button', { name: 'Nhập ngay' })).toBeVisible()
   await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(11) // the year's graph still shows
-  await win.screenshot({ path: 'evidence/T-206/tile-dec-empty.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-206/tile-dec-empty.png' })
 
   // A hand-typed decimal is warned about and not counted (decision 6): still "Chưa nhập".
   await writeFile(file(2026), before.replace(/^thang:\n/m, 'thang:\n  "12":\n    thu: 52400000.5\n'))
@@ -97,7 +97,7 @@ test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts a
   await expect(kpi(win, 'con')).toContainText('15.500.000 đ')
   await expect(tile(win)).not.toContainText('Chưa nhập')
   await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(12)
-  await win.screenshot({ path: 'evidence/T-206/tile-dec-outside-edit.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-206/tile-dec-outside-edit.png' })
 })
 
 // T-218 (T-217 finding 1): the largest amounts are never cut with "…", wrapped or pushed outside the tile,
@@ -159,7 +159,8 @@ for (const size of ['1×1', '1×2'] as const) {
       const shot = async (w: number) => {
         await setWidth(win, w)
         const png = await app!.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-        await writeFile(`evidence/T-218/tile-${size.replace('×', 'x')}-${thu ? 'thu' : 'chi'}-${w}.png`, Buffer.from(png, 'base64'))
+        await mkdir('test-results/evidence/T-218', { recursive: true })
+        await writeFile(`test-results/evidence/T-218/tile-${size.replace('×', 'x')}-${thu ? 'thu' : 'chi'}-${w}.png`, Buffer.from(png, 'base64'))
       }
       await shot(3840); await shot(1280)
     }

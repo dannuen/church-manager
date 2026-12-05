@@ -82,7 +82,7 @@ function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: stri
     return { ...data, trang_thai: tt.map(e => (same(obj(e).ten, from) ? { ...e, ten: to } : e)) }
   }
   if (kind === 'chuc_vu' && same(data.chuc_vu, from)) return { ...data, chuc_vu: to }
-  // A family file (PLAN decision 6): every thanh_vien entry with the old role, past ones too.
+  // A family file (docs/plans/plan-4.md decision 6): every thanh_vien entry with the old role, past ones too.
   const tv = entries(data, 'thanh_vien', 'nguoi') // a hand-written single map too (T-130)
   if (kind === 'vai_tro' && tv.some(e => same(obj(e).vai, from)))
     return { ...data, thanh_vien: tv.map(e => (same(obj(e).vai, from) ? { ...obj(e), vai: to } : e)) }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Thăm tuần này (plan 6 Task 4, PLAN decisions 10, 11): this week's progress and who to visit next, from one weekPlan.
+  // Thăm tuần này (plan 6 Task 4, docs/plans/plan-6.md decisions 10, 11): this week's progress and who to visit next, from one weekPlan.
   // It recomputes on every vault change and on the clock's minute tick, so a new week starts on Monday without a restart.
   import Icon from '../Icon.svelte'
   import Art from '../Art.svelte'

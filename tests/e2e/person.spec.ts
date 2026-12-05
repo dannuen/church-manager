@@ -445,7 +445,7 @@ test('T-136: Sửa on a person never overwrites an Obsidian edit made while the 
   const box = (await alert.boundingBox())!, vp = await win.evaluate(() => ({ w: innerWidth, h: innerHeight }))
   expect(box.y).toBeGreaterThanOrEqual(0); expect(box.y + box.height).toBeLessThanOrEqual(vp.h)
   expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(vp.w)
-  await win.screenshot({ path: resolve('evidence/T-138/person-refusal-in-view.png') })
+  await win.screenshot({ path: resolve('test-results/evidence/T-138/person-refusal-in-view.png') })
   expect(await readFile(file, 'utf8')).toContain('Dòng thêm ngoài Ắ.')
   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
   await expect(alert).toHaveText(CHANGED) // still there after reading the form back

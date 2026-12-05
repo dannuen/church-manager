@@ -1,4 +1,4 @@
-// T-173: care rules (plan 6 Task 1, PLAN decision 1). Fake data only; today is passed in.
+// T-173: care rules (plan 6 Task 1, docs/plans/plan-6.md decision 1). Fake data only; today is passed in.
 import { pool, lastVisits, order, weekPlan, logVisitChanges, marksOff, flagOf, DEFAULT_CARE, type CareItem } from '../../src/core/care'
 import { parsePerson } from '../../src/core/people'
 import { parseFamily } from '../../src/core/families'

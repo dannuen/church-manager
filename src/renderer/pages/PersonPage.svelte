@@ -33,7 +33,7 @@
   const rec = $derived(notes.list.find(r => nfc(r.name) === nfc(arg)))
   const p = $derived(rec ? parsePerson(rec, status) : null)
   const ag = $derived(p ? ageAndGrade(p, new Date()) : null)
-  // Families (PLAN decision 8): the family files point to their members; the person file holds no family.
+  // Families (docs/plans/plan-4.md decision 8): the family files point to their members; the person file holds no family.
   const fams = useNotes('Gia đình')
   const famOf = $derived(rec && !rec.error ? familiesOf(rec.name, fams.list.filter(r => !r.error).map(parseFamily)) : { current: [], past: [] })
   const current = $derived([...famOf.current].sort((a, b) => a.name.localeCompare(b.name, 'vi')))
@@ -99,7 +99,7 @@
     finally { busy = false }
   }
 
-  // Sửa. A new name renames the file too (PLAN decision 8): save first, then rename; every [[link]] and the private note follow.
+  // Sửa. A new name renames the file too (docs/plans/plan-3.md decision 8): save first, then rename; every [[link]] and the private note follow.
   let askTag = $state(false)
   let tag = $state('')
   async function saveEdit(data: Record<string, unknown>, body: string) {

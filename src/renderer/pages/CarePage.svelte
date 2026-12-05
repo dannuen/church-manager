@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Thăm viếng (plan 6 "Bridge and pages", decisions 4, 8): Ghi lần thăm, Cần thăm (every flagged readable person and family,
+  // Thăm viếng (plan 6, docs/plans/plan-6.md "Bridge and pages", decisions 4, 8): Ghi lần thăm, Cần thăm (every flagged readable person and family,
   // oldest flag first), Các lần thăm (newest first) and the visits with a bad date. With an arg (a person or family note
   // name) it opens the visit form for it, and Xong or Huỷ goes back where the pastor came from.
   import { tick } from 'svelte'

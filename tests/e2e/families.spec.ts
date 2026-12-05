@@ -390,7 +390,7 @@ test('T-107 a broken family note: its page shows Ghi chú có lỗi with no butt
   expect(await readFile(file, 'utf8')).toBe(broken)
 })
 
-test('T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (PLAN decision 6)', async () => {
+test('T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (docs/plans/plan-4.md decision 6)', async () => {
   await fixture()
   const before = (await families()).filter(f => [...f.members, ...f.past].some(m => m.role === 'Cháu')).length
   const win = await openFamilies()

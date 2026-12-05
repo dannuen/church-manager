@@ -1,5 +1,5 @@
 // Ban Chấp sự rules: terms (nhiệm kỳ), the current term, the reminder, positions and history (spec §6.6, plan 5 Task 3,
-// PLAN decisions 12 and 15). Pure core (CONSTITUTION rule 11).
+// docs/plans/plan-5.md decisions 12 and 15). Pure core (CONSTITUTION rule 11).
 import { nfc } from './links'
 import { entries, linkTo, type NoteRec } from './records'
 import { isObj, txt } from './people'

@@ -14,7 +14,7 @@
     status: r => r.p?.status || null
   }
 
-  /** PLAN decision 10: each column both ways; an unknown value is last either way; text in 'vi' order. */
+  /** docs/plans/plan-4.md decision 10: each column both ways; an unknown value is last either way; text in 'vi' order. */
   export function sortRows<T extends Row>(rows: T[], col: Col, up: boolean): T[] {
     const k = keyOf[col]
     return [...rows].sort((a, b) => {
@@ -27,7 +27,7 @@
 </script>
 
 <script lang="ts">
-  // One Chi phái (plan 4 Task 4, PLAN "Bridge and pages (plan 4)", decisions 6, 7, 10): Trưởng and Các Trưởng trước,
+  // One Chi phái (plan 4 Task 4, docs/plans/plan-4.md "Bridge and pages (plan 4)", decisions 6, 7, 10): Trưởng and Các Trưởng trước,
   // Theo gia đình and Theo người, Đổi Trưởng Chi phái, Sửa ghi chú, Đổi tên (only with a note), Tạo ghi chú (only without).
   // Every change to the note is one saveNote with the mtimeMs of the copy on screen; a rename saves `ten`, then renameNote.
   import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
@@ -118,7 +118,7 @@
     finally { busy = false }
   }
 
-  // Đổi tên (PLAN decision 7), shared with FamilyPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
+  // Đổi tên (docs/plans/plan-4.md decision 7), shared with FamilyPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
   function done(to?: string) {
     if (!to) return

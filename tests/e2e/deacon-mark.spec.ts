@@ -1,4 +1,4 @@
-// Deacon mark everywhere (plan 5 Task 4, PLAN decision 17; GOAL check 8). Run `npm run build` first.
+// Deacon mark everywhere (plan 5 Task 4, docs/plans/plan-5.md decision 17; GOAL check 8). Run `npm run build` first.
 // Fake data in a temp folder only (CONSTITUTION 13). The fake church's 3 terms are anchored on the real today (decision 20).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'

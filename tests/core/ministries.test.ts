@@ -1,4 +1,4 @@
-// T-143: ministry rules (plan 5 Task 1; PLAN.md decisions 1-4, 6, 10). Fake data only.
+// T-143: ministry rules (plan 5 Task 1; docs/plans/plan-5.md decisions 1-4, 6, 10). Fake data only.
 import {
   parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole, currentMinistries,
   earlyEnd, ageSuggestion, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry

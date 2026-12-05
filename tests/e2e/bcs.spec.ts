@@ -1,5 +1,5 @@
 // Ban Chấp sự page, tile and history (plan 5 Task 3, T-145; GOAL checks 5, 6 view and tile, 7). Run `npm run build` first.
-// Fake data in a temp folder only (CONSTITUTION 13). Months are built from the real today (PLAN decision 19).
+// Fake data in a temp folder only (CONSTITUTION 13). Months are built from the real today (docs/plans/plan-5.md decision 19).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -199,7 +199,7 @@ test('a copy of a term in a sub-folder (same name): Các đời Chấp sự stil
   expect(errs).toEqual([])
 })
 
-// ---- Term editing (plan 5 Task 3b, T-146; PLAN decisions 13, 14, 18; GOAL checks 6 and 9) ----
+// ---- Term editing (plan 5 Task 3b, T-146; docs/plans/plan-5.md decisions 13, 14, 18; GOAL checks 6 and 9) ----
 const person = (name: string) => writeFile(join(vault, 'Người', `${name}.md`), `---\nho_ten: ${name}\nngay_sinh: "1970"\n---\n`)
 const termRaw = (name: string) => readFile(join(vault, 'Ban Chấp sự', `${name}.md`), 'utf8')
 const logCount = async (s: string) => (await logText()).split('\n').filter(l => l.includes(s)).length

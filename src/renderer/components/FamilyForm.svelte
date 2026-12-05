@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A family's fields (plan 4 Task 3; PLAN decision 4). New: name, Chi phái, address, first member with role and date.
+  // A family's fields (plan 4 Task 3; docs/plans/plan-4.md decision 4). New: name, Chi phái, address, first member with role and date.
   // Sửa: address and shared notes, plus the Chi phái picker for a hand-written family with none. Keys the form does not show stay as they are.
   import { useNotes } from '../data.svelte'
   import { str } from '../../core/records'

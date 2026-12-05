@@ -1,4 +1,4 @@
-// Thăm tuần này: the live dashboard tile (plan 6 Task 4, T-176; GOAL check 5; PLAN decisions 9–12).
+// Thăm tuần này: the live dashboard tile (plan 6 Task 4, T-176; GOAL check 5; docs/plans/plan-6.md decisions 9–12).
 // Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13). Dates come from the real today (decision 12).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
@@ -68,7 +68,7 @@ test('0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuầ
   await expect(rows(win).nth(1)).toContainText(DUNG)
   // The default tile is 1×1: the first row and its buttons are inside the tile.
   await expect(tile(win).getByRole('button', { name: `Ghi lần thăm: ${BINH}` })).toBeInViewport()
-  await win.screenshot({ path: 'evidence/T-176/tile-0-of-2.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-176/tile-0-of-2.png' })
 
   // Ghi lần thăm beside Bình: the visit form for her; Lưu, Xong goes back to the dashboard.
   await tile(win).getByRole('button', { name: `Ghi lần thăm: ${BINH}` }).click()
@@ -88,7 +88,7 @@ test('0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuầ
   await expect(rows(win)).toHaveCount(1)
   await expect(rows(win).nth(0)).toContainText(CUONG)
   await expect.poll(async () => (await settingsFile()).care?.skipped).toEqual({ [DUNG]: weekOf(new Date()).key })
-  await win.screenshot({ path: 'evidence/T-176/tile-after-skip.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-176/tile-after-skip.png' })
 
   // The week turns over (the screens' clock is moved to next Monday): 0/2 without a restart; Dũng comes back.
   await win.evaluate(d => (window as unknown as { __setToday(d: string): void }).__setToday(d), nextMonday())
@@ -170,7 +170,7 @@ test('Xem tất cả and the first row buttons show at every full-screen width, 
   for (const [w, h] of [[1280, 680], [1280, 720], [1920, 1000], [2560, 1360], [3072, 1650], [3840, 2080]]) {
     await size(win, w, h)
     expect({ w, h, ...(await uncovered(win)) }).toEqual({ w, h, ...all })
-    if (w === 3840) await win.screenshot({ path: 'evidence/T-190/tile-3840.png' })
+    if (w === 3840) await win.screenshot({ path: 'test-results/evidence/T-190/tile-3840.png' })
   }
   await size(win, 1920, 1000)
   await win.getByRole('button', { name: 'Sửa bố cục' }).click()
@@ -179,7 +179,7 @@ test('Xem tất cả and the first row buttons show at every full-screen width, 
   await win.getByRole('button', { name: 'Xong' }).click()
   await expect(tile(win)).toHaveAttribute('data-w', '2')
   expect(await uncovered(win)).toEqual(all)
-  await win.screenshot({ path: 'evidence/T-190/tile-2x1-1920.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-190/tile-2x1-1920.png' })
 
   // Keyboard: Enter on Để tuần sau for Bình; Dũng moves up and the focus lands on his Để tuần sau.
   await tile(win).getByRole('button', { name: `Để tuần sau: ${BINH}` }).focus()

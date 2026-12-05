@@ -67,7 +67,7 @@
     return true
   }
 
-  /** `Thăm viếng/<ngay> <tên>.md`, else ` (2)`, ` (3)`… (letter case ignored, NFC; PLAN decision 2). */
+  /** `Thăm viếng/<ngay> <tên>.md`, else ` (2)`, ` (3)`… (letter case ignored, NFC; docs/plans/plan-6.md decision 2). */
   function freeRel(base: string): string {
     const taken = new Set(visits.list.map(r => nfc(r.rel).toLowerCase()))
     let rel = base

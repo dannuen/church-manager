@@ -1,4 +1,4 @@
-// Thăm viếng: the Cần thăm flag, Ghi lần thăm and the visit lists (plan 6 Task 3, T-174; GOAL checks 3 and 4; PLAN decision 12).
+// Thăm viếng: the Cần thăm flag, Ghi lần thăm and the visit lists (plan 6 Task 3, T-174; GOAL checks 3 and 4; docs/plans/plan-6.md decision 12).
 // Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13). Dates come from the real today.
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'

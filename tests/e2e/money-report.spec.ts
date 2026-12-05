@@ -83,7 +83,7 @@ test('the report shows the totals, the month table, the graph with all four mark
   await expect(cmp.locator('tbody tr').nth(0)).toContainText(formatDong(t.thu))
   await expect(cmp.locator('tbody tr').nth(0)).toContainText(`${t.thu - l.thu > 0 ? '+' : ''}${formatDong(t.thu - l.thu)}`)
   await expect(cmp).toContainText('Năm 2026 có số liệu 11 tháng, năm 2025 có 12 tháng.')
-  await win.screenshot({ path: 'evidence/T-207/report-2026.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-207/report-2026.png' })
   expect(await logs()).toBe('') // opening the report writes nothing
 
   // First save: the file is exactly reportMarkdown(…), one log line.
@@ -131,7 +131,7 @@ test('a saved report that differs asks first: Huỷ (or Escape) keeps it, Thay b
   await expect(page(win).getByRole('status')).toHaveText('Đã lưu.')
   expect(await readFile(reportFile(2026), 'utf8')).toBe('---\ntags: [tài chính]\n---\n' + reportMarkdown(2026, rows, last))
   expect((await logs()).match(/Lưu báo cáo tài chính 2026/g)).toHaveLength(1)
-  await win.screenshot({ path: 'evidence/T-207/report-replaced.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-207/report-replaced.png' })
 })
 
 test('a year with no last year has no comparison; a year with no value says so and has no Lưu báo cáo', async () => {
@@ -203,7 +203,8 @@ test('@fullscreen the report shows amounts up to 999.999.999.999 đ whole from 1
   const shot = async (w: number) => {
     await setWidth(win, w)
     const png = await app!.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64'))
-    await writeFile(`evidence/T-207/report-big-${w}.png`, Buffer.from(png, 'base64'))
+    await mkdir('test-results/evidence/T-207', { recursive: true })
+    await writeFile(`test-results/evidence/T-207/report-big-${w}.png`, Buffer.from(png, 'base64'))
   }
   await shot(1280); await shot(3840)
 })

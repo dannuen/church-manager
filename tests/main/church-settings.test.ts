@@ -1,4 +1,4 @@
-// T-175: per-church settings in the Hub (plan 6 Task 2, PLAN decision 6). A temp Hub only (CONSTITUTION 13).
+// T-175: per-church settings in the Hub (plan 6 Task 2, docs/plans/plan-6.md decision 6). A temp Hub only (CONSTITUTION 13).
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

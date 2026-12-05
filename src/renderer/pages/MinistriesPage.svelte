@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Ministries (plan 5 Task 2, PLAN "Bridge and pages (plan 5)", decisions 3, 9, 11): Ban theo tuổi (range and count),
+  // Ministries (plan 5 Task 2, docs/plans/plan-5.md "Bridge and pages (plan 5)", decisions 3, 9, 11): Ban theo tuổi (range and count),
   // Ban chức năng (count), Ghi chú có lỗi (not counted), and Thêm ban (createNote; main refuses a taken name).
   import { tick } from 'svelte'
   import { useNotes, createNote } from '../data.svelte'

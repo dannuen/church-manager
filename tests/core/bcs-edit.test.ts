@@ -1,4 +1,4 @@
-// Editing a term (plan 5 Task 3b, T-146; PLAN decisions 13, 14, 18; GOAL checks 6 and 9). The saves are built from the
+// Editing a term (plan 5 Task 3b, T-146; docs/plans/plan-5.md decisions 13, 14, 18; GOAL checks 6 and 9). The saves are built from the
 // raw `thanh_vien` entries: every entry the pastor did not touch stays the same value in the same place (T-154 optional 1).
 import { addDeacon, setPosition, removeDeacon, renamedTerm, inTerm } from '../../src/core/bcs'
 import { parseNote, serializeNote } from '../../src/core/note'

@@ -102,7 +102,7 @@ test('renameItem (loại thăm) touches only the list file for now', () => {
   expect(r.items.map(i => i.rel)).toEqual(['Danh sách/Loại thăm.md'])
 })
 
-// T-107 (PLAN decision 6): every family file whose thanh_vien uses the old role, past entries too; the list file last.
+// T-107 (docs/plans/plan-4.md decision 6): every family file whose thanh_vien uses the old role, past entries too; the list file last.
 test('renameItem (vai trò gia đình) rewrites every family entry with the old role, not people or other roles', () => {
   const fam = (name: string, data: Record<string, unknown>, error?: string): NoteRec =>
     ({ rel: `Gia đình/${name}.md`, name, data, body: 'Chung.', mtimeMs: 5, ...(error ? { error } : {}) })

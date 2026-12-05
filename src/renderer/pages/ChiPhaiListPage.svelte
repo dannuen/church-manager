@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Chi phái list (plan 4 Task 4, PLAN "Bridge and pages (plan 4)", decision 3): each Chi phái (notes, and names known only
+  // Chi phái list (plan 4 Task 4, docs/plans/plan-4.md "Bridge and pages (plan 4)", decision 3): each Chi phái (notes, and names known only
   // from families' links) with its Trưởng, family count and people count (current members only), and Thêm Chi phái (createNote).
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'

@@ -1,4 +1,4 @@
-// T-204: money rules (plan 7 Task 1, PLAN decision 2). Fake data only.
+// T-204: money rules (plan 7 Task 1, docs/plans/plan-7.md decision 2). Fake data only.
 import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, type MonthRow } from '../../src/core/money'
 import type { NoteRec } from '../../src/core/records'
 

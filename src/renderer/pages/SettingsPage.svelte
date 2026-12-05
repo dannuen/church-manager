@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Cài đặt (plan 6 Task 2, PLAN decision 6): the open church's own settings, kept in the Hub, not in the vault.
+  // Cài đặt (plan 6 Task 2, docs/plans/plan-6.md decision 6): the open church's own settings, kept in the Hub, not in the vault.
   // Section Thăm viếng: how many visits a week and whether the rotation counts people or families. Later plans add sections.
   import { settingsStore } from '../churchSettings.svelte'
   import { careSettings, type CareMode } from '../../core/care'

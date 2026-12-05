@@ -1,4 +1,4 @@
-// Ban Chấp sự rules (plan 5 Task 3, T-145; PLAN decisions 12, 15; GOAL check 5; review focus 3 and 4).
+// Ban Chấp sự rules (plan 5 Task 3, T-145; docs/plans/plan-5.md decisions 12, 15; GOAL check 5; review focus 3 and 4).
 import { parseTerm, currentTerm, endingSoon, missingPositions, nextTerm, deaconSets, deaconHistory, byPosition, termName, termData, termDatesError, addYears } from '../../src/core/bcs'
 import type { NoteRec } from '../../src/core/records'
 
