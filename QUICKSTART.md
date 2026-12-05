@@ -31,7 +31,7 @@ The steps below are from plan 1 (the foundation), plan 3 (People, a page for eac
 
 Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too.
 
-Plan 7 (Tài chính) is being built. US1 (the money page and its graph) is built (T-205) and US2 (the money tile) is built (T-206): their steps say what `tests/e2e/money.spec.ts` and `tests/e2e/money-tile.spec.ts` check on screen. US3 (the year-end report) is NOT built yet: its steps are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen.
+Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen.
 
 The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
 
@@ -52,8 +52,6 @@ The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.
 7. Type in a row, then click another rail item.
 - You should see: "Bỏ chữ chưa lưu?" with `Ở lại` and `Bỏ và rời đi`. If the year file was changed in Obsidian after you started typing, `Lưu` is refused once with "Ghi chú vừa được sửa bên ngoài ứng dụng…"; your typed text stays, and `Lưu` again saves it.
 
-Not built yet on this page: `Báo cáo năm` (US3, Task 4).
-
 ### Plan 7, US2: Money on the dashboard (built, T-206)
 1. Open the fake church. In DevTools run `window.__setToday('2026-11-15')` (or use a real month that has numbers).
 - You should see: the `Tài chính` tile (1×1) shows `Thu tháng 11`, `Chi tháng 11` and `Còn lại` with their amounts (e.g. `63.781.000 đ`), and below them a small graph of the year with the same switches as the page (a switch turned off on the page is off here too). The numbers, the graph and `Xem tất cả` fit inside the tile at 1280 and 3840 wide. `Xem tất cả` opens the Tài chính page. (Seen in `tests/e2e/money-tile.spec.ts`; screenshot `evidence/T-206/tile-nov-2026.png`.)
@@ -66,11 +64,17 @@ Not built yet on this page: `Báo cáo năm` (US3, Task 4).
 5. Save December with Thu `999.999.999.999` and Chi `0` (then Thu `0` and Chi `999.999.999.999`), on the 1×1 tile and on a 1×2 tile, at 1280 and 3840 wide.
 - You should see: every amount whole on one line, never cut with "…"; when three do not fit side by side, `Còn lại` moves to the next line and the graph gets smaller, staying above `Xem tất cả`. (Seen in `tests/e2e/money-tile.spec.ts`, which also checks 1366, 1920 and 2560; screenshots `evidence/T-218/`.)
 
-### Plan 7, US3: Year-end report (planned, not built yet)
-1. On the Tài chính page click `Báo cáo năm`.
-- Planned: the report: totals, the 12-month table, the graph, every month's note, and "So với năm <năm trước>" only when last year has numbers.
+### Plan 7, US3: Year-end report (built, T-207)
+1. On the Tài chính page (year 2026) click `Báo cáo năm`.
+- You should see: the page `Báo cáo năm` with the rail still marking `Tài chính`; the heading "Báo cáo tài chính 2026", `Lưu báo cáo`, Tổng thu, Tổng chi and Còn lại; the graph with all four marks (11 Thu bars, 11 Chi bars, both average lines) even if switches are off on the Tài chính page; "Từng tháng" with 12 rows (December empty); "Ghi chú các tháng" with the 4 notes as written; and "So với năm 2025": Tổng thu, Tổng chi and Còn lại for 2025 and 2026 with the difference (`+` or `-`) and a whole percent, then "Năm 2026 có số liệu 11 tháng, năm 2025 có 12 tháng." Opening the report writes nothing. (Screenshot `evidence/T-207/report-2026.png`.)
 2. Click `Lưu báo cáo`, then click it again.
-- Planned: the file `Tài chính/Báo cáo <năm>.md` and one log line `Lưu báo cáo tài chính <năm>`; the second click writes nothing ("Báo cáo không có gì mới."). If the saved report differs from the new one, the app asks "Thay bằng báo cáo mới?" first. The year file is never changed.
+- You should see: "Đã lưu."; the file `Tài chính/Báo cáo 2026.md` holds the report text ending with "Xem biểu đồ trong ứng dụng Church Manager." and there is one log line `Lưu báo cáo tài chính 2026`. The second click says "Báo cáo không có gì mới." and writes nothing (no new log line). `2026.md` and `2025.md` stay byte for byte the same.
+3. Edit `Báo cáo 2026.md` in Obsidian, then click `Lưu báo cáo`.
+- You should see: the question "Đã có Báo cáo 2026.md khác với báo cáo này. Thay bằng báo cáo mới?" with `Huỷ` (focused) and `Thay báo cáo`. `Huỷ` or Escape leaves the file as you edited it. `Thay báo cáo` replaces the text, keeps any frontmatter you added at the top, says "Đã lưu." and writes one log line. (Screenshot `evidence/T-207/report-replaced.png`.)
+4. Open the report for 2025, and for a new year (`Năm mới` 2027, then `Báo cáo năm`).
+- You should see: 2025 has no "So với năm 2024" part. 2027 says "Năm 2027 chưa có số liệu." with no `Lưu báo cáo`, and no file is made. A year file whose `thang` is not a map shows "Tệp Tài chính/2026.md có phần số liệu không đúng dạng…" and no `Lưu báo cáo`.
+5. Fill every month with Thu `999.999.999.999` (and a year before with Chi at that amount), at 1280 and 3840 wide.
+- You should see: Tổng thu `11.999.999.999.988 đ` and every amount in the tables whole on one line, nothing cut, nothing scrolling sideways. (Seen in `tests/e2e/money-report.spec.ts`, which also checks 1366, 1920 and 2560; screenshots `evidence/T-207/report-big-1280.png`, `report-big-3840.png`.)
 
 ### Plan 6, US1: Mark who needs a visit, and log visits
 The fake church has 300 visits spread over the two years before today (about 6 in 10 to families) and 12 notes marked "Cần thăm" (8 people, 4 families; reasons `Bệnh`, `Mới đến`, `Ngưng nhóm` and one in the pastor's own words).

@@ -163,8 +163,10 @@ export function moneyShow(v: unknown): MoneyShow {
 const balanceOf = (r: MonthRow) => (r.thu === null && r.chi === null ? null : (r.thu ?? 0) - (r.chi ?? 0))
 const hasValue = (r: MonthRow) => r.thu !== null || r.chi !== null
 const cell = (v: number | null) => (v === null ? '' : formatDong(v))
-const signed = (d: number) => (d > 0 ? '+' : '') + formatDong(d)
-const percent = (d: number, last: number) => {
+/** A difference with its sign: `+1.200.000 đ`, `-5.000 đ`, `0 đ`. */
+export const signed = (d: number) => (d > 0 ? '+' : '') + formatDong(d)
+/** The difference as a whole, signed percent of last year's number; `—` when that number is 0. */
+export const percent = (d: number, last: number) => {
   if (last === 0) return '—'
   const p = Math.round((d / Math.abs(last)) * 100)
   return `${p > 0 ? '+' : ''}${p}%`
