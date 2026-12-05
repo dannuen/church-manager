@@ -290,6 +290,8 @@ test('Safe saves: a broken ministry is read only; an Obsidian edit while a form 
   await form.getByRole('button', { name: 'Lưu' }).click()
   // Either the copy on screen already had the edit (saved on top of it) or main refused (note_changed): never lost.
   await expect.poll(async () => (await readFile(file, 'utf8')).includes('zalo: "0909 sửa ngoài"')).toBe(true)
+  // Wait for the save to finish (the form closes or shows its refusal) before choosing the branch (T-207: it raced).
+  await expect.poll(async () => (await form.count()) === 0 || (await form.getByRole('alert').count()) > 0).toBe(true)
   if (await form.count()) await expect(form.getByRole('alert')).toHaveText(/^Ghi chú vừa được sửa bên ngoài ứng dụng/)
   else expect(await ban('Lâm Văn Mười Lăm')).toContainEqual({ ten: '[[Thiếu niên]]', vai: 'Thủ quỹ', tu: month })
   expect(await readFile(file, 'utf8')).toContain('zalo: "0909 sửa ngoài"')

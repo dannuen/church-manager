@@ -4,7 +4,7 @@
   // The year file is made by the first Lưu, so opening, browsing and Năm mới write nothing. Arg: `<năm>` or `<năm>-<MM>`.
   import { tick } from 'svelte'
   import { useNotes, saveNote } from '../data.svelte'
-  import { holdLeave } from '../nav.svelte'
+  import { holdLeave, go } from '../nav.svelte'
   import { clock } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
@@ -160,6 +160,8 @@
       <div><dt>Tổng chi</dt><dd data-sum="chi">{formatDong(sum.chi)}</dd></div>
       <div><dt>Còn lại</dt><dd data-sum="con">{formatDong(sum.balance)}</dd></div>
     </dl>
+
+    <div class="money-report-link"><button onclick={() => go('money-report', String(year))}>Báo cáo năm</button></div>
 
     <section class="money-graph" aria-label="Biểu đồ">
       <div class="money-switches" role="group" aria-label="Hiện trên biểu đồ">

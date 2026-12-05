@@ -1,0 +1,367 @@
+
+> church-manager@0.1.0 check:full
+> npm run check && npm run build && npm run e2e
+
+
+> church-manager@0.1.0 check
+> npm run typecheck && npm test
+
+
+> church-manager@0.1.0 typecheck
+> tsc --noEmit
+
+
+> church-manager@0.1.0 test
+> vitest run
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+
+ Test Files  64 passed (64)
+      Tests  519 passed (519)
+   Start at  00:54:58
+   Duration  27.09s (tests 90%, import 8%, worker 2%)
+
+    Isolate  64 workers spawned · ~645ms startup each (spawn + environment, per file)
+             at least ~2.11s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> church-manager@0.1.0 build
+> electron-vite build
+
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 90 modules transformed.
+rendering chunks...
+out/main/index.js  295.26 kB
+
+[32m✓ built in 86ms[39m
+[36mvite v8.4.0 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+out/preload/index.js  1.12 kB
+
+[32m✓ built in 12ms[39m
+12:55:26 AM [vite-plugin-svelte] no Svelte config found at F:/Church Manager App - using default configuration.
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+12:55:27 AM [vite-plugin-svelte] src/renderer/pages/FamilyPage.svelte:57:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+55:   // A rename that stopped after `ten` was saved: its sentence and Thử lại stay until it is done (shared with PersonPage).
+56:   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
+57:   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+                                                         ^
+58:   carry = null
+59:   let privText = $state<string | null>(carried?.privText ?? null)
+12:55:27 AM [vite-plugin-svelte] src/renderer/pages/PersonPage.svelte:75:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+73:   let formDirty = $state(false)
+74:   let privDirty = $state(false)
+75:   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
+                                                         ^
+76:   carry = null
+77:   let privText = $state<string | null>(carried?.privText ?? null)
+12:55:27 AM [vite-plugin-svelte] src/renderer/pages/MoneyReportPage.svelte:14:30 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+12: 
+13:   let { arg }: { arg?: string } = $props()
+14:   const year = /^\d{4}$/.test(arg ?? '') ? Number(arg) : clock.now.getFullYear()
+                                     ^
+15:   const reportRel = `Tài chính/Báo cáo ${year}.md`
+16: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/pages/MoneyReportPage.svelte:14:50 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+12: 
+13:   let { arg }: { arg?: string } = $props()
+14:   const year = /^\d{4}$/.test(arg ?? '') ? Number(arg) : clock.now.getFullYear()
+                                                         ^
+15:   const reportRel = `Tài chính/Báo cáo ${year}.md`
+16: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/pages/MoneyPage.svelte:28:45 This reference only captures the initial value of `arg`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+26:   let year = $state<number | null>(null)
+27: 
+28:   const want = /^(\d{4})(?:-(\d{2}))?$/.exec(arg ?? '')
+                                                    ^
+29:   const show = (y: number) => { if (!yearRecs.has(y) && !extra.includes(y)) extra = [...extra, y]; year = y }
+30:   // Which year opens: the arg's, else this year if it has a file, else the newest with a file, else this year (decision 3).
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:49 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+28:     return l.items.filter(x => !l.hidden.includes(x))
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+                                                         ^
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:30:55 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+28:     return l.items.filter(x => !l.hidden.includes(x))
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+                                                               ^
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:31:26 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+29:   })
+30:   const hasCp = parseFamily({ rel: '', name: '', data, body, mtimeMs: 0 }).chiPhai !== null
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+                                  ^
+32: 
+33:   let ten = $state(str(data, 'ten'))
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:33:23 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+31:   const first = entriesOf(data, 'thanh_vien').filter(isObj)[0]
+32: 
+33:   let ten = $state(str(data, 'ten'))
+                               ^
+34:   let address = $state(str(data, 'dia_chi'))
+35:   let cp = $state('')
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:34:27 This reference only captures the initial value of `data`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally
+32: 
+33:   let ten = $state(str(data, 'ten'))
+34:   let address = $state(str(data, 'dia_chi'))
+                                   ^
+35:   let cp = $state('')
+36:   let member = $state(first ? personOf(first.nguoi) : '')
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:39:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+37:   let role = $state(first ? str(first, 'vai') || 'Chủ hộ' : 'Chủ hộ')
+38:   let since = $state('')
+39:   let note = $state(body)
+                            ^
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:41:23 This reference only captures the initial value of `address`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+39:   let note = $state(body)
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+                                  ^
+42:   let own = $state<Plain | null>(null)
+43: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/FamilyForm.svelte:41:44 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+39:   let note = $state(body)
+40:   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
+41:   const startAddress = address, startNote = body
+                                                    ^
+42:   let own = $state<Plain | null>(null)
+43: 
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:81:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+79:   const start = Object.fromEntries(FIELDS.map(([k, , kind]) => [k, show(k, kind)]))
+80:   let v = $state({ ...start })
+81:   let note = $state(body)
+                            ^
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:82:20 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+80:   let v = $state({ ...start })
+81:   let note = $state(body)
+82:   const startNote = body
+                            ^
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:84:47 This reference only captures the initial value of `data`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                       ^
+85:   const st0 = was || 'Khách'
+86:   let st = $state(st0)
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/PersonForm.svelte:84:53 This reference only captures the initial value of `body`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+82:   const startNote = body
+83:   // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+84:   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
+                                                             ^
+85:   const st0 = was || 'Khách'
+86:   let st = $state(st0)
+12:55:27 AM [vite-plugin-svelte] src/renderer/components/PrivateNote.svelte:14:28 This reference only captures the initial value of `rel`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally
+12:   let saved = $state(false)
+13: 
+14:   window.church.readPrivate(rel).then(t => { before = t; text ??= t }, e => { error = plainError(e, 'note') })
+                                   ^
+15:   $effect(() => { onDirty?.(before !== null && text !== before) })
+16: 
+✓ 175 modules transformed.
+rendering chunks...
+out/renderer/index.html                                                    0.43 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff     6.56 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff     6.88 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff     6.88 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-400-normal-DYBYyMQr.woff      8.90 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-500-normal-CK0UkkKf.woff      9.20 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BeUwKxhG.woff      9.22 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2   11.53 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2   12.17 kB
+out/renderer/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2   12.17 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-400-normal-CiZNW1ec.woff2    13.05 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-500-normal-h0Fp6aX0.woff2    13.54 kB
+out/renderer/assets/be-vietnam-pro-latin-ext-600-normal-BNd8euf0.woff2    13.60 kB
+out/renderer/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff         16.43 kB
+out/renderer/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff         16.99 kB
+out/renderer/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff         17.01 kB
+out/renderer/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2        21.16 kB
+out/renderer/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2        21.89 kB
+out/renderer/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2        22.03 kB
+out/renderer/assets/newsreader-vietnamese-opsz-normal-BjhtXyW2.woff2      27.24 kB
+out/renderer/assets/newsreader-latin-ext-opsz-normal-BQn1nviT.woff2       86.60 kB
+out/renderer/assets/newsreader-latin-opsz-normal-s-izfB6B.woff2          132.00 kB
+out/renderer/assets/index-CrpISqXR.css                                   112.46 kB
+out/renderer/assets/index-qfx9IAa-.js                                    713.28 kB
+
+[32m✓ built in 852ms[39m
+
+> church-manager@0.1.0 e2e
+> playwright test
+
+
+Running 129 tests using 1 worker
+
+  ok   1 tests\e2e\bcs.spec.ts:58:1 › tile and page show the current term by position, the reminder and a missing Thủ quỹ; Các đời Chấp sự lists everyone once (1.8s)
+  ok   2 tests\e2e\bcs.spec.ts:96:1 › Nhiệm kỳ mới makes the next term with the same members; the page switches to a term once it has started; two running terms warn (3.4s)
+  ok   3 tests\e2e\bcs.spec.ts:151:1 › an empty church: no term yet; Nhiệm kỳ mới from this month makes a term that lacks Thư ký and Thủ quỹ (1.8s)
+  ok   4 tests\e2e\bcs.spec.ts:181:1 › the same person written twice as Thư ký: the tile still shows the term (1.1s)
+  ok   5 tests\e2e\bcs.spec.ts:190:1 › a copy of a term in a sub-folder (same name): Các đời Chấp sự still opens (2.1s)
+  ok   6 tests\e2e\bcs.spec.ts:215:1 › first term, add a Thư ký, Đổi vị trí, Bỏ asks first (Huỷ and Escape change nothing), each change one log line (2.4s)
+  ok   7 tests\e2e\bcs.spec.ts:285:1 › Sửa ngày: a month change keeps the name; a year change renames the file and its links; bad months refused (2.9s)
+  ok   8 tests\e2e\bcs.spec.ts:333:1 › only ended terms: the tile and the page say the same sentence (plan 6 decision 16a) (1.4s)
+  ok   9 tests\e2e\bcs.spec.ts:341:1 › Sửa ngày on a stuck rename (old file name, new ten and months): the file takes the new name, every name equals its ten (plan 6 decision 16c) (1.8s)
+  ok  10 tests\e2e\bcs.spec.ts:356:1 › safe saves on a hand-written term: plain-link list, comments and unknown keys kept; outside edit not overwritten; broken term read only (5.6s)
+  ok  11 tests\e2e\bcs.spec.ts:419:1 › a person removed in Obsidian while Đổi vị trí or the Bỏ question is open: nothing written, the Thư ký kept (8.9s)
+  ok  12 tests\e2e\bcs.spec.ts:452:1 › another term becomes current outside the app while Sửa ngày, Thêm Chấp sự or the Bỏ question is open: the form closes, nothing written (5.2s)
+  ok  13 tests\e2e\care-week.spec.ts:55:1 › 0/2 with the flagged name first; Ghi lần thăm makes it 1/2; Để tuần sau swaps in the next name; next Monday starts at 0/2 (1.6s)
+  ok  14 tests\e2e\care-week.spec.ts:105:1 › Đủ số lần thăm, an empty pool, and Gia đình mode counts the family (3.1s)
+  ok  15 tests\e2e\care-week.spec.ts:159:1 › at 1280 × 680 the progress line keeps clear of the band at display scale 100, 125, 150 and 200 % (5.2s)
+  ok  16 tests\e2e\care-week.spec.ts:168:1 › Xem tất cả and the first row buttons show at every full-screen width, 2×1 too; focus stays in the tile after Để tuần sau (3.6s)
+  ok  17 tests\e2e\care.spec.ts:71:1 › flag Bệnh, then Ghi lần thăm clears it; a second visit the same day makes (2) and Giữ đánh dấu keeps the flag (3.0s)
+  ok  18 tests\e2e\care.spec.ts:147:1 › the family page shows family and member visits newest first, and its own flag; the care page lists the family (1.8s)
+  ok  19 tests\e2e\care.spec.ts:172:1 › a future date is refused and saves nothing; a hand-written future or broken visit is listed with a warning and not counted (2.4s)
+  ok  20 tests\e2e\care.spec.ts:207:1 › a held person file stops Ghi lần thăm with nothing saved; Lưu again writes one visit and one log line (2.4s)
+  ok  21 tests\e2e\care.spec.ts:239:1 › an unsaved private note on the visit form or the family page asks before it is dropped (2.7s)
+  ok  22 tests\e2e\care.spec.ts:285:1 › with every Loại thăm hidden, Lưu is refused with a plain sentence and nothing is saved (1.8s)
+  ok  23 tests\e2e\care.spec.ts:298:1 › a companion typed in Đi cùng but not added with Thêm is saved; an unknown one is refused and nothing is saved (1.7s)
+  ok  24 tests\e2e\care.spec.ts:316:1 › clicking Thêm with an empty or unknown name shows a plain sentence (1.8s)
+  ok  25 tests\e2e\care.spec.ts:330:1 › a half-typed visit form asks before it is dropped by the rail, Huỷ or Escape; an untouched one closes at once (2.4s)
+  ok  26 tests\e2e\care.spec.ts:374:1 › bad visit rows name the file to fix (1.3s)
+  ok  27 tests\e2e\care.spec.ts:386:1 › a 200-letter reason or short note with no spaces does not squeeze the table or scroll the page sideways (3.2s)
+  ok  28 tests\e2e\care.spec.ts:441:1 › counting people: a visit to a member takes off the family mark too, Giữ đánh dấu keeps it; a left family and a non-flag value stay (2.0s)
+  ok  29 tests\e2e\care.spec.ts:485:1 › the marks line wraps a 200-letter reason with no spaces at 1280 wide, is announced and describes Giữ đánh dấu (1.9s)
+  ok  30 tests\e2e\care.spec.ts:506:1 › counting families: a family visit takes off its current members' marks; a held or outside-edited member file is all or nothing (3.3s)
+  ok  31 tests\e2e\care.spec.ts:543:1 › counting families: a member file held for writing stops part-way; Lưu again finishes with one log line naming every mark (2.9s)
+  ok  32 tests\e2e\chiphai.spec.ts:74:1 › Chi phái list: Trưởng, family count and people count (current members only), a link-only Chi phái and a broken note; Thêm Chi phái (11.6s)
+  ok  33 tests\e2e\chiphai.spec.ts:128:1 › Chi phái page: Theo gia đình, Theo người sortable by each column, Đổi Trưởng Chi phái keeps the old one under Các Trưởng trước (7.4s)
+  ok  34 tests\e2e\chiphai.spec.ts:197:1 › A link-only Chi phái shows Tạo ghi chú, then Đổi tên; renaming refuses a taken name and every family link follows; a broken note is read-only (6.9s)
+  ok  35 tests\e2e\chiphai.spec.ts:243:1 › T-130: a Trưởng written by hand as one link is shown as the current Trưởng; Đổi Trưởng Chi phái keeps it under Các Trưởng trước (5.4s)
+  ok  36 tests\e2e\chiphai.spec.ts:261:1 › T-132: Sửa ghi chú never overwrites an Obsidian edit made while the form was open; the typed text stays for Thử lại (9.6s)
+  ok  37 tests\e2e\chiphai.spec.ts:292:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit (6.9s)
+  ok  38 tests\e2e\chiphai.spec.ts:316:1 › T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu says so, keeps the typed text and makes no file (7.0s)
+filter change to Tất cả with the deacon mark (1000 rows): 8 ms (limit 200 ms)
+  ok  39 tests\e2e\deacon-mark.spec.ts:45:1 › current deacons are marked in the People table, a family member table and Chi phái Theo người; the person page names the term; a former deacon has only a small note (7.2s)
+  ok  40 tests\e2e\deacon-mark.spec.ts:110:1 › a term note edited outside the app moves the mark at once: a new current deacon is marked, a removed one is not (7.3s)
+  ok  41 tests\e2e\deacon-mark.spec.ts:137:1 › the families list marks current deacons; a person page opened from low in a long list starts at the top and Quay lại comes back down; hover keeps deacon and non-deacon apart (7.1s)
+  ok  42 tests\e2e\deacon-mark.spec.ts:191:1 › Quay lại from a person keeps Tất cả pressed and the same row in view; the rail keeps it too (6.9s)
+search "tran" (88 rows): 10 ms (limit 200 ms)
+clear search: 18 ms (limit 200 ms)
+  ok  43 tests\e2e\families.spec.ts:57:1 › Families page on the 1,000-person church: count of current families, Gia đình cũ, accent-free search under 200 ms (5.8s)
+  ok  44 tests\e2e\families.spec.ts:99:1 › Lập gia đình mới: Lưu waits for name, Chi phái and a first member; the file has the plan keys; the same name never overwrites (7.7s)
+  ok  45 tests\e2e\families.spec.ts:154:1 › Chưa có gia đình lists an Inside person with no family; Lập gia đình một người makes a one-person family after a Chi phái is picked (6.8s)
+  ok  46 tests\e2e\families.spec.ts:186:1 › T-119: a broken family note is listed under Ghi chú có lỗi, not as Gia đình cũ, and nobody is offered a one-person family; a family named like a Chi phái is refused (7.2s)
+  ok  47 tests\e2e\families.spec.ts:247:1 › T-107 family page: member table, Chưa tin Chúa, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa; a blank date is this month (7.2s)
+  ok  48 tests\e2e\families.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows (7.3s)
+  ok  49 tests\e2e\families.spec.ts:366:1 › T-107 a broken family note: its page shows Ghi chú có lỗi with no button to save; its member is not offered as a first member (6.0s)
+  ok  50 tests\e2e\families.spec.ts:393:1 › T-107 renaming a Vai trò gia đình item on the Lists page rewrites the family files that use it, past entries too (PLAN decision 6) (9.2s)
+  ok  51 tests\e2e\families.spec.ts:420:1 › T-108 person page: Gia đình links, Gia đình trước đây with dates, "Đang ở 2 gia đình", the form shows the family address; a broken family note is named, not "no family" (7.2s)
+  ok  52 tests\e2e\families.spec.ts:492:1 › T-130: a family whose chi_phai and thanh_vien were written by hand as one link and one map shows them; Đổi Chi phái and Thêm thành viên keep them (5.6s)
+  ok  53 tests\e2e\families.spec.ts:522:1 › T-132: Sửa on a family never overwrites an Obsidian edit made while the form was open; untouched fields take the new file (12.5s)
+  ok  54 tests\e2e\families.spec.ts:565:1 › T-136: a first Lưu that fails for another reason (file held by another program) does not let the next Lưu save over an Obsidian edit (6.9s)
+  ok  55 tests\e2e\fullscreen.spec.ts:77:1 › @fullscreen every page fills a full-screen window from 1280 to 3840 wide: no side scroll, not stuck to one side, nothing blown up (38.8s)
+rename of 751 people: 5348 ms (limit 6000 ms)
+  ok  56 tests\e2e\lists.spec.ts:36:1 › rename Tín hữu on a 1,000-person church: one log line, untouched files byte-identical, count unchanged (18.2s)
+  ok  57 tests\e2e\lists.spec.ts:90:1 › add, hide and show an item; each is one log line in the list file only (11.1s)
+  ok  58 tests\e2e\lists.spec.ts:117:1 › a list edited in Obsidian just before Lưu: note_changed sentence, typed text kept, the edit kept, Thử lại works (5.8s)
+  ok  59 tests\e2e\ministries.spec.ts:78:1 › Ministries page: age ministries with range and count, functional ones, broken notes; Thêm ban asks name, kind and range (1.8s)
+  ok  60 tests\e2e\ministries.spec.ts:121:1 › Ministry page: member table, Thêm người, Đổi vai trò, Rời ban, Sửa độ tuổi; every change keeps the old entry and writes one log line (2.3s)
+  ok  61 tests\e2e\ministries.spec.ts:194:1 › Out-of-range alert: the 18-year-old in Thiếu niên, never the unknown age; Chuyển moves at once, asks which when two fit, and keeps every other line (1.9s)
+  ok  62 tests\e2e\ministries.spec.ts:240:1 › Person page: Ban ngành lists current memberships and roles; a known age with no age ministry gets Gợi ý and Thêm vào ban (1.9s)
+  ok  63 tests\e2e\ministries.spec.ts:274:1 › Safe saves: a broken ministry is read only; an Obsidian edit while a form is open is never overwritten (8.7s)
+  ok  64 tests\e2e\ministries.spec.ts:322:1 › Chuyển refuses an end before a future start; focus returns after Thêm ban, Thêm người and Chuyển; Escape cancels the choice (1.7s)
+  ok  65 tests\e2e\ministries.spec.ts:372:1 › Person page: no suggestion while the person is in a ministry whose note is broken (1.1s)
+  ok  66 tests\e2e\ministries.spec.ts:386:1 › a member who left in Obsidian while Đổi vai trò or Rời ban is open: Lưu writes nothing and says why (9.7s)
+  ok  67 tests\e2e\money-report.spec.ts:50:1 › the report shows the totals, the month table, the graph with all four marks, every note and the comparison; Lưu báo cáo writes the report once with one log line and never touches the year file (1.3s)
+  ok  68 tests\e2e\money-report.spec.ts:111:1 › a saved report that differs asks first: Huỷ (or Escape) keeps it, Thay báo cáo replaces it and keeps the pastor's frontmatter (1.4s)
+  ok  69 tests\e2e\money-report.spec.ts:137:1 › a year with no last year has no comparison; a year with no value says so and has no Lưu báo cáo (1.3s)
+  ok  70 tests\e2e\money-report.spec.ts:156:1 › a year file of the wrong shape shows its sentence and no Lưu báo cáo (1.1s)
+  ok  71 tests\e2e\money-report.spec.ts:174:1 › @fullscreen the report shows amounts up to 999.999.999.999 đ whole from 1280 to 3840 wide (2.7s)
+  ok  72 tests\e2e\money-tile.spec.ts:40:1 › November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile (1.5s)
+  ok  73 tests\e2e\money-tile.spec.ts:78:1 › December 2026 has no data: Chưa nhập tháng 12; a warned value counts as none; an outside edit shows within 2 s (4.6s)
+  ok  74 tests\e2e\money-tile.spec.ts:122:3 › @fullscreen amounts up to 999.999.999.999 đ show whole on a 1×1 tile from 1280 to 3840 wide (5.2s)
+  ok  75 tests\e2e\money-tile.spec.ts:122:3 › @fullscreen amounts up to 999.999.999.999 đ show whole on a 1×2 tile from 1280 to 3840 wide (5.0s)
+  ok  76 tests\e2e\money-tile.spec.ts:169:1 › Nhập ngay opens the money page at that month: the focus is in its Thu box, also for a year with no file yet (2.3s)
+  ok  77 tests\e2e\money.spec.ts:47:1 › the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing (1.6s)
+  ok  78 tests\e2e\money.spec.ts:85:1 › a month is saved by its own Lưu (or Enter in a money box): only that month changes, with one log line (1.8s)
+  ok  79 tests\e2e\money.spec.ts:115:1 › letters, a comma, a decimal or a negative number are refused with the plain sentence and nothing is saved (2.0s)
+  ok  80 tests\e2e\money.spec.ts:132:1 › a hand-typed decimal shows as written with a warning, is not counted, and a note-only save cannot drop it (1.5s)
+  ok  81 tests\e2e\money.spec.ts:149:1 › saving only a note keeps a hand-written number line and its comment as they are (1.6s)
+  ok  82 tests\e2e\money.spec.ts:165:1 › the four switches hide and show their marks at once and are remembered after a restart, in the Hub only (3.9s)
+  ok  83 tests\e2e\money.spec.ts:192:1 › Năm mới opens an empty year in memory; the year file is made by the first Lưu; a wrong year is refused (2.1s)
+  ok  84 tests\e2e\money.spec.ts:218:1 › typed text not saved holds the way out with a question (2.2s)
+  ok  85 tests\e2e\money.spec.ts:230:1 › a row typed before an outside edit is not saved over it: Lưu is refused once, the typed text stays, Lưu again saves (3.0s)
+  ok  86 tests\e2e\money.spec.ts:250:1 › saving one row does not refuse another row typed before it (1.6s)
+  ok  87 tests\e2e\money.spec.ts:264:1 › a row typed before an outside edit is still refused after another row was saved (2.5s)
+  ok  88 tests\e2e\nav.spec.ts:26:1 › rail goes to a page, Alt+← and Quay lại go back, every rail item is a focusable button (3.6s)
+  ok  89 tests\e2e\nav.spec.ts:86:1 › every rail item shows whole in a short window, label included (2.1s)
+  ok  90 tests\e2e\people.spec.ts:38:1 › people tile: Inside count, Thân hữu, birthdays this week (10.9s)
+filter change to Tất cả (1000 rows): 10 ms (limit 200 ms)
+  ok  91 tests\e2e\people.spec.ts:60:1 › People page on 1,000 people: filters, accent-free search, fast filter, add with the same-name rule (10.2s)
+  ok  92 tests\e2e\people.spec.ts:139:1 › Thêm người refuses a name with / or \ and writes nothing (7.4s)
+  ok  93 tests\e2e\people.spec.ts:157:1 › Thêm người explains a colon, dot or Windows names and a too-long name, and writes nothing (8.3s)
+  ok  94 tests\e2e\people.spec.ts:178:1 › a search that finds nobody says so; Thêm người by keyboard focuses the name box and Escape closes it (8.3s)
+  ok  95 tests\e2e\person.spec.ts:54:1 › Tin Chúa on a Thân hữu, only for a Thân hữu; Đổi trạng thái keeps the old entry; the unknown field keeps its place (3.1s)
+  ok  96 tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows (2.7s)
+  ok  97 tests\e2e\person.spec.ts:128:1 › a broken person file shows the warning, read-only, with no Lưu or Sửa (2.5s)
+  ok  98 tests\e2e\person.spec.ts:137:1 › unsaved typed text: Alt+← and Quay lại ask first; Ở lại keeps it, Bỏ và rời đi leaves (2.9s)
+  ok  99 tests\e2e\person.spec.ts:173:1 › every spec §6.2 field is editable; untouched and unknown keys stay (2.9s)
+  ok 100 tests\e2e\person.spec.ts:203:1 › an Obsidian edit just before Lưu: plain sentence, typed text kept, the edit kept, a second Lưu keeps both (3.4s)
+  ok 101 tests\e2e\person.spec.ts:233:1 › T-85: Thử lại finishes a rename whose links were left in a broken note, once the note is repaired (3.4s)
+  ok 102 tests\e2e\person.spec.ts:251:1 › T-85: no Tin Chúa button once the milestone is there; impossible dates are refused with a plain sentence (2.6s)
+  ok 103 tests\e2e\person.spec.ts:286:1 › T-92 (T-84 finding 1): the person header keeps its spaces (2.2s)
+  ok 104 tests\e2e\person.spec.ts:291:1 › T-92 (T-84 finding 2): a double click on Lưu in Sửa saves once, with one log line and no error (2.7s)
+  ok 105 tests\e2e\person.spec.ts:305:1 › T-92 (T-84 findings 3, 4): Huỷ and Escape in Sửa ask first when text was typed; Ở lại keeps it, Bỏ chữ đã gõ closes (2.8s)
+  ok 106 tests\e2e\person.spec.ts:339:1 › T-94/T-96: a save the write guard refuses shows the plain sentence naming the note, writes nothing and keeps the typed text (2.5s)
+  ok 107 tests\e2e\person.spec.ts:354:1 › T-100 (T-99 finding 4): Sửa puts the keyboard in the first field, so Escape with nothing typed closes it (2.3s)
+  ok 108 tests\e2e\person.spec.ts:363:1 › T-100 (T-99 finding 3): a note with an empty top part gets no status the pastor did not pick (2.3s)
+  ok 109 tests\e2e\person.spec.ts:375:1 › T-100 (T-99 finding 2): a body typed into a CRLF note is saved with CRLF (2.5s)
+  ok 110 tests\e2e\person.spec.ts:386:1 › T-110: Chọn ảnh… opens the photo folder for images only, fills the path, refuses a file outside, never touches the file (2.3s)
+  ok 111 tests\e2e\person.spec.ts:428:1 › T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu (8.2s)
+  ok 112 tests\e2e\rename-t125.spec.ts:63:1 › family: Đổi tên to a list note name or a blank name saves nothing; the file name repairs a wrong ten; an early Đến ngày is refused (3.3s)
+  ok 113 tests\e2e\rename-t125.spec.ts:107:1 › Chi phái: Đổi tên to a list note name or a blank name saves nothing; an early Đổi Trưởng is refused (2.2s)
+  ok 114 tests\e2e\rename-t125.spec.ts:134:1 › person: address typed, then a family lists the person while the form is open; Lưu keeps the own dia_chi; an empty family address shows the own one (3.3s)
+  ok 115 tests\e2e\settings.spec.ts:40:1 › Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a restart, in the Hub and not in the vault (2.8s)
+  ok 116 tests\e2e\settings.spec.ts:64:1 › a number outside 1 to 20 is refused with a plain sentence and nothing is saved (1.9s)
+  ok 117 tests\e2e\settings.spec.ts:81:1 › a broken settings file is moved aside byte for byte, the page says so, and the other keys of a good file stay (1.9s)
+  ok 118 tests\e2e\settings.spec.ts:108:1 › keys the page does not show stay in the file after Lưu (1.6s)
+  ok 119 tests\e2e\settings.spec.ts:122:1 › a file that breaks while the app is open is moved aside on Lưu and the page says so (T-187 finding 1) (1.5s)
+  ok 120 tests\e2e\settings.spec.ts:138:1 › after a read that failed, Lưu saves nothing while the file cannot be read, and keeps the week skips once it can (T-187 finding 4) (2.3s)
+  ok 121 tests\e2e\settings.spec.ts:158:1 › a radio button is a small round control, not a 44px box (T-188 finding 1) (1.6s)
+  ok 122 tests\e2e\smoke.spec.ts:35:1 › open a church, live people tile, edit with undo, layout kept after restart (5.7s)
+  ok 123 tests\e2e\smoke.spec.ts:70:1 › create church: a double click makes one church; a raw error shows a plain sentence (4.3s)
+  ok 124 tests\e2e\smoke.spec.ts:99:1 › the window stays on the app page and opens no other window (T-46) (3.6s)
+  ok 125 tests\e2e\smoke.spec.ts:116:1 › a broken note on the people tile: a warning with its name, never written, gone once fixed (T-47) (4.4s)
+  ok 126 tests\e2e\smoke.spec.ts:141:1 › Đổi Hội Thánh goes back to the start screen and changes nothing on disk (T-50) (2.9s)
+  ok 127 tests\e2e\smoke.spec.ts:162:1 › Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them, leave drops them (T-53) (5.0s)
+  ok 128 tests\e2e\smoke.spec.ts:216:1 › the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57) (4.6s)
+  ok 129 tests\e2e\smoke.spec.ts:258:1 › a listed church whose folder is not a church: the plain sentence has no "Vault" (T-53) (2.6s)
+
+  129 passed (9.6m)

@@ -18,6 +18,7 @@ import BcsHistoryPage from '../pages/BcsHistoryPage.svelte'
 import CarePage from '../pages/CarePage.svelte'
 import SettingsPage from '../pages/SettingsPage.svelte'
 import MoneyPage from '../pages/MoneyPage.svelte'
+import MoneyReportPage from '../pages/MoneyReportPage.svelte'
 import MoneyTile from './MoneyTile.svelte'
 
 export type Module = {
@@ -72,3 +73,5 @@ registerPage('chiphai', 'Chi phái', 'chiphai-list', ChiPhaiPage, false)
 registerPage('ministry', 'Ban ngành', 'ministries', MinistryPage, false)
 // Các đời Chấp sự; the rail marks Ban Chấp sự.
 registerPage('bcs-history', 'Các đời Chấp sự', 'bcs', BcsHistoryPage, false)
+// Báo cáo năm (plan 7 decision 7): arg = the year; the rail marks Tài chính.
+registerPage('money-report', 'Báo cáo năm', 'money', MoneyReportPage, false)

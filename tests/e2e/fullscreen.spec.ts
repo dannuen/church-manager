@@ -96,6 +96,7 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Các đời Chấp sự', async () => { await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await expect(win.locator('.bcs-history')).toBeVisible() }],
     ['Thăm viếng', async () => { await rail.getByRole('button', { name: 'Thăm viếng' }).click(); await expect(win.locator('.care-visits tbody tr').first()).toBeVisible() }],
     ['Tài chính', async () => { await rail.getByRole('button', { name: 'Tài chính' }).click(); await expect(win.locator('.page[data-page="money"] .money-chart svg')).toBeVisible() }],
+    ['Báo cáo năm', async () => { await win.getByRole('button', { name: 'Báo cáo năm' }).click(); await expect(win.locator('.page[data-page="money-report"] .money-chart svg')).toBeVisible() }],
     ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]

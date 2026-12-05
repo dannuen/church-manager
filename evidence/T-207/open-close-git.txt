@@ -1,0 +1,4 @@
+Fake church: %TEMP%gent-team\T-207\Hub\Hội Thánh Ân Điển, git init + commit e5df060 (core.autocrlf false).
+Ran openclose.mjs: launched out/main/index.js, opened Tài chính, clicked Báo cáo năm, waited for the chart, closed.
+Output: report shown: Báo cáo tài chính 2026
+git status --porcelain lines after: 0

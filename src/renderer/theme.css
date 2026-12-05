@@ -1269,3 +1269,21 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .money-table td[data-col='con'] { line-height: 40px; }
 .money-table tbody:last-child tr:last-child > * { border-bottom: 0; }
 .money-table .money-msg td { border-bottom: 1px solid var(--line); }
+/* Báo cáo năm (plan 7 Task 4, T-207): the report reads top to bottom in a centred column; amounts never wrap or get cut. */
+.money-report-link { display: flex; justify-content: flex-end; }
+.money-sum dd { white-space: nowrap; }
+.report { max-width: 1400px; width: 100%; margin: 0 auto; }
+.report-title { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 450; }
+.report-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.report-actions [role='status'] { color: var(--success); }
+.report-actions .alert { flex-basis: 100%; margin: 0; }
+.report-part { display: grid; gap: var(--sp-3); }
+.report-part > h3 { margin: 0; font-size: var(--fs-md); }
+.report-part > p { margin: 0; color: var(--ink-soft); }
+.report .num { text-align: right; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.report tbody th[scope='row'] { padding: 0 20px 0 28px; font-size: var(--fs-md); font-weight: 500; letter-spacing: normal; text-transform: none; color: var(--ink); white-space: nowrap; }
+.report tbody td:last-child::before { content: none; }
+.report td:last-child, .report th:last-child { padding-right: 28px; }
+.report-note { padding: var(--sp-4) 28px; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.report-note h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--ink); }
+.report-note p { margin: 0; max-width: 90ch; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-soft); line-height: 1.6; }
