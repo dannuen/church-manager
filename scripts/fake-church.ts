@@ -2,12 +2,13 @@
 import { mkdir, writeFile, readFile, stat, realpath } from 'node:fs/promises'
 import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { serializeNote } from '../src/core/note'
+import { serializeNote, parseNote } from '../src/core/note'
 import { DEFAULT_LAYOUT } from '../src/core/layout'
 import { defaultListFiles, readStatusLists, LISTS } from '../src/core/lists'
 import { parsePerson, isInside, ageAndGrade } from '../src/core/people'
 import { parseFamily } from '../src/core/families'
 import { pool } from '../src/core/care'
+import { newYear, setMonth } from '../src/core/money'
 import type { NoteRec } from '../src/core/records'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
@@ -123,6 +124,29 @@ async function fakeCare(vault: string, files: [string, Record<string, unknown>][
   shuffle([...homes]).slice(0, 4).forEach((n, k) => flag(famByName.get(n)!, k))
 }
 
+// Plan 7 money years (PLAN plan 7 decision 9), from their own stream so everything made before stays the same.
+// Written with newYear and setMonth, so the files look exactly as the app writes them.
+async function fakeMoney(vault: string): Promise<void> {
+  const r = mulberry32(20261206)
+  const thousands = (lo: number, hi: number) => (lo + Math.floor(r() * (hi - lo + 1))) * 1000
+  const NOTES: Record<number, string> = {
+    2: 'Dâng hiến Tết cao hơn mọi tháng.',
+    4: 'Lễ Phục Sinh.\n\n### Chi tiết\n\n- Hoa và trang trí\n- Thù lao [[Ban Âm nhạc]]',
+    8: 'Sửa mái nhà thờ.',
+    10: 'Trại thanh niên.',
+  }
+  for (const [year, months] of [[2025, 12], [2026, 11]]) {
+    // One save per month, as the pastor would (a JS object puts "10" before "01", so one serialize of all 12 would too).
+    let old: ReturnType<typeof parseNote> | null = null, { data, body } = newYear(year), text = ''
+    for (let m = 1; m <= months; m++) {
+      const s = setMonth(data, body, m, thousands(40_000, 70_000), thousands(30_000, 65_000), year === 2026 ? NOTES[m] ?? '' : '')
+      text = serializeNote(old, s.data, s.body)
+      old = parseNote(text); data = old.data; body = old.body
+    }
+    await writeFile(join(vault, 'Tài chính', `${year}.md`), text, 'utf8')
+  }
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -223,6 +247,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     fams.push([ten, { ten, dia_chi, chi_phai, thanh_vien }])
   })
   await fakeCare(vault, files, fams, today)
+  await fakeMoney(vault)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {

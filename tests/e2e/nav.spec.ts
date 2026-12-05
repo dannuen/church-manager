@@ -40,17 +40,18 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await expect(win.locator('.grid')).toBeVisible()
 
   // Quay lại does the same; Về trang chủ leaves a page that does not exist.
-  await rail.getByRole('button', { name: 'Tài chính' }).click()
+  // Tuần này (roster-week) is still a Placeholder with no page (plan 7 decision 13: Tài chính has its page now).
+  await rail.getByRole('button', { name: 'Tuần này' }).click()
   await expect(win.getByText('Chưa có trang này')).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()
   await expect(win.locator('.grid')).toBeVisible()
-  await rail.getByRole('button', { name: 'Tài chính' }).click()
+  await rail.getByRole('button', { name: 'Tuần này' }).click()
   await win.getByRole('button', { name: 'Về trang chủ' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 
-  // Only the people, Ban Chấp sự and Thăm tuần này tiles have a page (the care tile opens Thăm viếng, plan 6 decision 9):
-  // the people tile's Xem tất cả opens the People page.
-  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(3)
+  // The people, Ban Chấp sự, Thăm tuần này and Tài chính tiles have a page (the care tile opens Thăm viếng, plan 6 decision 9;
+  // Tài chính, plan 7 decision 13): the people tile's Xem tất cả opens the People page.
+  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(4)
   await win.locator('.tile[data-module="people"]').getByRole('button', { name: 'Xem tất cả' }).click()
   await expect(win.locator('.people-table')).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()

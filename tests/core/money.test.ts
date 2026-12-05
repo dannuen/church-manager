@@ -192,3 +192,14 @@ test('other notes still read numbers as YAML does (only thang thu/chi keep their
   expect(parseNote('---\ntuoi_tu: 12.0\nnam: 1.000\nthang: 3\n---\n').data).toEqual({ tuoi_tu: 12, nam: 1, thang: 3 })
   expect(parseNote('---\nx:\n  thang:\n    \'01\': {thu: 1.000}\n---\n').data).toEqual({ x: { thang: { '01': { thu: 1 } } } })
 })
+
+// T-205 (T-211 finding 3): saving a month whose number did not change keeps its line, comment and spelling byte for byte.
+test('saving only the note keeps an unchanged number line as written, with its comment', () => {
+  for (const v of ['500.000', '5', '"500.000"', '52 400 000']) {
+    const raw = `---\nthang:\n  '02':\n    thu: ${v}   # c\n    chi: 7 # d\n---\n## Tháng 2\ncũ\n`
+    const n = parseNote(raw)
+    const r = parseYear({ name: '2026', data: n.data, body: n.body }).rows[1]
+    const s = setMonth(n.data, n.body, 2, r.thu, r.chi, 'mới')
+    expect(serializeNote(n, s.data, s.body), v).toBe(raw.replace('cũ\n', 'mới\n'))
+  }
+})

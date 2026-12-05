@@ -123,8 +123,9 @@ export function setMonth(data: Obj, body: string, month: number, thu: number | n
   const t: Obj = { ...((data.thang as Obj | undefined) ?? {}) }
   const key = Object.keys(t).find(k => monthOf(k) === month) ?? String(month).padStart(2, '0')
   const entry: Obj = isObj(t[key]) ? { ...(t[key] as Obj) } : {}
-  if (thu === null) delete entry.thu; else entry.thu = thu
-  if (chi === null) delete entry.chi; else entry.chi = chi
+  // A value that already reads as the same number keeps its written form, so its line (and any comment on it) stays (T-211 finding 3).
+  if (thu === null) delete entry.thu; else if (readValue(entry.thu).n !== thu) entry.thu = thu
+  if (chi === null) delete entry.chi; else if (readValue(entry.chi).n !== chi) entry.chi = chi
   if (Object.keys(entry).length) t[key] = entry; else delete t[key]
   const newData = { ...data, thang: t }
 

@@ -1,0 +1,260 @@
+// Tài chính: the money page and its graph (plan 7 Task 2, T-205; GOAL checks 2, 3; PLAN plan 7 decisions 1, 3 to 5, 8).
+// Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13). The screens' day is set with __setToday.
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { parseNote } from '../../src/core/note'
+import { parseYear, totals, formatDong, type MonthRow } from '../../src/core/money'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
+const file = (y: number) => join(vault, 'Tài chính', `${y}.md`)
+const read = (y: number) => readFile(file(y), 'utf8')
+const rowsOf = (text: string): MonthRow[] => { const n = parseNote(text); return parseYear({ name: '2026', data: n.data, body: n.body, error: n.error }).rows }
+const logs = async () => (await Promise.all((await readdir(join(vault, '_log')).catch(() => [])).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')
+const box = (n: number) => formatDong(n).replace(' đ', '')
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  const pkg = await makeFakeChurch(hub, { people: 0, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+async function openMoney(today = '2026-11-15'): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(d => window.__setToday!(d), today)
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tài chính' }).click()
+  await expect(win.locator('.page[data-page="money"] h2')).toHaveText('Tài chính')
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toBeVisible()
+  return win
+}
+const row = (win: Page, m: number) => win.locator(`.money-table tbody[data-month="${m}"]`)
+const sum = (win: Page, key: 'thu' | 'chi' | 'con') => win.locator(`.money-sum dd[data-sum="${key}"]`)
+
+test('the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing', async () => {
+  const before = await read(2026)
+  const win = await openMoney()
+  const pick = win.getByRole('combobox', { name: 'Năm' })
+  await expect(pick).toHaveValue('2026')
+  await expect(pick.locator('option')).toHaveText(['2026', '2025'])
+  await expect(win.getByRole('button', { name: 'Năm mới' })).toBeVisible()
+
+  const rows = rowsOf(before), t = totals(rows)
+  await expect(sum(win, 'thu')).toHaveText(formatDong(t.thu))
+  await expect(sum(win, 'chi')).toHaveText(formatDong(t.chi))
+  await expect(sum(win, 'con')).toHaveText(formatDong(t.balance))
+  await expect(win.locator('.money-table tbody')).toHaveCount(12)
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue(box(rows[0].thu!))
+  await expect(win.getByRole('textbox', { name: 'Chi tháng 1', exact: true })).toHaveValue(box(rows[0].chi!))
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).toHaveValue('')
+  await expect(win.getByRole('textbox', { name: 'Ghi chú tháng 4', exact: true })).toHaveValue(rows[3].note)
+  await expect(row(win, 1).locator('[data-col="con"]')).toHaveText(formatDong(rows[0].thu! - rows[0].chi!))
+
+  // The graph: a Thu and a Chi bar for each month with a value, one dashed line per average, all four switches on.
+  const chart = win.locator('.money-chart')
+  await expect(chart.getByRole('img')).toBeVisible()
+  await expect(chart.locator('.bar-thu')).toHaveCount(11)
+  await expect(chart.locator('.bar-chi')).toHaveCount(11)
+  await expect(chart.locator('.avg-thu')).toHaveCount(1)
+  await expect(chart.locator('.avg-chi')).toHaveCount(1)
+  for (const s of ['Thu', 'Chi', 'TB Thu', 'TB Chi']) await expect(win.getByRole('button', { name: s, exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await win.screenshot({ path: 'evidence/T-205/money-2026.png' })
+
+  await pick.selectOption('2025')
+  await expect(chart.locator('.bar-thu')).toHaveCount(12)
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).not.toHaveValue('')
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
+  await app!.close(); app = null
+  expect(await read(2026)).toBe(before)
+  expect(await logs()).toBe('')
+})
+
+test('a month is saved by its own Lưu (or Enter in a money box): only that month changes, with one log line', async () => {
+  const before = await read(2026)
+  const win = await openMoney()
+  const thu0 = totals(rowsOf(before)).thu
+  await win.getByRole('textbox', { name: 'Thu tháng 12', exact: true }).fill('52.400.000')
+  await win.getByRole('textbox', { name: 'Chi tháng 12', exact: true }).fill('41 200 000')
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 12', exact: true }).fill('Lễ Giáng Sinh.\n\n### Chi tiết\n- Quà cho [[Thiếu nhi]]')
+  await row(win, 12).getByRole('button', { name: 'Lưu tháng 12', exact: true }).click()
+  await expect(row(win, 12).getByRole('status')).toHaveText('Đã lưu.')
+  await expect(sum(win, 'thu')).toHaveText(formatDong(thu0 + 52_400_000))
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).toHaveValue('52.400.000')
+
+  const after = await read(2026)
+  expect(rowsOf(after)[11]).toEqual({ month: 12, thu: 52_400_000, chi: 41_200_000, note: 'Lễ Giáng Sinh.\n\n### Chi tiết\n- Quà cho [[Thiếu nhi]]' })
+  // Every byte of the other months stays: the frontmatter only grows at the end of thang, the body before Tháng 12 is the same.
+  const [, fmBefore, bodyBefore] = before.split('---\n'), [, fmAfter, bodyAfter] = after.split('---\n')
+  expect(fmAfter.startsWith(fmBefore)).toBe(true)
+  expect(bodyAfter.split('## Tháng 12')[0]).toBe(bodyBefore.split('## Tháng 12')[0])
+  expect((await logs()).match(/· Sửa tài chính tháng 12\/2026$/gm)).toHaveLength(1)
+
+  // Enter in the Chi box saves that row; the same numbers again write nothing and no log line.
+  await win.getByRole('textbox', { name: 'Chi tháng 12', exact: true }).fill('41200001')
+  await win.getByRole('textbox', { name: 'Chi tháng 12', exact: true }).press('Enter')
+  await expect(row(win, 12).getByRole('status')).toHaveText('Đã lưu.')
+  expect(rowsOf(await read(2026))[11].chi).toBe(41_200_001)
+  await row(win, 12).getByRole('button', { name: 'Lưu tháng 12', exact: true }).click()
+  await expect(row(win, 12).getByRole('status')).toHaveText('Đã lưu.')
+  expect((await logs()).match(/· Sửa tài chính tháng 12\/2026$/gm)).toHaveLength(2)
+})
+
+test('letters, a comma, a decimal or a negative number are refused with the plain sentence and nothing is saved', async () => {
+  const before = await read(2026)
+  const win = await openMoney()
+  for (const bad of ['52,4tr', '-5', '1.5', 'năm triệu', '52.400.000 đ']) {
+    await win.getByRole('textbox', { name: 'Thu tháng 1', exact: true }).fill(bad)
+    await row(win, 1).getByRole('button', { name: 'Lưu tháng 1', exact: true }).click()
+    await expect(row(win, 1).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  }
+  await win.getByRole('textbox', { name: 'Thu tháng 1', exact: true }).fill('1000')
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 1', exact: true }).fill('## Tiêu đề')
+  await row(win, 1).getByRole('button', { name: 'Lưu tháng 1', exact: true }).click()
+  await expect(row(win, 1).getByRole('alert')).toHaveText(/không được có dòng bắt đầu bằng # hoặc ##/)
+  await win.screenshot({ path: 'evidence/T-205/money-refused.png' })
+  expect(await read(2026)).toBe(before)
+  expect(await logs()).toBe('')
+})
+
+test('a hand-typed decimal shows as written with a warning, is not counted, and a note-only save cannot drop it', async () => {
+  const raw = await read(2026)
+  const m3 = rowsOf(raw)[2].thu!
+  const edited = raw.replace(`thu: ${m3}\n`, 'thu: 52400000.5\n')
+  expect(edited).not.toBe(raw)
+  await writeFile(file(2026), edited, 'utf8')
+  const win = await openMoney()
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 3', exact: true })).toHaveValue('52400000.5')
+  await expect(row(win, 3).locator('.money-warn')).toHaveText('Số 52400000.5 trong tệp không phải số đồng nguyên nên chưa được tính. Hãy gõ lại số đúng rồi bấm Lưu.')
+  await expect(sum(win, 'thu')).toHaveText(formatDong(totals(rowsOf(raw)).thu - m3))
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 3', exact: true }).fill('Chỉ sửa ghi chú')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  expect(await read(2026)).toBe(edited)
+  expect(await logs()).toBe('')
+})
+
+test('saving only a note keeps a hand-written number line and its comment as they are', async () => {
+  const raw = await read(2026)
+  const m2 = rowsOf(raw)[1].thu!
+  const dotted = formatDong(m2).replace(' đ', '')
+  const edited = raw.replace(`thu: ${m2}\n`, `thu: ${dotted}   # ghi tay\n`)
+  await writeFile(file(2026), edited, 'utf8')
+  const win = await openMoney()
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 2', exact: true })).toHaveValue(dotted)
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 2', exact: true }).fill('Ghi chú mới')
+  await row(win, 2).getByRole('button', { name: 'Lưu tháng 2', exact: true }).click()
+  await expect(row(win, 2).getByRole('status')).toHaveText('Đã lưu.')
+  const after = await read(2026)
+  expect(after).toContain(`thu: ${dotted}   # ghi tay\n`)
+  expect(after).toBe(edited.replace('## Tháng 2\nDâng hiến Tết cao hơn mọi tháng.\n', '## Tháng 2\nGhi chú mới\n'))
+})
+
+test('the four switches hide and show their marks at once and are remembered after a restart, in the Hub only', async () => {
+  let win = await openMoney()
+  const chart = win.locator('.money-chart')
+  await win.getByRole('button', { name: 'Thu', exact: true }).click()
+  await expect(win.getByRole('button', { name: 'Thu', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(chart.locator('.bar-thu')).toHaveCount(0)
+  await expect(chart.locator('.bar-chi')).toHaveCount(11)
+  await win.getByRole('button', { name: 'TB Chi', exact: true }).click()
+  await expect(chart.locator('.avg-chi')).toHaveCount(0)
+  await expect(chart.locator('.avg-thu')).toHaveCount(1)
+  await expect.poll(async () => JSON.parse(await readFile(join(hub, '_app', 'settings', `${id}.json`), 'utf8').catch(() => '{}')).money)
+    .toEqual({ show: { thu: false, chi: true, avgThu: true, avgChi: false } })
+  expect(await logs()).toBe('')
+
+  await app!.close(); app = null
+  win = await openMoney()
+  await expect(win.getByRole('button', { name: 'Thu', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(win.getByRole('button', { name: 'TB Chi', exact: true })).toHaveAttribute('aria-pressed', 'false')
+  await expect(win.locator('.money-chart .bar-thu')).toHaveCount(0)
+  await expect(win.locator('.money-chart .bar-chi')).toHaveCount(11)
+  // All four off: nothing to show.
+  await win.getByRole('button', { name: 'Chi', exact: true }).click()
+  await win.getByRole('button', { name: 'TB Thu', exact: true }).click()
+  await expect(win.locator('.money-chart')).toContainText('Chưa có số liệu.')
+  await win.screenshot({ path: 'evidence/T-205/money-switches-off.png' })
+})
+
+test('Năm mới opens an empty year in memory; the year file is made by the first Lưu; a wrong year is refused', async () => {
+  const win = await openMoney()
+  await win.getByRole('button', { name: 'Năm mới' }).click()
+  const year = win.getByRole('textbox', { name: 'Năm mới', exact: true })
+  await expect(year).toHaveValue('2027')
+  await year.fill('27')
+  await win.getByRole('button', { name: 'Mở', exact: true }).click()
+  await expect(win.locator('.money-year').getByRole('alert')).toHaveText('Năm chưa đúng. Hãy gõ năm có 4 chữ số, ví dụ 2027.')
+  await year.fill('2027')
+  await year.press('Enter')
+  await expect(win.getByRole('combobox', { name: 'Năm' })).toHaveValue('2027')
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue('')
+  await expect(sum(win, 'thu')).toHaveText('0 đ')
+  await expect(win.locator('.money-chart')).toContainText('Chưa có số liệu.')
+  expect(await readFile(file(2027), 'utf8').catch(() => null)).toBeNull()
+
+  await win.getByRole('textbox', { name: 'Thu tháng 1', exact: true }).fill('50000000')
+  await win.getByRole('textbox', { name: 'Thu tháng 1', exact: true }).press('Enter')
+  await expect(row(win, 1).getByRole('status')).toHaveText('Đã lưu.')
+  const made = await read(2027)
+  expect(parseNote(made).data).toMatchObject({ nam: 2027, thang: { '01': { thu: 50_000_000 } } })
+  expect(made).toContain('## Tháng 12')
+  expect(await logs()).toMatch(/· Sửa tài chính tháng 1\/2027$/m)
+  await expect(win.getByRole('combobox', { name: 'Năm' }).locator('option')).toHaveText(['2027', '2026', '2025'])
+})
+
+test('typed text not saved holds the way out with a question', async () => {
+  const win = await openMoney()
+  await win.getByRole('textbox', { name: 'Thu tháng 12', exact: true }).fill('1000')
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await expect(win.getByRole('alertdialog')).toContainText('Bỏ chữ chưa lưu?')
+  await win.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).toHaveValue('1000')
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.locator('.page[data-page="people"]')).toBeVisible()
+})
+
+test('a row typed before an outside edit is not saved over it: Lưu is refused once, the typed text stays, Lưu again saves', async () => {
+  const win = await openMoney()
+  await win.getByRole('textbox', { name: 'Thu tháng 12', exact: true }).fill('7000')
+  // Another row typed too: saving the first row (the app's own write) must not refuse the second.
+  await win.getByRole('textbox', { name: 'Chi tháng 12', exact: true }).fill('8000')
+  const outside = (await read(2026)).replace('## Tháng 12', '## Tháng 12\nSửa trong Obsidian')
+  await writeFile(file(2026), outside, 'utf8')
+  await expect(win.getByRole('textbox', { name: 'Ghi chú tháng 3', exact: true })).toHaveValue('') // page still there
+  // The watcher reloads the list; the month 12 note box keeps the typed draft (empty note), so wait on the file only.
+  await expect.poll(async () => (await read(2026)).includes('Sửa trong Obsidian')).toBe(true)
+  await win.waitForTimeout(1500)
+  await win.getByRole('button', { name: 'Lưu tháng 12', exact: true }).click()
+  await expect(row(win, 12).getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng')
+  expect(await read(2026)).toBe(outside)
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).toHaveValue('7000')
+  await win.getByRole('button', { name: 'Lưu tháng 12', exact: true }).click()
+  await expect(row(win, 12).getByRole('status')).toHaveText('Đã lưu.')
+  expect(rowsOf(await read(2026))[11]).toMatchObject({ thu: 7000, chi: 8000 })
+})
+
+test('saving one row does not refuse another row typed before it', async () => {
+  const win = await openMoney()
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 5', exact: true }).fill('Tháng năm')
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 6', exact: true }).fill('Tháng sáu')
+  await win.getByRole('button', { name: 'Lưu tháng 5', exact: true }).click()
+  await expect(row(win, 5).getByRole('status')).toHaveText('Đã lưu.')
+  await win.getByRole('button', { name: 'Lưu tháng 6', exact: true }).click()
+  await expect(row(win, 6).getByRole('status')).toHaveText('Đã lưu.')
+  const rows = rowsOf(await read(2026))
+  expect([rows[4].note, rows[5].note]).toEqual(['Tháng năm', 'Tháng sáu'])
+})

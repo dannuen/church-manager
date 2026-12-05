@@ -17,6 +17,7 @@ import BcsPage from '../pages/BcsPage.svelte'
 import BcsHistoryPage from '../pages/BcsHistoryPage.svelte'
 import CarePage from '../pages/CarePage.svelte'
 import SettingsPage from '../pages/SettingsPage.svelte'
+import MoneyPage from '../pages/MoneyPage.svelte'
 
 export type Module = {
   id: string
@@ -55,7 +56,8 @@ registerPage('care', 'Thăm viếng', 'care', CarePage)
 // The live tile keeps its id (saved layouts use it); Xem tất cả opens Thăm viếng, so it is not in the rail (decision 9).
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'care', tile: CareWeekTile, see: 'care', rail: false })
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
-registerModule({ id: 'money', title: 'Tài chính', icon: '₫', tile: Placeholder })
+// Tài chính (plan 7 decision 10): the page; the tile stays a Placeholder until Task 3. Arg: `<năm>` or `<năm>-<MM>`.
+registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: Placeholder, page: MoneyPage })
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
 // Cài đặt (plan 6 decision 6): the open church's settings from the Hub; last in the rail.
 registerPage('settings', 'Cài đặt', 'settings', SettingsPage)

@@ -31,22 +31,28 @@ The steps below are from plan 1 (the foundation), plan 3 (People, a page for eac
 
 Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three small fixes) is built too.
 
-Plan 7 (Tài chính: the money page, its graph, the money tile and the year-end report) is NOT built yet. Its steps below are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen; each Task that builds a part replaces its steps with what it saw or what its test checks.
+Plan 7 (Tài chính) is being built. US1 (the money page and its graph) is built (T-205): its steps say what `tests/e2e/money.spec.ts` checks on screen. US2 (the money tile) and US3 (the year-end report) are NOT built yet: their steps are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen.
 
-Built so far (T-204, no screen yet): the money rules in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers. Nothing new shows in the app yet.
+The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
 
-### Plan 7, US1: Monthly Thu and Chi (planned, not built yet)
-The fake church will have `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
+### Plan 7, US1: Monthly Thu and Chi (built, T-205)
+The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
 1. Click `Tài chính` in the rail.
-- Planned: a year picker (2026, 2025, `Năm mới`), Tổng thu, Tổng chi, Còn lại, four switches `Thu`, `Chi`, `TB Thu`, `TB Chi`, the graph (a Thu bar and a Chi bar for each month, a dashed line for each average), `Báo cáo năm`, and a table of 12 months: Tháng, Thu, Chi, Còn lại, Ghi chú, `Lưu`.
-2. In the row `Tháng 12` type Thu `52.400.000`, Chi `41 200 000` and a note, then click `Lưu`.
-- Planned: "Đã lưu."; the totals and the graph change; the file `Tài chính/2026.md` gets only the December entry and the note under `## Tháng 12`; every other month's lines stay exactly as they were; one log line `Sửa tài chính tháng 12/2026`. After closing and opening the app the numbers are still there.
-3. Type `52,4tr`, `-5` or `1.5` in a Thu box and click `Lưu`.
-- Planned: "Hãy nhập số tiền bằng đồng, ví dụ 52400000" under the row, and nothing saved.
-4. Click `TB Chi`, then close and open the app.
-- Planned: the Chi average line hides at once and is still hidden after the restart; the Hub file `_app\settings\<church id>.json` holds `money.show`. Nothing is written in the church folder.
-5. Click `Năm mới`, type `2027`.
-- Planned: 12 empty rows; no file is made until the first `Lưu`.
+- You should see: `Năm` with 2026 chosen (the list holds 2026 and 2025) and `Năm mới`; Tổng thu, Tổng chi and Còn lại of 2026; four switches `Thu`, `Chi`, `TB Thu`, `TB Chi`, all on; the graph with 11 Thu bars, 11 Chi bars and a dashed line for each average, with `T1` … `T12` under it; and a table of 12 months: Tháng, Thu, Chi, Còn lại, Ghi chú, `Lưu`. The boxes show numbers like `65.918.000`. Choosing 2025 shows 12 bars of each. Looking and leaving writes nothing.
+2. In the row `Tháng 12` type Thu `52.400.000`, Chi `41 200 000` and a note, then click that row's `Lưu` (or press Enter in a Thu or Chi box).
+- You should see: "Đã lưu." beside `Lưu` and Tổng thu grows by 52.400.000 đ. The file `Tài chính/2026.md` gets only the December entry and the note under `## Tháng 12`; every other month's lines stay exactly as they were; one log line `Sửa tài chính tháng 12/2026`. `Lưu` again with nothing changed writes nothing.
+3. Type `52,4tr`, `-5`, `1.5` or `52.400.000 đ` in a Thu box and click `Lưu`.
+- You should see: "Hãy nhập số tiền bằng đồng, ví dụ 52400000" under the row, and nothing saved. A note with a line starting `## ` is refused with its own sentence.
+4. (Hand edit) In Obsidian write `thu: 52400000.5` for March, then open `Tài chính`.
+- You should see: the Thu box of Tháng 3 shows `52400000.5` with "Số 52400000.5 trong tệp không phải số đồng nguyên nên chưa được tính. …" under the row, and it is left out of Tổng thu. Changing only that month's note and clicking `Lưu` is refused ("Hãy nhập số tiền bằng đồng…") until the Thu box holds a whole number, so the hand-typed value is never dropped quietly. A line like `thu: 52.339.000   # ghi tay` keeps its comment when only the note is saved.
+5. Click `Thu` and `TB Chi`, then close and open the app.
+- You should see: the Thu bars and the Chi average line hide at once and are still hidden after the restart (the switches show not pressed); the Hub file `_app\settings\<church id>.json` holds `"money": {"show": {"thu": false, "chi": true, "avgThu": true, "avgChi": false}}`. Nothing is written in the church folder. With all four off the graph says "Chưa có số liệu."
+6. Click `Năm mới`.
+- You should see: a box `Năm mới` holding 2027 and `Mở`. `27` is refused ("Năm chưa đúng. Hãy gõ năm có 4 chữ số, ví dụ 2027."). `2027` opens 12 empty rows, Tổng thu `0 đ`, "Chưa có số liệu."; no file is made until the first `Lưu`, which makes `Tài chính/2027.md`.
+7. Type in a row, then click another rail item.
+- You should see: "Bỏ chữ chưa lưu?" with `Ở lại` and `Bỏ và rời đi`. If the year file was changed in Obsidian after you started typing, `Lưu` is refused once with "Ghi chú vừa được sửa bên ngoài ứng dụng…"; your typed text stays, and `Lưu` again saves it.
+
+Not built yet on this page: `Báo cáo năm` (US3, Task 4).
 
 ### Plan 7, US2: Money on the dashboard (planned, not built yet)
 1. Go to the dashboard.
@@ -240,7 +246,7 @@ The fake church has 5 age ministries (`Thiếu nhi` 6–11, `Thiếu niên` 12�
 - You should see: the dashboard goes away and the People page titled `Người` shows, with `Người` marked in the rail.
 2. Press `Alt+←` (or click `Quay lại`).
 - You should see: the dashboard again, as you left it (an unsaved `Sửa bố cục` edit is still there).
-3. Click a rail item that has no page yet, for example `Tài chính`.
+3. Click a rail item that has no page yet, for example `Tuần này`.
 - You should see: `Chưa có trang này.` and a `Về trang chủ` button that takes you back to the dashboard.
 4. Press Tab from the top of the window.
 - You should see: each rail item gets a visible outline in turn; Enter opens it.
@@ -349,5 +355,5 @@ To make a new church instead:
 ## Where your data is kept
 
 - The church folder `Hội Thánh <tên>\` (its notes folder and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in the notes folder.
-- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`. From plan 7 (planned, not built yet) the same file keeps the Tài chính graph switches (`money`); the money numbers, notes and saved reports are in the church folder under `Tài chính\`.
+- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`. From plan 7 the same file keeps the Tài chính graph switches (`money`, built); the money numbers, notes and saved reports are in the church folder under `Tài chính\`.
 - App settings (which Hub, last church): `%APPDATA%\<app name>\settings.json`. Nothing to back up; the app makes it again.

@@ -80,6 +80,13 @@ export const FLAG_REASON: Plain = { text: 'Hãy gõ lý do cần thăm, tối đ
 export const PER_WEEK: Plain = { text: 'Số lần thăm mỗi tuần chưa đúng. Hãy gõ một số nguyên từ 1 đến 20.', retry: false }
 /** Cài đặt: the church's settings file was broken and moved aside to `file` (a notice, not a refusal). */
 export const SETTINGS_MOVED = (file: string): Plain => ({ text: `Tệp cài đặt của Hội Thánh này bị lỗi nên ứng dụng đã cất nó sang ${file} trong thư mục Hub (_app\\settings) và dùng cài đặt mặc định. Không có gì bị xoá. Hãy chọn lại cài đặt rồi bấm Lưu.`, retry: false })
+// Tài chính (plan 7 decision 12).
+export const MONEY_AMOUNT: Plain = { text: 'Hãy nhập số tiền bằng đồng, ví dụ 52400000', retry: false }
+export const MONEY_NOTE: Plain = { text: 'Ghi chú tháng không được có dòng bắt đầu bằng # hoặc ##, vì đó là tiêu đề tháng. Hãy dùng ### hoặc bỏ dấu # rồi bấm Lưu.', retry: false }
+export const MONEY_YEAR: Plain = { text: 'Năm chưa đúng. Hãy gõ năm có 4 chữ số, ví dụ 2027.', retry: false }
+/** A notice under a row: the file holds a Thu or Chi value that is not whole đồng; it is not counted. */
+export const MONEY_FILE = (value: string): Plain => ({ text: `Số ${value} trong tệp không phải số đồng nguyên nên chưa được tính. Hãy gõ lại số đúng rồi bấm Lưu.`, retry: false })
+export const MONEY_SHAPE = (year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
