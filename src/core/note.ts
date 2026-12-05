@@ -17,6 +17,19 @@ function split(raw: string) {
   return { bom, yaml: '', sep: '', head: '', front: '', body: raw.slice(bom.length), has: false, open: OPENS.test(raw) }
 }
 
+// T-210 (plan 7 decision 2): a year file's `thang.<month>.thu|chi` number reads as its written text when YAML's value would
+// say something else (`500.000` is 500 to YAML, `52400000.0` is 52400000), so money.ts reads it like a typed box or warns.
+// Only a top-level `thang` map's month maps; every other note and key reads as before.
+function keepMoneyText(doc: Document) {
+  const thang = isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === 'thang')?.value : null
+  if (!isMap(thang)) return
+  for (const m of thang.items) if (isMap(m.value)) for (const p of m.value.items) {
+    const v = p.value
+    if (isScalar(p.key) && (p.key.value === 'thu' || p.key.value === 'chi') && isScalar(v) && typeof v.value === 'number'
+      && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
+  }
+}
+
 export function parseNote(raw: string): Note {
   const eol = /\r\n/.test(raw.slice(0, raw.indexOf('\n') + 1)) ? '\r\n' : '\n'
   const { yaml, body, open } = split(raw)
@@ -25,6 +38,7 @@ export function parseNote(raw: string): Note {
   let doc, js
   try {
     doc = parseDocument(yaml)
+    keepMoneyText(doc)
     js = doc.toJS() // throws on an unknown alias such as `*quan trọng*`, or too many aliases
   } catch {
     return broken
