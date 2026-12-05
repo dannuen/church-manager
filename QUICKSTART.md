@@ -33,6 +33,8 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính: the money page, its graph, the money tile and the year-end report) is NOT built yet. Its steps below are the plan (PLAN.md "Decisions for plan 7"), not something seen on screen; each Task that builds a part replaces its steps with what it saw or what its test checks.
 
+Built so far (T-204, no screen yet): the money rules in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers. Nothing new shows in the app yet.
+
 ### Plan 7, US1: Monthly Thu and Chi (planned, not built yet)
 The fake church will have `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
 1. Click `Tài chính` in the rail.

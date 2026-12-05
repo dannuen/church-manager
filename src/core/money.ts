@@ -1,0 +1,192 @@
+// Money rules: monthly Thu/Chi in whole đồng, one year file, notes per month, the year report (spec §6.8, plan 7 decision 2).
+// Pure core (CONSTITUTION rule 11); imports nothing. Integers only: no parseFloat, never a float.
+
+export type MonthRow = { month: number; thu: number | null; chi: number | null; note: string; warn?: string }
+export type MoneyShow = { thu: boolean; chi: boolean; avgThu: boolean; avgChi: boolean }
+// A NoteRec fits this shape; kept local so money.ts imports nothing.
+type YearRec = { name: string; data: Record<string, unknown>; body: string; error?: string }
+type Obj = Record<string, unknown>
+
+const MAX = 999_999_999_999 // 12 digits, so 12 months add up exactly
+// Only digits, or 1 to 3 digits then groups of 3 split by one kind of separator: `.`, a space or a no-break space.
+const DONG = /^(?:\d+|\d{1,3}([.  ])\d{3}(?:\1\d{3})*)$/
+const HEAD = /^\s*##\s+Tháng\s+(\d{1,2})\s*$/ // `## Tháng 3`, `## Tháng 03`
+const BOUNDARY = /^\s*#{1,2}(?:\s|$)/ // a `# ` or `## ` line ends a month's section; `###` stays inside
+
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+export function parseDong(input: string): number | null {
+  const s = input.trim()
+  if (!DONG.test(s)) return null
+  const n = Number(s.replace(/\D/g, ''))
+  return n <= MAX ? n : null
+}
+
+export function formatDong(n: number): string {
+  return (n < 0 ? '-' : '') + String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ'
+}
+
+/** A `thang` key as a month 1 to 12 (`1`, `"1"`, `"01"`), else null. */
+function monthOf(key: string): number | null {
+  const n = /^\d+$/.test(key) ? Number(key) : 0
+  return n >= 1 && n <= 12 ? n : null
+}
+
+/** A `thu`/`chi` value: missing = no value; a whole number in range or text parseDong reads = that number; else warned. */
+function readValue(v: unknown): { n: number | null; warn?: string } {
+  if (v === undefined || v === null) return { n: null }
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX) return { n: v }
+  if (typeof v === 'string') { const n = parseDong(v); if (n !== null) return { n } }
+  return { n: null, warn: typeof v === 'object' ? JSON.stringify(v) : String(v) }
+}
+
+const lineSplit = (body: string): string[] => body.match(/[^\n]*\n|[^\n]+$/g) ?? []
+const text = (l: string) => l.replace(/\r?\n$/, '')
+const blank = (l: string) => !text(l).trim()
+
+/** Each month's section: heading line index and the index of the line that ends it. The first heading of a month counts. */
+function sections(lines: string[]): Map<number, { h: number; end: number }> {
+  const out = new Map<number, { h: number; end: number }>()
+  lines.forEach((l, h) => {
+    const m = HEAD.exec(text(l).normalize('NFC'))
+    const month = m ? Number(m[1]) : 0
+    if (month < 1 || month > 12 || out.has(month)) return
+    let end = h + 1
+    while (end < lines.length && !BOUNDARY.test(text(lines[end]))) end++
+    out.set(month, { h, end })
+  })
+  return out
+}
+
+/** Lines without the blank lines at the start and end, joined with `\n`. */
+function trimmed(lines: string[]): string {
+  let a = 0, b = lines.length
+  while (a < b && blank(lines[a])) a++
+  while (b > a && blank(lines[b - 1])) b--
+  return lines.slice(a, b).map(text).join('\n')
+}
+
+export function parseYear(rec: YearRec): { year: number; rows: MonthRow[]; bad: boolean } {
+  const thang = rec.data.thang
+  const bad = !!rec.error || (thang != null && !isObj(thang))
+  const lines = lineSplit(rec.body)
+  const secs = sections(lines)
+  const rows: MonthRow[] = Array.from({ length: 12 }, (_, i) => {
+    const s = secs.get(i + 1)
+    return { month: i + 1, thu: null, chi: null, note: s ? trimmed(lines.slice(s.h + 1, s.end)) : '' }
+  })
+  const seen = new Set<number>()
+  // shortcut: JS puts integer-like keys (`1`) before `"01"`, so with both spellings in one file the first in the file may not win; rare hand edit.
+  if (isObj(thang) && !bad) for (const [k, e] of Object.entries(thang)) {
+    const m = monthOf(k)
+    if (!m || seen.has(m)) continue
+    seen.add(m)
+    const row = rows[m - 1]
+    const warns: string[] = []
+    if (isObj(e)) {
+      const thu = readValue(e.thu), chi = readValue(e.chi)
+      row.thu = thu.n
+      row.chi = chi.n
+      for (const w of [thu.warn, chi.warn]) if (w !== undefined) warns.push(w)
+    } else if (e != null) warns.push(readValue(e).warn ?? String(e))
+    if (warns.length) row.warn = warns.join(', ')
+  }
+  return { year: Number(rec.name), rows, bad }
+}
+
+export function averages(rows: MonthRow[]): { thu: number | null; chi: number | null } {
+  const avg = (vals: (number | null)[]) => {
+    const v = vals.filter((x): x is number => x !== null)
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null
+  }
+  return { thu: avg(rows.map(r => r.thu)), chi: avg(rows.map(r => r.chi)) }
+}
+
+export function totals(rows: MonthRow[]): { thu: number; chi: number; balance: number } {
+  const thu = rows.reduce((a, r) => a + (r.thu ?? 0), 0), chi = rows.reduce((a, r) => a + (r.chi ?? 0), 0)
+  return { thu, chi, balance: thu - chi }
+}
+
+export function newYear(year: number): { data: Obj; body: string } {
+  return { data: { nam: year, thang: {} }, body: Array.from({ length: 12 }, (_, i) => `## Tháng ${i + 1}\n`).join('\n') }
+}
+
+/**
+ * One month's numbers and note. Only that month's `thang` entry and the lines of its section change; everything else keeps
+ * its bytes. Throws `MONEY_NOTE` for a note line starting `# ` or `## `, `MONEY_SHAPE` when `thang` is not a map.
+ */
+export function setMonth(data: Obj, body: string, month: number, thu: number | null, chi: number | null, note: string): { data: Obj; body: string } {
+  if (data.thang != null && !isObj(data.thang)) throw new Error('MONEY_SHAPE')
+  const typedLines = note.replace(/\r\n?/g, '\n').split('\n')
+  if (typedLines.some(l => BOUNDARY.test(l))) throw new Error('MONEY_NOTE')
+
+  const t: Obj = { ...((data.thang as Obj | undefined) ?? {}) }
+  const key = Object.keys(t).find(k => monthOf(k) === month) ?? String(month).padStart(2, '0')
+  const entry: Obj = isObj(t[key]) ? { ...(t[key] as Obj) } : {}
+  if (thu === null) delete entry.thu; else entry.thu = thu
+  if (chi === null) delete entry.chi; else entry.chi = chi
+  if (Object.keys(entry).length) t[key] = entry; else delete t[key]
+  const newData = { ...data, thang: t }
+
+  const lines = lineSplit(body)
+  const secs = sections(lines)
+  const sec = secs.get(month)
+  const typed = trimmed(typedLines)
+  if (typed === (sec ? trimmed(lines.slice(sec.h + 1, sec.end)) : '')) return { data: newData, body }
+
+  const eol = /\r?\n/.exec(body)?.[0] ?? '\n'
+  const noteText = typed ? typed.split('\n').map(l => l + eol).join('') : ''
+  const join = (a: string[]) => a.join('')
+  if (sec) {
+    const head = lines[sec.h].endsWith('\n') ? lines[sec.h] : lines[sec.h] + eol
+    const tail = lines.slice(sec.end)
+    return { data: newData, body: join(lines.slice(0, sec.h)) + head + noteText + (tail.length ? eol : '') + join(tail) }
+  }
+  const heading = `## Tháng ${month}${eol}${noteText}`
+  const next = [...secs].filter(([m]) => m > month).sort((a, b) => a[1].h - b[1].h)[0]
+  if (next) return { data: newData, body: join(lines.slice(0, next[1].h)) + heading + eol + join(lines.slice(next[1].h)) }
+  let pre = body
+  if (pre && !pre.endsWith('\n')) pre += eol
+  if (lines.length && !blank(lines[lines.length - 1])) pre += eol
+  return { data: newData, body: pre + heading }
+}
+
+/** The four graph switches from the per-church setting `money` (`{ show }`); anything but `false` is on. */
+export function moneyShow(v: unknown): MoneyShow {
+  const s = isObj(v) && isObj(v.show) ? v.show : {}
+  return { thu: s.thu !== false, chi: s.chi !== false, avgThu: s.avgThu !== false, avgChi: s.avgChi !== false }
+}
+
+const balanceOf = (r: MonthRow) => (r.thu === null && r.chi === null ? null : (r.thu ?? 0) - (r.chi ?? 0))
+const hasValue = (r: MonthRow) => r.thu !== null || r.chi !== null
+const cell = (v: number | null) => (v === null ? '' : formatDong(v))
+const signed = (d: number) => (d > 0 ? '+' : '') + formatDong(d)
+const percent = (d: number, last: number) => {
+  if (last === 0) return '—'
+  const p = Math.round((d / Math.abs(last)) * 100)
+  return `${p > 0 ? '+' : ''}${p}%`
+}
+
+/** The year report as markdown; the same input always gives the same text (no date in it). */
+export function reportMarkdown(year: number, rows: MonthRow[], lastYear: MonthRow[] | null): string {
+  const t = totals(rows)
+  const parts = [
+    `# Báo cáo tài chính ${year}\n`,
+    `## Tổng kết\n\n- Tổng thu: ${formatDong(t.thu)}\n- Tổng chi: ${formatDong(t.chi)}\n- Còn lại: ${formatDong(t.balance)}\n`,
+    '## Từng tháng\n\n| Tháng | Thu | Chi | Còn lại |\n| --- | ---: | ---: | ---: |\n' +
+      rows.map(r => `| Tháng ${r.month} | ${cell(r.thu)} | ${cell(r.chi)} | ${cell(balanceOf(r))} |\n`).join(''),
+    '## Ghi chú các tháng\n\n' +
+      (rows.filter(r => r.note).map(r => `### Tháng ${r.month}\n\n${r.note}\n`).join('\n') || 'Không có ghi chú.\n'),
+  ]
+  if (lastYear?.some(hasValue)) {
+    const l = totals(lastYear)
+    const line = (name: string, a: number, b: number) => `| ${name} | ${formatDong(a)} | ${formatDong(b)} | ${signed(b - a)} | ${percent(b - a, a)} |\n`
+    parts.push(
+      `## So với năm ${year - 1}\n\n| | ${year - 1} | ${year} | Chênh lệch | % |\n| --- | ---: | ---: | ---: | ---: |\n` +
+        line('Tổng thu', l.thu, t.thu) + line('Tổng chi', l.chi, t.chi) + line('Còn lại', l.balance, t.balance) +
+        `\nNăm ${year} có số liệu ${rows.filter(hasValue).length} tháng, năm ${year - 1} có ${lastYear.filter(hasValue).length} tháng.\n`,
+    )
+  }
+  parts.push('Xem biểu đồ trong ứng dụng Church Manager.\n')
+  return parts.join('\n')
+}
