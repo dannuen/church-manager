@@ -1,0 +1,163 @@
+// T-204: money rules (plan 7 Task 1, PLAN decision 2). Fake data only.
+import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, type MonthRow } from '../../src/core/money'
+import type { NoteRec } from '../../src/core/records'
+
+const rec = (data: Record<string, unknown>, body = '', name = '2026'): NoteRec => ({ rel: `Tài chính/${name}.md`, name, data, body, mtimeMs: 0 })
+const rows = (vals: Record<number, [number | null, number | null, string?]>): MonthRow[] =>
+  Array.from({ length: 12 }, (_, i) => ({ month: i + 1, thu: vals[i + 1]?.[0] ?? null, chi: vals[i + 1]?.[1] ?? null, note: vals[i + 1]?.[2] ?? '' }))
+
+test('parseDong: whole dong with dots, spaces or no-break spaces; everything else is null', () => {
+  expect(parseDong('52400000')).toBe(52400000)
+  expect(parseDong('52.400.000')).toBe(52400000)
+  expect(parseDong(' 52 400 000 ')).toBe(52400000)
+  expect(parseDong('52 400 000')).toBe(52400000)
+  expect(parseDong('0')).toBe(0)
+  expect(parseDong('999.999.999.999')).toBe(999999999999)
+  for (const bad of ['52,4tr', '-5', '+5', '1.5', '52.4', '52.4000.000', '52,400,000', '52.400.000 đ', '', '  ', 'abc', '1234567890123', '1.000.000.000.000', '52.400 000'])
+    expect(parseDong(bad), bad).toBeNull()
+})
+
+test('formatDong: dots every 3 digits and đ; a negative balance keeps its sign', () => {
+  expect(formatDong(52400000)).toBe('52.400.000 đ')
+  expect(formatDong(0)).toBe('0 đ')
+  expect(formatDong(999)).toBe('999 đ')
+  expect(formatDong(-1200000)).toBe('-1.200.000 đ')
+})
+
+test('parseYear: numbers, dotted text, floats warned and not counted; 12 rows', () => {
+  const y = parseYear(rec({ nam: 2026, thang: { '01': { thu: 52400000, chi: 41200000 }, '02': { thu: '52.400.000' }, '03': { thu: 52400000.5, chi: -5 } } }))
+  expect(y.year).toBe(2026)
+  expect(y.bad).toBe(false)
+  expect(y.rows).toHaveLength(12)
+  expect(y.rows[0]).toEqual({ month: 1, thu: 52400000, chi: 41200000, note: '' })
+  expect(y.rows[1]).toEqual({ month: 2, thu: 52400000, chi: null, note: '' })
+  expect(y.rows[2].thu).toBeNull()
+  expect(y.rows[2].chi).toBeNull()
+  expect(y.rows[2].warn).toBe('52400000.5, -5')
+  expect(y.rows[3]).toEqual({ month: 4, thu: null, chi: null, note: '' })
+  expect(totals(y.rows)).toEqual({ thu: 104800000, chi: 41200000, balance: 63600000 })
+})
+
+test('parseYear: keys 1 and "01" are both month 1; a bad thang or a broken file is bad', () => {
+  expect(parseYear(rec({ thang: { 1: { thu: 5 } } })).rows[0].thu).toBe(5)
+  expect(parseYear(rec({ thang: { '1': { thu: 5 } } })).rows[0].thu).toBe(5)
+  expect(parseYear(rec({ thang: { '01': { thu: 5 }, '13': { thu: 9 } } })).rows.map(r => r.thu).filter(v => v !== null)).toEqual([5])
+  expect(parseYear(rec({ thang: [1, 2] })).bad).toBe(true)
+  expect(parseYear({ ...rec({}), error: 'broken' }).bad).toBe(true)
+  expect(parseYear(rec({})).bad).toBe(false)
+})
+
+test('parseYear: notes are the text under each ## Tháng N heading, ### stays inside', () => {
+  const body = 'Mở đầu\n\n## Tháng 1\nĐầu năm.\n\n##  Tháng 02 \n\n### Chi tiết\n- [[Ban Âm nhạc]]\n\n## Tháng 3\n\n# Khác\nngoài\n'
+  const y = parseYear(rec({ thang: {} }, body))
+  expect(y.rows[0].note).toBe('Đầu năm.')
+  expect(y.rows[1].note).toBe('### Chi tiết\n- [[Ban Âm nhạc]]')
+  expect(y.rows[2].note).toBe('')
+})
+
+test('averages: over months with a value only; 0 counts; null when none', () => {
+  expect(averages(rows({ 1: [50000000, null], 2: [60000000, null] }))).toEqual({ thu: 55000000, chi: null })
+  expect(averages(rows({ 1: [0, 3], 2: [5, 4] }))).toEqual({ thu: 3, chi: 4 }) // 2.5 rounds to 3, 3.5 to 4
+})
+
+test('newYear: nam, empty thang, 12 empty headings', () => {
+  const y = newYear(2027)
+  expect(y.data).toEqual({ nam: 2027, thang: {} })
+  expect(y.body).toBe(Array.from({ length: 12 }, (_, i) => `## Tháng ${i + 1}\n`).join('\n'))
+  expect(parseYear(rec(y.data, y.body, '2027')).rows.every(r => r.thu === null && r.note === '')).toBe(true)
+})
+
+const BODY = '## Tháng 1\nMột.\n\n## Tháng 2\n### Chi tiết\n- [[Ban Âm nhạc]]\n\n## Tháng 3\ncũ\n\n## Tháng 4\n'
+
+test('setMonth: only month 3 changes; every byte outside its section stays', () => {
+  const data = { nam: 2026, thang: { '02': { thu: 1, ghi: 'x' }, '03': { thu: 5, chi: 6 } } }
+  const out = setMonth(data, BODY, 3, 7, null, 'mới\n- dòng 2')
+  expect(out.data).toEqual({ nam: 2026, thang: { '02': { thu: 1, ghi: 'x' }, '03': { thu: 7 } } })
+  expect(data.thang['03']).toEqual({ thu: 5, chi: 6 }) // input not changed
+  expect(out.body).toBe('## Tháng 1\nMột.\n\n## Tháng 2\n### Chi tiết\n- [[Ban Âm nhạc]]\n\n## Tháng 3\nmới\n- dòng 2\n\n## Tháng 4\n')
+})
+
+test('setMonth: a new month is added as "MM" at the end; both empty removes the entry; the existing key spelling stays', () => {
+  const a = setMonth({ thang: { '01': { thu: 1 } } }, BODY, 5, 10, 20, '')
+  expect(Object.keys(a.data.thang as object)).toEqual(['01', '05'])
+  expect((a.data.thang as any)['05']).toEqual({ thu: 10, chi: 20 })
+  const b = setMonth({ thang: { '05': { thu: 1 } } }, BODY, 5, null, null, '')
+  expect(b.data).toEqual({ thang: {} })
+  const c = setMonth({ thang: { '1': { thu: 1 } } }, BODY, 1, 2, null, 'Một.')
+  expect(c.data).toEqual({ thang: { '1': { thu: 2 } } })
+  const d = setMonth({ nam: 2026 }, BODY, 1, 2, null, 'Một.')
+  expect(d.data).toEqual({ nam: 2026, thang: { '01': { thu: 2 } } })
+})
+
+test('setMonth: an unchanged note leaves the body untouched (also with CRLF and extra spaces in the heading)', () => {
+  const body = '##  Tháng 02 \r\n\r\nghi\r\n\r\n\r\n## Tháng 3\r\n'
+  expect(setMonth({}, body, 2, 1, null, 'ghi').body).toBe(body)
+  expect(setMonth({}, body, 2, 1, null, 'ghi\n').body).toBe(body)
+})
+
+test('setMonth: a CRLF body stays CRLF and other sections keep every byte', () => {
+  const body = BODY.replace(/\n/g, '\r\n')
+  const out = setMonth({}, body, 1, null, null, 'a\nb')
+  expect(out.body).toBe('## Tháng 1\r\na\r\nb\r\n\r\n## Tháng 2\r\n### Chi tiết\r\n- [[Ban Âm nhạc]]\r\n\r\n## Tháng 3\r\ncũ\r\n\r\n## Tháng 4\r\n')
+})
+
+test('setMonth: the last section and a heading with no line ending', () => {
+  expect(setMonth({}, '## Tháng 12', 12, null, null, 'cuối').body).toBe('## Tháng 12\ncuối\n')
+  expect(setMonth({}, BODY, 4, null, null, 'bốn').body).toBe(BODY + 'bốn\n')
+})
+
+test('setMonth: a missing heading goes in month order, else at the end', () => {
+  const body = 'Đầu\n\n## Tháng 1\n\n## Tháng 4\n'
+  expect(setMonth({}, body, 2, null, null, 'hai').body).toBe('Đầu\n\n## Tháng 1\n\n## Tháng 2\nhai\n\n## Tháng 4\n')
+  expect(setMonth({}, body, 6, null, null, 'sáu').body).toBe('Đầu\n\n## Tháng 1\n\n## Tháng 4\n\n## Tháng 6\nsáu\n')
+  expect(setMonth({}, '', 6, null, null, 'sáu').body).toBe('## Tháng 6\nsáu\n')
+  expect(setMonth({}, 'x', 6, null, null, 'sáu').body).toBe('x\n\n## Tháng 6\nsáu\n')
+})
+
+test('setMonth: a note line starting # or ## is refused (MONEY_NOTE); ### is fine; a bad thang is refused (MONEY_SHAPE)', () => {
+  expect(() => setMonth({}, BODY, 1, null, null, 'a\n## b')).toThrow('MONEY_NOTE')
+  expect(() => setMonth({}, BODY, 1, null, null, '# b')).toThrow('MONEY_NOTE')
+  expect(setMonth({}, BODY, 1, null, null, '### b').body).toContain('## Tháng 1\n### b\n\n## Tháng 2')
+  expect(() => setMonth({ thang: [1] }, BODY, 1, 1, null, '')).toThrow('MONEY_SHAPE')
+})
+
+test('setMonth then parseYear reads back what was typed', () => {
+  const y = newYear(2026)
+  const out = setMonth(y.data, y.body, 7, 52400000, 41200000, '### Chi tiết\n- [[Ban Âm nhạc]]')
+  const r = parseYear(rec(out.data, out.body)).rows[6]
+  expect(r).toEqual({ month: 7, thu: 52400000, chi: 41200000, note: '### Chi tiết\n- [[Ban Âm nhạc]]' })
+})
+
+test('reportMarkdown: headings, table, notes; no comparison without last year', () => {
+  const r = rows({ 1: [50000000, 40000000, 'Đầu năm.'], 2: [60000000, 65000000], 3: [null, 1000000, '### Chi tiết\n- [[Ban Âm nhạc]]'] })
+  const text = reportMarkdown(2026, r, null)
+  expect(text).toBe(reportMarkdown(2026, r, null))
+  expect(text).toContain('# Báo cáo tài chính 2026\n')
+  expect(text).toContain('## Tổng kết\n\n- Tổng thu: 110.000.000 đ\n- Tổng chi: 106.000.000 đ\n- Còn lại: 4.000.000 đ\n')
+  expect(text).toContain('| Tháng | Thu | Chi | Còn lại |')
+  expect(text).toContain('| Tháng 2 | 60.000.000 đ | 65.000.000 đ | -5.000.000 đ |')
+  expect(text).toContain('| Tháng 3 |  | 1.000.000 đ | -1.000.000 đ |')
+  expect(text).toContain('| Tháng 4 |  |  |  |')
+  expect(text).toContain('## Ghi chú các tháng\n\n### Tháng 1\n\nĐầu năm.\n\n### Tháng 3\n\n### Chi tiết\n- [[Ban Âm nhạc]]\n')
+  expect(text).not.toContain('So với năm')
+  expect(reportMarkdown(2026, r, rows({}))).not.toContain('So với năm') // last year with no value
+  expect(text.trimEnd().endsWith('Xem biểu đồ trong ứng dụng Church Manager.')).toBe(true)
+})
+
+test('reportMarkdown: comparison with last year, signed difference and %; — when last year is 0', () => {
+  const now = rows({ 1: [60000000, 30000000], 2: [60000000, 30000000] })
+  const last = rows({ 1: [100000000, null] })
+  const text = reportMarkdown(2026, now, last)
+  expect(text).toContain('## So với năm 2025\n')
+  expect(text).toContain('| | 2025 | 2026 | Chênh lệch | % |')
+  expect(text).toContain('| Tổng thu | 100.000.000 đ | 120.000.000 đ | +20.000.000 đ | +20% |')
+  expect(text).toContain('| Tổng chi | 0 đ | 60.000.000 đ | +60.000.000 đ | — |')
+  expect(text).toContain('| Còn lại | 100.000.000 đ | 60.000.000 đ | -40.000.000 đ | -40% |')
+  expect(text).toContain('Năm 2026 có số liệu 2 tháng, năm 2025 có 1 tháng.')
+})
+
+test('moneyShow: anything but false is on', () => {
+  expect(moneyShow(undefined)).toEqual({ thu: true, chi: true, avgThu: true, avgChi: true })
+  expect(moneyShow({ show: { thu: false, chi: 'x', avgChi: false } })).toEqual({ thu: false, chi: true, avgThu: true, avgChi: false })
+  expect(moneyShow({ show: 5 })).toEqual({ thu: true, chi: true, avgThu: true, avgChi: true })
+})
