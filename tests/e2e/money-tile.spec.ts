@@ -1,0 +1,121 @@
+// Tài chính tile: the live money tile on the dashboard (plan 7 Task 3, T-206; GOAL check 4; PLAN plan 7 decisions 6, 8).
+// Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13). The screens' day is set with __setToday.
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { parseNote, serializeNote } from '../../src/core/note'
+import { parseYear, setMonth, formatDong } from '../../src/core/money'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
+const file = (y: number) => join(vault, 'Tài chính', `${y}.md`)
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  const pkg = await makeFakeChurch(hub, { people: 0, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+async function launch(today: string): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(d => window.__setToday!(d), today)
+  return win
+}
+const tile = (win: Page) => win.locator('.tile[data-module="money"]')
+const kpi = (win: Page, k: 'thu' | 'chi' | 'con') => tile(win).locator(`[data-kpi="${k}"]`)
+
+test('November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile', async () => {
+  // TB Chi is switched off in the Hub: the tile follows the page's switches (decision 5).
+  await mkdir(join(hub, '_app', 'settings'), { recursive: true })
+  await writeFile(join(hub, '_app', 'settings', `${id}.json`), JSON.stringify({ money: { show: { avgChi: false } } }))
+  const n = parseNote(await readFile(file(2026), 'utf8'))
+  const nov = parseYear({ name: '2026', data: n.data, body: n.body }).rows[10]
+  const win = await launch('2026-11-15')
+
+  await expect(tile(win).locator('.tile-title')).toHaveText('Tài chính')
+  await expect(tile(win)).toHaveAttribute('data-w', '1')
+  await expect(tile(win)).toHaveAttribute('data-h', '1')
+  await expect(kpi(win, 'thu')).toContainText('Thu tháng 11')
+  await expect(kpi(win, 'thu')).toContainText(formatDong(nov.thu!))
+  await expect(kpi(win, 'chi')).toContainText('Chi tháng 11')
+  await expect(kpi(win, 'chi')).toContainText(formatDong(nov.chi!))
+  await expect(kpi(win, 'con')).toContainText('Còn lại')
+  await expect(kpi(win, 'con')).toContainText(formatDong(nov.thu! - nov.chi!))
+
+  const chart = tile(win).locator('.money-chart.compact')
+  await expect(chart.getByRole('img')).toBeVisible()
+  await expect(chart.locator('.bar-thu')).toHaveCount(11)
+  await expect(chart.locator('.bar-chi')).toHaveCount(11)
+  await expect(chart.locator('.avg-thu')).toHaveCount(1)
+  await expect(chart.locator('.avg-chi')).toHaveCount(0)
+  // Works at 1×1: the numbers, the graph and Xem tất cả are inside the tile, and nothing scrolls sideways.
+  const box = (await tile(win).boundingBox())!
+  for (const el of [kpi(win, 'con'), chart.getByRole('img'), tile(win).getByRole('button', { name: 'Xem tất cả' })]) {
+    const b = (await el.boundingBox())!
+    expect(b.x >= box.x - 1 && b.y >= box.y - 1 && b.x + b.width <= box.x + box.width + 1 && b.y + b.height <= box.y + box.height + 1).toBe(true)
+  }
+  expect(await tile(win).evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await expect(tile(win).getByRole('button', { name: 'Nhập ngay' })).toHaveCount(0)
+  await win.screenshot({ path: 'evidence/T-206/tile-nov-2026.png' })
+
+  await tile(win).getByRole('button', { name: 'Xem tất cả' }).click()
+  await expect(win.locator('.page[data-page="money"] h2')).toHaveText('Tài chính')
+})
+
+test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts as none; an outside edit shows within 2 s', async () => {
+  const before = await readFile(file(2026), 'utf8')
+  const win = await launch('2026-12-15')
+  await expect(tile(win)).toContainText('Chưa nhập tháng 12')
+  await expect(tile(win).getByRole('button', { name: 'Nhập ngay' })).toBeVisible()
+  await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(11) // the year's graph still shows
+  await win.screenshot({ path: 'evidence/T-206/tile-dec-empty.png' })
+
+  // A hand-typed decimal is warned about and not counted (decision 6): still "Chưa nhập".
+  await writeFile(file(2026), before.replace(/^thang:\n/m, 'thang:\n  "12":\n    thu: 52400000.5\n'))
+  await expect.poll(async () => (await readFile(file(2026), 'utf8')).includes('52400000.5')).toBe(true)
+  await win.waitForTimeout(2500)
+  await expect(tile(win)).toContainText('Chưa nhập tháng 12')
+
+  // Obsidian writes December: the tile shows it within 2 seconds, without a restart.
+  const n = parseNote(before), next = setMonth(n.data, n.body, 12, 61_000_000, 45_500_000, '')
+  await writeFile(file(2026), serializeNote(n, next.data, next.body))
+  await expect(kpi(win, 'thu')).toContainText('61.000.000 đ', { timeout: 2000 })
+  await expect(kpi(win, 'chi')).toContainText('45.500.000 đ')
+  await expect(kpi(win, 'con')).toContainText('15.500.000 đ')
+  await expect(tile(win)).not.toContainText('Chưa nhập')
+  await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(12)
+  await win.screenshot({ path: 'evidence/T-206/tile-dec-outside-edit.png' })
+})
+
+test('Nhập ngay opens the money page at that month: the focus is in its Thu box, also for a year with no file yet', async () => {
+  let win = await launch('2026-12-15')
+  await tile(win).getByRole('button', { name: 'Nhập ngay' }).click()
+  await expect(win.locator('.page[data-page="money"] h2')).toHaveText('Tài chính')
+  await expect(win.getByRole('combobox', { name: 'Năm' })).toHaveValue('2026')
+  const dec = win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })
+  await expect(dec).toBeFocused()
+  await expect(dec).toBeInViewport()
+  await app!.close(); app = null
+
+  // January 2027 has no file: the tile says so, and Nhập ngay opens 2027 (12 empty rows) at Tháng 1; nothing is written.
+  win = await launch('2027-01-10')
+  await expect(tile(win)).toContainText('Chưa nhập tháng 1')
+  await tile(win).getByRole('button', { name: 'Nhập ngay' }).click()
+  await expect(win.getByRole('combobox', { name: 'Năm' })).toHaveValue('2027')
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toBeFocused()
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue('')
+  await expect(readFile(file(2027), 'utf8')).rejects.toThrow()
+})

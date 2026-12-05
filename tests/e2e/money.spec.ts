@@ -64,7 +64,7 @@ test('the year picker lists the years with a file, this year opens, and the page
   await expect(row(win, 1).locator('[data-col="con"]')).toHaveText(formatDong(rows[0].thu! - rows[0].chi!))
 
   // The graph: a Thu and a Chi bar for each month with a value, one dashed line per average, all four switches on.
-  const chart = win.locator('.money-chart')
+  const chart = win.locator('.page[data-page="money"] .money-chart')
   await expect(chart.getByRole('img')).toBeVisible()
   await expect(chart.locator('.bar-thu')).toHaveCount(11)
   await expect(chart.locator('.bar-chi')).toHaveCount(11)
@@ -164,7 +164,7 @@ test('saving only a note keeps a hand-written number line and its comment as the
 
 test('the four switches hide and show their marks at once and are remembered after a restart, in the Hub only', async () => {
   let win = await openMoney()
-  const chart = win.locator('.money-chart')
+  const chart = win.locator('.page[data-page="money"] .money-chart')
   await win.getByRole('button', { name: 'Thu', exact: true }).click()
   await expect(win.getByRole('button', { name: 'Thu', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await expect(chart.locator('.bar-thu')).toHaveCount(0)
@@ -180,12 +180,12 @@ test('the four switches hide and show their marks at once and are remembered aft
   win = await openMoney()
   await expect(win.getByRole('button', { name: 'Thu', exact: true })).toHaveAttribute('aria-pressed', 'false')
   await expect(win.getByRole('button', { name: 'TB Chi', exact: true })).toHaveAttribute('aria-pressed', 'false')
-  await expect(win.locator('.money-chart .bar-thu')).toHaveCount(0)
-  await expect(win.locator('.money-chart .bar-chi')).toHaveCount(11)
+  await expect(win.locator('.page[data-page="money"] .money-chart .bar-thu')).toHaveCount(0)
+  await expect(win.locator('.page[data-page="money"] .money-chart .bar-chi')).toHaveCount(11)
   // All four off: nothing to show.
   await win.getByRole('button', { name: 'Chi', exact: true }).click()
   await win.getByRole('button', { name: 'TB Thu', exact: true }).click()
-  await expect(win.locator('.money-chart')).toContainText('Chưa có số liệu.')
+  await expect(win.locator('.page[data-page="money"] .money-chart')).toContainText('Chưa có số liệu.')
   await win.screenshot({ path: 'evidence/T-205/money-switches-off.png' })
 })
 
@@ -202,7 +202,7 @@ test('Năm mới opens an empty year in memory; the year file is made by the fir
   await expect(win.getByRole('combobox', { name: 'Năm' })).toHaveValue('2027')
   await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue('')
   await expect(sum(win, 'thu')).toHaveText('0 đ')
-  await expect(win.locator('.money-chart')).toContainText('Chưa có số liệu.')
+  await expect(win.locator('.page[data-page="money"] .money-chart')).toContainText('Chưa có số liệu.')
   expect(await readFile(file(2027), 'utf8').catch(() => null)).toBeNull()
 
   await win.getByRole('textbox', { name: 'Thu tháng 1', exact: true }).fill('50000000')
