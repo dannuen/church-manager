@@ -203,3 +203,17 @@ test('saving only the note keeps an unchanged number line as written, with its c
     expect(serializeNote(n, s.data, s.body), v).toBe(raw.replace('cũ\n', 'mới\n'))
   }
 })
+
+// T-214 (T-212 finding 2): a month written by hand as a bare value shows empty boxes with a warning; a note-only Lưu
+// calls setMonth(…, null, null, note). It must refuse, not delete the number.
+test('setMonth refuses (MONEY_SHAPE) a month written as a bare value instead of deleting it', () => {
+  const raw = "---\nnam: 2026\nthang:\n  '01': 500000\n---\n## Tháng 1\n"
+  const n = parseNote(raw)
+  const row = parseYear({ name: '2026', data: n.data, body: n.body }).rows[0]
+  expect(row).toMatchObject({ thu: null, chi: null, warn: '500000' })
+  expect(() => setMonth(n.data, n.body, 1, row.thu, row.chi, 'Chỉ sửa ghi chú')).toThrow('MONEY_SHAPE')
+  expect(() => setMonth(n.data, n.body, 1, 1000, null, '')).toThrow('MONEY_SHAPE')
+  // An empty month key (`'02':` with nothing) is no value and still saves.
+  const m = parseNote("---\nnam: 2026\nthang:\n  '02':\n---\n## Tháng 2\n")
+  expect(setMonth(m.data, m.body, 2, 1000, null, '').data.thang).toEqual({ '02': { thu: 1000 } })
+})

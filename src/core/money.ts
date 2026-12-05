@@ -113,7 +113,7 @@ export function newYear(year: number): { data: Obj; body: string } {
 
 /**
  * One month's numbers and note. Only that month's `thang` entry and the lines of its section change; everything else keeps
- * its bytes. Throws `MONEY_NOTE` for a note line starting `# ` or `## `, `MONEY_SHAPE` when `thang` is not a map.
+ * its bytes. Throws `MONEY_NOTE` for a note line starting `# ` or `## `, `MONEY_SHAPE` when `thang` or that month's entry is not a map.
  */
 export function setMonth(data: Obj, body: string, month: number, thu: number | null, chi: number | null, note: string): { data: Obj; body: string } {
   if (data.thang != null && !isObj(data.thang)) throw new Error('MONEY_SHAPE')
@@ -122,6 +122,8 @@ export function setMonth(data: Obj, body: string, month: number, thu: number | n
 
   const t: Obj = { ...((data.thang as Obj | undefined) ?? {}) }
   const key = Object.keys(t).find(k => monthOf(k) === month) ?? String(month).padStart(2, '0')
+  // A month written by hand as a bare value (`'01': 500000`) is not a thu/chi map; refuse rather than delete it (T-212 finding 2).
+  if (t[key] != null && !isObj(t[key])) throw new Error('MONEY_SHAPE')
   const entry: Obj = isObj(t[key]) ? { ...(t[key] as Obj) } : {}
   // A value that already reads as the same number keeps its written form, so its line (and any comment on it) stays (T-211 finding 3).
   if (thu === null) delete entry.thu; else if (readValue(entry.thu).n !== thu) entry.thu = thu
