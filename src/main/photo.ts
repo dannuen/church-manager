@@ -1,4 +1,4 @@
-// Chọn ảnh… (PLAN decision 12): the path of a picked photo, from the church photo folder. Reads the path only; never touches the file.
+// Chọn ảnh… (docs/plans/plan-4.md decision 12): the path of a picked photo, from the church photo folder. Reads the path only; never touches the file.
 import { relative, isAbsolute, extname, sep } from 'node:path'
 import type { OpenDialogOptions } from 'electron'
 

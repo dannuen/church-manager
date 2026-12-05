@@ -7,7 +7,7 @@
 
   const notes = useNotes('Danh sách')
   const people = useNotes('Người')
-  const fams = useNotes('Gia đình') // a Vai trò gia đình rename rewrites family files too (PLAN decision 6)
+  const fams = useNotes('Gia đình') // a Vai trò gia đình rename rewrites family files too (docs/plans/plan-4.md decision 6)
   const KINDS = Object.keys(LISTS) as ListKind[]
   const recOf = (k: ListKind) => notes.list.find(r => r.rel.normalize('NFC') === LISTS[k].rel)
   const status = $derived(readStatusLists(recOf('trang_thai')))

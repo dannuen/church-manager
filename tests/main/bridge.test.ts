@@ -265,7 +265,7 @@ test('the create sentences say which characters a name cannot hold, and that a n
   expect(plainError(encodeError(new Error('too_long')), 'create').text).toContain('quá dài')
 })
 
-// PLAN decision 9 (T-106): a family or Chi phái directly in its folder follows the person-name rules.
+// docs/plans/plan-4.md decision 9 (T-106): a family or Chi phái directly in its folder follows the person-name rules.
 test('createNote checks a family or Chi phái name like a person name and leaves nothing', async () => {
   const tree = async () => (await readdir(dir, { recursive: true })).map(String).sort()
   const before = await tree()

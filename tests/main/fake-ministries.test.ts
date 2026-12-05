@@ -1,4 +1,4 @@
-// T-144 (plan 5 Task 2, PLAN decision 20, GOAL check 10 ministries part): the fake church's ministries and memberships.
+// T-144 (plan 5 Task 2, docs/plans/plan-5.md decision 20, GOAL check 10 ministries part): the fake church's ministries and memberships.
 // Fake data in os.tmpdir() only (CONSTITUTION rule 13).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

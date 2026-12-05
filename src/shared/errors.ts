@@ -30,19 +30,19 @@ export const PERSON_NAME: Record<'bad_name' | 'too_long', Plain> = {
   too_long: { text: 'Họ tên quá dài. Họ tên (cùng chữ phân biệt) chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
 }
 
-// A new note from createNote (PLAN decision 2).
+// A new note from createNote (docs/plans/plan-3.md decision 2).
 const CREATE: Record<string, Plain> = {
   exists: { text: 'Đã có một ghi chú tên này. Hãy thêm năm sinh hoặc một chữ ngắn để phân biệt.', retry: false },
   ...PERSON_NAME
 }
 
-/** A family or Chi phái name (core `personNameError`, PLAN decision 9): says Tên, not Họ tên. */
+/** A family or Chi phái name (core `personNameError`, docs/plans/plan-4.md decision 9): says Tên, not Họ tên. */
 export const GROUP_NAME: Record<'bad_name' | 'too_long', Plain> = {
   bad_name: { text: 'Tên không được có các ký tự / \\ : * ? " < > | [ ] # ^, không được kết thúc bằng dấu chấm, không được chỉ có dấu chấm và không được là tên Windows giữ riêng như CON, PRN, AUX, NUL, COM1, LPT1. Hãy sửa rồi bấm Lưu lại.', retry: false },
   too_long: { text: 'Tên quá dài. Tên chỉ được dài tối đa 120 chữ cái. Hãy rút ngắn rồi bấm Lưu lại.', retry: false }
 }
 
-// A new family or Chi phái from createNote (PLAN decision 9).
+// A new family or Chi phái from createNote (docs/plans/plan-4.md decision 9).
 export const GROUP: Record<string, Plain> = {
   exists: { text: 'Đã có một gia đình hoặc Chi phái tên này. Hãy đặt tên khác, ví dụ thêm tên đường hoặc một chữ ngắn để phân biệt. Không có gì bị ghi đè.', retry: false },
   ...GROUP_NAME
@@ -139,7 +139,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
-/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (PLAN decision 6).
+/** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (docs/plans/plan-3.md decision 6).
  *  `button` is the button that finishes the save on that page (the visit form has only Lưu, T-182 note 2). */
 export function plainManyError(e: unknown, total: number, button = 'Thử lại'): Plain {
   const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')

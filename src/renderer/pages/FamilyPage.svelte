@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-  // One family (plan 4 Task 3, PLAN "Bridge and pages (plan 4)", decisions 6 and 7): address, Chi phái, members with
+  // One family (plan 4 Task 3, docs/plans/plan-4.md "Bridge and pages (plan 4)", decisions 6 and 7): address, Chi phái, members with
   // Tuổi, Lớp, Trạng thái, Chưa tin Chúa, Thành viên cũ, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa, Đổi tên,
   // shared notes and the Hub private note. Every change is one saveNote with the mtimeMs of the copy on screen; a rename
   // saves `ten`, then renameNote. History only grows: entries get `den`, nothing is deleted.
@@ -114,7 +114,7 @@
     if (d) write(moveChiPhai(rec.data, cp, d), rec.body, `Đổi Chi phái ${linkTo(rec.name)} → ${linkTo(cp)}`)
   }
 
-  // Đổi tên (PLAN decision 7), shared with ChiPhaiPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
+  // Đổi tên (docs/plans/plan-4.md decision 7), shared with ChiPhaiPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
   function done(to?: string) {
     if (!to) return

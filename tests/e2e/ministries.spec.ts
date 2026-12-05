@@ -1,5 +1,5 @@
 // Ministry pages (plan 5 Task 2, T-144; GOAL checks 2, 3, 4, 9 for ministries). Run `npm run build` first.
-// Fake data in a temp folder only (CONSTITUTION 13). Ages are built from the real today (PLAN decision 19).
+// Fake data in a temp folder only (CONSTITUTION 13). Ages are built from the real today (docs/plans/plan-5.md decision 19).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -368,7 +368,7 @@ test('Chuyển refuses an end before a future start; focus returns after Thêm b
   await expect(page.getByRole('button', { name: 'Thêm người' })).toBeFocused()
 })
 
-// T-151 (T-150 F2, PLAN decision 8): a person in a broken age-ministry note gets no suggestion.
+// T-151 (T-150 F2, docs/plans/plan-5.md decision 8): a person in a broken age-ministry note gets no suggestion.
 test('Person page: no suggestion while the person is in a ministry whose note is broken', async () => {
   await writeFile(join(vault, 'Ban ngành', 'Ban Mười Mấy.md'), '---\nten: Ban Mười Mấy\nloai: tuoi\ntuoi_tu: 10\ntuoi_den: 15\n---\n')
   await writeFile(join(vault, 'Ban ngành', 'Thiếu niên.md'), '---\nten: "Thiếu niên\nloai: tuoi\n---\n')

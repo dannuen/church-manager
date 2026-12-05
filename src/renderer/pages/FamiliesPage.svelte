@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Families list (plan 4 Task 3, PLAN "Bridge and pages (plan 4)"): count of current families, accent-free search,
+  // Families list (plan 4 Task 3, docs/plans/plan-4.md "Bridge and pages (plan 4)"): count of current families, accent-free search,
   // Gia đình cũ, Chưa có gia đình with Lập gia đình một người, and Lập gia đình mới. Every write is createNote.
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
@@ -26,7 +26,7 @@
   const shown = $derived(current.filter(hit))
   const shownOld = $derived(old.filter(hit))
 
-  // Lập gia đình mới, empty or filled in for one person (PLAN decisions 4, 5).
+  // Lập gia đình mới, empty or filled in for one person (docs/plans/plan-4.md decisions 4, 5).
   let start = $state<Record<string, unknown> | null>(null)
   let busy = $state(false)
   let error = $state<Plain | null>(null)

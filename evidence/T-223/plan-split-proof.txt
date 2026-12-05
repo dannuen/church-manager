@@ -1,0 +1,28 @@
+old PLAN.md lines: 402, non-blank missing: 4, non-blank added: 23
+MISSING: Last changed: 2026-12-05 by T-203 (plan 7: Money / Tài chính)
+MISSING: `F:\Church Manager App\docs\plans\2026-11-28-vault-app-7-money.md` (design: `docs/specs/2026-11-27-markdown-vault-redesign-design.md` §2 money rule, §6.8 Money). This page is the short version. If the
+MISSING: Earlier build plans (done): plan 6 `docs/plans/2026-11-28-vault-app-6-care.md` (its "Decisions for plan 6" below still hold), plan 5 `docs/plans/2026-11-28-vault-app-5-ministries-bcs.md` (its "Decisio
+MISSING: 8. One plan: this file plus the build plan it links. Plan 7 settles every difference with its build plan in "Decisions for plan 7" (decision 15).
+ADDED:   Last changed: 2026-12-06 by T-223 (split per-plan sections into `docs/plans/plan-<n>.md`; no decision changed)
+ADDED:   `F:\Church Manager App\docs\plans\2026-11-28-vault-app-7-money.md` (design: `docs/specs/2026-11-27-markdown-vault-redesign-design.md` §2 money rule, §6.8 Money). This page is the short version. If the
+ADDED:   Earlier build plans (done): plan 6 `docs/plans/2026-11-28-vault-app-6-care.md` (its "Decisions for plan 6" (`docs/plans/plan-6.md`) still hold), plan 5 `docs/plans/2026-11-28-vault-app-5-ministries-bc
+ADDED:   ## PLAN PARTS
+ADDED:   This file holds what every Task needs (stack, packages, folders, saved data, rules check, error codes, open questions, plan changes). What belongs to one plan only is in its own file, moved there word
+ADDED:   - `docs/plans/plan-3.md`: plan 3 (People + Lists): "Bridge and pages (plan 3)" and "Decisions for plan 3". "Plan 3 decision N" in this file means decision N there.
+ADDED:   - `docs/plans/plan-4.md`: plan 4 (Families + Chi phái): "Bridge and pages (plan 4)" and "Decisions for plan 4". "Plan 4 decision N" in this file means decision N there.
+ADDED:   - `docs/plans/plan-5.md`: plan 5 (Ministries + Ban Chấp sự): "Bridge and pages (plan 5)" and "Decisions for plan 5". "Plan 5 decision N" in this file means decision N there.
+ADDED:   - `docs/plans/plan-6.md`: plan 6 (Care / Thăm viếng): "Bridge and pages (plan 6)" and "Decisions for plan 6". "Plan 6 decision N" in this file means decision N there.
+ADDED:   - `docs/plans/plan-7.md`: plan 7 (Money / Tài chính): "Bridge and pages (plan 7)" and "Decisions for plan 7". "Plan 7 decision N" in this file means decision N there.
+ADDED:   - The full build plan of each plan (file names, interfaces, tests) stays in `docs/plans/2026-11-2*-vault-app-<n>-*.md`, linked at the top of this file.
+ADDED:   8. One plan: this file, its plan parts (`docs/plans/plan-<n>.md`, see "Plan parts") and the build plan it links. Plan 7 settles every difference with its build plan in "Decisions for plan 7" (`docs/pl
+ADDED:   - 2026-12-06 (T-223, approved by the user 2026-12-06): no decision changed. "Bridge and pages (plan 3)" to "(plan 7)" and "Decisions for plan 3" to "for plan 7" moved word for word into `docs/plans/pl
+ADDED:   # Plan 3: bridge, pages and decisions
+ADDED:   Moved word for word from `PLAN.md` by T-223 (2026-12-06). `PLAN.md` is still the one plan; this part holds what belongs to plan 3 only.
+ADDED:   # Plan 4: bridge, pages and decisions
+ADDED:   Moved word for word from `PLAN.md` by T-223 (2026-12-06). `PLAN.md` is still the one plan; this part holds what belongs to plan 4 only.
+ADDED:   # Plan 5: bridge, pages and decisions
+ADDED:   Moved word for word from `PLAN.md` by T-223 (2026-12-06). `PLAN.md` is still the one plan; this part holds what belongs to plan 5 only.
+ADDED:   # Plan 6: bridge, pages and decisions
+ADDED:   Moved word for word from `PLAN.md` by T-223 (2026-12-06). `PLAN.md` is still the one plan; this part holds what belongs to plan 6 only.
+ADDED:   # Plan 7: bridge, pages and decisions
+ADDED:   Moved word for word from `PLAN.md` by T-223 (2026-12-06). `PLAN.md` is still the one plan; this part holds what belongs to plan 7 only.

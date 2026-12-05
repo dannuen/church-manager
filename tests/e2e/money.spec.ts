@@ -71,7 +71,7 @@ test('the year picker lists the years with a file, this year opens, and the page
   await expect(chart.locator('.avg-thu')).toHaveCount(1)
   await expect(chart.locator('.avg-chi')).toHaveCount(1)
   for (const s of ['Thu', 'Chi', 'TB Thu', 'TB Chi']) await expect(win.getByRole('button', { name: s, exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await win.screenshot({ path: 'evidence/T-205/money-2026.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-205/money-2026.png' })
 
   await pick.selectOption('2025')
   await expect(chart.locator('.bar-thu')).toHaveCount(12)
@@ -124,7 +124,7 @@ test('letters, a comma, a decimal or a negative number are refused with the plai
   await win.getByRole('textbox', { name: 'Ghi chú tháng 1', exact: true }).fill('## Tiêu đề')
   await row(win, 1).getByRole('button', { name: 'Lưu tháng 1', exact: true }).click()
   await expect(row(win, 1).getByRole('alert')).toHaveText(/không được có dòng bắt đầu bằng # hoặc ##/)
-  await win.screenshot({ path: 'evidence/T-205/money-refused.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-205/money-refused.png' })
   expect(await read(2026)).toBe(before)
   expect(await logs()).toBe('')
 })
@@ -186,7 +186,7 @@ test('the four switches hide and show their marks at once and are remembered aft
   await win.getByRole('button', { name: 'Chi', exact: true }).click()
   await win.getByRole('button', { name: 'TB Thu', exact: true }).click()
   await expect(win.locator('.page[data-page="money"] .money-chart')).toContainText('Chưa có số liệu.')
-  await win.screenshot({ path: 'evidence/T-205/money-switches-off.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-205/money-switches-off.png' })
 })
 
 test('Năm mới opens an empty year in memory; the year file is made by the first Lưu; a wrong year is refused', async () => {

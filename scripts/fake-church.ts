@@ -27,7 +27,7 @@ function mulberry32(seed: number) {
 
 export const MAX_PEOPLE = 5000
 
-// Plan 5 ministries (PLAN decision 20), from their own stream so people, statuses and families stay as before.
+// Plan 5 ministries (docs/plans/plan-5.md decision 20), from their own stream so people, statuses and families stay as before.
 const AGE_MINISTRIES: [string, number, number][] = [['Thiếu nhi', 6, 11], ['Thiếu niên', 12, 17], ['Thanh niên', 18, 35], ['Trung niên', 36, 59], ['Cao niên', 60, 120]]
 const FUNCTIONAL = ['Ban Âm nhạc', 'Ban Tiếp tân']
 
@@ -61,10 +61,10 @@ async function fakeMinistries(vault: string, files: [string, Record<string, unkn
     const mem = shuffle([...inside]).slice(0, 10 + Math.floor(r() * 11))
     mem.forEach((x, i) => add(x.data, { ten: `[[${ten}]]`, ...(i === 0 ? { vai: 'Trưởng ban' } : {}), tu: String(y - 1 - Math.floor(r() * 4)) }))
   }
-  for (const [data, list] of ban) data.ban_nganh = list // the last key (PLAN decision 2)
+  for (const [data, list] of ban) data.ban_nganh = list // the last key (docs/plans/plan-5.md decision 2)
 }
 
-// Plan 5 deacon terms (PLAN decision 20): 3 terms anchored on today, from their own stream.
+// Plan 5 deacon terms (docs/plans/plan-5.md decision 20): 3 terms anchored on today, from their own stream.
 async function fakeTerms(vault: string, files: [string, Record<string, unknown>][], today: Date): Promise<void> {
   const r = mulberry32(20261201)
   const lists = readStatusLists(undefined)
@@ -88,7 +88,7 @@ async function fakeTerms(vault: string, files: [string, Record<string, unknown>]
   }
 }
 
-// Plan 6 visits and Cần thăm flags (PLAN decision 13), from their own stream so everything made before stays the same.
+// Plan 6 visits and Cần thăm flags (docs/plans/plan-6.md decision 13), from their own stream so everything made before stays the same.
 // Run before the people and family files are written: the flags go on their data as the last key.
 async function fakeCare(vault: string, files: [string, Record<string, unknown>][], fams: [string, Record<string, unknown>][], today: Date): Promise<void> {
   const r = mulberry32(20261205)
@@ -112,7 +112,7 @@ async function fakeCare(vault: string, files: [string, Record<string, unknown>][
     const nguoi_di = [...new Set(Array.from({ length: Math.floor(r() * 3) }, () => pick(goers)))].filter(n => n && n !== tham).map(n => `[[${n}]]`)
     const base = `${ngay} ${tham}`
     let file = base
-    for (let k = 2; used.has(file.toLowerCase()); k++) file = `${base} (${k})` // a second visit the same day (PLAN decision 2)
+    for (let k = 2; used.has(file.toLowerCase()); k++) file = `${base} (${k})` // a second visit the same day (docs/plans/plan-6.md decision 2)
     used.add(file.toLowerCase())
     await writeFile(join(vault, 'Thăm viếng', `${file}.md`), serializeNote(null, { ngay, tham: `[[${tham}]]`, nguoi_di, loai: pick(kinds) }, pick(NOTES)), 'utf8')
   }

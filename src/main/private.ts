@@ -43,7 +43,7 @@ export async function savePrivate(hubDir: string, churchId: string, rel: string,
   await hubLog(hubDir, `Sửa ghi chú riêng: ${checkNotePath(rel)}`, now)
 }
 
-/** After a note rename (PLAN decision 7): moves its private file when there is one and nothing is at the new place. */
+/** After a note rename (docs/plans/plan-3.md decision 7): moves its private file when there is one and nothing is at the new place. */
 export async function movePrivate(hubDir: string, churchId: string, oldRel: string, newRel: string, now = new Date()): Promise<boolean> {
   const from = privatePath(hubDir, churchId, oldRel), to = privatePath(hubDir, churchId, newRel)
   const there = (p: string) => stat(p).then(() => true, () => false)

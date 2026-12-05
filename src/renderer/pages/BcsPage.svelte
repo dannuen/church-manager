@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-  // Ban Chấp sự (plan 5 Task 3, PLAN decisions 12, 15): one term (the current one, or `arg`), the overlap warning, the
+  // Ban Chấp sự (plan 5 Task 3, docs/plans/plan-5.md decisions 12, 15): one term (the current one, or `arg`), the overlap warning, the
   // reminder, missing Thư ký / Thủ quỹ, members by position, Nhiệm kỳ mới, Các đời Chấp sự, Các nhiệm kỳ, notes (read only).
   // Editing a term (Task 3b, T-146, decisions 13, 14, 18): Sửa ngày (an edit form: the mtimeMs from when it opened),
   // Thêm Chấp sự, Đổi vị trí, Bỏ khỏi nhiệm kỳ (asks first). Those three build from the copy on screen at Lưu, and from the

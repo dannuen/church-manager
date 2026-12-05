@@ -1,4 +1,4 @@
-// Cài đặt: per-church settings kept in the Hub (plan 6 Task 2, T-175; GOAL check 2; PLAN decision 6).
+// Cài đặt: per-church settings kept in the Hub (plan 6 Task 2, T-175; GOAL check 2; docs/plans/plan-6.md decision 6).
 // Run `npm run build` first. Fake data in a temp folder only (CONSTITUTION 13).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
@@ -51,7 +51,7 @@ test('Số lần thăm mỗi tuần 3 and Tính theo Gia đình are kept after a
   expect(saved.care).toMatchObject({ perWeek: 3, mode: 'gia_dinh' })
   // A Hub setting writes no _log line (PLAN Data section).
   expect(await readdir(join(vault, '_log')).catch(() => [])).toEqual([])
-  await win.screenshot({ path: 'evidence/T-175/settings-saved.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-175/settings-saved.png' })
 
   await app!.close(); app = null
   win = await launch()
@@ -92,7 +92,7 @@ test('a broken settings file is moved aside byte for byte, the page says so, and
   await expect(notice).toContainText(`Tệp cài đặt của Hội Thánh này bị lỗi nên ứng dụng đã cất nó sang ${moved} trong thư mục Hub`)
   await expect(notice).toContainText('Không có gì bị xoá.')
   await expect(perWeek(win)).toHaveValue('2') // the defaults
-  await win.screenshot({ path: 'evidence/T-175/settings-moved-aside.png' })
+  await win.screenshot({ path: 'test-results/evidence/T-175/settings-moved-aside.png' })
 
   // Saving now writes a new good file; the moved one is untouched and the notice stays for this session.
   await perWeek(win).fill('4')

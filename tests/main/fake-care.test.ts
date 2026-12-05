@@ -1,4 +1,4 @@
-// T-174 (plan 6 Task 3, PLAN decision 13, GOAL check 7 fake part): the fake church's visits and Cần thăm flags.
+// T-174 (plan 6 Task 3, docs/plans/plan-6.md decision 13, GOAL check 7 fake part): the fake church's visits and Cần thăm flags.
 // Fake data in os.tmpdir() only (CONSTITUTION rule 13).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

@@ -10,7 +10,7 @@
 
   let { data, body, onSave, onCancel, onDirty, readOnly = false, busy = false, isNew = false, family, error = null, children }: {
     data: Record<string, unknown>; body: string
-    /** The first current family: its address shows instead of the person's own box, which stays untouched in the file (PLAN decision 8). */
+    /** The first current family: its address shows instead of the person's own box, which stays untouched in the file (docs/plans/plan-4.md decision 8). */
     family?: { name: string; address: string }
     /** Thêm người: a new person starts as Khách. A note with an empty top part is not new (T-99 finding 3). */
     isNew?: boolean
@@ -80,7 +80,7 @@
   let v = $state({ ...start })
   let note = $state(body)
   const startNote = body
-  // A new person (an empty form) starts as Khách (PLAN decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
+  // A new person (an empty form) starts as Khách (docs/plans/plan-3.md decision 11). A person with no status gets one only when the select changes (T-83 finding 5).
   const was = parsePerson({ rel: '', name: '', data, body, mtimeMs: 0 }, readStatusLists(undefined)).status ?? ''
   const st0 = was || 'Khách'
   let st = $state(st0)
@@ -95,7 +95,7 @@
     onDirty?.(differs(start, startNote, st0) && differs(now, body, stNow))
   })
 
-  // Chọn ảnh… (PLAN decision 12): a picked path replaces the box text; cancel changes nothing; Lưu saves it as usual.
+  // Chọn ảnh… (docs/plans/plan-4.md decision 12): a picked path replaces the box text; cancel changes nothing; Lưu saves it as usual.
   let photoError = $state<Plain | null>(null)
   async function pickPhoto() {
     try {

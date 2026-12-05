@@ -100,7 +100,7 @@ export const leaveMinistry = (data: Data, ministry: string, until: string): Data
 export const moveMinistry = (data: Data, from: string, to: string, date: string): Data =>
   open(data, to) ? close(data, from, date) : append(close(data, from, date), entry(to, '', date))
 
-/** The person's current memberships (PLAN decision 8): one per ministry with an open entry (latest `tu`), in file order. */
+/** The person's current memberships (docs/plans/plan-5.md decision 8): one per ministry with an open entry (latest `tu`), in file order. */
 export function currentMinistries(data: Data): { ministry: string; role: string; since?: string }[] {
   const names = [...new Set(list(data).filter(isObj).map(e => personOf(e.ten)).filter(Boolean))]
   return names.flatMap(ministry => {

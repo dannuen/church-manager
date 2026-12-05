@@ -13,8 +13,10 @@
     "e2e": "playwright test",
     "e2e:fullscreen": "playwright test --grep @fullscreen",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm test",
+    "check": "npm run typecheck && npm test && tsx scripts/md-control.ts",
     "check:full": "npm run check && npm run build && npm run e2e",
+    "check:part1": "npm run check && npm run build && playwright test --shard=1/2",
+    "check:part2": "playwright test --shard=2/2",
     "e2e:temp": "node scripts/e2e-temp.mjs",
     "test:timing": "node scripts/timing.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0"

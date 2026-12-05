@@ -1,4 +1,4 @@
-// T-145 (plan 5 Task 3, PLAN decision 20, GOAL check 10 terms part): the fake church's deacon terms.
+// T-145 (plan 5 Task 3, docs/plans/plan-5.md decision 20, GOAL check 10 terms part): the fake church's deacon terms.
 // Fake data in os.tmpdir() only (CONSTITUTION rule 13).
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

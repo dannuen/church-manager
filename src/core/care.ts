@@ -1,4 +1,4 @@
-// Care rules: the visit pool, the order, the week plan and what a logged visit writes (plan 6 Task 1, PLAN decision 1).
+// Care rules: the visit pool, the order, the week plan and what a logged visit writes (plan 6 Task 1, docs/plans/plan-6.md decision 1).
 // Pure core (CONSTITUTION rule 11): today is passed in.
 import { nfc } from './links'
 import { linkName, linkTo, type NoteRec } from './records'
@@ -148,7 +148,7 @@ export function marksOff(target: NoteRec, people: NoteRec[], families: Family[],
 }
 
 /**
- * What `Ghi lần thăm` writes: the new visit (keys in the Data-section order; the page picks a free file name, PLAN decision 2),
+ * What `Ghi lần thăm` writes: the new visit (keys in the Data-section order; the page picks a free file name, docs/plans/plan-6.md decision 2),
  * each note in `off` with `can_tham` removed unless `keepFlag`, and the log line, which names every mark taken off.
  */
 export function logVisitChanges(

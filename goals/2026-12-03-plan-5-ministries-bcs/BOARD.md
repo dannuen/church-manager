@@ -347,7 +347,7 @@ Task ids continue from the earlier Goals (last was T-141), so handbacks never co
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
 
-- T-155: fake test churches left in %TEMP%gent-team\T-155\ (cleanup stopped by the safety check, not retried).
+- T-155: fake test churches left in %TEMP%\agent-team\T-155\ (cleanup stopped by the safety check, not retried).
 - Minor, not fixed (for REPORT): T-152 move-step warning lacks role=alert; T-153 hand-edited double entry can still get end before start; T-155 findings 1-8.
 - T-146: tests/main/watch.test.ts (200 files, 1 s) failed once under load, passed 3 of 3 alone.
 - T-160: coder session stopped mid-run on an expired login (2026-12-03); resumed after login, same Task.

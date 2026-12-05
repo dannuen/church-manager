@@ -227,7 +227,7 @@ export async function markOutsideEdits(store: VaultStore, changed: string[], now
 // Group folders (family, Chi phái, ministry, term): person name rules and no name another note uses (plan 5 decision 11).
 const GROUP_DIR = /^(gia đình|chi phái|ban ngành|ban chấp sự)\//i
 
-/** The note-path check for the screens' note calls (PLAN decision 1): NFC, normalized, inside the vault, a `.md` outside `_log/` and `_app/`. */
+/** The note-path check for the screens' note calls (docs/plans/plan-3.md decision 1): NFC, normalized, inside the vault, a `.md` outside `_log/` and `_app/`. */
 // No `:` anywhere: it is a drive letter or, on Windows, an NTFS stream name that leaves a stray file.
 export function checkNotePath(rel: string): string {
   const p = posix.normalize(nfc(String(rel)))
@@ -246,7 +246,7 @@ export async function createNote(store: VaultStore, rel: string, data: Record<st
   // A `.`/`..` step never builds a create path, and a person file sits directly in Người/ (T-80 finding 2).
   if (rel !== raw || (/^người\//i.test(rel) && rel.split('/').length !== 2)) throw new Error('bad_path')
   // A person's file name follows the Thêm người rules: no dot-only, Windows device or over-long name (T-81 findings 2-3).
-  // A family or Chi phái directly in its folder follows the same rules (PLAN decision 9).
+  // A family or Chi phái directly in its folder follows the same rules (docs/plans/plan-4.md decision 9).
   const bad = /^người\//i.test(rel) || (GROUP_DIR.test(rel) && rel.split('/').length === 2) ? personNameError(noteName(rel)) : null
   if (bad) throw new Error(bad)
   // A family or Chi phái must not share its name with any other note: a later rename would move every bare [[link]] to it (T-117 finding 2).
@@ -268,7 +268,7 @@ export function listNotes(store: VaultStore, folder: string): NoteRec[] {
  * Writes many notes with ONE log line; returns how many were written. Every target is checked first:
  * a bad path, a broken note or one changed outside the app stops it with 0 files written.
  * A write that fails part-way (a file held by another program) keeps what was written, still logs,
- * and throws note_locked naming the rest; the same call again finishes it (PLAN decision 6) without a second log line.
+ * and throws note_locked naming the rest; the same call again finishes it (docs/plans/plan-3.md decision 6) without a second log line.
  * Each item's `mtimeMs` (as in writeNote) is checked before the batch and again right before its own write.
  */
 export async function writeMany(store: VaultStore, items: { rel: string; data: Record<string, unknown>; body: string; mtimeMs?: number | null }[], logText: string, now = new Date()): Promise<number> {
