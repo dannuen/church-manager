@@ -59,10 +59,12 @@ Not built yet on this page: `Báo cáo năm` (US3, Task 4).
 - You should see: the `Tài chính` tile (1×1) shows `Thu tháng 11`, `Chi tháng 11` and `Còn lại` with their amounts (e.g. `63.781.000 đ`), and below them a small graph of the year with the same switches as the page (a switch turned off on the page is off here too). The numbers, the graph and `Xem tất cả` fit inside the tile at 1280 and 3840 wide. `Xem tất cả` opens the Tài chính page. (Seen in `tests/e2e/money-tile.spec.ts`; screenshot `evidence/T-206/tile-nov-2026.png`.)
 2. Run `window.__setToday('2026-12-15')` (December 2026 has no numbers in the fake church).
 - You should see: "Chưa nhập tháng 12" and a `Nhập ngay` button; the year's graph still shows. A value typed in the file as `52400000.5` still counts as no value.
-3. In Obsidian (or any editor) add December's `thu` and `chi` to `Tài chính6.md` and save.
+3. In Obsidian (or any editor) add December's `thu` and `chi` to `Tài chính\2026.md` and save.
 - You should see: within 2 seconds, without a restart, the tile shows `Thu tháng 12`, `Chi tháng 12` and `Còn lại` (the test writes 61.000.000 and 45.500.000 and sees `15.500.000 đ`).
 4. Back in a month with no numbers, click `Nhập ngay`.
 - You should see: the Tài chính page on that year with the keyboard focus in that month's Thu box, scrolled into view. In a year with no file yet (e.g. January 2027) it opens that year with 12 empty rows and writes nothing until you press `Lưu`.
+5. Save December with Thu `999.999.999.999` and Chi `0` (then Thu `0` and Chi `999.999.999.999`), on the 1×1 tile and on a 1×2 tile, at 1280 and 3840 wide.
+- You should see: every amount whole on one line, never cut with "…"; when three do not fit side by side, `Còn lại` moves to the next line and the graph gets smaller, staying above `Xem tất cả`. (Seen in `tests/e2e/money-tile.spec.ts`, which also checks 1366, 1920 and 2560; screenshots `evidence/T-218/`.)
 
 ### Plan 7, US3: Year-end report (planned, not built yet)
 1. On the Tài chính page click `Báo cáo năm`.

@@ -1,0 +1,9 @@
+
+Running 5 tests using 1 worker
+
+[1/5] tests\e2e\money-tile.spec.ts:40:1 › November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile
+[2/5] tests\e2e\money-tile.spec.ts:78:1 › December 2026 has no data: Chưa nhập tháng 12; a warned value counts as none; an outside edit shows within 2 s
+[3/5] tests\e2e\money-tile.spec.ts:122:3 › @fullscreen amounts up to 999.999.999.999 đ show whole on a 1×1 tile from 1280 to 3840 wide
+[4/5] tests\e2e\money-tile.spec.ts:122:3 › @fullscreen amounts up to 999.999.999.999 đ show whole on a 1×2 tile from 1280 to 3840 wide
+[5/5] tests\e2e\money-tile.spec.ts:169:1 › Nhập ngay opens the money page at that month: the focus is in its Thu box, also for a year with no file yet
+  5 passed (18.6s)
