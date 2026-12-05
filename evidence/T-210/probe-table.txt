@@ -1,0 +1,7 @@
+thu: 52.000                 -> counted=52000 warn=-
+thu: 500.000                -> counted=500000 warn=-
+thu: 1.000                  -> counted=1000 warn=-
+thu: 52400000.0             -> counted=null warn=52400000.0
+thu: 5.24e7                 -> counted=null warn=5.24e7
+thu: 0x10                   -> counted=null warn=0x10
+thu: +5                     -> counted=null warn=+5

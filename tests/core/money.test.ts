@@ -161,3 +161,34 @@ test('moneyShow: anything but false is on', () => {
   expect(moneyShow({ show: { thu: false, chi: 'x', avgChi: false } })).toEqual({ thu: false, chi: true, avgThu: true, avgChi: false })
   expect(moneyShow({ show: 5 })).toEqual({ thu: true, chi: true, avgThu: true, avgChi: true })
 })
+
+// T-210 (T-209 finding 1): a year file read from its YAML text. A plain `500.000` must not count as 500.
+import { parseNote, serializeNote } from '../../src/core/note'
+const yearFile = (thu: string) => `---\nnam: 2026\nthang:\n  '01':\n    thu: ${thu}\n  '02':\n    thu: 5\n---\n## Tháng 1\n`
+const readText = (raw: string) => { const n = parseNote(raw); return parseYear({ name: '2026', data: n.data, body: n.body, error: n.error }).rows[0] }
+
+test('a hand-typed number in the file is read by its written text, never as another amount', () => {
+  // The written text read like a typed box (parseDong): dots are thousands.
+  for (const [thu, n] of [['500.000', 500000], ['52.000', 52000], ['1.000', 1000], ['52400000', 52400000], ['052400000', 52400000], ['52.400.000', 52400000]] as const)
+    { const r = readText(yearFile(thu)); expect(r.thu, thu).toBe(n); expect(r.warn, thu).toBeUndefined() }
+  // Anything parseDong refuses is warned as written and not counted.
+  for (const thu of ['52400000.0', '52400000.00', '52400000.0000000001', '52400000.5', '1.5', '52.4', '0.0', '-0', '5.24e7', '1e3', '0x10', '+5', '.5'])
+    expect(readText(yearFile(thu)), thu).toMatchObject({ thu: null, warn: thu })
+  // Flow style too.
+  const flow = readText(`---\nthang:\n  '01': {thu: 52400000.0, chi: 52.000}\n---\n`)
+  expect(flow).toMatchObject({ thu: null, chi: 52000, warn: '52400000.0' })
+})
+
+test('saving another month leaves the written decimals byte for byte (LF and CRLF)', () => {
+  for (const eol of ['\n', '\r\n']) {
+    const raw = `---\nnam: 2026\nthang:\n  '01': {thu: 52400000.0, chi: 52.000}\n  '02':\n    thu: 500.000\n    chi: 1.50\n  '03':\n    thu: 5\n---\n## Tháng 3\ncũ\n`.replace(/\n/g, eol)
+    const n = parseNote(raw)
+    const s = setMonth(n.data, n.body, 3, 7, null, 'mới')
+    expect(serializeNote(n, s.data, s.body)).toBe(raw.replace(`thu: 5${eol}`, `thu: 7${eol}`).replace(`cũ${eol}`, `mới${eol}`))
+  }
+})
+
+test('other notes still read numbers as YAML does (only thang thu/chi keep their text)', () => {
+  expect(parseNote('---\ntuoi_tu: 12.0\nnam: 1.000\nthang: 3\n---\n').data).toEqual({ tuoi_tu: 12, nam: 1, thang: 3 })
+  expect(parseNote('---\nx:\n  thang:\n    \'01\': {thu: 1.000}\n---\n').data).toEqual({ x: { thang: { '01': { thu: 1 } } } })
+})
