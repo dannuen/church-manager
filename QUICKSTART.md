@@ -69,6 +69,16 @@ US2, separate funds and Gộp quỹ:
 - You should see: `(đã gộp)` after its name, `Số đã gộp`, no `Thêm khoản`, no `Xoá`, no `Gộp quỹ`, and a read-only `Ghi chú quỹ`.
 6. In an open fund click `Xoá` on a line. (From the code.)
 - You should see: `Xoá dòng này` and `Huỷ`; only `Xoá dòng này` removes the line (log `Xoá khoản quỹ <tên>`).
+7. In `Lễ Cảm Tạ 2026` (last line 2026-11-02) click `Gộp quỹ`, pick the day `2026-11-01`, click `Gộp quỹ` (T-229).
+- You should see: in the question "Ngày gộp sớm hơn ngày mở quỹ hoặc ngày của một khoản trong quỹ. Hãy chọn ngày từ khoản cuối cùng trở đi. Chưa có gì được ghi."; after `Huỷ` the fund file is unchanged and there is no `Gộp quỹ` log line. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-229/merge-too-early.png`.)
+8. Click `Thêm quỹ`, then `Tạo quỹ` with the name empty; then type `Quỹ: mới` and click `Tạo quỹ` (T-229).
+- You should see: first "Hãy gõ tên quỹ rồi bấm Tạo quỹ."; then the name-characters sentence ending "Hãy sửa rồi bấm Tạo quỹ lại." (Seen in `tests/e2e/money.spec.ts`.)
+9. In Obsidian make two fund files that merge into each other (`Vòng A`: Thu 100, `chuyen_vao: Vòng B`; `Vòng B`: Thu 10, `chuyen_vao: Vòng A`, both with a `dong`), then open each under `Quỹ đã gộp` (T-229).
+- You should see: `Vòng A` shows `Số đã gộp` `100 đ`, `Vòng B` shows `10 đ` (each only its own money), each with "Quỹ này và một quỹ khác đang gộp vào nhau (do sửa tay) nên số tiền gộp chưa được tính vào quỹ nào. Hãy sửa dòng chuyen_vao của quỹ này trong Obsidian."; the report's "Các quỹ khác" shows 100 đ and 10 đ; no file is written. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-229/fund-loop.png`.)
+10. In Obsidian merge three funds by hand on 2026-04-10: one with `chuyen_vao: Quỹ Tự trị` (Thu 700), one with `chuyen_vao: Không Có Quỹ Này` (Thu 900), one with `chuyen_vao: tu-tri` and `dong: "10-04-2026"` (Thu 300) (T-229).
+- You should see: on `Quỹ Tự trị` Tháng 4's `Gộp quỹ` shows `700 đ` with "Gộp từ quỹ Tay Một: +700 đ (ngày 2026-04-10)", and that fund says "Đã gộp vào Quỹ Tự trị ngày 2026-04-10." with no warning; the fund with the unknown name warns that its money "chưa được tính vào quỹ nào" and to fix `chuyen_vao`; the fund with the unreadable day warns that its money "chưa được tính vào Quỹ Tự trị" and to fix `dong`. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-229/fund-bad-merge-day.png`.)
+11. In Obsidian give an open fund a line `thu: 1.5`, then click `Gộp quỹ` and `Gộp quỹ` in the question (T-229). (From the code and `tests/core/funds.test.ts`, not seen on screen.)
+- You should see: "Quỹ có một khoản ứng dụng không đọc được nên chưa gộp được (số tiền sẽ bị thiếu). Hãy sửa khoản đó trong Obsidian rồi gộp lại. Chưa có gì được ghi."; the file is unchanged.
 
 US3, report and dashboard show the balances:
 1. Click `Báo cáo năm` (2026).
@@ -78,7 +88,7 @@ US3, report and dashboard show the balances:
 3. With the merge of step US1 7 (and later the broken `2027.md` of step US1 8), open the dashboard with `window.__setToday('2028-01-15')`.
 - You should see: the tile's `Cuối kỳ` counts the 2027 merge; with `2027.md` broken it is `5 đ` (the chain starts again at 0), the same rule as the page and the report. (Seen in `tests/e2e/money-tile.spec.ts`.)
 
-Open questions 4 to 11 in `PLAN.md` list what the code does in the GOAL edge cases that are not settled (a merge day before the fund's last line, a negative or 0 remainder, a merge in a year with no file, a hand-made loop of two funds, a broken year file, the tháng 1 sentence, an unknown `chuyen_vao`).
+Open questions 4 to 11 in `PLAN.md` list what the code does in the GOAL edge cases that are not settled (a negative or 0 remainder, a merge in a year with no file, a broken year file, the tháng 1 sentence). Questions 4 (an early merge day), 8 (a hand-made loop) and 11 (an unknown `chuyen_vao`) are settled by T-229: US2 steps 7 to 10.
 
 ### Plan 7, US1: Monthly Thu and Chi (built, T-205)
 The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.

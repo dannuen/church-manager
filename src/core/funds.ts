@@ -19,6 +19,9 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 const str = (v: unknown) => (v == null ? '' : String(v).trim())
 export const DAY = /^\d{4}-\d{2}-\d{2}$/
 
+// A hand-typed `Quỹ Tự trị` (the shown name, case ignored) is the main fund (the pastor's yes of 2026-12-06).
+const vaoOf = (v: unknown) => { const t = str(v).normalize('NFC'); return !t ? null : t.toLowerCase() === MAIN_NAME.toLowerCase() ? MAIN : t }
+
 export function parseFund(rec: Rec): Fund {
   const d = rec.data, k = d.khoan
   const bad = !!rec.error || (k != null && !Array.isArray(k))
@@ -28,12 +31,12 @@ export function parseFund(rec: Rec): Fund {
     const warn = [thu.warn, chi.warn].filter(w => w !== undefined).join(', ')
     return { ngay: str(o.ngay), thu: thu.n, chi: chi.n, note: str(o.ghi_chu), ...(warn || !isObj(e) ? { warn: warn || String(e) } : {}) }
   }) : []
-  return { ten: str(d.ten) || rec.name, rel: rec.rel, mo: str(d.mo), entries, dong: str(d.dong) || null, vao: str(d.chuyen_vao) || null, note: rec.body.trim(), bad }
+  return { ten: str(d.ten) || rec.name, rel: rec.rel, mo: str(d.mo), entries, dong: str(d.dong) || null, vao: vaoOf(d.chuyen_vao), note: rec.body.trim(), bad }
 }
 
 /** Every merge into `target` (MAIN or a fund's ten), oldest first. The amount is the merged fund's remainder when it closed. */
 export function mergesInto(target: string, funds: Fund[], seen: Set<string> = new Set()): MergeIn[] {
-  return funds.filter(f => f.dong && f.vao === target && !seen.has(f.ten))
+  return funds.filter(f => f.dong && f.vao === target && !seen.has(f.ten) && !inLoop(f, funds))
     .map(f => ({ from: f.ten, ngay: f.dong!, so: balance(f, funds, new Set([...seen, target])) }))
     .sort((a, b) => a.ngay.localeCompare(b.ngay))
 }
@@ -45,13 +48,39 @@ export function balance(f: Fund, funds: Fund[], seen: Set<string> = new Set()): 
   return own + mergesInto(f.ten, funds, new Set([...seen, f.ten])).reduce((a, m) => a + m.so, 0)
 }
 
+/** True when the chain of `chuyen_vao` starting at `f` comes back to `f` (a hand edit: A into B into A). Such a merge counts nowhere. */
+export function inLoop(f: Fund, funds: Fund[]): boolean {
+  const seen = new Set<string>()
+  for (let t = f.dong ? f.vao : null; t && !seen.has(t); ) {
+    if (t === f.ten) return true
+    seen.add(t)
+    const g = funds.find(o => o.ten === t)
+    t = g?.dong ? g.vao : null
+  }
+  return false
+}
+
+/** `<năm>-<tháng>` of a merge day, or null when a hand-typed day is not YYYY-MM-DD with a month 1 to 12 (T-229). */
+const monthKey = (ngay: string) => {
+  const y = Number(ngay.slice(0, 4)), mo = Number(ngay.slice(5, 7))
+  return DAY.test(ngay) && mo >= 1 && mo <= 12 ? `${y}-${mo}` : null
+}
+
+/** Why a merged fund's money counts in no balance (an FUND error code), or null. */
+export function fundProblem(f: Fund, funds: Fund[]): 'FUND_LOOP' | 'FUND_LOST' | 'FUND_MERGE_DAY' | null {
+  if (!f.dong || !f.vao) return null
+  if (inLoop(f, funds)) return 'FUND_LOOP'
+  if (f.vao !== MAIN && !funds.some(o => o.ten === f.vao)) return 'FUND_LOST'
+  if (f.vao === MAIN && !monthKey(f.dong)) return 'FUND_MERGE_DAY'
+  return null
+}
+
 /** Merges into Quỹ Tự trị as `<năm>-<tháng>` → amount, for money.ts `ledger`. */
 export function mainMerges(funds: Fund[]): Map<string, number> {
   const out = new Map<string, number>()
   for (const m of mergesInto(MAIN, funds)) {
-    const y = Number(m.ngay.slice(0, 4)), mo = Number(m.ngay.slice(5, 7))
-    if (!Number.isInteger(y) || !(mo >= 1 && mo <= 12 && Number.isInteger(mo))) continue // a hand-typed day the app cannot read counts nowhere
-    const k = `${y}-${mo}`
+    const k = monthKey(m.ngay)
+    if (!k) continue // a hand-typed day the app cannot read counts nowhere
     out.set(k, (out.get(k) ?? 0) + m.so)
   }
   return out
@@ -81,10 +110,13 @@ export function removeEntry(data: Obj, i: number): Obj {
 
 /**
  * Gộp quỹ: closes `f` on `ngay` and sends its remainder to `target` (MAIN or an open fund other than itself), or to nobody
- * (`null`) only when nothing is left. Throws FUND_CLOSED, FUND_TARGET or FUND_LEFT.
+ * (`null`) only when nothing is left. Throws FUND_CLOSED, FUND_EARLY (a day before `mo` or the fund's latest line), FUND_WARN
+ * (a line it cannot read, or a broken file), FUND_TARGET or FUND_LEFT.
  */
 export function mergeFund(data: Obj, f: Fund, funds: Fund[], ngay: string, target: string | null): Obj {
   if (f.dong) throw new Error('FUND_CLOSED')
+  if ([f.mo, ...f.entries.map(e => e.ngay)].some(d => DAY.test(d) && d > ngay)) throw new Error('FUND_EARLY')
+  if (f.bad || f.entries.some(e => e.warn)) throw new Error('FUND_WARN')
   if (target === null) { if (balance(f, funds) !== 0) throw new Error('FUND_LEFT') }
   else if (target !== MAIN && !funds.some(o => o.ten === target && !o.dong && o.ten !== f.ten)) throw new Error('FUND_TARGET')
   const out: Obj = { ...data, dong: ngay }

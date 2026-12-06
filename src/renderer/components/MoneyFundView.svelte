@@ -4,7 +4,7 @@
   import { saveNote } from '../data.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { parseDong, formatDong } from '../../core/money'
-  import { balance, mergesInto, addEntry, removeEntry, mergeFund, fundName, mergeLine, MAIN, DAY, type Fund } from '../../core/funds'
+  import { balance, mergesInto, fundProblem, addEntry, removeEntry, mergeFund, fundName, mergeLine, MAIN, DAY, type Fund } from '../../core/funds'
   import { plainError, changed, FUND, MONEY_AMOUNT, type Plain } from '../../shared/errors'
   import type { NoteRec } from '../../shared/api'
 
@@ -13,6 +13,7 @@
   const left = $derived(balance(fund, funds))
   const merged = $derived(mergesInto(fund.ten, funds))
   const closed = $derived(!!fund.dong)
+  const problem = $derived(fundProblem(fund, funds))
   const readOnly = $derived(closed || fund.bad || !!rec.error)
   const fail = (e: unknown): Plain => FUND[(e as Error).message] ?? plainError(e, 'edit')
   const cell = (v: number | null) => (v === null ? '' : formatDong(v))
@@ -45,6 +46,8 @@
   }
 
   let delAt = $state<number | null>(null)
+  // A new copy of the file (an Obsidian edit) may move the lines, so a pending `Xoá dòng này` is dropped (T-226 optional 5).
+  $effect(() => { void rec.mtimeMs; delAt = null })
   async function del(i: number) {
     delAt = null
     let data
@@ -87,6 +90,7 @@
     <div class="money-report-link"><button onclick={openMerge}>Gộp quỹ</button></div>
   {/if}
   {#if fund.bad}<div role="alert" class="alert">{FUND.FUND_SHAPE.text}</div>{/if}
+  {#if problem}<div role="alert" class="alert" data-problem={problem}>{FUND[problem].text}</div>{/if}
   {#if error && !asking}<div role="alert" class="alert">{error.text}</div>{/if}
   {#if status}<span role="status">{status}</span>{/if}
 
@@ -109,7 +113,7 @@
           </td>
         </tr>
       {/each}
-      {#each merged as m (m.from)}
+      {#each merged as m}
         <tr class="money-merge-in"><th scope="row">{m.ngay}</th><td class="num" colspan="2">{mergeLine(m)}</td><td></td><td></td></tr>
       {/each}
       {#if !fund.entries.length && !merged.length}<tr><td colspan="5" class="muted">Chưa có khoản nào.</td></tr>{/if}

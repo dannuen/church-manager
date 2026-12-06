@@ -161,7 +161,7 @@
   async function addFund(e: SubmitEvent) {
     e.preventDefault()
     const n = fundText.trim().replace(/\s+/g, ' ').normalize('NFC')
-    const bad = n ? personNameError(n) : 'bad_name'
+    const bad = n ? personNameError(n) : 'blank'
     if (bad) { fundError = FUND[bad] ?? FUND.bad_name; return }
     if (n.toLowerCase() === MAIN_NAME.toLowerCase() || n === MAIN) { fundError = FUND.main; return }
     if (funds.some(f => f.ten.toLowerCase() === n.toLowerCase())) { fundError = FUND.exists; return }
@@ -188,7 +188,7 @@
 <section class="money">
   <div class="money-funds" role="group" aria-label="Quỹ">
     <button aria-pressed={fund === MAIN} onclick={() => (fund = MAIN)}>{MAIN_NAME}</button>
-    {#each funds.filter(f => !f.dong || showClosed || f.ten === fund) as f (f.ten)}
+    {#each funds.filter(f => !f.dong || showClosed || f.ten === fund) as f (f.rel)}
       <button aria-pressed={fund === f.ten} class:closed={!!f.dong} onclick={() => (fund = f.ten)}>{f.ten}{f.dong ? ' (đã gộp)' : ''}</button>
     {/each}
     <button class="money-add-fund" onclick={() => { fundOpen = !fundOpen; fundError = null }} aria-expanded={fundOpen}>Thêm quỹ</button>
@@ -282,7 +282,7 @@
           </tr>
           {#if r.warn || errors[id] || issues.length || ins.length}
             <tr class="money-msg"><td colspan="8">
-              {#each ins as m (m.from)}<p class="money-merge">{mergeLine(m)} (ngày {m.ngay})</p>{/each}
+              {#each ins as m}<p class="money-merge">{mergeLine(m)} (ngày {m.ngay})</p>{/each}
               {#each issues as t (t)}<p class="money-issue">{t}</p>{/each}
               {#if issues.length && (r.dauKy != null || r.cuoiKy != null) && !readOnly}
                 <button class="money-use-calc" onclick={() => useCalc(r)} disabled={busy[id]}>Dùng số tính</button>

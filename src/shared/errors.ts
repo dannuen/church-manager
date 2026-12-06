@@ -96,7 +96,16 @@ export const FUND: Record<string, Plain> = {
   FUND_LEFT: { text: 'Quỹ còn tiền nên phải chọn một quỹ để gộp số còn lại vào.', retry: false },
   FUND_DAY: { text: 'Ngày chưa đúng. Hãy chọn ngày.', retry: false },
   FUND_EMPTY: { text: 'Hãy nhập số tiền Thu hoặc Chi (chỉ một trong hai).', retry: false },
-  ...GROUP_NAME
+  // T-229 (the pastor's yes of 2026-12-06; PLAN Open questions 4, 8, 11).
+  FUND_EARLY: { text: 'Ngày gộp sớm hơn ngày mở quỹ hoặc ngày của một khoản trong quỹ. Hãy chọn ngày từ khoản cuối cùng trở đi. Chưa có gì được ghi.', retry: false },
+  FUND_LOOP: { text: 'Quỹ này và một quỹ khác đang gộp vào nhau (do sửa tay) nên số tiền gộp chưa được tính vào quỹ nào. Hãy sửa dòng chuyen_vao của quỹ này trong Obsidian.', retry: false },
+  FUND_LOST: { text: 'Quỹ được gộp vào không có trong danh sách quỹ nên số tiền này chưa được tính vào quỹ nào. Hãy sửa dòng chuyen_vao của quỹ này trong Obsidian thành tu-tri hoặc tên một quỹ đang có.', retry: false },
+  FUND_MERGE_DAY: { text: 'Ngày gộp trong tệp không đúng dạng năm-tháng-ngày (ví dụ 2026-11-25) nên số tiền này chưa được tính vào Quỹ Tự trị. Hãy sửa dòng dong của quỹ này trong Obsidian.', retry: false },
+  FUND_WARN: { text: 'Quỹ có một khoản ứng dụng không đọc được nên chưa gộp được (số tiền sẽ bị thiếu). Hãy sửa khoản đó trong Obsidian rồi gộp lại. Chưa có gì được ghi.', retry: false },
+  blank: { text: 'Hãy gõ tên quỹ rồi bấm Tạo quỹ.', retry: false },
+  // The GROUP_NAME sentences, but the button here is Tạo quỹ (T-227 minor 2).
+  bad_name: { text: GROUP_NAME.bad_name.text.replace('bấm Lưu lại', 'bấm Tạo quỹ lại'), retry: false },
+  too_long: { text: GROUP_NAME.too_long.text.replace('bấm Lưu lại', 'bấm Tạo quỹ lại'), retry: false }
 }
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 

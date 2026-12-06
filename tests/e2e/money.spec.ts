@@ -417,3 +417,72 @@ test('a hand-typed đầu kỳ / cuối kỳ the app cannot read shows as writte
   await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
   expect(rowsOf(await read(2026))[2]).toMatchObject({ dauKy: 1_200_000, cuoiKy: 5000, note: 'Chỉ sửa ghi chú' })
 })
+
+// T-229: PLAN Open questions 4, 8, 11 and the T-234 risk (the pastor's yes of 2026-12-06). Hand-made fund files, fake data only.
+const fundFile = (ten: string, khoan: string, dong: string, vao: string) =>
+  `---\nten: ${ten}\nmo: "2026-03-01"\nkhoan:\n  - ngay: "2026-03-02"\n    thu: ${khoan}\ndong: "${dong}"\nchuyen_vao: ${vao}\n---\n`
+const quyDir = () => join(vault, 'Tài chính', 'Quỹ')
+async function openFund(win: Page, ten: string) {
+  const funds = win.getByRole('group', { name: 'Quỹ' })
+  if (await funds.getByRole('button', { name: /^Quỹ đã gộp/ }).getAttribute('aria-pressed') !== 'true') await funds.getByRole('button', { name: /^Quỹ đã gộp/ }).click()
+  await funds.getByRole('button', { name: `${ten} (đã gộp)` }).click()
+  return win.locator(`section.money-fund[aria-label="Quỹ ${ten}"]`)
+}
+
+test('two funds merged into each other by hand count their money once, each says to fix chuyen_vao, and nothing is written', async () => {
+  await writeFile(join(quyDir(), 'Vòng A.md'), fundFile('Vòng A', '100', '2026-04-01', 'Vòng B'))
+  await writeFile(join(quyDir(), 'Vòng B.md'), fundFile('Vòng B', '10', '2026-04-02', 'Vòng A'))
+  const before = await read(2026)
+  const win = await openMoney()
+  for (const [ten, so] of [['Vòng A', '100 đ'], ['Vòng B', '10 đ']]) {
+    const f = await openFund(win, ten)
+    await expect(f.locator('[data-sum="fund-left"]')).toHaveText(so)
+    await expect(f.locator('[data-problem="FUND_LOOP"]')).toHaveText(/Hãy sửa dòng chuyen_vao của quỹ này trong Obsidian\.$/)
+  }
+  await win.screenshot({ path: 'test-results/evidence/T-229/fund-loop.png' })
+  await win.getByRole('group', { name: 'Quỹ' }).getByRole('button', { name: 'Quỹ Tự trị' }).click()
+  await win.getByRole('button', { name: 'Báo cáo năm' }).click()
+  const rows = win.locator('.report-funds tbody tr')
+  await expect(rows.filter({ has: win.getByRole('rowheader', { name: 'Vòng A', exact: true }) }).locator('td').nth(2)).toHaveText('100 đ')
+  await expect(rows.filter({ has: win.getByRole('rowheader', { name: 'Vòng B', exact: true }) }).locator('td').nth(2)).toHaveText('10 đ')
+  expect(await read(2026)).toBe(before)
+  expect(await readFile(join(quyDir(), 'Vòng A.md'), 'utf8')).toBe(fundFile('Vòng A', '100', '2026-04-01', 'Vòng B'))
+})
+
+test('chuyen_vao typed as Quỹ Tự trị joins the main fund; an unknown name or an unreadable merge day shows a plain warning on that fund', async () => {
+  await writeFile(join(quyDir(), 'Tay Một.md'), fundFile('Tay Một', '700', '2026-04-10', 'Quỹ Tự trị'))
+  await writeFile(join(quyDir(), 'Tay Hai.md'), fundFile('Tay Hai', '900', '2026-04-10', 'Không Có Quỹ Này'))
+  await writeFile(join(quyDir(), 'Tay Ba.md'), fundFile('Tay Ba', '300', '10-04-2026', 'tu-tri'))
+  const win = await openMoney()
+  await expect(row(win, 4).locator('[data-col="gop"]')).toHaveText('700 đ')
+  await expect(row(win, 4).locator('.money-merge')).toHaveText('Gộp từ quỹ Tay Một: +700 đ (ngày 2026-04-10)')
+  const one = await openFund(win, 'Tay Một')
+  await expect(one.locator('.money-closed')).toHaveText('Đã gộp vào Quỹ Tự trị ngày 2026-04-10.')
+  await expect(one.locator('[data-problem]')).toHaveCount(0)
+  await expect((await openFund(win, 'Tay Hai')).locator('[data-problem="FUND_LOST"]')).toContainText('chưa được tính vào quỹ nào')
+  await expect((await openFund(win, 'Tay Ba')).locator('[data-problem="FUND_MERGE_DAY"]')).toContainText('chưa được tính vào Quỹ Tự trị')
+  await win.screenshot({ path: 'test-results/evidence/T-229/fund-bad-merge-day.png' })
+})
+
+test('Gộp quỹ refuses a day before the fund\'s last line with a plain sentence and writes nothing; a blank or bad fund name names Tạo quỹ', async () => {
+  const lct = join(quyDir(), 'Lễ Cảm Tạ 2026.md'), before = await readFile(lct, 'utf8')
+  const win = await openMoney()
+  const funds = win.getByRole('group', { name: 'Quỹ' })
+  await funds.getByRole('button', { name: 'Lễ Cảm Tạ 2026' }).click()
+  await win.getByRole('button', { name: 'Gộp quỹ' }).click()
+  const ask = win.getByRole('alertdialog')
+  await ask.getByLabel('Ngày').fill('2026-11-01') // the last line is 2026-11-02
+  await ask.getByRole('button', { name: 'Gộp quỹ' }).click()
+  await expect(ask.getByRole('alert')).toHaveText('Ngày gộp sớm hơn ngày mở quỹ hoặc ngày của một khoản trong quỹ. Hãy chọn ngày từ khoản cuối cùng trở đi. Chưa có gì được ghi.')
+  await win.screenshot({ path: 'test-results/evidence/T-229/merge-too-early.png' })
+  await ask.getByRole('button', { name: 'Huỷ' }).click()
+  expect(await readFile(lct, 'utf8')).toBe(before)
+  expect(await logs()).not.toMatch(/Gộp quỹ Lễ Cảm Tạ/)
+
+  await funds.getByRole('button', { name: 'Thêm quỹ' }).click()
+  await win.getByRole('button', { name: 'Tạo quỹ' }).click()
+  await expect(funds.getByRole('alert')).toHaveText('Hãy gõ tên quỹ rồi bấm Tạo quỹ.')
+  await win.getByRole('textbox', { name: 'Tên quỹ mới' }).fill('Quỹ: mới')
+  await win.getByRole('button', { name: 'Tạo quỹ' }).click()
+  await expect(funds.getByRole('alert')).toHaveText(/Hãy sửa rồi bấm Tạo quỹ lại\.$/)
+})

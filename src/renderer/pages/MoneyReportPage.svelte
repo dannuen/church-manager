@@ -127,7 +127,7 @@
         <table class="data-table">
           <thead><tr><th scope="col">Quỹ</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th><th scope="col" class="num">Còn lại</th><th scope="col">Tình trạng</th></tr></thead>
           <tbody>
-            {#each lines as f (f.ten)}
+            {#each lines as f}
               <tr><th scope="row">{f.ten}</th><td class="num">{formatDong(f.thu)}</td><td class="num">{formatDong(f.chi)}</td><td class="num">{formatDong(f.left)}</td><td>{f.state}</td></tr>
             {/each}
           </tbody>
