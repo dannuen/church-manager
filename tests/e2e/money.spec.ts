@@ -442,6 +442,39 @@ test('Dùng số tính never deletes a hand-typed balance the app cannot read: i
   expect(saved.cuoiKy).toBe(1_200_000)
 })
 
+// T-243 (T-242 finding 1): a value the file reader refused can still look like a number to parseDong (`812.347` is a
+// decimal for YAML, 812347 for the box). Such a box is never emptied by Dùng số tính and never saved as a number.
+test('a hand-typed đầu kỳ 812.347 the page cannot read survives Dùng số tính and a plain Lưu; only a number typed in the box saves', async () => {
+  const calc = (await ledgerOf(vault)).bals.get(2026)![2].calcCuoiKy
+  const n = parseNote(await read(2026)), data = structuredClone(n.data), t = data.thang as Record<string, Record<string, unknown>>
+  const k = Object.keys(t).find(x => Number(x) === 3)!
+  t[k] = { ...t[k], dau_ky: 812.347, cuoi_ky: calc + 200_000 }
+  await writeFile(file(2026), serializeNote(n, data, n.body))
+  const before = await read(2026)
+  expect(before).toMatch(/dau_ky: 812\.347/)
+  const win = await openMoney()
+  const dau = win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true }), cuoi = win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true })
+  await expect(dau).toHaveValue('812.347')
+  await expect(row(win, 3).locator('.money-warn')).toContainText('812.347 trong tệp không phải số đồng nguyên')
+  await expect(row(win, 3).locator('.money-issue')).toContainText('Cuối kỳ tháng 3 gõ')
+  await row(win, 3).getByRole('button', { name: 'Dùng số tính' }).click()
+  await expect(row(win, 3).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  await expect(dau).toHaveValue('812.347')
+  await expect(cuoi).toHaveValue('')
+  expect(await read(2026)).toBe(before)
+  // A plain Lưu of that month is refused too, so the file's 812.347 is never rewritten as 812347 behind the pastor's back.
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  expect(await read(2026)).toBe(before)
+  // A number the pastor types in the box himself reads and saves.
+  await dau.fill('812.347.000')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  const saved = rowsOf(await read(2026))[2]
+  expect(saved.dauKy).toBe(812_347_000)
+  expect(saved.cuoiKy).toBeUndefined()
+})
+
 // T-229: PLAN Open questions 4, 8, 11 and the T-234 risk (the pastor's yes of 2026-12-06). Hand-made fund files, fake data only.
 const fundFile = (ten: string, khoan: string, dong: string, vao: string) =>
   `---\nten: ${ten}\nmo: "2026-03-01"\nkhoan:\n  - ngay: "2026-03-02"\n    thu: ${khoan}\ndong: "${dong}"\nchuyen_vao: ${vao}\n---\n`

@@ -100,6 +100,12 @@
     drafts[id] = { ...(drafts[id] ?? shownOf(year!, m)), [k]: v }
     saved[id] = false
   }
+  // A box still showing a file value the file reader refused (the MONEY_FILE notice). Its text may read another way
+  // (`812.347` is a decimal in the file, 812347 for parseDong), so it is never emptied nor saved as a number (T-242 finding 1).
+  const unread = (m: number, k: 'thu' | 'chi' | 'dauKy' | 'cuoiKy') => {
+    const s = shownOf(year!, m)[k]
+    return !!s.trim() && yearOf(year!).rows[m - 1][k] == null && val(m, k) === s
+  }
   const dirty = $derived(Object.entries(drafts).some(([id, d]) => {
     const [y, m] = id.split('-').map(Number), s = shownOf(y, m)
     return d.thu !== s.thu || d.chi !== s.chi || d.dauKy !== s.dauKy || d.cuoiKy !== s.cuoiKy || d.note !== s.note
@@ -120,7 +126,8 @@
     const thu = num(v.thu), chi = num(v.chi)
     const sig = (s: string) => (s.trim() ? parseSigned(s) : null)
     const dauKy = sig(v.dauKy), cuoiKy = sig(v.cuoiKy)
-    if ((v.thu.trim() && thu === null) || (v.chi.trim() && chi === null) || (v.dauKy.trim() && dauKy === null) || (v.cuoiKy.trim() && cuoiKy === null)) { errors[id] = MONEY_AMOUNT; return }
+    if ((v.thu.trim() && thu === null) || (v.chi.trim() && chi === null) || (v.dauKy.trim() && dauKy === null) || (v.cuoiKy.trim() && cuoiKy === null)
+      || (['thu', 'chi', 'dauKy', 'cuoiKy'] as const).some(k => unread(r.month, k))) { errors[id] = MONEY_AMOUNT; return }
     const from = rec ? { data: rec.data, body: rec.body } : newYear(y)
     const note = v.note === shownOf(y, r.month).note ? v.note : v.note.normalize('NFC')
     let next: ReturnType<typeof setMonth>
@@ -155,8 +162,9 @@
 
   // Dùng số tính: drops the typed đầu kỳ / cuối kỳ of a month and saves it. A box the app cannot read stays as written,
   // so that save is refused until it is fixed, and a hand-typed number is never deleted (T-238 finding 1, Open question 12a).
+  // Emptied: a blank box, a value the file reader read, or text typed in this session that reads (T-242 finding 1).
   function useCalc(r: MonthRow) {
-    for (const k of ['dauKy', 'cuoiKy'] as const) { const s = val(r.month, k); if (!s.trim() || parseSigned(s) !== null) set(r.month, k, '') }
+    for (const k of ['dauKy', 'cuoiKy'] as const) { const s = val(r.month, k); if (!s.trim() || (!unread(r.month, k) && parseSigned(s) !== null)) set(r.month, k, '') }
     void save(r)
   }
 
