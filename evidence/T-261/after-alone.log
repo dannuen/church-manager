@@ -1,0 +1,254 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.000 -> 120000 9ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1.200.000 -> 1200000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: "120.000" -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 0120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 812.347 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 812.340 -> 812340 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 52400000.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 0x10 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: .5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120,000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1_000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1000000000000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: .inf -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: true -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.000 # tiền dâng -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: [1, 2] -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: {a: 1} -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: -500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1.200.000 -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: "120.000" -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 0120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 812.340 -> 812340 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 52400000.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 0x10 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: .5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120,000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1_000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1000000000000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: .inf -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: true -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.000 # tiền dâng -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: [1, 2] -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: {a: 1} -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file chi: -500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1.200.000 -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: "120.000" -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 0120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 812.340 -> 812340 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 52400000.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 0x10 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: .5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120,000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1_000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1000000000000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: .inf -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: true -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.000 # tiền dâng -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: [1, 2] -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: {a: 1} -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -120.000 -> -120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -600 -> -600 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -0 -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1.200.000 -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: "120.000" -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 0120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 812.340 -> 812340 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 52400000.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 0x10 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: .5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120,000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1_000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1000000000000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: .inf -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: true -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.000 # tiền dâng -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: [1, 2] -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: {a: 1} -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -120.000 -> -120000 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -600 -> -600 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -0 -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1.200.000 -> 1200000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: "120.000" -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 0120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 812.347 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 812.340 -> 812340 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 52400000.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 0x10 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: .5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120,000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1_000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1000000000000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: .inf -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: true -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.000 # tiền dâng -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: [1, 2] -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: {a: 1} -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: -500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1.200.000 -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: "120.000" -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 0120000 -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 812.347 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 812.340 -> 812340 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 52400000.0 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1e3 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 0x10 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: +500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: .5 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120,000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1_000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1000000000000 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: .inf -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: true -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 12 000 -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.000 # tiền dâng -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: [1, 2] -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: {a: 1} -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: -500 -> refused with notice 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.000" -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > box amount: "812.347" -> 812347 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "812.340" -> 812340 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1.200.000" -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0120000" -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "12 000" -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "12 000" -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: " 52.400.000 " -> 52400000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "999.999.999.999" -> 999999999999 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0" -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120,000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1_000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1e3" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0x10" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "+500" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: ".5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "500.0" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1000000000000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "abc" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "52.4000.000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "52.400 000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.000 đ" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "-500" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "*x" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-120.000" -> -120000 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-600" -> -600 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-0" -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-1.200" -> -1200 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "500" -> 500 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-812.347" -> -812347 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "--5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-1e3" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "- 5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box: blank is no value, not a refusal 0ms
+ ✓ tests/core/money-reading.test.ts > year file thu: every table case reads in the file as in a box, or is refused 4ms
+ ✓ tests/core/money-reading.test.ts > year file chi: every table case reads in the file as in a box, or is refused 4ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: every table case reads in the file as in a box, or is refused 4ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: every table case reads in the file as in a box, or is refused 6ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: every table case reads in the file as in a box, or is refused 6ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: every table case reads in the file as in a box, or is refused 8ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written plain, read the same from a file and a box 58ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written dotted, read the same from a file and a box 54ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written spaced, read the same from a file and a box 51ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 53ms
+ ✓ tests/main/fake-church-lists.test.ts > the fake church has the 4 list files, and every person a status in roughly the planned mix 467ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written plain, read the same from a file and a box 48ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written dotted, read the same from a file and a box 51ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written spaced, read the same from a file and a box 56ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 45ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written plain, read the same from a file and a box 41ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written dotted, read the same from a file and a box 42ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written spaced, read the same from a file and a box 40ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 37ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written plain, read the same from a file and a box 40ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written dotted, read the same from a file and a box 40ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written spaced, read the same from a file and a box 36ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 33ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written plain, read the same from a file and a box 44ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written dotted, read the same from a file and a box 40ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written spaced, read the same from a file and a box 40ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 39ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written plain, read the same from a file and a box 39ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written dotted, read the same from a file and a box 42ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written spaced, read the same from a file and a box 38ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written quoted-dotted, read the same from a file and a box 38ms
+ ✓ tests/core/money-reading.test.ts > CRLF file: dau_ky: 120.000 reads 120000 1ms
+ ✓ tests/core/money-reading.test.ts > flow map month and flow fund line read the same way 1ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 3 (new chi and note) keeps every other money line byte for byte 11ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 3 with the same numbers and note writes the same bytes 0ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 4 leaves the refused tháng 2 values and the dotted tháng 3 values as typed 3ms
+ ✓ tests/core/money-reading.test.ts > fund: add a line, remove a line; untouched lines (dotted and refused) keep their bytes; the balance uses 500.000 and 20.000 6ms
+ ✓ tests/core/money-reading.test.ts > Gộp quỹ remainder with dotted lines lands in the ledger as the same number 2ms
+ ✓ tests/core/money-reading.test.ts > a money value written as an alias (thu: *x) is refused with a notice in a year file and a fund line 3ms
+ ✓ tests/core/money-reading.test.ts > an alias in a money key: a save of another month keeps the alias and its anchor byte for byte 3ms
+ ✓ tests/core/money-reading.test.ts > an alias that points nowhere keeps the file broken 0ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor outside thang: refused with a notice, counts nowhere; a save of another month keeps the bytes 3ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor a number: refused with a notice, counts nowhere; a save of another month keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor another month: refused with a notice, counts nowhere; a save of another month keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key: refused with a notice, counts nowhere; a save of another month keeps the bytes 3ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key list: refused with a notice, counts nowhere; a save of another month keeps the bytes 3ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key in two steps: refused with a notice, counts nowhere; a save of another month keeps the bytes 3ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key to a list of maps: refused with a notice, counts nowhere; a save of another month keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key, money also written: refused with a notice, counts nowhere; a save of another month keeps the bytes 3ms
+ ✓ tests/core/money-reading.test.ts > fund line, line alias: refused with a notice, counts nowhere; adding a line keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key: refused with a notice, counts nowhere; adding a line keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key in two steps: refused with a notice, counts nowhere; adding a line keeps the bytes 4ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key to a list of maps: refused with a notice, counts nowhere; adding a line keeps the bytes 2ms
+ ✓ tests/core/money-reading.test.ts > a whole thang or khoan written as an alias is refused: the file shows its notice and counts nowhere 1ms
+ ✓ tests/core/money-reading.test.ts > another note kind with a top-level khoan list: a save of another key keeps the khoan lines byte for byte 2ms
+
+ Test Files  2 passed (2)
+      Tests  242 passed (242)
+   Start at  22:21:03
+   Duration  3.78s (tests 87%, import 10%, worker 1%, transform 1%)
+

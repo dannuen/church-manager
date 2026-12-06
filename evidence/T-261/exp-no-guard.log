@@ -1,0 +1,907 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ✓ tests/main/bridge.test.ts > saveNote refuses paths outside the notes with bad_path 68ms
+ ✓ tests/main/bridge.test.ts > a colon anywhere in the path gives bad_path and adds nothing to the vault 45ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.000 -> 120000 24ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1.200.000 -> 1200000 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: "120.000" -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 0120000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 812.347 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 812.340 -> 812340 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 500.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 52400000.0 -> refused with notice 16ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1e3 -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 0x10 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: +500 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: .5 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120,000 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1_000 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 1000000000000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: .inf -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: true -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 12 000 -> 12000 1ms
+ ✓ tests/core/money-reading.test.ts > year file thu: 120.000 # tiền dâng -> 120000 3ms
+ ✓ tests/core/money-reading.test.ts > year file thu: [1, 2] -> refused with notice 6ms
+ ✓ tests/core/money-reading.test.ts > year file thu: {a: 1} -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: -500 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1.200.000 -> 1200000 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: "120.000" -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 0120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 812.347 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 812.340 -> 812340 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.5 -> refused with notice 2ms
+ ✓ tests/main/bridge.test.ts > a character Windows forbids gives bad_name before any folder is made 136ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 500.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 52400000.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1e3 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 0x10 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: +500 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: .5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120,000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1_000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 1000000000000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: .inf -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: true -> refused with notice 19ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 12 000 -> 12000 3ms
+ ✓ tests/core/money-reading.test.ts > year file chi: 120.000 # tiền dâng -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file chi: [1, 2] -> refused with notice 5ms
+ ✓ tests/core/money-reading.test.ts > year file chi: {a: 1} -> refused with notice 16ms
+ ✓ tests/core/money-reading.test.ts > year file chi: -500 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1.200.000 -> 1200000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: "120.000" -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 0120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 812.347 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 812.340 -> 812340 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.5 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 52400000.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 0x10 -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: +500 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: .5 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120,000 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1_000 -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 1000000000000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: .inf -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: true -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 12 000 -> 12000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 120.000 # tiền dâng -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: [1, 2] -> refused with notice 2ms
+ ✓ tests/main/safety.test.ts > P1 rename that hits an outside-edited backlink leaves no dangling links 137ms
+ ✓ tests/core/note-guard-t94.test.ts > an ordinary save passes the guard and is written as the old text with one value changed 32ms
+ ✓ tests/core/note-guard-t94.test.ts > (a) an untouched key whose text changed but reads the same is refused: a lost leading 0, a lost comment, a lost quote 23ms
+ ✓ tests/core/note-guard-t94.test.ts > (b) a stray, missing, doubled or moved key is refused even when the data reads the same 10ms
+ ✓ tests/core/note-guard-t94.test.ts > (c) a changed key that does not read back as the saved value is refused 3ms
+ ✓ tests/core/note-guard-t94.test.ts > (d) a changed body, a changed line ending or a lost BOM is refused 51ms
+ ✓ tests/main/bridge.test.ts > checkNotePath gives the NFC, normalized path 74ms
+ ✓ tests/main/bridge.test.ts > createNote refuses a path not directly under Người/ with bad_path and leaves nothing 81ms
+ ✓ tests/main/rename-safety.test.ts > N3a rename when one backlink note is read-only: no dead links, or a second try finishes the job 303ms
+ ✓ tests/main/rename-safety.test.ts > N3b rename when the month log cannot be written: no dead links, or a second try finishes the job 67ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: {a: 1} -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -120.000 -> -120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -600 -> -600 3ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -812.347 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: -0 -> 0 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1.200.000 -> 1200000 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120000 -> 120000 12ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: "120.000" -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 0120000 -> 120000 4ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 812.347 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 812.340 -> 812340 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.5 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 52400000.0 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 0x10 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: +500 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: .5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120,000 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1_000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 1000000000000 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: .inf -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: true -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 12 000 -> 12000 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 120.000 # tiền dâng -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: [1, 2] -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: {a: 1} -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -120.000 -> -120000 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -600 -> -600 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -812.347 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: -0 -> 0 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.000 -> 120000 6ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1.200.000 -> 1200000 3ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120000 -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: "120.000" -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 0120000 -> 120000 5ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 812.347 -> refused with notice 27ms
+ ✓ tests/main/bridge.test.ts > createNote on an existing file gives exists and leaves the file as it was 39ms
+ ✓ tests/main/bridge.test.ts > createNote writes a new note and one log line 68ms
+ ✓ tests/core/note-guard-t94.test.ts > the pastor changed the body: the new body is what is checked 6ms
+ ✓ tests/core/note-guard-t94.test.ts > a key written ~: or null: holding a link is changed in place by a rename (T-93 must-fix 1) 20ms
+ ✓ tests/core/note-guard-t94.test.ts > delete one phone line and change the label of a later one: the kept phone keeps its own text and comment (T-93 must-fix 2) 31ms
+ ✓ tests/core/note-guard-t94.test.ts > a deleted line and a typed line that share no label, number or date: the new line gets no hidden keys (T-93 C1) 81ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 812.340 -> 812340 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.5 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500.0 -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 52400000.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1e3 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 0x10 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: +500 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: .5 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120,000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1_000 -> refused with notice 4ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 1000000000000 -> refused with notice 7ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: .inf -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: true -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 12 000 -> 12000 26ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 120.000 # tiền dâng -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: [1, 2] -> refused with notice 5ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: {a: 1} -> refused with notice 5ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: -500 -> refused with notice 5ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1.200.000 -> 1200000 6ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120000 -> 120000 5ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: "120.000" -> 120000 5ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 0120000 -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 812.347 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 812.340 -> 812340 6ms
+ ✓ tests/main/safety.test.ts > P2 rename does not corrupt a backlink file that is not valid UTF-8 200ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.5 -> refused with notice 5ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500.0 -> refused with notice 6ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 52400000.0 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1e3 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 0x10 -> refused with notice 2ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: +500 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: .5 -> refused with notice 7ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120,000 -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1_000 -> refused with notice 7ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 1000000000000 -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: .inf -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: true -> refused with notice 3ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 12 000 -> 12000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 120.000 # tiền dâng -> 120000 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: [1, 2] -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: {a: 1} -> refused with notice 1ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: -500 -> refused with notice 20ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.000" -> 120000 2ms
+ ✓ tests/core/money-reading.test.ts > box amount: "812.347" -> 812347 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "812.340" -> 812340 1ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1.200.000" -> 1200000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0120000" -> 120000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "12 000" -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "12 000" -> 12000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: " 52.400.000 " -> 52400000 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "999.999.999.999" -> 999999999999 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0" -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120,000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1_000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1e3" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "0x10" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "+500" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: ".5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.5" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "500.0" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "1000000000000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "abc" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "52.4000.000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "52.400 000" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "120.000 đ" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "-500" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box amount: "*x" -> refused 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-120.000" -> -120000 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-600" -> -600 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-0" -> 0 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-1.200" -> -1200 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "500" -> 500 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-812.347" -> -812347 0ms
+ ✓ tests/core/money-reading.test.ts > box balance: "--5" -> refused 1ms
+ ✓ tests/core/money-reading.test.ts > box balance: "-1e3" -> refused 4ms
+ ✓ tests/main/bridge.test.ts > saving a person keeps a key the app does not know, in its place 167ms
+ ✓ tests/core/money-reading.test.ts > box balance: "- 5" -> refused 6ms
+ ✓ tests/core/money-reading.test.ts > box: blank is no value, not a refusal 2ms
+ ✓ tests/core/money-reading.test.ts > year file thu: every table case reads in the file as in a box, or is refused 69ms
+ ✓ tests/core/money-reading.test.ts > year file chi: every table case reads in the file as in a box, or is refused 20ms
+ ✓ tests/main/bridge.test.ts > saveNote refuses note_changed when the file changed after the copy the screen holds, even once main has read the edit 91ms
+ ✓ tests/main/bridge.test.ts > a second save with the copy read after the app's own first save is not refused 84ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: every table case reads in the file as in a box, or is refused 44ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: every table case reads in the file as in a box, or is refused 65ms
+ ✓ tests/main/safety.test.ts > P3 a note saved with a UTF-8 BOM keeps one data block after a write 322ms
+ ✓ tests/main/rename-safety.test.ts > N5a harmless names with dots are allowed 399ms
+stdout | tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written)
+P6 calls after stop: []
+
+ ✓ tests/main/bridge.test.ts > listNotes gives the .md notes in a folder as records, sorted the Vietnamese way 24ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: every table case reads in the file as in a box, or is refused 66ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: every table case reads in the file as in a box, or is refused 40ms
+ ✓ tests/main/safety.test.ts > P4 a junction inside the vault is not a way to write outside the vault 82ms
+ ✓ tests/main/safety.test.ts > P5 writeNote refuses skipped folders and non-.md files 46ms
+ ✓ tests/main/safety.test.ts > P6 renameNote refuses a name Windows cannot hold (colon) and keeps the note 67ms
+ ✓ tests/main/safety.test.ts > P7 case-only rename works and fixes links 45ms
+ ✓ tests/main/watch-fixes.test.ts > P6 no onChange after stop() (stop called while the log line is being written) 983ms
+stdout | tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder
+N5b report {
+ "../x.md": "refused:bad_path",
+ "Người/../../x.md": "refused:bad_path",
+ "Người/.. /.. /x.md": "refused:bad_path",
+ "Người/.../x.md": "refused:bad_path",
+ "Người/..\\..\\x.md": "refused:bad_name",
+ ".git./x.md": "refused:bad_path",
+ ".git /x.md": "refused:bad_path",
+ ".GIT/x.md": "refused:bad_path",
+ "_APP/x.md": "refused:bad_path",
+ "_app./x.md": "refused:bad_path",
+ "Người/x.md:y.md": "refused:EINVAL",
+ "Người/..%2f..%2fx.md": "written",
+ "Người/..md": "written",
+ "/x.md": "refused:bad_path",
+ "Người//x.md": "written"
+}
+N5b new entries ["Vault/Người/..%2f..%2fx.md","Vault/Người/..md","Vault/Người/.x.md","Vault/Người/x.md"]
+
+ ✓ tests/main/safety.test.ts > P8 rename changes only the link in a CRLF backlink (comment, key order, CRLF kept) 104ms
+ ✓ tests/main/rename-safety.test.ts > N5b no spelling of `..`, `.git` or `_app` puts a file outside the vault, in a skipped folder, or in an odd new folder 420ms
+ ✓ tests/main/safety.test.ts > P9 the change log keeps CRLF when the log file is CRLF 156ms
+ ✓ tests/main/safety.test.ts > P10 a user file named <note>.md.tmp is not destroyed by a write 221ms
+ × tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added 1387ms
+   → expected [] to have a length of 1 but got +0
+ ✓ tests/main/rename-safety.test.ts > N6 a note whose only link is a path link to ANOTHER note is left byte-for-byte alone (rule 12) 272ms
+ ✓ tests/main/rename-safety.test.ts > N7 renaming a not-UTF-8 note keeps its bytes and it stays marked read-only 32ms
+ ✓ tests/main/safety.test.ts > P11 one unreadable file does not stop the whole vault from loading 21ms
+ ✓ tests/main/safety.test.ts > P12 rename leaves a path link to another note with the same name alone 33ms
+ ✓ tests/main/safety.test.ts > P13 a refused write with a ".." path leaves no phantom entry in the store 20ms
+ ✓ tests/main/safety.test.ts > P14 abs() refuses absolute and parent paths 20ms
+ ✓ tests/main/safety.test.ts > P1b after a refused rename, a retry works and fixes every link 166ms
+ ✓ tests/main/safety.test.ts > P2b writeNote refuses a note that is not valid UTF-8 and leaves its bytes 29ms
+ ✓ tests/main/safety.test.ts > P10b a write leaves no temp file behind 56ms
+stdout | tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once
+watcher delay: 340 ms
+
+ ✓ tests/main/safety.test.ts > P11b an unreadable file is read-only now and read again on the next refresh 20ms
+ ✓ tests/main/safety.test.ts > P12b rename rewrites a path link that points to the renamed note 59ms
+ ✓ tests/main/safety.test.ts > P14b a note name that starts with ".." is a normal name 22ms
+ ✓ tests/main/safety.test.ts > P5b writeNote refuses _app/ and a non-.md file 16ms
+stdout | tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job
+R2b {
+  first: 'links_not_fixed',
+  moved: true,
+  afterFirst: 1,
+  retry: 'ok:1',
+  afterRetry: 0
+}
+
+stdout | tests/core/note-guard-t94.test.ts > the guard over every proof file: its own text always passes; an added key and a rename pass whenever the library keeps the text
+proof files: 150 strings, 60 notes checked, 4 edits refused where the library re-lays out an untouched key
+
+ ✓ tests/core/note-guard-t94.test.ts > the guard over every proof file: its own text always passes; an added key and a rename pass whenever the library keeps the text 1763ms
+ ✓ tests/main/rename-keeps-going.test.ts > R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job 2347ms
+ ✓ tests/main/watch.test.ts > an outside new file is seen within 2 s and logged once 1310ms
+stdout | tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job
+N8a {
+  err: 'note_locked',
+  afterFirst: 0,
+  retry: 'not needed',
+  afterRetry: 0
+}
+
+ ✓ tests/main/writer.test.ts > writeNote refuses a broken note and leaves it byte-for-byte 69ms
+ ✓ tests/main/writer.test.ts > writeNote refuses a note that broke on disk after load 18ms
+ ✓ tests/main/writer.test.ts > writeNote refuses to write over an edit made outside since load 20ms
+ ✓ tests/main/writer.test.ts > writeNote with the same data returns unchanged and does not touch the file 14ms
+ ✓ tests/main/writer.test.ts > writeNote writes a new note, logs one line and updates the store 35ms
+ ✓ tests/main/writer.test.ts > a changed copy of the data is written, even if the cached note was edited in place 26ms
+ ✓ tests/main/writer.test.ts > a log text with a line break stays one line 21ms
+ ✓ tests/main/writer.test.ts > renameNote moves the file and fixes links in other notes 50ms
+ ✓ tests/main/writer.test.ts > renameNote refuses bad names and an existing target 16ms
+ ✓ tests/main/writer.test.ts > renameNote leaves a broken note that links to the old name untouched 35ms
+ ✓ tests/main/rename-safety.test.ts > N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job 1658ms
+stdout | tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job
+R6a {
+  first: 'links_not_fixed',
+  afterFirst: 1,
+  retry: 'ok:1',
+  afterRetry: 0
+}
+
+ ✓ tests/main/writer.test.ts > markOutsideEdits logs only files the app did not just write 41ms
+ ✓ tests/main/writer.test.ts > a refused writeNote still logs the outside edit once, and refresh does not repeat it 30ms
+ ✓ tests/main/writer.test.ts > a refused renameNote still logs the outside edit 17ms
+ ✓ tests/main/fake-money.test.ts > the fake church has Tài chính/2025.md (12 months) and 2026.md (January to November) in whole thousands, with 4 notes in 2026 312ms
+ ✓ tests/main/rename-keeps-going.test.ts > R6a a note becomes read-only between the check and the writes: no dead links, or a second try finishes the job 1158ms
+ ✓ tests/main/fake-church-safety.test.ts > P1 a junction that leads into a OneDrive folder is refused 46ms
+ ✓ tests/main/fake-church-safety.test.ts > P2 a name with ".." cannot write outside the given folder 4ms
+ ✓ tests/main/fake-church-safety.test.ts > P2b a name with ".." cannot reach a OneDrive folder next to the given folder 3ms
+ ✓ tests/main/rename-group-t125.test.ts > a name only another folder uses (a list note, a document) is refused before ten is saved 88ms
+ ✓ tests/main/rename-group-t125.test.ts > a blank or space-only name is refused with the bad_name sentence; nothing is saved 33ms
+ ✓ tests/main/rename-group-t125.test.ts > a Chi phái known only from links is a taken name 25ms
+stdout | tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links
+N8b {
+  first: 'note_locked',
+  movedAfterFirst: false,
+  second: 'ok:3',
+  dead: 0
+}
+
+ ✓ tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 3512ms
+ ✓ tests/main/fake-church-safety.test.ts > a name with a slash, a backslash or ".." is refused; a Vietnamese name still works 377ms
+ ✓ tests/main/fake-church-safety.test.ts > more than 5,000 people is refused before anything is written 5ms
+ ✓ tests/main/rename-group-t125.test.ts > main refusing after the page check passed (a note made meanwhile) puts the old ten back 94ms
+ ✓ tests/main/rename-group-t125.test.ts > typing the file name back repairs a ten left wrong by an earlier stop 71ms
+ ✓ tests/main/rename-group-t125.test.ts > a good rename saves ten, moves the file and follows the links 87ms
+ ✓ tests/main/rename-group-t125.test.ts > main renameNote refuses an empty or space-only name with bad_name and changes nothing 36ms
+ ✓ tests/main/fake-church-lists.test.ts > the fake church has the 4 list files, and every person a status in roughly the planned mix 4315ms
+ ✓ tests/main/rename-safety.test.ts > N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links 1470ms
+stdout | tests/main/rename-report.test.ts > W7 a rename that fails at the move (renamed note held) does not hide later outside edits to the new name
+W7 {
+  first: 'EBUSY',
+  moved: false,
+  added: [ 'Người/Lê Thị Bình.md' ],
+  outside: 1
+}
+
+ ✓ tests/main/rename-keeps-going.test.ts > the unfixed notes are named in the error and in the log 1610ms
+ ✓ tests/main/rename-report.test.ts > W7 a rename that fails at the move (renamed note held) does not hide later outside edits to the new name 4990ms
+ ✓ tests/main/package.test.ts > createPackage then openPackage resolves the media folder (spaces and Vietnamese letters) 116ms
+ ✓ tests/main/package.test.ts > createPackage refuses a folder that already exists 55ms
+ ✓ tests/main/package.test.ts > openPackage on a plain folder rejects with not_a_package 7ms
+ ✓ tests/main/package.test.ts > openPackage rejects a church.json without id or name 19ms
+ ✓ tests/main/watch.test.ts > an outside edit is logged; a delete is reported; .git and .tmp are ignored 2782ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (LF): change Tên gọi 36ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (LF): change only the body 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (LF): add a field goes at the end of the top part 9ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (CRLF): change Tên gọi 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (CRLF): change only the body 3ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > empty slot (CRLF): add a field goes at the end of the top part 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (LF): change Tên gọi 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (LF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (LF): add a field goes at the end of the top part 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (CRLF): change Tên gọi 9ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (CRLF): change only the body 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > trailing spaces (CRLF): add a field goes at the end of the top part 10ms
+stdout | tests/main/rename-report.test.ts > X6 a linking note with broken YAML: left unwritten, logged, and named in links_not_fixed
+X6 {
+  first: 'links_not_fixed ["Gia đình/Hỏng.md"]',
+  sameBytes: true,
+  dead: 0,
+  moved: true,
+  log: 1
+}
+
+ ✓ tests/main/package.test.ts > createPackage under a OneDrive path rejects with onedrive 6ms
+ ✓ tests/main/package.test.ts > Hub round trip: church list and layout 32ms
+ ✓ tests/main/package.test.ts > Hub layout refuses an id that is not a plain name 4ms
+ ✓ tests/main/package.test.ts > settings: defaults when missing, round trip after save 27ms
+stdout | tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note
+N8c { loaded: 'ok', flag: 'unreadable', res: 'note_locked', dead: 0 }
+
+ ✓ tests/main/package.test.ts > createPackage writes the 4 list files with the defaults (plan 3 Task 4) 62ms
+ ✓ tests/main/people-zero.test.ts > makeFakeChurch with 0 people does not crash and still makes 8 Chi phái notes 380ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (LF): change Tên gọi 7ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (LF): change only the body 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (LF): add a field goes at the end of the top part 9ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (CRLF): change Tên gọi 8ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (CRLF): change only the body 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > list not indented (CRLF): add a field goes at the end of the top part 8ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (LF): change Tên gọi 38ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (LF): change only the body 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (LF): add a field goes at the end of the top part 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (CRLF): change Tên gọi 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (CRLF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > flow list, no spaces (CRLF): add a field goes at the end of the top part 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (LF): change Tên gọi 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (LF): change only the body 1ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (LF): add a field goes at the end of the top part 3ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (CRLF): change Tên gọi 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (CRLF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > folded text (CRLF): add a field goes at the end of the top part 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (LF): change Tên gọi 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (LF): change only the body 8ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (LF): add a field goes at the end of the top part 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (CRLF): change Tên gọi 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (CRLF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > wrapped long text (CRLF): add a field goes at the end of the top part 8ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (LF): change Tên gọi 6ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (LF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (LF): add a field goes at the end of the top part 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (CRLF): change Tên gọi 4ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (CRLF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > lined-up values and far comments (CRLF): add a field goes at the end of the top part 3ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (LF): change Tên gọi 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (LF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (LF): add a field goes at the end of the top part 3ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (CRLF): change Tên gọi 5ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (CRLF): change only the body 2ms
+ ✓ tests/core/note-keep-t96.test.ts > an untouched key keeps its own lines > 4-space indent (CRLF): add a field goes at the end of the top part 4ms
+ ✓ tests/core/note-keep-t96.test.ts > a comment line above a cleared field stays (T-95 F7, D1) 2ms
+ ✓ tests/core/note-keep-t96.test.ts > a changed list keeps the lines of its untouched items; a new item takes the old indent 13ms
+ ✓ tests/core/note-keep-t96.test.ts > mixed line endings: each untouched line keeps its own; a changed line takes the ending of the line it replaces 6ms
+ ✓ tests/core/note-keep-t96.test.ts > the guard still refuses a broken result (last line of defence) 9ms
+ ✓ tests/core/note-keep-t96.test.ts > a value shared with an untouched key is still refused, now as note_unsafe 21ms
+ ✓ tests/main/rename-safety.test.ts > N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note 1209ms
+ ✓ tests/main/rename-report.test.ts > X6 a linking note with broken YAML: left unwritten, logged, and named in links_not_fixed 802ms
+stdout | tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing
+P7 first onChange after 1662 ms
+
+ ✓ tests/main/rename-safety.test.ts > N9 a link fix in a note that also holds NFD text changes only the link (rule 12) 272ms
+ ✓ tests/main/rename-unsafe-t98.test.ts > a linked note with an empty top part changes only in its body 102ms
+ ✓ tests/main/rename-unsafe-t98.test.ts > a guard-refused note: named, not written, no Thử lại, never "all fixed" 57ms
+ ✓ tests/main/rename-unsafe-t98.test.ts > a guard-refused note and a note another program could not take: Thử lại stays for the second only 9ms
+ ✓ tests/main/watch.test.ts > stop ends watching 714ms
+ ✓ tests/main/rename-unsafe-t98.test.ts > the same rename again after a guard refusal still names the note and still has no Thử lại 105ms
+ ✓ tests/main/watch-fixes.test.ts > P7 an outside change is seen within 2 s even when other files keep changing 5144ms
+stdout | tests/main/rename-report.test.ts > X6b a linking note that is not UTF-8: left unwritten, logged, and named in links_not_fixed
+X6b {
+  first: 'links_not_fixed ["Gia đình/Cũ.md"]',
+  sameBytes: true,
+  dead: 0,
+  log: 1
+}
+
+ ✓ tests/main/rename-report.test.ts > X6b a linking note that is not UTF-8: left unwritten, logged, and named in links_not_fixed 819ms
+ ✓ tests/main/hub-package-fixes.test.ts > F1 hubAddChurch must not replace a churches.json it cannot understand 48ms
+ ✓ tests/main/rename-resume-broken.test.ts > a rename left with a broken linking note can be finished with Thử lại once the note is repaired 122ms
+ ✓ tests/main/rename-resume-broken.test.ts > a resume refused by a held or changed note is still links_not_fixed, naming the note 81ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing space 90ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: trailing dot 11ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: empty 9ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: only spaces 8ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: backslash path 7ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: slash path 6ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: colon 7ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 createPackage must refuse a bad name or make exactly <parent>/Hội Thánh <name>: tab 8ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2 the refusal is the plain code bad_name 10ms
+ ✓ tests/main/families-t107.test.ts > a family or Chi phái rename to a name another note uses gives exists and changes nothing 121ms
+ ✓ tests/main/families-t107.test.ts > a free name, or only a change of letter case of its own name, is renamed and the links follow 130ms
+ ✓ tests/main/hub-package-fixes.test.ts > F2b a package that createPackage just made must open 4ms
+ ✓ tests/main/hub-package-fixes.test.ts > F3 createPackage refuses a parent folder that is a junction into OneDrive 9ms
+ ✓ tests/main/hub-package-fixes.test.ts > F5 ten churches added at once are all in the list 63ms
+ ✓ tests/main/families-t119.test.ts > a family note with broken YAML is not an ended family, and nobody is offered as having no family 121ms
+ ✓ tests/main/families-t119.test.ts > with no broken family note: current, old and alone as before 27ms
+ ✓ tests/main/families-t119.test.ts > a new family or Chi phái named like a note in another folder gives exists and writes nothing 63ms
+ ✓ tests/main/vault.test.ts > load finds notes and skips .obsidian 51ms
+ ✓ tests/main/vault.test.ts > refresh re-reads only the changed file 24ms
+ ✓ tests/main/vault.test.ts > refresh reports added and removed files 21ms
+ ✓ tests/main/private.test.ts > savePrivate writes under <hub>/private/<id>/ and never into the package or the log text 63ms
+ ✓ tests/main/private.test.ts > readPrivate gives the saved text, or empty text when there is none 26ms
+ ✓ tests/main/vault.test.ts > a file saved with an NFD name is found by its NFC name 21ms
+ ✓ tests/main/vault.test.ts > byName finds every note with the name; backlinks finds linking notes 22ms
+ ✓ tests/main/vault.test.ts > a path outside the vault is refused 12ms
+ ✓ tests/main/private.test.ts > privatePath refuses paths that leave the private folder, and bad church ids 17ms
+ ✓ tests/main/private.test.ts > savePrivate refuses Windows-forbidden characters and a folder ending in a space or dot, and makes no folder 19ms
+ ✓ tests/main/private.test.ts > movePrivate follows a rename, logs it, and never overwrites 43ms
+ ✓ tests/main/private.test.ts > savePrivate refuses note_changed when the file is not the text the screen read 34ms
+ ✓ tests/main/fake-ministries.test.ts > a 1,000-person fake church has 7 ministries, 80 % of Inside people with a known age in one, and 3 out of range 7402ms
+ ✓ tests/main/church-settings.test.ts > a missing file reads as no values 31ms
+ ✓ tests/main/church-settings.test.ts > save then read gives the same values 19ms
+ ✓ tests/main/church-settings.test.ts > a patch keeps the keys it does not name 19ms
+ ✓ tests/main/group-names-t5.test.ts > a ministry named like a person is exists (letter case ignored) 73ms
+ ✓ tests/main/group-names-t5.test.ts > a ministry named CON is bad_name 21ms
+ ✓ tests/main/fake-bcs.test.ts > a 1,000-person fake church has 3 terms of 9 to 11 Inside deacons aged 25+, each with Thư ký and Thủ quỹ 7588ms
+ ✓ tests/main/church-settings.test.ts > a broken file is moved aside byte for byte, never overwritten 40ms
+ ✓ tests/main/church-settings.test.ts > a name already taken gets (2) 28ms
+ ✓ tests/main/church-settings.test.ts > a church id that is not plain letters, digits, - or _ is bad_path 8ms
+ ✓ tests/main/church-settings.test.ts > a good file saved with a UTF-8 BOM is read, not moved aside (T-187 finding 2) 11ms
+ ✓ tests/main/group-names-t5.test.ts > a free ministry name is created 49ms
+ ✓ tests/main/group-names-t5.test.ts > a term renamed onto a name another note uses is exists 21ms
+ ✓ tests/core/note-fix-t92.test.ts > keys YAML reads as a number or yes/no are changed in place (LF) 68ms
+ ✓ tests/core/note-fix-t92.test.ts > keys YAML reads as a number or yes/no are changed in place (CRLF) 14ms
+ ✓ tests/core/note-fix-t92.test.ts > a number key inside a map is changed in place too 4ms
+ ✓ tests/core/note-fix-t92.test.ts > a number key is deleted in place 5ms
+ ✓ tests/core/note-fix-t92.test.ts > a key spelled another way than its read value (True) is still changed in place when it is the only one 6ms
+ ✓ tests/core/money.test.ts > readMoney box amount: whole dong with dots, spaces or no-break spaces; everything else is null 6ms
+ ✓ tests/core/money.test.ts > formatDong: dots every 3 digits and đ; a negative balance keeps its sign 1ms
+ ✓ tests/core/money.test.ts > parseYear: numbers, dotted text, floats warned and not counted; 12 rows 6ms
+ ✓ tests/core/money.test.ts > parseYear: keys 1 and "01" are both month 1; a bad thang or a broken file is bad 2ms
+ ✓ tests/core/money.test.ts > parseYear: notes are the text under each ## Tháng N heading, ### stays inside 2ms
+ ✓ tests/core/money.test.ts > averages: over months with a value only; 0 counts; null when none 1ms
+ ✓ tests/core/money.test.ts > newYear: nam, empty thang, 12 empty headings 1ms
+ ✓ tests/core/money.test.ts > setMonth: only month 3 changes; every byte outside its section stays 2ms
+ ✓ tests/core/money.test.ts > setMonth: a new month is added as "MM" at the end; both empty removes the entry; the existing key spelling stays 1ms
+ ✓ tests/core/money.test.ts > setMonth: an unchanged note leaves the body untouched (also with CRLF and extra spaces in the heading) 1ms
+ ✓ tests/core/money.test.ts > setMonth: a CRLF body stays CRLF and other sections keep every byte 1ms
+ ✓ tests/core/money.test.ts > setMonth: the last section and a heading with no line ending 1ms
+ ✓ tests/core/money.test.ts > setMonth: a missing heading goes in month order, else at the end 1ms
+ ✓ tests/core/money.test.ts > setMonth: a note line starting # or ## is refused (MONEY_NOTE); ### is fine; a bad thang is refused (MONEY_SHAPE) 5ms
+ ✓ tests/core/money.test.ts > setMonth then parseYear reads back what was typed 1ms
+ ✓ tests/core/money.test.ts > reportMarkdown: headings, table, notes; no comparison without last year 2ms
+ ✓ tests/core/money.test.ts > reportMarkdown: comparison with last year, signed difference and %; — when last year is 0 1ms
+ ✓ tests/core/money.test.ts > moneyShow: anything but false is on 1ms
+ ✓ tests/core/money.test.ts > a hand-typed number in the file is read by its written text, never as another amount 47ms
+ ✓ tests/core/money.test.ts > saving another month leaves the written decimals byte for byte (LF and CRLF) 39ms
+ ✓ tests/core/money.test.ts > other notes still read numbers as YAML does (only thang thu/chi keep their text) 2ms
+ ✓ tests/core/money.test.ts > saving only the note keeps an unchanged number line as written, with its comment 11ms
+ ✓ tests/core/money.test.ts > setMonth refuses (MONEY_SHAPE) a month written as a bare value instead of deleting it 7ms
+ ✓ tests/core/money.test.ts > ledger: carries month to month and tháng 12 to tháng 1 of the next year 2ms
+ ✓ tests/core/money.test.ts > ledger: no year before starts at 0 with a notice; a typed đầu kỳ clears it; a gap breaks the chain 1ms
+ ✓ tests/core/money.test.ts > ledger: a typed number wins, carries on, and a mismatch names the spot and the gap 1ms
+ ✓ tests/core/money.test.ts > ledger: funds merged in count in cuối kỳ and show in the sum 1ms
+ ✓ tests/core/money.test.ts > parseYear and setMonth: dau_ky / cuoi_ky read (negative allowed) and written; no bal leaves them 1ms
+ ✓ tests/core/money.test.ts > chainYears: a merge dated in a year with no file counts as 12 empty months, so the chain runs through it 1ms
+ ✓ tests/core/money.test.ts > chainYears: only whole-number years join the chain (T-234), so a key with an unreadable year cannot break a new year 1ms
+ ✓ tests/core/money.test.ts > chainYears: a broken year file is left out, so the next tháng 1 shows the "Chưa có tiền đầu kỳ" sentence; the shown year is always in 1ms
+ ✓ tests/core/money.test.ts > a hand-typed dau_ky or cuoi_ky with thousands dots reads as typed, never 1000 times smaller 2ms
+ ✓ tests/core/note-fix-t92.test.ts > two keys that read as one key (2023 and "2023"): a save is refused, never written with a dead value 5ms
+ ✓ tests/core/note-fix-t92.test.ts > phones under an alias (dien_thoai: *p): change a label; the number keeps its 0 12ms
+ ✓ tests/core/note-fix-t92.test.ts > a phone item that is an alias (- *p): change its label; the number keeps its 0 10ms
+ ✓ tests/core/note-fix-t92.test.ts > an anchor that another alias still uses keeps its &p 10ms
+ ✓ tests/core/note-fix-t92.test.ts > a line is added AND the number of a phone with no label changes: its other key stays 10ms
+ ✓ tests/core/note-fix-t92.test.ts > a new line typed ABOVE a changed phone with no label: the unlabelled line, not the new one, keeps the other key 7ms
+ ✓ tests/core/note-fix-t92.test.ts > a line is deleted AND a phone with no label changes: its other key stays 10ms
+ ✓ tests/core/note-fix-t92.test.ts > a line is added AND the date of a date with no name changes: it stays a date and keeps its other key 8ms
+ ✓ tests/core/note-fix-t92.test.ts > a date with a name: the pastor removes the name and changes the date; it is saved as a new date 6ms
+ ✓ tests/core/note-fix-t92.test.ts > a new line with only a date is a date; a new line with only words is a name 1ms
+ ✓ tests/md-control.test.ts > controlChars > passes tab, CR, LF and Vietnamese text 5ms
+ ✓ tests/md-control.test.ts > controlChars > finds the U+0082 that once hid in a QUICKSTART path, with line and column 1ms
+ ✓ tests/md-control.test.ts > controlChars > finds C0, DEL and both ends of C1 1ms
+ ✓ tests/md-control.test.ts > controlChars > leaves U+00A0 and later alone 1ms
+ ✓ tests/md-control.test.ts > mdFiles > lists tracked .md files outside evidence/, cook/ and cook-archive/ 96ms
+ ✓ tests/core/people-box.test.ts > phone: changing only the label keeps the number (a YAML number) and the other key 35ms
+ ✓ tests/core/people-box.test.ts > phone: changing only the number keeps the label and the other key; the number is what was typed 10ms
+ ✓ tests/core/people-box.test.ts > phone: a line with no label left drops only the label 6ms
+ ✓ tests/core/people-box.test.ts > phone: one number, not a list, stays as written; with a line added it is the first item, as written 7ms
+ ✓ tests/core/people-box.test.ts > phone: a value on two lines and a plain-text item stay as they were, in their place 19ms
+ ✓ tests/core/people-box.test.ts > email: an untouched item keeps its quotes; one email not in a list stays a scalar unless a line is added 6ms
+ ✓ tests/core/people-box.test.ts > date: changing only the name keeps a year written as a number and the other key; changing only the date keeps the name 13ms
+ ✓ tests/core/people-box.test.ts > a deleted line drops only that item; a new line is a new item 6ms
+ ✓ tests/core/note-fix-t90.test.ts > a file holding .inf: changing Zalo changes only the Zalo line 41ms
+ ✓ tests/core/note-fix-t90.test.ts > a file holding -.inf: changing Zalo changes only the Zalo line 9ms
+ ✓ tests/core/note-fix-t90.test.ts > a file holding .nan: changing Zalo changes only the Zalo line 7ms
+ ✓ tests/core/note-fix-t90.test.ts > an edit of an anchored item that an untouched key uses as an alias is refused (T-94 guard) 31ms
+ ✓ tests/core/note-fix-t90.test.ts > deleting an anchored item that an untouched key uses as an alias is refused (T-94 guard) 11ms
+ ✓ tests/core/note-fix-t90.test.ts > phone with no label: changing only the number keeps its other key and its quotes 9ms
+ ✓ tests/core/note-fix-t90.test.ts > phone whose label holds a colon: changing only the number keeps the label whole 7ms
+ ✓ tests/core/note-fix-t90.test.ts > custom date with no name: changing only the date keeps it a date and keeps the other key 7ms
+ ✓ tests/main/fake-care.test.ts > a 1,000-person fake church has 300 good visits over the 2 years before today and 12 flags (8 people, 4 families) on pool notes 8048ms
+stdout | tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged
+P8 calls: [{"added":[],"changed":["Người/Lê Văn An.md"],"removed":[]}]
+P8 log:
+- 2026-12-06 22:15 · Sửa [[Lê Văn An]]
+- 2026-12-06 22:15 · Sửa ngoài ứng dụng: [[Lê Văn An]]
+
+
+ ✓ tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 4028ms
+ ✓ tests/main/photo.test.ts > the dialog starts in the photo folder and shows only images 39ms
+ ✓ tests/main/photo.test.ts > a file inside gives its path from the photo folder, with / and in NFC 16ms
+ ✓ tests/main/photo.test.ts > a file outside the photo folder is refused with photo_outside 20ms
+ ✓ tests/main/photo.test.ts > photo_outside reaches the screen as its plain sentence 18ms
+ ✓ tests/main/photo.test.ts > cancel and a non-image file give null (nothing is filled in) 17ms
+ ✓ tests/core/families.test.ts > parseFamily: current members have no den, past ones have den 9ms
+ ✓ tests/core/families.test.ts > parseFamily: every member ended means ended; no chi_phai means no Chi phái, not dropped 1ms
+ ✓ tests/core/families.test.ts > parseFamily: the current Chi phái is the open entry with the latest tu 1ms
+ ✓ tests/core/families.test.ts > familiesOf: a past member has the family under past; a person in two families has two current 3ms
+ ✓ tests/core/families.test.ts > familiesOf matches NFD links by note name 1ms
+ ✓ tests/core/families.test.ts > notYetBelievers: members in ngoai or dang_den; a member with no file is skipped 2ms
+ ✓ tests/core/families.test.ts > withoutFamily: Inside people in no current family 1ms
+ ✓ tests/core/families.test.ts > addMember appends, keeps every old entry and unknown key in place, never changes the input 1ms
+ ✓ tests/core/families.test.ts > endMember sets den only on that person's open entry; closed entries and other keys stay 1ms
+ ✓ tests/core/families.test.ts > moveChiPhai closes the open entry with den and appends; length grows by 1 1ms
+ ✓ tests/core/families.test.ts > GOAL check 9: a save through serializeNote changes only the touched lines; unknown fields and history stay 51ms
+ ✓ tests/core/families.test.ts > endsBefore compares at the precision both dates have; odd text is never compared 1ms
+ ✓ tests/core/families.test.ts > openSince is the tu of the entry moveEntry closes (a bare YAML year too) 0ms
+ ✓ tests/main/watch-fixes.test.ts > P8 an outside edit 1 s after the app wrote the same note is logged 2405ms
+ ✓ tests/main/fake-families.test.ts > a 1,000-person fake church has 8 Chi phái, 250-450 families, every Inside person in exactly one current family 8214ms
+ ✓ tests/core/funds.test.ts > parseFund and balance: own lines; a bad value is warned and not counted 7ms
+ ✓ tests/core/funds.test.ts > merges: into Quỹ Tự trị by month, into another fund, a negative remainder subtracts, a hand-made loop stops 23ms
+ ✓ tests/core/funds.test.ts > addEntry / removeEntry / mergeFund: writes and refusals 3ms
+ ✓ tests/core/funds.test.ts > a hand-made loop (A into B into A) counts no money twice; each fund keeps only its own money and says why 2ms
+ ✓ tests/core/funds.test.ts > chuyen_vao typed as "Quỹ Tự trị" is the main fund; an unknown name and an unreadable merge day are warned 2ms
+ ✓ tests/core/funds.test.ts > Gộp quỹ refuses a day before the fund's last line or before mo; nothing is changed 3ms
+ ✓ tests/core/funds.test.ts > a hand-typed fund line thu: 500.000 reads as 500.000 đ; a decimal is warned 21ms
+ ✓ tests/core/funds.test.ts > adding a fund line keeps a hand-typed thu: 500.000 line byte for byte 29ms
+ ✓ tests/core/note-list-items.test.ts > adding an item keeps an untouched item with an unquoted leading-0 number as written 44ms
+ ✓ tests/core/note-list-items.test.ts > dropping the first item keeps the second as written, with no keys moved 10ms
+ ✓ tests/core/note-list-items.test.ts > changing only the label of a number phone keeps its number text and its other key 6ms
+ ✓ tests/core/note-list-items.test.ts > one value that becomes the first item of a list keeps its own text 7ms
+ ✓ tests/core/note-list-items.test.ts > an anchor shared with an untouched key: dropping the anchored item is refused 13ms
+ ✓ tests/core/note-list-items.test.ts > an in-place change under an anchor that an untouched key uses is refused 8ms
+ ✓ tests/core/note-mustfix.test.ts > F1 parseNote never throws: markdown bold as a value 19ms
+ ✓ tests/core/note-mustfix.test.ts > F1 parseNote never throws: too many aliases 12ms
+ ✓ tests/core/note-mustfix.test.ts > F2 phone number keeps its leading zero when another key changes 13ms
+ ✓ tests/core/note-mustfix.test.ts > F2 phone number keeps its leading zero when only the body changes 2ms
+ ✓ tests/core/note-mustfix.test.ts > F2 a long number is not rounded 6ms
+ ✓ tests/core/note-mustfix.test.ts > F3 file with a BOM: frontmatter is read, or the write is refused 2ms
+ ✓ tests/core/note-mustfix.test.ts > F3 closing --- with a trailing space: frontmatter is read, or the write is refused 1ms
+ ✓ tests/core/note-mustfix.test.ts > F3 frontmatter that never closes is a broken file: write refused 2ms
+ ✓ tests/core/note-mustfix.test.ts > flow lists and wikilinks are not re-spaced when another key changes 6ms
+ ✓ tests/core/note-mustfix.test.ts > a number the user changes is written with its new value 3ms
+ ✓ tests/core/note-mustfix.test.ts > BOM is kept when a note with a BOM is saved 2ms
+ ✓ tests/core/note-mustfix.test.ts > text that starts with a --- line and has no closing line is broken and read-only 1ms
+ ✓ tests/core/chiphai.test.ts > gatherChiPhai: families and distinct people per Chi phái; a link with no file still shows 24ms
+ ✓ tests/core/chiphai.test.ts > gatherChiPhai: a Chi phái note with no families is listed; a closed chi_phai entry counts nowhere; NFD links match 1ms
+ ✓ tests/core/chiphai.test.ts > setLeader closes the open Trưởng with den and appends; history and unknown keys stay 1ms
+ ✓ tests/core/chiphai.test.ts > GOAL check 9: setLeader through serializeNote keeps every old line 40ms
+ ✓ tests/main/fake-families.test.ts > createPackage makes Chi phái/Chi phái 1.md so a first family can be saved 372ms
+ ✓ tests/main/fake-ministries.test.ts > a church with no people still gets the 7 ministries 1669ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > empty 9ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > empty, CRLF 2ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > only blank lines 3ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > only a comment 1ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > --- lines ending in spaces 1ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > BOM and empty 1ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > JSON top part 13ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > |+ text last, blank lines after 9ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > empty top part with no last line ending gets one before a new body 2ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > no top part at all: only the body changes 1ms
+ ✓ tests/core/note-empty-front-t98.test.ts > T-98: a body-only save keeps the top part as it was > adding a field to an empty top part still works 11ms
+ ✓ tests/core/hand-written-t130.test.ts > truong as one link: shown as the current Trưởng; Đổi Trưởng closes it and keeps it 52ms
+ ✓ tests/core/hand-written-t130.test.ts > truong as one map: its dates are kept; openSince reads its tu 4ms
+ ✓ tests/core/hand-written-t130.test.ts > truong as plain text or another scalar is kept as an entry, never dropped 1ms
+ ✓ tests/core/hand-written-t130.test.ts > chi_phai as one link or one map: the family shows it, Đổi Chi phái closes it and keeps it 7ms
+ ✓ tests/core/hand-written-t130.test.ts > thanh_vien as one link or one map: shown as a member; Thêm thành viên and Rời gia đình keep it 5ms
+ ✓ tests/core/hand-written-t130.test.ts > renaming a Vai trò gia đình item also renames it in a one-map thanh_vien 4ms
+ ✓ tests/core/bcs-edit.test.ts > addDeacon into an empty term 6ms
+ ✓ tests/core/bcs-edit.test.ts > addDeacon as a held Thư ký: the old holder becomes Ủy viên, every other entry the same object 2ms
+ ✓ tests/core/bcs-edit.test.ts > setPosition to a held Thư ký makes the old holder Ủy viên; nothing else moves 2ms
+ ✓ tests/core/bcs-edit.test.ts > setPosition to Ủy viên displaces nobody 1ms
+ ✓ tests/core/bcs-edit.test.ts > setPosition for a person no longer in the term changes nothing and displaces nobody 1ms
+ ✓ tests/core/bcs-edit.test.ts > removeDeacon drops only that person; every other entry is the same object, in the same order 1ms
+ ✓ tests/core/bcs-edit.test.ts > a hand-written single link or map is kept as a one-entry list 1ms
+ ✓ tests/core/bcs-edit.test.ts > inTerm sees a plain link inside the list too (NFC and NFD the same) 1ms
+ ✓ tests/core/bcs-edit.test.ts > renamedTerm: an app-made name follows a year change; a month-only change keeps the name; a hand-made name gives null 1ms
+ ✓ tests/core/bcs-edit.test.ts > renamedTerm: a stuck rename (old file name, new ten and months) still counts as app-named (plan 6 decision 16c) 1ms
+ ✓ tests/core/bcs-edit.test.ts > saving a hand-written plain-link list keeps every untouched line as it was 75ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > CRLF note: typed body lines (bare 
+ from the screen) are written with CRLF 22ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > CRLF note with an empty body: the typed body gets CRLF; the last line without an ending stays without one 4ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > CRLF note: a changed line takes CRLF, and the top part is byte for byte the old one 3ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > mixed endings: untouched lines keep their own ending, a changed line keeps the ending of the line it replaces 2ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > mixed endings: an added line takes the ending of the line before it, the others keep theirs 5ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > a data change and a typed body in one save on a CRLF note: CRLF everywhere 17ms
+ ✓ tests/core/note-crlf-body-t100.test.ts > LF notes, notes with no top part, and a body sent unchanged are as before 6ms
+ ✓ tests/core/note.test.ts > untouched note returns raw byte-for-byte 19ms
+ ✓ tests/core/note.test.ts > edit keeps key order and CRLF, new key goes last 19ms
+ ✓ tests/core/note.test.ts > broken yaml sets error and refuses write 8ms
+ ✓ tests/core/note.test.ts > no frontmatter 12ms
+ ✓ tests/core/note.test.ts > missing keys are dropped, untouched keys keep their quotes and comments 10ms
+ ✓ tests/core/note.test.ts > new file uses LF; body change alone keeps frontmatter text 5ms
+ ✓ tests/core/note.test.ts > broken yaml error is a Vietnamese message 1ms
+ ✓ tests/core/care.test.ts > DEFAULT_CARE 6ms
+ ✓ tests/core/care.test.ts > order: flagged oldest since first, then never visited, then oldest visit first 1ms
+ ✓ tests/core/care.test.ts > order: a flag with no since comes after the dated flags; ties go by Vietnamese name order 22ms
+ ✓ tests/core/care.test.ts > weekPlan: perWeek 2 with one visited this week → 1 done, 1 suggestion 1ms
+ ✓ tests/core/care.test.ts > weekPlan: perWeek 5 with a pool of 3 shows each once, never repeats 1ms
+ ✓ tests/core/care.test.ts > weekPlan: week edges — Monday counts, last Sunday does not; a Sunday today includes itself 1ms
+ ✓ tests/core/care.test.ts > weekPlan: skipped this week is left out and not brought back; an old week skip is ignored 1ms
+ ✓ tests/core/care.test.ts > weekPlan: an empty church gives an empty plan with target 2 (0/2) 1ms
+ ✓ tests/core/care.test.ts > weekPlan: more done than target gives no suggestions 3ms
+ ✓ tests/core/care.test.ts > pool: Inside people and Thân hữu; not Khách, not ended; broken notes never 3ms
+ ✓ tests/core/care.test.ts > pool family mode: one item per family with a pool member; a Thân hữu with no family is one nguoi item 2ms
+ ✓ tests/core/care.test.ts > pool family mode: a member of a broken family counts as one 1ms
+ ✓ tests/core/care.test.ts > pool: a flagged family flags its members in person mode, with its name as source 2ms
+ ✓ tests/core/care.test.ts > pool: the oldest flag gives the reason; own flag has no source 1ms
+ ✓ tests/core/care.test.ts > pool family mode: a flagged pool member flags the family 1ms
+ ✓ tests/core/care.test.ts > pool: lastVisit comes from the map when given 1ms
+ ✓ tests/core/care.test.ts > flagOf: map, text, true; anything else is not flagged 1ms
+ ✓ tests/core/care.test.ts > lastVisits person mode: a family visit counts for each current member, not past ones 3ms
+ ✓ tests/core/care.test.ts > lastVisits family mode: a person visit counts for their current family and for the person 3ms
+ ✓ tests/core/care.test.ts > lastVisits: the latest valid visit wins; nguoi_di never counts 1ms
+ ✓ tests/core/care.test.ts > lastVisits: future, unreal or missing dates and links with no note are bad and ignored 2ms
+ ✓ tests/core/care.test.ts > lastVisits: names match in NFC 1ms
+ ✓ tests/core/care.test.ts > logVisitChanges keepFlag false on a flagged person: visit data in order, target without can_tham 1ms
+ ✓ tests/core/care.test.ts > logVisitChanges: keepFlag true, or a target with no flag, changes no target 1ms
+ ✓ tests/core/care.test.ts > careSettings reads the Hub values and falls back to the defaults 1ms
+ ✓ tests/core/care.test.ts > marksOff > a person visit takes off their own mark and each current family's, in either mode; a family they left keeps it 1ms
+ ✓ tests/core/care.test.ts > marksOff > a family visit: its own mark only by person count; with its current members' by family count, never a past member's 0ms
+ ✓ tests/core/care.test.ts > marksOff > a can_tham the app does not read as a flag is never taken off; broken notes are left alone 1ms
+ ✓ tests/core/care.test.ts > marksOff > logVisitChanges writes every mark taken off and the log names them; Giữ đánh dấu keeps all 1ms
+ ✓ tests/core/bcs.test.ts > endingSoon: from the month before den, until den 7ms
+ ✓ tests/core/bcs.test.ts > nextTerm: 2 years from the old end, same members and positions 4ms
+ ✓ tests/core/bcs.test.ts > missingPositions: a term with no Thủ quỹ; a missing vi_tri reads as Ủy viên 1ms
+ ✓ tests/core/bcs.test.ts > currentTerm: the latest start that contains today; overlap only when two contain today 1ms
+ ✓ tests/core/bcs.test.ts > unreadable dates: never current, never ending soon, nobody a deacon 3ms
+ ✓ tests/core/bcs.test.ts > deaconSets: current = current term; former = ended terms minus current; future-only is neither 3ms
+ ✓ tests/core/bcs.test.ts > deaconHistory: each person once, terms newest first, people by newest term then name 26ms
+ ✓ tests/core/bcs.test.ts > byPosition: Thư ký, Phó thư ký, Phó thư ký 2, Thủ quỹ, Phó thủ quỹ, Phó thủ quỹ 2, then Ủy viên by name 1ms
+ ✓ tests/core/bcs.test.ts > termName, termData, addYears, termDatesError 2ms
+ ✓ tests/core/ministries.test.ts > roles: the build plan lists 6ms
+ ✓ tests/core/ministries.test.ts > parseMinistry: loai tuoi is an age ministry; anything else is functional 4ms
+ ✓ tests/core/ministries.test.ts > parseMinistry: a bad age range reads as no range (decision 3) 2ms
+ ✓ tests/core/ministries.test.ts > suggest: age ministries whose range holds the age, both ends included 1ms
+ ✓ tests/core/ministries.test.ts > suggest: never a functional, rangeless or broken ministry 1ms
+ ✓ tests/core/ministries.test.ts > membersOf: current entries matched by note name; role defaults to Ban viên 3ms
+ ✓ tests/core/ministries.test.ts > membersOf: the open entry with the latest tu gives the role; NFD links match; broken notes are in no ministry 1ms
+ ✓ tests/core/ministries.test.ts > outOfRange: a member aged 18 in Thiếu niên is flagged; unknown age never (review focus 1) 2ms
+ ✓ tests/core/ministries.test.ts > outOfRange: nobody for a functional or rangeless ministry; overlap does not flag a fitting member (review focus 2) 1ms
+ ✓ tests/core/ministries.test.ts > moveMinistry: closes the old entry, appends the new one with the role back to Ban viên 2ms
+ ✓ tests/core/ministries.test.ts > joinMinistry: appends; ban_nganh goes last in a file without it (decision 2); Ban viên is never written 1ms
+ ✓ tests/core/ministries.test.ts > joinMinistry: a hand-written single entry is kept as an entry 0ms
+ ✓ tests/core/ministries.test.ts > leaveMinistry: sets den on that ministry's open entries only 1ms
+ ✓ tests/core/ministries.test.ts > setRole: closes the open entry and appends the new role; same month allowed; Ban viên drops vai (decision 6) 1ms
+ ✓ tests/core/ministries.test.ts > moveMinistry: a target the person already has open keeps its entry and role; no second open entry 1ms
+ ✓ tests/core/ministries.test.ts > currentMinistries: one row per ministry with an open entry, latest tu wins; closed ones and other keys left out 1ms
+ ✓ tests/core/ministries.test.ts > earlyEnd and every closing path: an end before the open entry's start is refused, nothing written 4ms
+ ✓ tests/core/ministries.test.ts > ageSuggestion: none when the person is in an age ministry, readable range or not, or in a broken ministry note 1ms
+ ✓ tests/main/fake-care.test.ts > an empty fake church gets no visits and no flags 1374ms
+ ✓ tests/core/people.test.ts > parsePerson: the open status entry with the latest start is the current one 5ms
+ ✓ tests/core/people.test.ts > parsePerson reads the other fields; no status gives null; a bad birth date is unknown 5ms
+ ✓ tests/core/people.test.ts > setStatus closes the open entry and appends the new one, never deleting history 3ms
+ ✓ tests/core/people.test.ts > believe adds Tin Chúa, makes the person Tân tín hữu and hands the carer over 2ms
+ ✓ tests/core/people.test.ts > believe changes nothing on a person who is not a Thân hữu (T-74 finding 1) 1ms
+ ✓ tests/core/people.test.ts > believe twice adds only one Tin Chúa milestone (T-74 finding 2) 1ms
+ ✓ tests/core/people.test.ts > believe with a blank date uses today, never writes ngay: "" (T-74 finding 3) 1ms
+ ✓ tests/core/people.test.ts > ageAndGrade: grade only under 18, with the lop override 2ms
+ ✓ tests/core/people.test.ts > timeline: statuses and milestones, newest first, unknown dates last 1ms
+ ✓ tests/core/people.test.ts > personFileName: the name, else name (year), else null so the caller asks for a tag 2ms
+ ✓ tests/core/people.test.ts > MILESTONES lists the fixed kinds 1ms
+ ✓ tests/core/people.test.ts > personFileName refuses a name with / or \ with bad_name 3ms
+ ✓ tests/core/people.test.ts > personNameError: forbidden characters, dot names, Windows names, a dot or space at the end, more than 120 characters 2ms
+ ✓ tests/core/people.test.ts > personFileName throws the personNameError code 1ms
+ ✓ tests/core/note-empty-number.test.ts > G1 an empty key set to 0 is saved as 0 37ms
+ ✓ tests/core/note-empty-number.test.ts > G1 an empty text "" set to 0 is saved as 0 5ms
+ ✓ tests/core/note-empty-number.test.ts > G1 a blank text " " set to 0 is saved as 0 3ms
+ ✓ tests/core/note-empty-number.test.ts > G1 a text that only looks like a number to JavaScript, set to that number, reads back as the number 14ms
+ ✓ tests/core/lists.test.ts > a missing status file gives the default groups 6ms
+ ✓ tests/core/lists.test.ts > groupOf finds the group of a status, null for an unknown name 1ms
+ ✓ tests/core/lists.test.ts > the file wins over the defaults; a missing group keeps its defaults, a single name is a one-item group (T-77) 2ms
+ ✓ tests/core/lists.test.ts > group labels 1ms
+ ✓ tests/core/lists.test.ts > readList: a missing file gives the defaults, the file wins otherwise 1ms
+ ✓ tests/core/lists.test.ts > defaultListFiles: the 4 list files a new church starts with 1ms
+ ✓ tests/core/lists.test.ts > statusData and listData keep the other keys of the file 1ms
+ ✓ tests/core/lists.test.ts > renameItem (status): the list file and only the people who use the name, list file last 3ms
+ ✓ tests/core/lists.test.ts > renameItem (chức vụ) changes chuc_vu; a missing list file is written with the defaults renamed 1ms
+ ✓ tests/core/lists.test.ts > renameItem (loại thăm) touches only the list file for now 1ms
+ ✓ tests/core/lists.test.ts > renameItem (vai trò gia đình) rewrites every family entry with the old role, not people or other roles 1ms
+ ✓ tests/core/lists.test.ts > renameItem sends the mtimeMs of each copy it was built from 1ms
+ ✓ tests/core/lists.test.ts > list items that YAML reads as numbers or true/false stay, as text; a single name is a one-item list 1ms
+ ✓ tests/core/lists.test.ts > renameItem refuses an empty or a taken new name by itself 2ms
+ ✓ tests/core-purity.test.ts > purity check catches every forbidden import (self-check) 8ms
+ ✓ tests/core-purity.test.ts > src/core imports no node, electron or renderer code (all sub-folders) 9ms
+ ✓ tests/shared/errors.test.ts > a known code shows its plain sentence from PLAN.md 6ms
+ ✓ tests/shared/errors.test.ts > links_not_fixed says the note was renamed and names the notes to repair 2ms
+ ✓ tests/shared/errors.test.ts > raw errors never reach the screen: they show the "any other error" sentence 1ms
+ ✓ tests/shared/errors.test.ts > the same code reads differently for a new church and for a note 1ms
+ ✓ tests/shared/errors.test.ts > no sentence on the screen says "Vault" (Done check 9) 3ms
+ ✓ tests/shared/errors.test.ts > the note bad_name sentence names every character checkName refuses (T-73) 1ms
+ ✓ tests/shared/errors.test.ts > a saveMany that stopped part-way says what was saved; one that wrote nothing says nothing changed 2ms
+ ✓ tests/shared/errors.test.ts > a saveMany stopped part-way by an outside edit says some files were saved and Thử lại finishes it 1ms
+ ✓ tests/shared/errors.test.ts > note_unsafe (T-96): says the truth, that nothing was saved, that the typed text is kept, and names the note 1ms
+ ✓ tests/shared/errors.test.ts > changed: only the outside-edit refusal, not a held file or another error (T-136) 1ms
+ ✓ tests/shared/errors.test.ts > T-138: an outside-edit refusal on an edit form also says what a second Lưu does; other wordings unchanged 2ms
+ ✓ tests/core/week.test.ts > weekOf > Monday to Sunday, ISO dates, ISO week key 8ms
+ ✓ tests/core/week.test.ts > weekOf > a Monday and a Sunday stay in their own week 1ms
+ ✓ tests/core/week.test.ts > weekOf > a week across the new year belongs to the year of its Thursday 1ms
+ ✓ tests/core/week.test.ts > weekOf > weekDays gives the 7 dates 1ms
+ ✓ tests/core/week.test.ts > birthdayDays > the MM-DD of the 7 days 1ms
+ ✓ tests/core/week.test.ts > birthdayDays > 29 February counts on 28 February in a year without one, and only in that week 1ms
+ ✓ tests/core/layout.test.ts > default layout: people, care-week, roster-week (1x2), money and bcs (1x1 each; plan 5 decision 16) 6ms
+ ✓ tests/core/layout.test.ts > resize cannot grow into a taken cell 1ms
+ ✓ tests/core/layout.test.ts > resize grows into an empty cell 1ms
+ ✓ tests/core/layout.test.ts > move off the grid gives null 1ms
+ ✓ tests/core/layout.test.ts > move into an empty cell works, into a taken cell does not 1ms
+ ✓ tests/core/layout.test.ts > add puts a 1x1 tile in the first empty cell, and gives null on a full grid 1ms
+ ✓ tests/core/layout.test.ts > fits rejects w 3 at col 1, rows past the grid, and overlaps except the ignored tile 1ms
+ ✓ tests/core/layout.test.ts > remove drops only that tile 2ms
+ ✓ tests/core/links.test.ts > nfc normalizes NFD text 6ms
+ ✓ tests/core/links.test.ts > noteName drops folders and .md, in NFC 1ms
+ ✓ tests/core/links.test.ts > extractLinks gives the name part of every link form 2ms
+ ✓ tests/core/links.test.ts > renameLinks replaces the target and keeps aliases, headings and folders 1ms
+ ✓ tests/core/links.test.ts > renameLinks matches in NFC and leaves other links alone 1ms
+ ✓ tests/core/links.test.ts > renameLinks with paths changes only path links to that exact note 0ms
+ ✓ tests/core/links.test.ts > renameLinks keeps NFD text outside the link, and returns the same text when no link changes (T-31) 1ms
+ ✓ tests/shared/e2e-imports.test.ts > every e2e spec imports test and _electron from ./app, not from @playwright/test 13ms
+ ✓ tests/core/records.test.ts > str trims text and gives empty text for anything missing or not text 5ms
+ ✓ tests/core/records.test.ts > arr gives the list, or an empty list for anything else 2ms
+ ✓ tests/core/records.test.ts > linkName reads the note name from a link string 1ms
+ ✓ tests/core/records.test.ts > linkTo makes a link string Obsidian reads 1ms
+ ✓ tests/core/dates.test.ts > parsePartialDate accepts partial, slash and unknown dates 7ms
+ ✓ tests/core/dates.test.ts > parsePartialDate rejects impossible or garbled dates 1ms
+ ✓ tests/core/dates.test.ts > formatPartialDate 1ms
+ ✓ tests/core/dates.test.ts > ageOn 1ms
+ ✓ tests/core/dates.test.ts > schoolGrade and gradeLabel 1ms
+ ✓ tests/shared/edit-guard.test.ts > the guarded pages are found 5ms
+ ✓ tests/shared/edit-guard.test.ts > components/MoneyFundView.svelte sends the opening copy and re-bases only on note_changed 1ms
+ ✓ tests/shared/edit-guard.test.ts > pages/BcsPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+ ✓ tests/shared/edit-guard.test.ts > pages/ChiPhaiPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+ ✓ tests/shared/edit-guard.test.ts > pages/FamilyPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+ ✓ tests/shared/edit-guard.test.ts > pages/MinistryPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+ ✓ tests/shared/edit-guard.test.ts > pages/MoneyPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+ ✓ tests/shared/edit-guard.test.ts > pages/PersonPage.svelte sends the opening copy and re-bases only on note_changed 0ms
+stdout | tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event
+P9 refresh tries: 3 calls: [{"added":["Người/A.md"],"changed":[],"removed":[]}]
+
+ ✓ tests/core/layout-valid.test.ts > a layout read from disk with bad tiles is refused 5ms
+ ✓ tests/core/layout-valid.test.ts > a good layout comes back as a clean copy, extra fields dropped 3ms
+ ✓ tests/core/layout-valid.test.ts > resize refuses a size of 0 or NaN 1ms
+ ✓ tests/main/local-url.test.ts > only 127.0.0.1 and localhost dev pages load 3ms
+ ✓ tests/main/local-url.test.ts > only the start page itself is allowed in the window (T-46) 1ms
+ ✓ tests/main/watch-fixes.test.ts > P9 a refresh that fails once is tried again without a new file event 2186ms
+ ✓ tests/shared/rename-error.test.ts > a locked note: says the name was saved, names the note, offers Thử lại 4ms
+ ✓ tests/shared/rename-error.test.ts > links_not_fixed keeps the table sentence; a taken name offers no Thử lại; raw text never shows 1ms
+ ✓ tests/core/text.test.ts > fold strips accents, đ and letter case 4ms
+ ✓ tests/core/text.test.ts > matches needs every word of the query in some field 1ms
+ ✓ tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 2363ms
+stdout | tests/main/speed.test.ts > 1,000 people load warm in under 1 s
+warm load of 1000 people: 4187 ms (limit 1000 ms)
+
+ ✓ tests/main/speed.test.ts > 1,000 people load warm in under 1 s 11200ms
+ ✓ tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1382ms
+ ✓ tests/main/watch-fixes.test.ts > a log write that fails is kept and written by a later refresh 1665ms
+ ✓ tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1322ms
+ ✓ tests/main/bridge.test.ts > writeMany > 300 files: returns 300 and writes exactly one log line 13926ms
+ ✓ tests/main/speed.test.ts > package shape: folders, church.json, layout.json, media, valid people 3601ms
+ ✓ tests/main/fake-bcs.test.ts > terms are anchored on today: on 2027-06-01 the current term is 2027-2029 7877ms
+ ✓ tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 2295ms
+ ✓ tests/core/money-reading.test.ts > CRLF file: dau_ky: 120.000 reads 120000 5ms
+ ✓ tests/core/money-reading.test.ts > flow map month and flow fund line read the same way 8ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 3 (new chi and note) keeps every other money line byte for byte 115ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 3 with the same numbers and note writes the same bytes 3ms
+ ✓ tests/core/money-reading.test.ts > saving tháng 4 leaves the refused tháng 2 values and the dotted tháng 3 values as typed 40ms
+ ✓ tests/core/money-reading.test.ts > fund: add a line, remove a line; untouched lines (dotted and refused) keep their bytes; the balance uses 500.000 and 20.000 84ms
+ ✓ tests/core/money-reading.test.ts > Gộp quỹ remainder with dotted lines lands in the ledger as the same number 27ms
+ ✓ tests/core/money-reading.test.ts > a money value written as an alias (thu: *x) is refused with a notice in a year file and a fund line 41ms
+ ✓ tests/core/money-reading.test.ts > an alias in a money key: a save of another month keeps the alias and its anchor byte for byte 32ms
+ ✓ tests/core/money-reading.test.ts > an alias that points nowhere keeps the file broken 5ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor outside thang: refused with a notice, counts nowhere; a save of another month keeps the bytes 36ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor a number: refused with a notice, counts nowhere; a save of another month keeps the bytes 32ms
+ ✓ tests/core/money-reading.test.ts > year file, month alias, anchor another month: refused with a notice, counts nowhere; a save of another month keeps the bytes 19ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key: refused with a notice, counts nowhere; a save of another month keeps the bytes 32ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key list: refused with a notice, counts nowhere; a save of another month keeps the bytes 38ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key in two steps: refused with a notice, counts nowhere; a save of another month keeps the bytes 32ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key to a list of maps: refused with a notice, counts nowhere; a save of another month keeps the bytes 41ms
+ ✓ tests/core/money-reading.test.ts > year file, merge key, money also written: refused with a notice, counts nowhere; a save of another month keeps the bytes 34ms
+ ✓ tests/core/money-reading.test.ts > fund line, line alias: refused with a notice, counts nowhere; adding a line keeps the bytes 19ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key: refused with a notice, counts nowhere; adding a line keeps the bytes 39ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key in two steps: refused with a notice, counts nowhere; adding a line keeps the bytes 45ms
+ ✓ tests/core/money-reading.test.ts > fund line, merge key to a list of maps: refused with a notice, counts nowhere; adding a line keeps the bytes 45ms
+ ✓ tests/core/money-reading.test.ts > a whole thang or khoan written as an alias is refused: the file shows its notice and counts nowhere 7ms
+ ✓ tests/core/money-reading.test.ts > another note kind with a top-level khoan list: a save of another key keeps the khoan lines byte for byte 26ms
+ ✓ tests/main/bridge.test.ts > writeMany > one broken target: note_has_error and no file changed 3976ms
+ ✓ tests/main/bridge.test.ts > writeMany > a target changed outside the app: note_changed and no file changed 660ms
+ ✓ tests/main/bridge.test.ts > writeMany > a bad path among the targets: bad_path and no file changed 704ms
+ ✓ tests/main/bridge.test.ts > writeMany > a locked file part-way: note_locked names the notes left, one log line, and the same call again finishes 790ms
+ ✓ tests/main/bridge.test.ts > writeMany > after a part-way stop, a different batch with the same log text still writes its line (T-181) 879ms
+ ✓ tests/main/bridge.test.ts > writeMany > a target edited outside after the screen read it, already seen by main: note_changed and no file changed (T-75 F1a) 1040ms
+ ✓ tests/main/bridge.test.ts > writeMany > an edit that lands while the batch runs is not written over (T-75 F1b) 2473ms
+ ✓ tests/main/bridge.test.ts > writeMany > an outside edit seen after part of the batch was written: note_changed names the notes left, the saved file stays 652ms
+ ✓ tests/main/speed.test.ts > seeded: the same people every run; duplicates get (YYYY) 11584ms
+ ✓ tests/main/speed.test.ts > refuses a path containing OneDrive 11ms
+ ✓ tests/main/speed.test.ts > refuses to overwrite an existing package 371ms
+ ✓ tests/main/bridge.test.ts > writeMany > an outside edit before anything was written: note_changed with no notes (nothing saved) 863ms
+ ✓ tests/main/bridge.test.ts > writeMany > nothing to change: 0 and no log line 2277ms
+ ✓ tests/main/bridge.test.ts > a new note that already exists shows the new-note sentence 11ms
+ ✓ tests/main/bridge.test.ts > createNote refuses dot names, Windows names, a dot at the end and over-long person names, and leaves nothing 13ms
+ ✓ tests/main/bridge.test.ts > the create sentences say which characters a name cannot hold, and that a name is too long 10ms
+ ✓ tests/main/bridge.test.ts > createNote checks a family or Chi phái name like a person name and leaves nothing 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/main/watch.test.ts > a burst of 200 new files gives one refresh with 200 added
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/main/watch.test.ts:28:17
+     26|   await Promise.all(Array.from({ length: 200 }, (_, i) => writeFile(jo…
+     27|   await sleep(1000)
+     28|   expect(calls).toHaveLength(1)
+       |                 ^
+     29|   expect(calls[0].added).toHaveLength(200)
+     30|   expect(store.list('Người')).toHaveLength(201)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 65 passed (66)
+      Tests  1 failed | 761 passed (762)
+   Start at  22:15:36
+   Duration  32.48s (tests 90%, import 8%, worker 1%, transform 1%)
+
+    Isolate  66 workers spawned · ~482ms startup each (spawn + environment, per file)
+             at least ~1.64s faster with isolate: false — reuses workers across files instead of one per file
+

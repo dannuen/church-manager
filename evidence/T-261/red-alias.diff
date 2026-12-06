@@ -1,0 +1,13 @@
+diff --git a/src/core/note.ts b/src/core/note.ts
+index 41bd367..cea3fe9 100644
+--- a/src/core/note.ts
++++ b/src/core/note.ts
+@@ -26,7 +26,7 @@ function keepMoneyText(doc: Document) {
+   // T-250/T-253 (PLAN Open question 13, the pastor's A): every alias that reaches a money value reads as its written text
+   // (`*x`), so readMoney refuses it: a value, a whole month, a fund line, a whole `thang`/`khoan`, a merge key (`<<: *a`).
+   // An alias that points nowhere is left, so the file stays broken as before. Only the read changes; the file keeps its bytes.
+-  const live = (v: unknown): v is Alias => isAlias(v) && v.resolve(doc) !== undefined
++  const live = (v: unknown): v is Alias => false // T-261 RED MUTATION (T-250 red-alias.log): alias step removed
+   const asText = (a: Alias) => doc.createNode('*' + a.source)
+   // The money keys a merged node gives: its own, those of nested merge keys, those of each map in a list. `seen` stops a loop.
+   const mergedMoney = (n: unknown, seen = new Set<unknown>()): string[] => {

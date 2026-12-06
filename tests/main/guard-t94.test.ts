@@ -1,4 +1,5 @@
 // T-94: the write guard in main. Fake data only, in a temp folder under os.tmpdir() (rule 13).
+import { inject } from 'vitest'
 import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -21,7 +22,7 @@ async function files(dir: string, rel = ''): Promise<string[]> {
 }
 
 test('the guard over every file of the 1,000-person fake church: no ordinary save is refused', async () => {
-  const vault = join(await makeFakeChurch(top, { people: 1000 }), 'Vault')
+  const vault = join(inject('fakeChurch'), 'Vault') // T-261: the run's shared 1,000-person fake church (only read here)
   const all = await files(vault)
   let n = 0
   for (const rel of all) {

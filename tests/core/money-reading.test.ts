@@ -94,19 +94,26 @@ function numbers(seed: number, kind: MoneyKind, count = 500): number[] {
   }
   return out
 }
-FIELDS.forEach((f, i) =>
-  test(`${name(f)}: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box`, () => {
-    for (const n of numbers(250 + i, f.kind)) {
-      const dotted = group(n, '.')
-      for (const [written, typed] of [[String(n), String(n)], [dotted, dotted], [group(n, ' '), group(n, ' ')], [`"${dotted}"`, dotted]]) {
+// Each written form is its own test over the same 500 seeded numbers (T-261): one test with all four forms parsed 2,000
+// files, about 130 ms alone but over 5 s when the full suite starved its worker of CPU (evidence/T-261).
+const FORMS: [string, (n: number) => [written: string, typed: string]][] = [
+  ['plain', n => [String(n), String(n)]], ['dotted', n => [group(n, '.'), group(n, '.')]],
+  ['spaced', n => [group(n, ' '), group(n, ' ')]], ['quoted-dotted', n => [`"${group(n, '.')}"`, group(n, '.')]],
+]
+FIELDS.forEach((f, i) => {
+  const seeded = numbers(250 + i, f.kind)
+  for (const [form, write] of FORMS)
+    test(`${name(f)}: 500 seeded numbers, written ${form}, read the same from a file and a box`, () => {
+      for (const n of seeded) {
+        const [written, typed] = write(n)
         expect(readMoney(typed, 'box', f.kind), typed).toEqual({ n })
         const file = fromFile(f, written)
         // `1.234` is a decimal number to YAML (it prints back as written), so the file refuses it (GOAL check 3).
         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) === written) { expect(file.n, written).toBe(null); expect(file.warn, written).toBe(written) }
         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(file.warn, written).toBeUndefined() }
       }
-    }
-  }))
+    })
+})
 
 test('CRLF file: dau_ky: 120.000 reads 120000', () => {
   expect(parseYear({ name: '2026', data: yearOf('dau_ky', '120.000', '\r\n').data, body: '' }).rows[2].dauKy).toBe(120_000)

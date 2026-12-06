@@ -1,4 +1,5 @@
 // Plan 4 Task 2: the fake church has Chi phái notes and families; createPackage makes Chi phái 1. Fake data in os.tmpdir() only.
+import { inject } from 'vitest'
 import { mkdtemp, rm, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,7 +20,7 @@ const recs = (s: VaultStore, folder: string): NoteRec[] =>
   s.list(folder).filter(f => f.note).map(f => ({ rel: f.rel, name: f.rel.split('/').pop()!.slice(0, -3), data: f.note!.data, body: f.note!.body, error: f.note!.error, mtimeMs: f.mtimeMs }))
 
 test('a 1,000-person fake church has 8 Chi phái, 250-450 families, every Inside person in exactly one current family', async () => {
-  const pkg = await makeFakeChurch(dir, { people: 1000 })
+  const pkg = inject('fakeChurch') // T-261: the run's shared 1,000-person fake church
   const s = new VaultStore(join(pkg, 'Vault'))
   await s.load()
 

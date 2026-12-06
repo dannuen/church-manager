@@ -1,0 +1,13 @@
+diff --git a/src/core/money.ts b/src/core/money.ts
+index 918d0e8..5d3aad2 100644
+--- a/src/core/money.ts
++++ b/src/core/money.ts
+@@ -43,7 +43,7 @@ export function readMoney(v: unknown, from: MoneyFrom, kind: MoneyKind): { n: nu
+     return n === null ? { n: null, warn: s } : { n }
+   }
+   if (v === undefined || v === null) return { n: null }
+-  if (typeof v === 'number' && Number.isInteger(v) && v <= MAX && v >= (kind === 'balance' ? -MAX : 0)) return { n: v }
++  if (typeof v === 'number' && Number.isFinite(v) && v <= MAX && v >= (kind === 'balance' ? -MAX : 0)) return { n: Math.round(v) } // T-261 RED MUTATION (T-250 red.log): a file decimal rounds
+   if (typeof v === 'string') { const n = readText(v, kind); if (n !== null) return { n } }
+   return { n: null, warn: typeof v === 'object' ? JSON.stringify(v) : String(v) }
+ }

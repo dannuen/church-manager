@@ -1,9 +1,11 @@
 // T-145 (plan 5 Task 3, docs/plans/plan-5.md decision 20, GOAL check 10 terms part): the fake church's deacon terms.
 // Fake data in os.tmpdir() only (CONSTITUTION rule 13).
+import { inject } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { FAKE_TODAY } from '../fake-church-setup'
 import { VaultStore } from '../../src/main/vault'
 import { listNotes } from '../../src/main/writer'
 import { parsePerson, isInside, ageAndGrade } from '../../src/core/people'
@@ -14,10 +16,10 @@ let dir: string
 beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'cm-t145-')) })
 afterEach(async () => { await rm(dir, { recursive: true, force: true }) })
 
-const today = new Date(2026, 11, 3)
+const today = FAKE_TODAY
 
 test('a 1,000-person fake church has 3 terms of 9 to 11 Inside deacons aged 25+, each with Thư ký and Thủ quỹ', async () => {
-  const pkg = await makeFakeChurch(dir, { people: 1000, today })
+  const pkg = inject('fakeChurch') // T-261: the run's shared 1,000-person fake church, built with today = FAKE_TODAY
   const s = new VaultStore(join(pkg, 'Vault'))
   await s.load()
   const recs = listNotes(s, 'Ban Chấp sự')

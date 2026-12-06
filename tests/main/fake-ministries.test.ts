@@ -1,9 +1,11 @@
 // T-144 (plan 5 Task 2, docs/plans/plan-5.md decision 20, GOAL check 10 ministries part): the fake church's ministries and memberships.
 // Fake data in os.tmpdir() only (CONSTITUTION rule 13).
+import { inject } from 'vitest'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { FAKE_TODAY } from '../fake-church-setup'
 import { VaultStore } from '../../src/main/vault'
 import { listNotes } from '../../src/main/writer'
 import { parsePerson, isInside, ageAndGrade } from '../../src/core/people'
@@ -15,10 +17,10 @@ let dir: string
 beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), 'cm-t144-')) })
 afterEach(async () => { await rm(dir, { recursive: true, force: true }) })
 
-const today = new Date(2026, 11, 3)
+const today = FAKE_TODAY
 
 test('a 1,000-person fake church has 7 ministries, 80 % of Inside people with a known age in one, and 3 out of range', async () => {
-  const pkg = await makeFakeChurch(dir, { people: 1000, today })
+  const pkg = inject('fakeChurch') // T-261: the run's shared 1,000-person fake church, built with today = FAKE_TODAY
   const s = new VaultStore(join(pkg, 'Vault'))
   await s.load()
 

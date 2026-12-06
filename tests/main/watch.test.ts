@@ -24,6 +24,9 @@ test('a burst of 200 new files gives one refresh with 200 added', async () => {
   const calls: Diff[] = []
   stop = watchVault(store, d => calls.push(d))
   await Promise.all(Array.from({ length: 200 }, (_, i) => writeFile(join(dir, 'Người', `Người ${i}.md`), `---\nho_ten: Người ${i}\n---\n`)))
+  // T-261: wait for the refresh, then 1 s more for a second one. A fixed 1 s wait missed the refresh when the full suite
+  // starved the PC (the commit hook of T-261 saw 0 refreshes).
+  while (!calls.length) await sleep(50)
   await sleep(1000)
   expect(calls).toHaveLength(1)
   expect(calls[0].added).toHaveLength(200)
