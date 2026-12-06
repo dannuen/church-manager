@@ -1,7 +1,8 @@
 // Money rules: monthly Thu/Chi in whole đồng, one year file, notes per month, the year report (spec §6.8, plan 7 decision 2).
 // Pure core (CONSTITUTION rule 11); imports nothing. Integers only: no parseFloat, never a float.
 
-export type MonthRow = { month: number; thu: number | null; chi: number | null; note: string; warn?: string }
+// dauKy/cuoiKy: a balance typed by hand in the file (`dau_ky`, `cuoi_ky`); null = the app computes it (see `ledger`).
+export type MonthRow = { month: number; thu: number | null; chi: number | null; dauKy?: number | null; cuoiKy?: number | null; note: string; warn?: string }
 export type MoneyShow = { thu: boolean; chi: boolean; avgThu: boolean; avgChi: boolean }
 // A NoteRec fits this shape; kept local so money.ts imports nothing.
 type YearRec = { name: string; data: Record<string, unknown>; body: string; error?: string }
@@ -33,11 +34,24 @@ function monthOf(key: string): number | null {
 }
 
 /** A `thu`/`chi` value: missing = no value; a whole number in range or text parseDong reads = that number; else warned. */
-function readValue(v: unknown): { n: number | null; warn?: string } {
+export function readValue(v: unknown): { n: number | null; warn?: string } {
   if (v === undefined || v === null) return { n: null }
   if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX) return { n: v }
   if (typeof v === 'string') { const n = parseDong(v); if (n !== null) return { n } }
   return { n: null, warn: typeof v === 'object' ? JSON.stringify(v) : String(v) }
+}
+
+/** Like parseDong, but a balance may be below zero: `-1.200.000`. */
+export function parseSigned(input: string): number | null {
+  const s = input.trim(), neg = s.startsWith('-')
+  const n = parseDong(neg ? s.slice(1) : s)
+  return n === null ? null : neg && n ? -n : n
+}
+/** A `dau_ky`/`cuoi_ky` value: like readValue, but a balance may be negative. */
+function readBalance(v: unknown): { n: number | null; warn?: string } {
+  if (typeof v === 'number' && Number.isInteger(v) && v < 0 && v >= -MAX) return { n: v }
+  if (typeof v === 'string' && v.trim().startsWith('-')) { const n = parseSigned(v); if (n !== null) return { n } }
+  return readValue(v)
 }
 
 const lineSplit = (body: string): string[] => body.match(/[^\n]*\n|[^\n]+$/g) ?? []
@@ -84,10 +98,12 @@ export function parseYear(rec: YearRec): { year: number; rows: MonthRow[]; bad: 
     const row = rows[m - 1]
     const warns: string[] = []
     if (isObj(e)) {
-      const thu = readValue(e.thu), chi = readValue(e.chi)
+      const thu = readValue(e.thu), chi = readValue(e.chi), dau = readBalance(e.dau_ky), cuoi = readBalance(e.cuoi_ky)
       row.thu = thu.n
       row.chi = chi.n
-      for (const w of [thu.warn, chi.warn]) if (w !== undefined) warns.push(w)
+      if (dau.n !== null) row.dauKy = dau.n
+      if (cuoi.n !== null) row.cuoiKy = cuoi.n
+      for (const w of [thu.warn, chi.warn, dau.warn, cuoi.warn]) if (w !== undefined) warns.push(w)
     } else if (e != null) warns.push(readValue(e).warn ?? String(e))
     if (warns.length) row.warn = warns.join(', ')
   }
@@ -107,6 +123,56 @@ export function totals(rows: MonthRow[]): { thu: number; chi: number; balance: n
   return { thu, chi, balance: thu - chi }
 }
 
+/** One month's carried balance. `calc*` is what the math gives; `dauKy`/`cuoiKy` are typed ?? calc. `gop` = funds merged in. */
+export type MonthBal = { dauKy: number; cuoiKy: number; calcDauKy: number | null; calcCuoiKy: number; gop: number; issues: string[] }
+
+const monthName = (y: number, m: number, withYear: boolean) => `tháng ${m}${withYear ? `/${y}` : ''}`
+
+/**
+ * Đầu kỳ/cuối kỳ for every month of every year file, walked oldest first. Đầu kỳ = the month before's cuối kỳ (tháng 1 = tháng 12
+ * of last year); cuối kỳ = đầu kỳ + thu − chi + gộp. A number typed in the file wins and is what carries on; when it differs
+ * from the math the month gets an issue that names the spot. With no year before (or a gap), tháng 1 starts at 0 unless typed.
+ * `gop` keys are `<năm>-<tháng>`.
+ */
+export function ledger(years: Map<number, MonthRow[]>, gop: Map<string, number> = new Map()): Map<number, MonthBal[]> {
+  const out = new Map<number, MonthBal[]>()
+  let prev: number | null = null
+  let prevYear: number | null = null
+  for (const y of [...years.keys()].sort((a, b) => a - b)) {
+    if (prevYear !== y - 1) prev = null // a missing year breaks the chain
+    prevYear = y
+    out.set(y, years.get(y)!.map(r => {
+      const m = r.month, issues: string[] = []
+      const calcDauKy = prev
+      const dauKy = r.dauKy ?? calcDauKy ?? 0
+      if (calcDauKy === null && r.dauKy == null && m === 1)
+        issues.push(`Chưa có tiền đầu kỳ tháng 1/${y} (không có số liệu năm ${y - 1}) nên đang tính từ 0 đ. Hãy gõ số đầu kỳ.`)
+      if (r.dauKy != null && calcDauKy !== null && r.dauKy !== calcDauKy)
+        issues.push(`Đầu kỳ tháng ${m} là ${formatDong(r.dauKy)} nhưng cuối kỳ ${m === 1 ? monthName(y - 1, 12, true) : monthName(y, m - 1, false)} là ${formatDong(calcDauKy)}, lệch ${signed(r.dauKy - calcDauKy)}.`)
+      const g = gop.get(`${y}-${m}`) ?? 0
+      const calcCuoiKy = dauKy + (r.thu ?? 0) - (r.chi ?? 0) + g
+      const cuoiKy = r.cuoiKy ?? calcCuoiKy
+      if (r.cuoiKy != null && r.cuoiKy !== calcCuoiKy) {
+        const sum = `${formatDong(dauKy)} + ${formatDong(r.thu ?? 0)} − ${formatDong(r.chi ?? 0)}${g ? ` ${g < 0 ? '−' : '+'} gộp quỹ ${formatDong(Math.abs(g))}` : ''}`
+        issues.push(`Cuối kỳ tháng ${m} gõ ${formatDong(r.cuoiKy)}, tính ra ${formatDong(calcCuoiKy)} (${sum}), lệch ${signed(r.cuoiKy - calcCuoiKy)}.`)
+      }
+      prev = cuoiKy
+      return { dauKy, cuoiKy, calcDauKy, calcCuoiKy, gop: g, issues }
+    }))
+  }
+  return out
+}
+
+/** The month counts as filled: a thu/chi, a typed balance or a merge in. */
+export const filled = (r: MonthRow, b?: MonthBal) => r.thu !== null || r.chi !== null || r.dauKy != null || r.cuoiKy != null || !!b?.gop
+
+/** The year's đầu kỳ (tháng 1) and cuối kỳ (the last filled month; tháng 1's đầu kỳ when none is filled). */
+export function yearEnds(rows: MonthRow[], bal: MonthBal[] | undefined): { dauKy: number; cuoiKy: number } {
+  if (!bal?.length) return { dauKy: 0, cuoiKy: 0 }
+  const last = rows.map((r, i) => (filled(r, bal[i]) ? i : -1)).reduce((a, b) => Math.max(a, b), -1)
+  return { dauKy: bal[0].dauKy, cuoiKy: last < 0 ? bal[0].dauKy : bal[last].cuoiKy }
+}
+
 export function newYear(year: number): { data: Obj; body: string } {
   return { data: { nam: year, thang: {} }, body: Array.from({ length: 12 }, (_, i) => `## Tháng ${i + 1}\n`).join('\n') }
 }
@@ -115,7 +181,8 @@ export function newYear(year: number): { data: Obj; body: string } {
  * One month's numbers and note. Only that month's `thang` entry and the lines of its section change; everything else keeps
  * its bytes. Throws `MONEY_NOTE` for a note line starting `# ` or `## `, `MONEY_SHAPE` when `thang` or that month's entry is not a map.
  */
-export function setMonth(data: Obj, body: string, month: number, thu: number | null, chi: number | null, note: string): { data: Obj; body: string } {
+export function setMonth(data: Obj, body: string, month: number, thu: number | null, chi: number | null, note: string,
+  bal?: { dauKy: number | null; cuoiKy: number | null }): { data: Obj; body: string } {
   if (data.thang != null && !isObj(data.thang)) throw new Error('MONEY_SHAPE')
   const typedLines = note.replace(/\r\n?/g, '\n').split('\n')
   if (typedLines.some(l => BOUNDARY.test(l))) throw new Error('MONEY_NOTE')
@@ -128,6 +195,10 @@ export function setMonth(data: Obj, body: string, month: number, thu: number | n
   // A value that already reads as the same number keeps its written form, so its line (and any comment on it) stays (T-211 finding 3).
   if (thu === null) delete entry.thu; else if (readValue(entry.thu).n !== thu) entry.thu = thu
   if (chi === null) delete entry.chi; else if (readValue(entry.chi).n !== chi) entry.chi = chi
+  // No `bal` = the typed balances are left as they are.
+  if (bal) for (const [k, v] of [['dau_ky', bal.dauKy], ['cuoi_ky', bal.cuoiKy]] as const) {
+    if (v === null) delete entry[k]; else if (readBalance(entry[k]).n !== v) entry[k] = v
+  }
   if (Object.keys(entry).length) t[key] = entry; else delete t[key]
   const newData = { ...data, thang: t }
 
@@ -172,17 +243,32 @@ export const percent = (d: number, last: number) => {
   return `${p > 0 ? '+' : ''}${p}%`
 }
 
-/** The year report as markdown; the same input always gives the same text (no date in it). */
-export function reportMarkdown(year: number, rows: MonthRow[], lastYear: MonthRow[] | null): string {
-  const t = totals(rows)
+/** A fund's line in the year report. */
+export type FundLine = { ten: string; thu: number; chi: number; left: number; state: string }
+
+/**
+ * The year report as markdown; the same input always gives the same text (no date in it). With `extra` (the year's `ledger`
+ * months and its funds) it adds Đầu kỳ / Cuối kỳ, the Gộp quỹ column and the other funds.
+ */
+export function reportMarkdown(year: number, rows: MonthRow[], lastYear: MonthRow[] | null, extra?: { bal: MonthBal[]; funds: FundLine[] }): string {
+  const t = totals(rows), bal = extra?.bal, e = bal ? yearEnds(rows, bal) : null
+  const monthTable = bal
+    ? '## Từng tháng\n\n| Tháng | Đầu kỳ | Thu | Chi | Gộp quỹ | Cuối kỳ |\n| --- | ---: | ---: | ---: | ---: | ---: |\n' +
+      rows.map((r, i) => {
+        const b = bal[i], on = filled(r, b)
+        return `| Tháng ${r.month} | ${on ? formatDong(b.dauKy) : ''} | ${cell(r.thu)} | ${cell(r.chi)} | ${b.gop ? formatDong(b.gop) : ''} | ${on ? formatDong(b.cuoiKy) : ''} |\n`
+      }).join('')
+    : '## Từng tháng\n\n| Tháng | Thu | Chi | Còn lại |\n| --- | ---: | ---: | ---: |\n' +
+      rows.map(r => `| Tháng ${r.month} | ${cell(r.thu)} | ${cell(r.chi)} | ${cell(balanceOf(r))} |\n`).join('')
   const parts = [
     `# Báo cáo tài chính ${year}\n`,
-    `## Tổng kết\n\n- Tổng thu: ${formatDong(t.thu)}\n- Tổng chi: ${formatDong(t.chi)}\n- Còn lại: ${formatDong(t.balance)}\n`,
-    '## Từng tháng\n\n| Tháng | Thu | Chi | Còn lại |\n| --- | ---: | ---: | ---: |\n' +
-      rows.map(r => `| Tháng ${r.month} | ${cell(r.thu)} | ${cell(r.chi)} | ${cell(balanceOf(r))} |\n`).join(''),
+    `## Tổng kết\n\n${e ? `- Đầu kỳ: ${formatDong(e.dauKy)}\n` : ''}- Tổng thu: ${formatDong(t.thu)}\n- Tổng chi: ${formatDong(t.chi)}\n- Còn lại: ${formatDong(t.balance)}\n${e ? `- Cuối kỳ: ${formatDong(e.cuoiKy)}\n` : ''}`,
+    monthTable,
     '## Ghi chú các tháng\n\n' +
       (rows.filter(r => r.note).map(r => `### Tháng ${r.month}\n\n${r.note}\n`).join('\n') || 'Không có ghi chú.\n'),
   ]
+  if (extra?.funds.length) parts.push('## Các quỹ khác\n\n| Quỹ | Thu | Chi | Còn lại | Tình trạng |\n| --- | ---: | ---: | ---: | --- |\n' +
+    extra.funds.map(f => `| ${f.ten.replace(/\|/g, '\\|')} | ${formatDong(f.thu)} | ${formatDong(f.chi)} | ${formatDong(f.left)} | ${f.state} |\n`).join(''))
   if (lastYear?.some(hasValue)) {
     const l = totals(lastYear)
     const line = (name: string, a: number, b: number) => `| ${name} | ${formatDong(a)} | ${formatDong(b)} | ${signed(b - a)} | ${percent(b - a, a)} |\n`

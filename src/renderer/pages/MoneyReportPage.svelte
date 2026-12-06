@@ -6,7 +6,8 @@
   import { useNotes, saveNote } from '../data.svelte'
   import { clock } from '../clock.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, formatDong, totals, reportMarkdown, signed, percent, type MonthRow } from '../../core/money'
+  import { parseYear, formatDong, totals, reportMarkdown, signed, percent, ledger, yearEnds, filled, type MonthRow } from '../../core/money'
+  import { parseFund, mainMerges, fundLines } from '../../core/funds'
   import { plainError, MONEY_SHAPE, type Plain } from '../../shared/errors'
   import MoneyChart from '../components/MoneyChart.svelte'
 
@@ -30,12 +31,25 @@
     return p.bad || !p.rows.some(has) ? null : p.rows
   })
   const sum = $derived(totals(rows))
+  // Đầu kỳ / cuối kỳ come from every readable year file in order, with the funds merged into Quỹ Tự trị.
+  const funds = $derived(notes.list.filter(r => /^Tài chính\/Quỹ\/[^/]+\.md$/.test(nfc(r.rel))).map(parseFund))
+  const bal = $derived.by(() => {
+    const years = new Map<number, MonthRow[]>()
+    for (const r of notes.list) {
+      const m = /^Tài chính\/(\d{4})\.md$/.exec(nfc(r.rel))
+      if (m && !r.error) { const p = parseYear(r); if (!p.bad) years.set(Number(m[1]), p.rows) }
+    }
+    if (!years.has(year)) years.set(year, rows)
+    return ledger(years, mainMerges(funds)).get(year) ?? []
+  })
+  const ends = $derived(yearEnds(rows, bal))
+  const lines = $derived(fundLines(year, funds))
   const compare = $derived.by((): [string, number, number][] => {
     if (!lastRows) return []
     const l = totals(lastRows)
     return [['Tổng thu', l.thu, sum.thu], ['Tổng chi', l.chi, sum.chi], ['Còn lại', l.balance, sum.balance]]
   })
-  const text = $derived(reportMarkdown(year, rows, lastRows))
+  const text = $derived(reportMarkdown(year, rows, lastRows, { bal, funds: lines }))
   const ALL = { thu: true, chi: true, avgThu: true, avgChi: true }
   const cell = (v: number | null) => (v === null ? '' : formatDong(v))
 
@@ -75,9 +89,11 @@
     </div>
 
     <dl class="money-sum" aria-label="Tổng kết">
+      <div><dt>Đầu kỳ</dt><dd data-sum="dau">{formatDong(ends.dauKy)}</dd></div>
       <div><dt>Tổng thu</dt><dd data-sum="thu">{formatDong(sum.thu)}</dd></div>
       <div><dt>Tổng chi</dt><dd data-sum="chi">{formatDong(sum.chi)}</dd></div>
       <div><dt>Còn lại</dt><dd data-sum="con">{formatDong(sum.balance)}</dd></div>
+      <div><dt>Cuối kỳ</dt><dd data-sum="cuoi">{formatDong(ends.cuoiKy)}</dd></div>
     </dl>
 
     <section class="money-graph" aria-label="Biểu đồ"><MoneyChart {rows} show={ALL} /></section>
@@ -85,11 +101,14 @@
     <section class="report-part">
       <h3>Từng tháng</h3>
       <table class="data-table report-months">
-        <thead><tr><th scope="col">Tháng</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th><th scope="col" class="num">Còn lại</th></tr></thead>
+        <thead><tr><th scope="col">Tháng</th><th scope="col" class="num">Đầu kỳ</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th>
+          <th scope="col" class="num">Gộp quỹ</th><th scope="col" class="num">Cuối kỳ</th></tr></thead>
         <tbody>
-          {#each rows as r (r.month)}
-            <tr><th scope="row">Tháng {r.month}</th><td class="num">{cell(r.thu)}</td><td class="num">{cell(r.chi)}</td>
-              <td class="num">{has(r) ? formatDong((r.thu ?? 0) - (r.chi ?? 0)) : ''}</td></tr>
+          {#each rows as r, i (r.month)}
+            {@const b = bal[i]}
+            {@const on = !!b && filled(r, b)}
+            <tr><th scope="row">Tháng {r.month}</th><td class="num">{on ? formatDong(b.dauKy) : ''}</td><td class="num">{cell(r.thu)}</td><td class="num">{cell(r.chi)}</td>
+              <td class="num">{b?.gop ? formatDong(b.gop) : ''}</td><td class="num">{on ? formatDong(b.cuoiKy) : ''}</td></tr>
           {/each}
         </tbody>
       </table>
@@ -103,6 +122,20 @@
         <p class="muted">Không có ghi chú.</p>
       {/each}
     </section>
+
+    {#if lines.length}
+      <section class="report-part report-funds">
+        <h3>Các quỹ khác</h3>
+        <table class="data-table">
+          <thead><tr><th scope="col">Quỹ</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th><th scope="col" class="num">Còn lại</th><th scope="col">Tình trạng</th></tr></thead>
+          <tbody>
+            {#each lines as f (f.ten)}
+              <tr><th scope="row">{f.ten}</th><td class="num">{formatDong(f.thu)}</td><td class="num">{formatDong(f.chi)}</td><td class="num">{formatDong(f.left)}</td><td>{f.state}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+      </section>
+    {/if}
 
     {#if lastRows}
       <section class="report-part report-compare">

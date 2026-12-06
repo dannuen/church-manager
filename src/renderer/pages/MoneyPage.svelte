@@ -3,13 +3,16 @@
   // Lưu (or Enter in a money box) with ONE saveNote; only that month's thang entry and its `## Tháng N` section change.
   // The year file is made by the first Lưu, so opening, browsing and Năm mới write nothing. Arg: `<năm>` or `<năm>-<MM>`.
   import { tick } from 'svelte'
-  import { useNotes, saveNote } from '../data.svelte'
+  import { useNotes, saveNote, createNote } from '../data.svelte'
   import { holdLeave, go } from '../nav.svelte'
-  import { clock } from '../clock.svelte'
+  import { clock, isoDay } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, parseDong, formatDong, totals, setMonth, newYear, moneyShow, type MonthRow, type MoneyShow } from '../../core/money'
-  import { plainError, changed, MONEY_AMOUNT, MONEY_NOTE, MONEY_YEAR, MONEY_FILE, MONEY_SHAPE, type Plain } from '../../shared/errors'
+  import { parseYear, parseDong, parseSigned, formatDong, totals, setMonth, newYear, moneyShow, ledger, yearEnds, filled, type MonthRow, type MoneyShow } from '../../core/money'
+  import { parseFund, mainMerges, mergesInto, mergeLine, newFund, MAIN, MAIN_NAME, FUND_DIR } from '../../core/funds'
+  import { personNameError } from '../../core/people'
+  import { plainError, changed, MONEY_AMOUNT, MONEY_NOTE, MONEY_YEAR, MONEY_FILE, MONEY_SHAPE, FUND, type Plain } from '../../shared/errors'
+  import MoneyFundView from '../components/MoneyFundView.svelte'
   import type { NoteRec } from '../../shared/api'
   import MoneyChart from '../components/MoneyChart.svelte'
 
@@ -36,11 +39,33 @@
     if (m >= 1 && m <= 12) void tick().then(() => { const el = document.getElementById(`money-thu-${m}`); el?.focus(); el?.scrollIntoView({ block: 'center' }) })
   })
 
+  // Quỹ: Quỹ Tự trị (the year files) plus one file per other fund in Tài chính/Quỹ/.
+  const fundRecs = $derived(notes.list.filter(r => /^Tài chính\/Quỹ\/[^/]+\.md$/.test(nfc(r.rel))))
+  const funds = $derived(fundRecs.map(parseFund))
+  let fund = $state(MAIN)
+  let showClosed = $state(false)
+  const fundRec = $derived(fund === MAIN ? undefined : fundRecs.find(r => parseFund(r).ten === fund))
+  const fundNow = $derived(funds.find(f => f.ten === fund))
+  const merges = $derived(mainMerges(funds))
+  const mainIns = $derived(mergesInto(MAIN, funds))
+
   const yearOf = (y: number) => { const r = yearRecs.get(y); return r ? parseYear(r) : { ...parseYear({ name: String(y), data: {}, body: '' }), bad: false } }
   const rec = $derived(year === null ? undefined : yearRecs.get(year))
   const parsed = $derived(year === null ? null : yearOf(year))
   const rows = $derived(parsed?.rows ?? [])
   const sum = $derived(totals(rows))
+  // Đầu kỳ / cuối kỳ walk every year file in order (and the shown year even before its file exists).
+  const bals = $derived(ledger(new Map([...new Set([...yearRecs.keys(), ...(year === null ? [] : [year])])].map((y): [number, MonthRow[]] => [y, yearOf(y).rows])), merges))
+  const bal = $derived(year === null ? [] : bals.get(year) ?? [])
+  const ends = $derived(yearEnds(rows, bal))
+  const anyFilled = $derived(rows.some((r, i) => filled(r, bal[i])))
+  // A month's issues show once the month has numbers; tháng 1's "no đầu kỳ" shows once the year has any.
+  const issuesOf = (i: number) => (bal[i] && (filled(rows[i], bal[i]) || (i === 0 && anyFilled)) ? bal[i].issues : [])
+  const issueCount = $derived(rows.reduce((a, _, i) => a + issuesOf(i).length, 0))
+  function firstIssue() {
+    const i = rows.findIndex((_, j) => issuesOf(j).length)
+    if (i >= 0) document.querySelector(`tbody[data-month="${i + 1}"]`)?.scrollIntoView({ block: 'center' })
+  }
   const readOnly = $derived(!!parsed?.bad)
   const badText = $derived(rec?.error ? plainError(new Error('cm:note_has_error'), 'edit').text : year !== null ? MONEY_SHAPE(year).text : '')
 
@@ -53,10 +78,12 @@
     const v = e && typeof e === 'object' ? e[k] : undefined
     return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
   }
-  type Draft = { thu: string; chi: string; note: string }
+  type Draft = { thu: string; chi: string; dauKy: string; cuoiKy: string; note: string }
+  // A typed balance shows in the box; an empty box shows the computed one as a grey placeholder.
   function shownOf(y: number, month: number): Draft {
     const row = yearOf(y).rows[month - 1], r = yearRecs.get(y)
-    return { thu: row.thu !== null ? box(row.thu) : raw(r, month, 'thu'), chi: row.chi !== null ? box(row.chi) : raw(r, month, 'chi'), note: row.note }
+    return { thu: row.thu !== null ? box(row.thu) : raw(r, month, 'thu'), chi: row.chi !== null ? box(row.chi) : raw(r, month, 'chi'),
+      dauKy: row.dauKy != null ? box(row.dauKy) : '', cuoiKy: row.cuoiKy != null ? box(row.cuoiKy) : '', note: row.note }
   }
 
   // Typed text per `<year>-<month>`, kept until that row is saved; a box with no draft shows the file.
@@ -74,7 +101,7 @@
   }
   const dirty = $derived(Object.entries(drafts).some(([id, d]) => {
     const [y, m] = id.split('-').map(Number), s = shownOf(y, m)
-    return d.thu !== s.thu || d.chi !== s.chi || d.note !== s.note
+    return d.thu !== s.thu || d.chi !== s.chi || d.dauKy !== s.dauKy || d.cuoiKy !== s.cuoiKy || d.note !== s.note
   }))
   let asking = $state<(() => void) | null>(null)
   $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))
@@ -85,16 +112,18 @@
     if (year === null || readOnly) return
     const y = year, id = key(r.month)
     if (busy[id]) return
-    const v = { thu: val(r.month, 'thu'), chi: val(r.month, 'chi'), note: val(r.month, 'note') }
+    const v = { thu: val(r.month, 'thu'), chi: val(r.month, 'chi'), dauKy: val(r.month, 'dauKy'), cuoiKy: val(r.month, 'cuoiKy'), note: val(r.month, 'note') }
     saved[id] = false
     // An empty box is no value; anything parseDong refuses (also a warned value still in the box) saves nothing.
     const num = (s: string) => (s.trim() ? parseDong(s) : null)
     const thu = num(v.thu), chi = num(v.chi)
-    if ((v.thu.trim() && thu === null) || (v.chi.trim() && chi === null)) { errors[id] = MONEY_AMOUNT; return }
+    const sig = (s: string) => (s.trim() ? parseSigned(s) : null)
+    const dauKy = sig(v.dauKy), cuoiKy = sig(v.cuoiKy)
+    if ((v.thu.trim() && thu === null) || (v.chi.trim() && chi === null) || (v.dauKy.trim() && dauKy === null) || (v.cuoiKy.trim() && cuoiKy === null)) { errors[id] = MONEY_AMOUNT; return }
     const from = rec ? { data: rec.data, body: rec.body } : newYear(y)
     const note = v.note === shownOf(y, r.month).note ? v.note : v.note.normalize('NFC')
     let next: ReturnType<typeof setMonth>
-    try { next = setMonth(from.data, from.body, r.month, thu, chi, note) }
+    try { next = setMonth(from.data, from.body, r.month, thu, chi, note, { dauKy, cuoiKy }) }
     catch (e) { errors[id] = (e as Error).message === 'MONEY_NOTE' ? MONEY_NOTE : MONEY_SHAPE(y); return }
     let base = id in bases ? bases[id] : rec?.mtimeMs ?? null
     busy[id] = true
@@ -123,6 +152,25 @@
     finally { if (pending === next) pending = null }
   }
 
+  // Dùng số tính: drops the typed đầu kỳ / cuối kỳ of a month and saves it.
+  function useCalc(r: MonthRow) { set(r.month, 'dauKy', ''); set(r.month, 'cuoiKy', ''); void save(r) }
+
+  // Thêm quỹ: makes Tài chính/Quỹ/<tên>.md at once (an empty fund) and opens it.
+  let fundOpen = $state(false), fundText = $state(''), fundError = $state<Plain | null>(null), fundBusy = $state(false)
+  async function addFund(e: SubmitEvent) {
+    e.preventDefault()
+    const n = fundText.trim().replace(/\s+/g, ' ').normalize('NFC')
+    const bad = n ? personNameError(n) : 'bad_name'
+    if (bad) { fundError = FUND[bad] ?? FUND.bad_name; return }
+    if (n.toLowerCase() === MAIN_NAME.toLowerCase() || n === MAIN) { fundError = FUND.main; return }
+    if (funds.some(f => f.ten.toLowerCase() === n.toLowerCase())) { fundError = FUND.exists; return }
+    const f = newFund(n, isoDay(clock.now))
+    fundBusy = true
+    try { await createNote(`${FUND_DIR}/${n}.md`, f.data, f.body, `Thêm quỹ ${n}`); fund = n; fundOpen = false; fundText = ''; fundError = null }
+    catch (err) { fundError = /cm:exists/.test((err as Error).message) ? FUND.exists : plainError(err, 'group') }
+    finally { fundBusy = false }
+  }
+
   // Năm mới: a year box; a year with a file just opens, a new one shows 12 empty rows until the first Lưu.
   let newOpen = $state(false), newText = $state(''), yearError = $state<Plain | null>(null)
   function openNew() { newText = String(years.length ? years[0] + 1 : clock.now.getFullYear()); yearError = null; newOpen = true }
@@ -137,6 +185,28 @@
 <svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = null } }} />
 
 <section class="money">
+  <div class="money-funds" role="group" aria-label="Quỹ">
+    <button aria-pressed={fund === MAIN} onclick={() => (fund = MAIN)}>{MAIN_NAME}</button>
+    {#each funds.filter(f => !f.dong || showClosed || f.ten === fund) as f (f.ten)}
+      <button aria-pressed={fund === f.ten} class:closed={!!f.dong} onclick={() => (fund = f.ten)}>{f.ten}{f.dong ? ' (đã gộp)' : ''}</button>
+    {/each}
+    <button class="money-add-fund" onclick={() => { fundOpen = !fundOpen; fundError = null }} aria-expanded={fundOpen}>Thêm quỹ</button>
+    {#if funds.some(f => f.dong)}
+      <button class="money-show-closed" aria-pressed={showClosed} onclick={() => (showClosed = !showClosed)}>Quỹ đã gộp</button>
+    {/if}
+    {#if fundOpen}
+      <form class="money-new" onsubmit={addFund} novalidate>
+        <label><span>Tên quỹ mới</span><input bind:value={fundText} autocomplete="off" use:focus placeholder="Ví dụ: Giáng Sinh 2026"
+          onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); fundOpen = false } }} /></label>
+        <button type="submit" disabled={fundBusy}>Tạo quỹ</button>
+      </form>
+    {/if}
+    {#if fundError}<div role="alert" class="alert">{fundError.text}</div>{/if}
+  </div>
+
+  {#if fund !== MAIN && fundNow && fundRec}
+    {#key fund}<MoneyFundView fund={fundNow} rec={fundRec} {funds} />{/key}
+  {:else}
   <div class="money-year">
     <label class="money-pick"><span>Năm</span>
       <select bind:value={year}>{#each years as y (y)}<option value={y}>{y}</option>{/each}</select>
@@ -156,9 +226,10 @@
     {#if readOnly}<div role="alert" class="alert">{badText}</div>{/if}
 
     <dl class="money-sum">
+      <div><dt>Đầu kỳ</dt><dd data-sum="dau">{formatDong(ends.dauKy)}</dd></div>
       <div><dt>Tổng thu</dt><dd data-sum="thu">{formatDong(sum.thu)}</dd></div>
       <div><dt>Tổng chi</dt><dd data-sum="chi">{formatDong(sum.chi)}</dd></div>
-      <div><dt>Còn lại</dt><dd data-sum="con">{formatDong(sum.balance)}</dd></div>
+      <div><dt>Cuối kỳ</dt><dd data-sum="cuoi">{formatDong(ends.cuoiKy)}</dd></div>
     </dl>
 
     <div class="money-report-link"><button onclick={() => go('money-report', String(year))}>Báo cáo năm</button></div>
@@ -173,19 +244,33 @@
       <MoneyChart {rows} show={shown} />
     </section>
 
+    {#if issueCount}
+      <div class="money-issues" role="status"><span>Có {issueCount} chỗ lệch trong năm {year}.</span> <button onclick={firstIssue}>Xem chỗ đầu tiên</button></div>
+    {/if}
+
     <table class="data-table money-table">
-      <thead><tr><th scope="col">Tháng</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th><th scope="col" class="num">Còn lại</th><th scope="col">Ghi chú</th><th scope="col"><span class="sr-only">Lưu</span></th></tr></thead>
-      {#each rows as r (r.month)}
+      <thead><tr><th scope="col">Tháng</th><th scope="col" class="num">Đầu kỳ</th><th scope="col" class="num">Thu</th><th scope="col" class="num">Chi</th>
+        <th scope="col" class="num">Gộp quỹ</th><th scope="col" class="num">Cuối kỳ</th><th scope="col">Ghi chú</th><th scope="col"><span class="sr-only">Lưu</span></th></tr></thead>
+      {#each rows as r, i (r.month)}
         {@const id = key(r.month)}
+        {@const b = bal[i]}
+        {@const issues = issuesOf(i)}
+        {@const ins = mainIns.filter(m => Number(m.ngay.slice(0, 4)) === year && Number(m.ngay.slice(5, 7)) === r.month)}
         <tbody data-month={r.month}>
-          <tr>
+          <tr class:money-off={!!issues.length}>
             <th scope="row">Tháng {r.month}</th>
-            {#each ['thu', 'chi'] as const as k (k)}
-              <td class="num"><input id={`money-${k}-${r.month}`} class="money-box" aria-label={`${k === 'thu' ? 'Thu' : 'Chi'} tháng ${r.month}`}
-                inputmode="numeric" autocomplete="off" readonly={readOnly} bind:value={() => val(r.month, k), v => set(r.month, k, v)}
+            {#each ['dauKy', 'thu', 'chi'] as const as k (k)}
+              {@const label = k === 'dauKy' ? 'Đầu kỳ' : k === 'thu' ? 'Thu' : 'Chi'}
+              <td class="num"><input id={`money-${k === 'dauKy' ? 'dau' : k}-${r.month}`} class="money-box" aria-label={`${label} tháng ${r.month}`}
+                inputmode="numeric" autocomplete="off" readonly={readOnly} placeholder={k === 'dauKy' && b ? box(b.dauKy) : ''}
+                bind:value={() => val(r.month, k), v => set(r.month, k, v)}
                 onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); void save(r) } }} /></td>
             {/each}
-            <td class="num" data-col="con">{r.thu === null && r.chi === null ? '' : formatDong((r.thu ?? 0) - (r.chi ?? 0))}</td>
+            <td class="num" data-col="gop">{b?.gop ? formatDong(b.gop) : ''}</td>
+            <td class="num"><input id={`money-cuoi-${r.month}`} class="money-box" aria-label={`Cuối kỳ tháng ${r.month}`}
+              inputmode="numeric" autocomplete="off" readonly={readOnly} placeholder={b ? box(b.calcCuoiKy) : ''}
+              bind:value={() => val(r.month, 'cuoiKy'), v => set(r.month, 'cuoiKy', v)}
+              onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); void save(r) } }} /></td>
             <td><textarea class="money-note" aria-label={`Ghi chú tháng ${r.month}`} rows="2" readonly={readOnly}
               bind:value={() => val(r.month, 'note'), v => set(r.month, 'note', v)}></textarea></td>
             <td class="row-actions">
@@ -193,8 +278,13 @@
               {#if saved[id]}<span role="status">Đã lưu.</span>{/if}
             </td>
           </tr>
-          {#if r.warn || errors[id]}
-            <tr class="money-msg"><td colspan="6">
+          {#if r.warn || errors[id] || issues.length || ins.length}
+            <tr class="money-msg"><td colspan="8">
+              {#each ins as m (m.from)}<p class="money-merge">{mergeLine(m)} (ngày {m.ngay})</p>{/each}
+              {#each issues as t (t)}<p class="money-issue">{t}</p>{/each}
+              {#if issues.length && (r.dauKy != null || r.cuoiKy != null) && !readOnly}
+                <button class="money-use-calc" onclick={() => useCalc(r)} disabled={busy[id]}>Dùng số tính</button>
+              {/if}
               {#if r.warn}<p class="money-warn">{MONEY_FILE(r.warn).text}</p>{/if}
               {#if errors[id]}<div role="alert" class="alert">{errors[id].text}</div>{/if}
             </td></tr>
@@ -202,6 +292,7 @@
         </tbody>
       {/each}
     </table>
+  {/if}
   {/if}
 </section>
 

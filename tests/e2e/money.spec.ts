@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
-import { parseYear, totals, formatDong, type MonthRow } from '../../src/core/money'
+import { parseYear, totals, formatDong, yearEnds, type MonthRow } from '../../src/core/money'
+import { ledgerOf } from './money-ledger'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -42,7 +43,7 @@ async function openMoney(today = '2026-11-15'): Promise<Page> {
   return win
 }
 const row = (win: Page, m: number) => win.locator(`.money-table tbody[data-month="${m}"]`)
-const sum = (win: Page, key: 'thu' | 'chi' | 'con') => win.locator(`.money-sum dd[data-sum="${key}"]`)
+const sum = (win: Page, key: 'thu' | 'chi' | 'dau' | 'cuoi') => win.locator(`.money-sum dd[data-sum="${key}"]`)
 
 test('the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing', async () => {
   const before = await read(2026)
@@ -55,13 +56,17 @@ test('the year picker lists the years with a file, this year opens, and the page
   const rows = rowsOf(before), t = totals(rows)
   await expect(sum(win, 'thu')).toHaveText(formatDong(t.thu))
   await expect(sum(win, 'chi')).toHaveText(formatDong(t.chi))
-  await expect(sum(win, 'con')).toHaveText(formatDong(t.balance))
+  const bal = (await ledgerOf(vault)).bals.get(2026)!, ends = yearEnds(rows, bal)
+  await expect(sum(win, 'dau')).toHaveText(formatDong(ends.dauKy))
+  await expect(sum(win, 'cuoi')).toHaveText(formatDong(ends.cuoiKy))
   await expect(win.locator('.money-table tbody')).toHaveCount(12)
   await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue(box(rows[0].thu!))
   await expect(win.getByRole('textbox', { name: 'Chi tháng 1', exact: true })).toHaveValue(box(rows[0].chi!))
   await expect(win.getByRole('textbox', { name: 'Thu tháng 12', exact: true })).toHaveValue('')
   await expect(win.getByRole('textbox', { name: 'Ghi chú tháng 4', exact: true })).toHaveValue(rows[3].note)
-  await expect(row(win, 1).locator('[data-col="con"]')).toHaveText(formatDong(rows[0].thu! - rows[0].chi!))
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 1', exact: true })).toHaveAttribute('placeholder', box(bal[0].dauKy))
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 1', exact: true })).toHaveAttribute('placeholder', box(bal[0].calcCuoiKy))
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 1', exact: true })).toHaveValue('')
 
   // The graph: a Thu and a Chi bar for each month with a value, one dashed line per average, all four switches on.
   const chart = win.locator('.page[data-page="money"] .money-chart')
@@ -276,4 +281,78 @@ test('a row typed before an outside edit is still refused after another row was 
   await expect(row(win, 6).getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng')
   expect(await read(2026)).toContain('Sửa trong Obsidian')
   await expect(tb('Thu tháng 6')).toHaveValue('7000')
+})
+
+// Đầu kỳ / cuối kỳ and the other funds (plan: tiền đầu kỳ + quỹ).
+test('đầu kỳ carries from last year; a typed đầu kỳ that does not match is named with the gap; Dùng số tính clears it', async () => {
+  const win = await openMoney()
+  const bal = (await ledgerOf(vault)).bals
+  // Tháng 1/2026 starts from cuối kỳ tháng 12/2025 (the fake 2025 starts from a typed 120.000.000).
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 1', exact: true })).toHaveAttribute('placeholder', box(bal.get(2025)![11].cuoiKy))
+  await expect(win.locator('.money-issues')).toHaveCount(0)
+
+  const calc = bal.get(2026)![2].calcDauKy!
+  await win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true }).fill(box(calc + 200_000))
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  await expect(row(win, 3).locator('.money-issue')).toHaveText(
+    `Đầu kỳ tháng 3 là ${formatDong(calc + 200_000)} nhưng cuối kỳ tháng 2 là ${formatDong(calc)}, lệch +200.000 đ.`)
+  await expect(win.locator('.money-issues')).toContainText('Có 1 chỗ lệch trong năm 2026.')
+  expect(rowsOf(await read(2026))[2].dauKy).toBe(calc + 200_000)
+  // The typed number carries: tháng 3's cuối kỳ is worked out from it.
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true })).toHaveAttribute('placeholder', box((await ledgerOf(vault)).bals.get(2026)![2].calcCuoiKy))
+  await win.screenshot({ path: 'test-results/evidence/money-balance/mismatch.png' })
+
+  await row(win, 3).getByRole('button', { name: 'Dùng số tính' }).click()
+  await expect(row(win, 3).locator('.money-issue')).toHaveCount(0)
+  await expect(win.locator('.money-issues')).toHaveCount(0)
+  expect(rowsOf(await read(2026))[2].dauKy).toBeUndefined()
+})
+
+test('Thêm quỹ makes a fund; its lines add up; Gộp quỹ moves the remainder into Quỹ Tự trị in that month', async () => {
+  const win = await openMoney()
+  const funds = win.getByRole('group', { name: 'Quỹ' })
+  await expect(funds.getByRole('button', { name: 'Quỹ Tự trị' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(funds.getByRole('button', { name: 'Lễ Cảm Tạ 2026' })).toBeVisible()
+  await expect(funds.getByRole('button', { name: /Giáng Sinh 2025/ })).toHaveCount(0) // merged funds hide until Quỹ đã gộp
+
+  await funds.getByRole('button', { name: 'Thêm quỹ' }).click()
+  await win.getByRole('textbox', { name: 'Tên quỹ mới' }).fill('lễ cảm tạ 2026')
+  await win.getByRole('button', { name: 'Tạo quỹ' }).click()
+  await expect(funds.getByRole('alert')).toHaveText('Đã có một quỹ tên này. Hãy đặt tên khác, ví dụ thêm năm. Không có gì bị ghi đè.')
+  await win.getByRole('textbox', { name: 'Tên quỹ mới' }).fill('Giáng Sinh 2026')
+  await win.getByRole('button', { name: 'Tạo quỹ' }).click()
+  await expect(funds.getByRole('button', { name: 'Giáng Sinh 2026' })).toHaveAttribute('aria-pressed', 'true')
+  const fundFile = join(vault, 'Tài chính', 'Quỹ', 'Giáng Sinh 2026.md')
+  expect(parseNote(await readFile(fundFile, 'utf8')).data).toMatchObject({ ten: 'Giáng Sinh 2026', mo: '2026-11-15', khoan: [] })
+
+  const add = win.locator('form.money-add')
+  for (const [ngay, k, v, note] of [['2026-11-16', 'Thu', '3.000.000', 'Dâng hiến'], ['2026-11-20', 'Chi', '1000000', 'Quà']]) {
+    await add.getByLabel('Ngày').fill(ngay)
+    await add.getByLabel(k, { exact: true }).fill(v)
+    await add.getByLabel('Ghi chú').fill(note)
+    await add.getByRole('button', { name: 'Thêm khoản' }).click()
+    await expect(add.getByLabel(k, { exact: true })).toHaveValue('')
+  }
+  await expect(win.locator('[data-sum="fund-left"]')).toHaveText('2.000.000 đ')
+  await expect(win.locator('.money-fund-table tbody tr[data-entry]')).toHaveCount(2)
+
+  await win.getByRole('button', { name: 'Gộp quỹ' }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask.getByRole('combobox', { name: 'Gộp vào' }).locator('option')).toHaveText(['Quỹ Tự trị', 'Lễ Cảm Tạ 2026'])
+  await ask.getByLabel('Ngày').fill('2026-11-25')
+  await ask.getByRole('button', { name: 'Gộp quỹ' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.money-closed')).toHaveText('Đã gộp vào Quỹ Tự trị ngày 2026-11-25.')
+  await expect(win.locator('form.money-add')).toHaveCount(0)
+  expect(parseNote(await readFile(fundFile, 'utf8')).data).toMatchObject({ dong: '2026-11-25', chuyen_vao: 'tu-tri' })
+  await win.screenshot({ path: 'test-results/evidence/money-balance/fund-merged.png' })
+
+  await funds.getByRole('button', { name: 'Quỹ Tự trị' }).click()
+  await expect(row(win, 11).locator('[data-col="gop"]')).toHaveText('2.000.000 đ')
+  await expect(row(win, 11).locator('.money-merge')).toHaveText('Gộp từ quỹ Giáng Sinh 2026: +2.000.000 đ (ngày 2026-11-25)')
+  const b = (await ledgerOf(vault)).bals.get(2026)![10]
+  expect(b.gop).toBe(2_000_000)
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 11', exact: true })).toHaveAttribute('placeholder', box(b.calcCuoiKy))
+  expect((await logs()).match(/Gộp quỹ Giáng Sinh 2026 vào Quỹ Tự trị/g)).toHaveLength(1)
 })

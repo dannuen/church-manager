@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Tài chính tile (plan 7 Task 3, PLAN plan 7 decision 6): this month's Thu, Chi and Còn lại and a small graph of this year,
+  // Tài chính tile (plan 7 Task 3, PLAN plan 7 decision 6): this month's Thu, Chi and Cuối kỳ and a small graph of this year,
   // or "Chưa nhập tháng N" with Nhập ngay. It follows the vault (an Obsidian edit shows within 2 s) and the clock.
   import Icon from '../Icon.svelte'
   import MoneyChart from '../components/MoneyChart.svelte'
@@ -8,7 +8,8 @@
   import { clock } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, formatDong, moneyShow } from '../../core/money'
+  import { parseYear, formatDong, moneyShow, ledger, type MonthRow } from '../../core/money'
+  import { parseFund, mainMerges } from '../../core/funds'
   let { title }: { title: string; w?: number; h?: number } = $props()
 
   $effect(() => { void settingsStore.load() }) // again when another church opens
@@ -18,6 +19,16 @@
   // A warned value is read as null by parseYear, so it counts as no value.
   const rows = $derived(rec ? parseYear(rec).rows : [])
   const row = $derived(rows[month - 1])
+  // Cuối kỳ of this month: the balance carried through every year file, with the funds merged into Quỹ Tự trị.
+  const cuoiKy = $derived.by(() => {
+    const years = new Map<number, MonthRow[]>()
+    for (const r of notes.list) {
+      const m = /^Tài chính\/(\d{4})\.md$/.exec(nfc(r.rel))
+      if (m && !r.error) { const p = parseYear(r); if (!p.bad) years.set(Number(m[1]), p.rows) }
+    }
+    const funds = notes.list.filter(r => /^Tài chính\/Quỹ\/[^/]+\.md$/.test(nfc(r.rel))).map(parseFund)
+    return ledger(years, mainMerges(funds)).get(year)?.[month - 1]?.cuoiKy ?? null
+  })
   const has = $derived(!!row && (row.thu !== null || row.chi !== null))
   const show = $derived(moneyShow(settingsStore.get('money', null)))
   const ready = $derived(!notes.loading || notes.list.length > 0)
@@ -35,7 +46,7 @@
       <dl class="money-kpis">
         <div data-kpi="thu"><dt>Thu tháng {month}</dt><dd>{cell(row.thu)}</dd></div>
         <div data-kpi="chi"><dt>Chi tháng {month}</dt><dd>{cell(row.chi)}</dd></div>
-        <div data-kpi="con"><dt>Còn lại</dt><dd>{formatDong((row.thu ?? 0) - (row.chi ?? 0))}</dd></div>
+        <div data-kpi="con"><dt>Cuối kỳ</dt><dd>{cuoiKy === null ? '—' : formatDong(cuoiKy)}</dd></div>
       </dl>
     {:else}
       <div class="money-empty">

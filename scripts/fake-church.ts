@@ -9,6 +9,7 @@ import { parsePerson, isInside, ageAndGrade } from '../src/core/people'
 import { parseFamily } from '../src/core/families'
 import { pool } from '../src/core/care'
 import { newYear, setMonth } from '../src/core/money'
+import { newFund, addEntry, MAIN, FUND_DIR } from '../src/core/funds'
 import type { NoteRec } from '../src/core/records'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
@@ -139,11 +140,25 @@ async function fakeMoney(vault: string): Promise<void> {
     // One save per month, as the pastor would (a JS object puts "10" before "01", so one serialize of all 12 would too).
     let old: ReturnType<typeof parseNote> | null = null, { data, body } = newYear(year), text = ''
     for (let m = 1; m <= months; m++) {
-      const s = setMonth(data, body, m, thousands(40_000, 70_000), thousands(30_000, 65_000), year === 2026 ? NOTES[m] ?? '' : '')
+      // The first month on record carries a typed đầu kỳ, as a thủ quỹ starting the book would type it.
+      const s = setMonth(data, body, m, thousands(40_000, 70_000), thousands(30_000, 65_000), year === 2026 ? NOTES[m] ?? '' : '',
+        year === 2025 && m === 1 ? { dauKy: 120_000_000, cuoiKy: null } : undefined)
       text = serializeNote(old, s.data, s.body)
       old = parseNote(text); data = old.data; body = old.body
     }
     await writeFile(join(vault, 'Tài chính', `${year}.md`), text, 'utf8')
+  }
+  // Two funds besides Quỹ Tự trị: one merged into it at the end of 2025, one still open.
+  await mkdir(join(vault, FUND_DIR), { recursive: true })
+  const FUNDS: [string, string, [string, number | null, number | null, string][], string | null][] = [
+    ['Giáng Sinh 2025', '2025-11-01', [['2025-11-16', 8_500_000, null, 'Dâng hiến Giáng Sinh'], ['2025-12-20', null, 6_200_000, 'Trang trí và quà']], '2025-12-28'],
+    ['Lễ Cảm Tạ 2026', '2026-10-01', [['2026-10-12', 4_000_000, null, 'Dâng hiến'], ['2026-11-02', null, 1_500_000, 'Hoa']], null],
+  ]
+  for (const [ten, mo, lines, dong] of FUNDS) {
+    let { data } = newFund(ten, mo)
+    for (const [ngay, thu, chi, note] of lines) data = addEntry(data, { ngay, thu, chi, note })
+    if (dong) data = { ...data, dong, chuyen_vao: MAIN }
+    await writeFile(join(vault, FUND_DIR, `${ten}.md`), serializeNote(null, data, ''), 'utf8')
   }
 }
 

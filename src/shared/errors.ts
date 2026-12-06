@@ -86,7 +86,19 @@ export const MONEY_NOTE: Plain = { text: 'Ghi chú tháng không được có d�
 export const MONEY_YEAR: Plain = { text: 'Năm chưa đúng. Hãy gõ năm có 4 chữ số, ví dụ 2027.', retry: false }
 /** A notice under a row: the file holds a Thu or Chi value that is not whole đồng; it is not counted. */
 export const MONEY_FILE = (value: string): Plain => ({ text: `Số ${value} trong tệp không phải số đồng nguyên nên chưa được tính. Hãy gõ lại số đúng rồi bấm Lưu.`, retry: false })
-export const MONEY_SHAPE = (year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
+// Quỹ (plan: tiền đầu kỳ + quỹ).
+export const FUND: Record<string, Plain> = {
+  exists: { text: 'Đã có một quỹ tên này. Hãy đặt tên khác, ví dụ thêm năm. Không có gì bị ghi đè.', retry: false },
+  main: { text: 'Quỹ Tự trị là quỹ chung luôn có sẵn. Hãy đặt tên khác cho quỹ mới.', retry: false },
+  FUND_CLOSED: { text: 'Quỹ này đã gộp nên không sửa được nữa.', retry: false },
+  FUND_SHAPE: { text: 'Tệp của quỹ này có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp trong Obsidian.', retry: false },
+  FUND_TARGET: { text: 'Hãy chọn Quỹ Tự trị hoặc một quỹ khác đang mở để gộp vào.', retry: false },
+  FUND_LEFT: { text: 'Quỹ còn tiền nên phải chọn một quỹ để gộp số còn lại vào.', retry: false },
+  FUND_DAY: { text: 'Ngày chưa đúng. Hãy chọn ngày.', retry: false },
+  FUND_EMPTY: { text: 'Hãy nhập số tiền Thu hoặc Chi (chỉ một trong hai).', retry: false },
+  ...GROUP_NAME
+}
+export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
