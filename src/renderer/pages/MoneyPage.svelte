@@ -153,8 +153,12 @@
     finally { if (pending === next) pending = null }
   }
 
-  // Dùng số tính: drops the typed đầu kỳ / cuối kỳ of a month and saves it.
-  function useCalc(r: MonthRow) { set(r.month, 'dauKy', ''); set(r.month, 'cuoiKy', ''); void save(r) }
+  // Dùng số tính: drops the typed đầu kỳ / cuối kỳ of a month and saves it. A box the app cannot read stays as written,
+  // so that save is refused until it is fixed, and a hand-typed number is never deleted (T-238 finding 1, Open question 12a).
+  function useCalc(r: MonthRow) {
+    for (const k of ['dauKy', 'cuoiKy'] as const) { const s = val(r.month, k); if (!s.trim() || parseSigned(s) !== null) set(r.month, k, '') }
+    void save(r)
+  }
 
   // Thêm quỹ: makes Tài chính/Quỹ/<tên>.md at once (an empty fund) and opens it.
   let fundOpen = $state(false), fundText = $state(''), fundError = $state<Plain | null>(null), fundBusy = $state(false)

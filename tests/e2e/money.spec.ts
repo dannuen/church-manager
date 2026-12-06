@@ -418,6 +418,30 @@ test('a hand-typed đầu kỳ / cuối kỳ the app cannot read shows as writte
   expect(rowsOf(await read(2026))[2]).toMatchObject({ dauKy: 1_200_000, cuoiKy: 5000, note: 'Chỉ sửa ghi chú' })
 })
 
+// T-239 (T-238 finding 1, PLAN Open question 12a): Dùng số tính clears only a balance that reads.
+test('Dùng số tính never deletes a hand-typed balance the app cannot read: it clears only the readable one and saves nothing until that number is fixed', async () => {
+  const calc = (await ledgerOf(vault)).bals.get(2026)![2].calcDauKy!
+  const n = parseNote(await read(2026)), data = structuredClone(n.data), t = data.thang as Record<string, Record<string, unknown>>
+  const k = Object.keys(t).find(x => Number(x) === 3)!
+  t[k] = { ...t[k], dau_ky: calc + 200_000, cuoi_ky: '1,200,000' }
+  await writeFile(file(2026), serializeNote(n, data, n.body))
+  const before = await read(2026)
+  const win = await openMoney()
+  await expect(row(win, 3).locator('.money-issue')).toContainText('Đầu kỳ tháng 3 là')
+  await row(win, 3).getByRole('button', { name: 'Dùng số tính' }).click()
+  await expect(row(win, 3).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true })).toHaveValue('')
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true })).toHaveValue('1,200,000')
+  expect(await read(2026)).toBe(before)
+  // Once the pastor types the cuối kỳ as a whole number, Lưu saves it with the typed đầu kỳ gone.
+  await win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true }).fill('1200000')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  const saved = rowsOf(await read(2026))[2]
+  expect(saved.dauKy).toBeUndefined()
+  expect(saved.cuoiKy).toBe(1_200_000)
+})
+
 // T-229: PLAN Open questions 4, 8, 11 and the T-234 risk (the pastor's yes of 2026-12-06). Hand-made fund files, fake data only.
 const fundFile = (ten: string, khoan: string, dong: string, vao: string) =>
   `---\nten: ${ten}\nmo: "2026-03-01"\nkhoan:\n  - ngay: "2026-03-02"\n    thu: ${khoan}\ndong: "${dong}"\nchuyen_vao: ${vao}\n---\n`

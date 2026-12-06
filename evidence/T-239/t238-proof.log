@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 evidence\T-238\dung-so-tinh.spec.ts:46:1 › control: Lưu tháng 3 is refused and the file keeps the hand-typed cuối kỳ (1.2s)
+  ok 2 evidence\T-238\dung-so-tinh.spec.ts:56:1 › Dùng số tính must not delete the hand-typed cuối kỳ the app cannot read (FAILS today) (1.2s)
+
+  2 passed (2.9s)

@@ -1,0 +1,10 @@
+  ok 66 tests\e2e\ministries.spec.ts:386:1 › a member who left in Obsidian while Đổi vai trò or Rời ban is open: Lưu writes nothing and says why (9.8s)
+  ok 67 tests\e2e\money-report.spec.ts:51:1 › the report shows the totals, the month table, the graph with all four marks, every note and the comparison; Lưu báo cáo writes the report once with one log line and never touches the year file (1.3s)
+  ok 68 tests\e2e\money-report.spec.ts:117:1 › a saved report that differs asks first: Huỷ (or Escape) keeps it, Thay báo cáo replaces it and keeps the pastor's frontmatter (1.4s)
+  ok 69 tests\e2e\money-report.spec.ts:143:1 › a year with no last year has no comparison; a year with no value says so and has no Lưu báo cáo (1.3s)
+  ok 70 tests\e2e\money-report.spec.ts:162:1 › a year file of the wrong shape shows its sentence and no Lưu báo cáo (1.2s)
+  ok 71 tests\e2e\money-report.spec.ts:180:1 › @fullscreen the report shows amounts up to 999.999.999.999 đ whole from 1280 to 3840 wide (2.6s)
+
+  71 passed (5.2m)
+
+[exited with code 0]
