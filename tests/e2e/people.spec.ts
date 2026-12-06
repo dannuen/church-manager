@@ -51,7 +51,9 @@ test('people tile: Inside count, Thân hữu, birthdays this week', async () => 
   app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
   const win = await app.firstWindow()
   const tile = win.locator('.tile[data-module="people"]')
-  await expect(tile.locator('.big')).toHaveText(String(inside))
+  // T-262: a cold start on 1,000 people shows the tile after about 3 s on an idle PC and 4-5 s or more under load,
+  // so the default 5 s ran out in the full check (the birthday was fine). The first wait gets 15 s, as rename-t125.spec.ts gives its slow form.
+  await expect(tile.locator('.big')).toHaveText(String(inside), { timeout: 15_000 })
   await expect(tile).toContainText(`Thân hữu: ${friends}`)
   await expect(tile.getByText('Sinh nhật tuần này')).toBeVisible()
   await expect(tile.getByRole('button', { name: 'Đỗ Thị Sinh Nhật' })).toBeVisible()

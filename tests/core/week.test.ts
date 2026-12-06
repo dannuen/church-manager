@@ -31,4 +31,11 @@ describe('birthdayDays', () => {
     expect(birthdayDays(new Date(2028, 2, 1)).has('02-29')).toBe(true) // week 2028-02-28 .. 03-05
     expect(birthdayDays(new Date(2028, 2, 1)).has('02-28')).toBe(true)
   })
+  // T-262: the full check failed on Sunday 2026-12-06 at 22:08; today's birthday is in this week on every weekday, Sunday late evening too.
+  it("today's birthday is in this week on each day Monday 2026-11-30 to Sunday 2026-12-06, early and late", () => {
+    for (let day = 30; day <= 36; day++) for (const [h, m] of [[0, 0], [22, 8], [23, 59]]) {
+      const d = new Date(2026, 10, day, h, m)
+      expect(birthdayDays(d), d.toString()).toEqual(new Set(['11-30', '12-01', '12-02', '12-03', '12-04', '12-05', '12-06']))
+    }
+  })
 })
