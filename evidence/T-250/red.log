@@ -1,0 +1,268 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core/money-reading.test.ts (210 tests | 27 failed) 80ms
+   × year file thu: 812.347 -> refused with notice 4ms
+   × year file thu: 120.5 -> refused with notice 1ms
+   × year file chi: 812.347 -> refused with notice 0ms
+   × year file chi: 120.5 -> refused with notice 0ms
+   × year file dau_ky: 812.347 -> refused with notice 1ms
+   × year file dau_ky: 120.5 -> refused with notice 0ms
+   × year file dau_ky: -812.347 -> refused with notice 0ms
+   × year file cuoi_ky: 812.347 -> refused with notice 0ms
+   × year file cuoi_ky: 120.5 -> refused with notice 0ms
+   × year file cuoi_ky: -812.347 -> refused with notice 0ms
+   × fund line thu: 812.347 -> refused with notice 0ms
+   × fund line thu: 120.5 -> refused with notice 0ms
+   × fund line chi: 812.347 -> refused with notice 0ms
+   × fund line chi: 120.5 -> refused with notice 0ms
+   × year file thu: every table case reads in the file as in a box, or is refused 1ms
+   × year file chi: every table case reads in the file as in a box, or is refused 1ms
+   × year file dau_ky: every table case reads in the file as in a box, or is refused 1ms
+   × year file cuoi_ky: every table case reads in the file as in a box, or is refused 1ms
+   × fund line thu: every table case reads in the file as in a box, or is refused 1ms
+   × fund line chi: every table case reads in the file as in a box, or is refused 1ms
+   × year file thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 2ms
+   × year file chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 2ms
+   × year file dau_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1ms
+   × year file cuoi_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1ms
+   × fund line thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1ms
+   × fund line chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box 1ms
+   × fund: add a line, remove a line; untouched lines (dotted and refused) keep their bytes; the balance uses 500.000 and 20.000 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 27 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file thu: 812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file chi: 812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file dau_ky: 812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file cuoi_ky: 812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > fund line thu: 812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > fund line chi: 812.347 -> refused with notice
+AssertionError: expected 812 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+812
+
+ ❯ tests/core/money-reading.test.ts:46:40
+     44|     test(`${name(f)}: ${v} -> ${want === null ? 'refused with notice' …
+     45|       const r = fromFile(f, v)
+     46|       if (want === null) { expect(r.n).toBe(null); expect(r.warn).toBe…
+       |                                        ^
+     47|       else { expect(r.n).toBe(want); expect(r.warn).toBeUndefined() }
+     48|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file thu: 120.5 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file chi: 120.5 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file dau_ky: 120.5 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file cuoi_ky: 120.5 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > fund line thu: 120.5 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > fund line chi: 120.5 -> refused with notice
+AssertionError: expected 121 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+121
+
+ ❯ tests/core/money-reading.test.ts:46:40
+     44|     test(`${name(f)}: ${v} -> ${want === null ? 'refused with notice' …
+     45|       const r = fromFile(f, v)
+     46|       if (want === null) { expect(r.n).toBe(null); expect(r.warn).toBe…
+       |                                        ^
+     47|       else { expect(r.n).toBe(want); expect(r.warn).toBeUndefined() }
+     48|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file dau_ky: -812.347 -> refused with notice
+ FAIL  tests/core/money-reading.test.ts > year file cuoi_ky: -812.347 -> refused with notice
+AssertionError: expected -812 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+-812
+
+ ❯ tests/core/money-reading.test.ts:46:40
+     44|     test(`${name(f)}: ${v} -> ${want === null ? 'refused with notice' …
+     45|       const r = fromFile(f, v)
+     46|       if (want === null) { expect(r.n).toBe(null); expect(r.warn).toBe…
+       |                                        ^
+     47|       else { expect(r.n).toBe(want); expect(r.warn).toBeUndefined() }
+     48|     })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file thu: every table case reads in the file as in a box, or is refused
+ FAIL  tests/core/money-reading.test.ts > year file chi: every table case reads in the file as in a box, or is refused
+ FAIL  tests/core/money-reading.test.ts > year file dau_ky: every table case reads in the file as in a box, or is refused
+ FAIL  tests/core/money-reading.test.ts > year file cuoi_ky: every table case reads in the file as in a box, or is refused
+ FAIL  tests/core/money-reading.test.ts > fund line thu: every table case reads in the file as in a box, or is refused
+ FAIL  tests/core/money-reading.test.ts > fund line chi: every table case reads in the file as in a box, or is refused
+AssertionError: 812.347: expected 812 to be 812347 // Object.is equality
+
+- Expected
++ Received
+
+- 812347
++ 812
+
+ ❯ tests/core/money-reading.test.ts:78:30
+     76|       const file = fromFile(f, v), box = readMoney(v.replace(/^"(.*)"$…
+     77|       if (file.n === null) expect(file.warn, v).toBeTruthy()
+     78|       else expect(file.n, v).toBe(box.n)
+       |                              ^
+     79|     }
+     80|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: 3.608: expected 4 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+4
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: 8.784: expected 9 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+9
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file dau_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: 4.597: expected 5 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+5
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file cuoi_ky: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: -2.398: expected -2 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+-2
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > fund line thu: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: 3.028: expected 3 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+3
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > fund line chi: 500 seeded numbers, written plain, dotted, spaced and quoted-dotted, read the same from a file and a box
+AssertionError: 2.338: expected 2 to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+2
+
+ ❯ tests/core/money-reading.test.ts:105:108
+    103|         const file = fromFile(f, written)
+    104|         // `1.234` is a decimal number to YAML (it prints back as writ…
+    105|         if (/^-?\d+\.\d+$/.test(written) && String(Number(written)) ==…
+       |                                                                                                            ^
+    106|         else { expect(file.n, written).toBe(n === 0 ? 0 : n); expect(f…
+    107|       }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/11]⎯
+
+ FAIL  tests/core/money-reading.test.ts > fund: add a line, remove a line; untouched lines (dotted and refused) keep their bytes; the balance uses 500.000 and 20.000
+AssertionError: expected 479188 to be 480000 // Object.is equality
+
+- Expected
++ Received
+
+- 480000
++ 479188
+
+ ❯ tests/core/money-reading.test.ts:157:27
+    155|   const old = parseNote(FUND)
+    156|   const f = parseFund({ rel: 'x', name: 'A', data: old.data, body: old…
+    157|   expect(balance(f, [f])).toBe(480_000)
+       |                           ^
+    158|   expect(f.entries[1].warn).toBe('812.347')
+    159|   const added = serializeNote(old, addEntry(old.data, { ngay: '2026-03…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/11]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  27 failed | 183 passed (210)
+   Start at  20:56:27
+   Duration  324ms (tests 42%, import 31%, transform 22%, worker 4%)
+

@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 evidence\T-242\dung-so-tinh-decimal.spec.ts:47:1 › Dùng số tính must not delete the hand-typed cuối kỳ 812.347 that the page says it cannot read (1.3s)
+
+  1 passed (1.8s)

@@ -16,11 +16,36 @@ const BOUNDARY = /^\s*#{1,2}(?:\s|$)/ // a `# ` or `## ` line ends a month's sec
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-export function parseDong(input: string): number | null {
-  const s = input.trim()
+/** The money keys of a year file month (`thu`, `chi`, `dau_ky`, `cuoi_ky`) and of a fund line (`thu`, `chi`); note.ts keeps their YAML text. */
+export const MONEY_KEYS = new Set(['thu', 'chi', 'dau_ky', 'cuoi_ky'])
+export type MoneyFrom = 'file' | 'box' // written in a file (YAML value) | typed in a box (text)
+export type MoneyKind = 'amount' | 'balance' // thu, chi, fund line thu/chi: 0..MAX | dau_ky, cuoi_ky: -MAX..MAX
+
+/** The text rule, the same for a file and a box: trim; a balance may lead with `-` (`-0` is 0); then DONG, at most MAX. */
+function readText(input: string, kind: MoneyKind): number | null {
+  let s = input.trim()
+  const neg = kind === 'balance' && s.startsWith('-')
+  if (neg) s = s.slice(1)
   if (!DONG.test(s)) return null
   const n = Number(s.replace(/\D/g, ''))
-  return n <= MAX ? n : null
+  return n > MAX ? null : neg && n ? -n : n
+}
+
+/**
+ * The one money-reading rule (PLAN "Money reading rule"). `n` = whole đồng or null; `warn` defined = refused, the value as
+ * written (MONEY_FILE on a file screen, MONEY_AMOUNT for a box). No `warn` and `n: null` = no value (missing, null, blank box).
+ */
+export function readMoney(v: unknown, from: MoneyFrom, kind: MoneyKind): { n: number | null; warn?: string } {
+  if (from === 'box') {
+    const s = String(v ?? '')
+    if (!s.trim()) return { n: null }
+    const n = readText(s, kind)
+    return n === null ? { n: null, warn: s } : { n }
+  }
+  if (v === undefined || v === null) return { n: null }
+  if (typeof v === 'number' && Number.isInteger(v) && v <= MAX && v >= (kind === 'balance' ? -MAX : 0)) return { n: v }
+  if (typeof v === 'string') { const n = readText(v, kind); if (n !== null) return { n } }
+  return { n: null, warn: typeof v === 'object' ? JSON.stringify(v) : String(v) }
 }
 
 export function formatDong(n: number): string {
@@ -31,27 +56,6 @@ export function formatDong(n: number): string {
 function monthOf(key: string): number | null {
   const n = /^\d+$/.test(key) ? Number(key) : 0
   return n >= 1 && n <= 12 ? n : null
-}
-
-/** A `thu`/`chi` value: missing = no value; a whole number in range or text parseDong reads = that number; else warned. */
-export function readValue(v: unknown): { n: number | null; warn?: string } {
-  if (v === undefined || v === null) return { n: null }
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX) return { n: v }
-  if (typeof v === 'string') { const n = parseDong(v); if (n !== null) return { n } }
-  return { n: null, warn: typeof v === 'object' ? JSON.stringify(v) : String(v) }
-}
-
-/** Like parseDong, but a balance may be below zero: `-1.200.000`. */
-export function parseSigned(input: string): number | null {
-  const s = input.trim(), neg = s.startsWith('-')
-  const n = parseDong(neg ? s.slice(1) : s)
-  return n === null ? null : neg && n ? -n : n
-}
-/** A `dau_ky`/`cuoi_ky` value: like readValue, but a balance may be negative. */
-function readBalance(v: unknown): { n: number | null; warn?: string } {
-  if (typeof v === 'number' && Number.isInteger(v) && v < 0 && v >= -MAX) return { n: v }
-  if (typeof v === 'string' && v.trim().startsWith('-')) { const n = parseSigned(v); if (n !== null) return { n } }
-  return readValue(v)
 }
 
 const lineSplit = (body: string): string[] => body.match(/[^\n]*\n|[^\n]+$/g) ?? []
@@ -98,13 +102,14 @@ export function parseYear(rec: YearRec): { year: number; rows: MonthRow[]; bad: 
     const row = rows[m - 1]
     const warns: string[] = []
     if (isObj(e)) {
-      const thu = readValue(e.thu), chi = readValue(e.chi), dau = readBalance(e.dau_ky), cuoi = readBalance(e.cuoi_ky)
+      const thu = readMoney(e.thu, 'file', 'amount'), chi = readMoney(e.chi, 'file', 'amount')
+      const dau = readMoney(e.dau_ky, 'file', 'balance'), cuoi = readMoney(e.cuoi_ky, 'file', 'balance')
       row.thu = thu.n
       row.chi = chi.n
       if (dau.n !== null) row.dauKy = dau.n
       if (cuoi.n !== null) row.cuoiKy = cuoi.n
       for (const w of [thu.warn, chi.warn, dau.warn, cuoi.warn]) if (w !== undefined) warns.push(w)
-    } else if (e != null) warns.push(readValue(e).warn ?? String(e))
+    } else if (e != null) warns.push(readMoney(e, 'file', 'amount').warn ?? String(e))
     if (warns.length) row.warn = warns.join(', ')
   }
   return { year: Number(rec.name), rows, bad }
@@ -208,11 +213,11 @@ export function setMonth(data: Obj, body: string, month: number, thu: number | n
   if (t[key] != null && !isObj(t[key])) throw new Error('MONEY_SHAPE')
   const entry: Obj = isObj(t[key]) ? { ...(t[key] as Obj) } : {}
   // A value that already reads as the same number keeps its written form, so its line (and any comment on it) stays (T-211 finding 3).
-  if (thu === null) delete entry.thu; else if (readValue(entry.thu).n !== thu) entry.thu = thu
-  if (chi === null) delete entry.chi; else if (readValue(entry.chi).n !== chi) entry.chi = chi
+  if (thu === null) delete entry.thu; else if (readMoney(entry.thu, 'file', 'amount').n !== thu) entry.thu = thu
+  if (chi === null) delete entry.chi; else if (readMoney(entry.chi, 'file', 'amount').n !== chi) entry.chi = chi
   // No `bal` = the typed balances are left as they are.
   if (bal) for (const [k, v] of [['dau_ky', bal.dauKy], ['cuoi_ky', bal.cuoiKy]] as const) {
-    if (v === null) delete entry[k]; else if (readBalance(entry[k]).n !== v) entry[k] = v
+    if (v === null) delete entry[k]; else if (readMoney(entry[k], 'file', 'balance').n !== v) entry[k] = v
   }
   if (Object.keys(entry).length) t[key] = entry; else delete t[key]
   const newData = { ...data, thang: t }

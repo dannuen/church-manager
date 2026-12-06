@@ -2,7 +2,7 @@
 // `Tài chính/Quỹ/<tên>.md`. A fund keeps its own thu/chi lines; Gộp quỹ moves its whole remainder into Quỹ Tự trị or another open
 // fund and closes it. The merge is written only in the merged fund's file; the receiver reads it from there.
 // Pure core: imports only money.ts. Integers only.
-import { readValue, formatDong, type FundLine } from './money'
+import { readMoney, formatDong, type FundLine } from './money'
 
 type Obj = Record<string, unknown>
 type Rec = { rel: string; name: string; data: Obj; body: string; error?: string }
@@ -27,7 +27,7 @@ export function parseFund(rec: Rec): Fund {
   const bad = !!rec.error || (k != null && !Array.isArray(k))
   const entries: Entry[] = Array.isArray(k) && !bad ? k.map(e => {
     const o = isObj(e) ? e : {}
-    const thu = readValue(o.thu), chi = readValue(o.chi)
+    const thu = readMoney(o.thu, 'file', 'amount'), chi = readMoney(o.chi, 'file', 'amount')
     const warn = [thu.warn, chi.warn].filter(w => w !== undefined).join(', ')
     return { ngay: str(o.ngay), thu: thu.n, chi: chi.n, note: str(o.ghi_chu), ...(warn || !isObj(e) ? { warn: warn || String(e) } : {}) }
   }) : []

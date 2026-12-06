@@ -1,5 +1,6 @@
 import { parseDocument, Document, YAMLMap, isMap, isSeq, isScalar, isAlias, isNode, visit } from 'yaml'
 import type { Tags, Pair } from 'yaml'
+import { MONEY_KEYS } from './money'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
 
@@ -21,15 +22,17 @@ function split(raw: string) {
 // say something else (`500.000` is 500 to YAML, `52400000.0` is 52400000), so money.ts reads it like a typed box or warns.
 // T-246: one rule for every hand-typed money value: a top-level `thang` map's months (`thu`, `chi`, `dau_ky`, `cuoi_ky`)
 // and a fund's top-level `khoan` list lines (`thu`, `chi`). Every other note and key reads as before.
-const MONEY_KEYS = new Set(['thu', 'chi', 'dau_ky', 'cuoi_ky'])
 function keepMoneyText(doc: Document) {
   const top = (k: string) => (isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === k)?.value : null)
   const thang = top('thang'), khoan = top('khoan')
   const entries = [...(isMap(thang) ? thang.items.map(m => m.value) : []), ...(isSeq(khoan) ? khoan.items : [])]
   for (const e of entries) if (isMap(e)) for (const p of e.items) {
     const v = p.value
-    if (isScalar(p.key) && MONEY_KEYS.has(p.key.value as string) && isScalar(v) && typeof v.value === 'number'
-      && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
+    if (!isScalar(p.key) || !MONEY_KEYS.has(p.key.value as string)) continue
+    if (isScalar(v) && typeof v.value === 'number' && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
+    // T-250 (PLAN Open question 13, the pastor's A): an alias (`thu: *x`) reads as its written text, so readMoney refuses it.
+    // An alias that points nowhere is left, so the file stays broken as before.
+    else if (isAlias(v) && v.resolve(doc) !== undefined) p.value = doc.createNode('*' + v.source)
   }
 }
 

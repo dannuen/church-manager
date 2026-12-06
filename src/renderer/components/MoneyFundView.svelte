@@ -3,7 +3,7 @@
   // remainder into Quỹ Tự trị or another open fund and closes it. Every change is ONE saveNote on the fund's own file.
   import { saveNote } from '../data.svelte'
   import { clock, isoDay } from '../clock.svelte'
-  import { parseDong, formatDong } from '../../core/money'
+  import { readMoney, formatDong } from '../../core/money'
   import { balance, mergesInto, fundProblem, addEntry, removeEntry, mergeFund, fundName, mergeLine, MAIN, DAY, type Fund } from '../../core/funds'
   import { plainError, changed, FUND, MONEY_AMOUNT, type Plain } from '../../shared/errors'
   import type { NoteRec } from '../../shared/api'
@@ -37,11 +37,11 @@
   async function add(e: SubmitEvent) {
     e.preventDefault()
     if (!DAY.test(ngay)) { error = FUND.FUND_DAY; return }
-    const t = thu.trim() ? parseDong(thu) : null, c = chi.trim() ? parseDong(chi) : null
-    if ((thu.trim() && t === null) || (chi.trim() && c === null)) { error = MONEY_AMOUNT; return }
-    if ((t === null) === (c === null)) { error = FUND.FUND_EMPTY; return }
+    const t = readMoney(thu, 'box', 'amount'), c = readMoney(chi, 'box', 'amount')
+    if (t.warn !== undefined || c.warn !== undefined) { error = MONEY_AMOUNT; return }
+    if ((t.n === null) === (c.n === null)) { error = FUND.FUND_EMPTY; return }
     let data
-    try { data = addEntry(rec.data, { ngay, thu: t, chi: c, note: note.normalize('NFC') }) } catch (err) { error = fail(err); return }
+    try { data = addEntry(rec.data, { ngay, thu: t.n, chi: c.n, note: note.normalize('NFC') }) } catch (err) { error = fail(err); return }
     if (await write(data, rec.body, `Thêm khoản quỹ ${fund.ten}`)) { thu = ''; chi = ''; note = '' }
   }
 

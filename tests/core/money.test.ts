@@ -1,12 +1,15 @@
 // T-204: money rules (plan 7 Task 1, docs/plans/plan-7.md decision 2). Fake data only.
-import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, ledger, yearEnds, parseSigned, chainYears, type MonthRow } from '../../src/core/money'
+import { readMoney, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, ledger, yearEnds, chainYears, type MonthRow } from '../../src/core/money'
 import type { NoteRec } from '../../src/core/records'
 
 const rec = (data: Record<string, unknown>, body = '', name = '2026'): NoteRec => ({ rel: `Tài chính/${name}.md`, name, data, body, mtimeMs: 0 })
 const rows = (vals: Record<number, [number | null, number | null, string?]>): MonthRow[] =>
   Array.from({ length: 12 }, (_, i) => ({ month: i + 1, thu: vals[i + 1]?.[0] ?? null, chi: vals[i + 1]?.[1] ?? null, note: vals[i + 1]?.[2] ?? '' }))
 
-test('parseDong: whole dong with dots, spaces or no-break spaces; everything else is null', () => {
+const parseDong = (s: string) => readMoney(s, 'box', 'amount').n
+const parseSigned = (s: string) => readMoney(s, 'box', 'balance').n
+
+test('readMoney box amount: whole dong with dots, spaces or no-break spaces; everything else is null', () => {
   expect(parseDong('52400000')).toBe(52400000)
   expect(parseDong('52.400.000')).toBe(52400000)
   expect(parseDong(' 52 400 000 ')).toBe(52400000)
@@ -168,10 +171,10 @@ const yearFile = (thu: string) => `---\nnam: 2026\nthang:\n  '01':\n    thu: ${t
 const readText = (raw: string) => { const n = parseNote(raw); return parseYear({ name: '2026', data: n.data, body: n.body, error: n.error }).rows[0] }
 
 test('a hand-typed number in the file is read by its written text, never as another amount', () => {
-  // The written text read like a typed box (parseDong): dots are thousands.
+  // The written text read like a typed box (readMoney): dots are thousands.
   for (const [thu, n] of [['500.000', 500000], ['52.000', 52000], ['1.000', 1000], ['52400000', 52400000], ['052400000', 52400000], ['52.400.000', 52400000]] as const)
     { const r = readText(yearFile(thu)); expect(r.thu, thu).toBe(n); expect(r.warn, thu).toBeUndefined() }
-  // Anything parseDong refuses is warned as written and not counted.
+  // Anything readMoney refuses is warned as written and not counted.
   for (const thu of ['52400000.0', '52400000.00', '52400000.0000000001', '52400000.5', '1.5', '52.4', '0.0', '-0', '5.24e7', '1e3', '0x10', '+5', '.5'])
     expect(readText(yearFile(thu)), thu).toMatchObject({ thu: null, warn: thu })
   // Flow style too.

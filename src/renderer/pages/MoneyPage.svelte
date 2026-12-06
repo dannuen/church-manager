@@ -8,7 +8,7 @@
   import { clock, isoDay } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, parseDong, parseSigned, formatDong, totals, setMonth, newYear, moneyShow, ledger, chainYears, yearEnds, filled, type MonthRow, type MoneyShow } from '../../core/money'
+  import { parseYear, readMoney, formatDong, totals, setMonth, newYear, moneyShow, ledger, chainYears, yearEnds, filled, type MonthRow, type MoneyShow } from '../../core/money'
   import { parseFund, mainMerges, mergesInto, mergeLine, newFund, MAIN, MAIN_NAME, FUND_DIR } from '../../core/funds'
   import { personNameError } from '../../core/people'
   import { plainError, changed, MONEY_AMOUNT, MONEY_NOTE, MONEY_YEAR, MONEY_FILE, MONEY_SHAPE, FUND, type Plain } from '../../shared/errors'
@@ -102,7 +102,7 @@
     saved[id] = false
   }
   // A box still showing a file value the file reader refused (the MONEY_FILE notice). Its text may read another way
-  // (`812.347` is a decimal in the file, 812347 for parseDong), so it is never emptied nor saved as a number (T-242 finding 1).
+  // (`812.347` is a decimal in the file, 812347 typed in a box), so it is never emptied nor saved as a number (T-242 finding 1).
   const unread = (m: number, k: 'thu' | 'chi' | 'dauKy' | 'cuoiKy') => {
     const s = shownOf(year!, m)[k]
     return !!s.trim() && yearOf(year!).rows[m - 1][k] == null && val(m, k) === s
@@ -122,12 +122,11 @@
     if (busy[id]) return
     const v = { thu: val(r.month, 'thu'), chi: val(r.month, 'chi'), dauKy: val(r.month, 'dauKy'), cuoiKy: val(r.month, 'cuoiKy'), note: val(r.month, 'note') }
     saved[id] = false
-    // An empty box is no value; anything parseDong refuses (also a warned value still in the box) saves nothing.
-    const num = (s: string) => (s.trim() ? parseDong(s) : null)
-    const thu = num(v.thu), chi = num(v.chi)
-    const sig = (s: string) => (s.trim() ? parseSigned(s) : null)
-    const dauKy = sig(v.dauKy), cuoiKy = sig(v.cuoiKy)
-    if ((v.thu.trim() && thu === null) || (v.chi.trim() && chi === null) || (v.dauKy.trim() && dauKy === null) || (v.cuoiKy.trim() && cuoiKy === null)
+    // An empty box is no value; anything readMoney refuses (also a warned value still in the box) saves nothing.
+    const a = readMoney(v.thu, 'box', 'amount'), c = readMoney(v.chi, 'box', 'amount')
+    const dk = readMoney(v.dauKy, 'box', 'balance'), ck = readMoney(v.cuoiKy, 'box', 'balance')
+    const thu = a.n, chi = c.n, dauKy = dk.n, cuoiKy = ck.n
+    if ([a, c, dk, ck].some(x => x.warn !== undefined)
       || (['thu', 'chi', 'dauKy', 'cuoiKy'] as const).some(k => unread(r.month, k))) { errors[id] = MONEY_AMOUNT; return }
     const from = rec ? { data: rec.data, body: rec.body } : newYear(y)
     const note = v.note === shownOf(y, r.month).note ? v.note : v.note.normalize('NFC')
@@ -165,7 +164,7 @@
   // so that save is refused until it is fixed, and a hand-typed number is never deleted (T-238 finding 1, Open question 12a).
   // Emptied: a blank box, a value the file reader read, or text typed in this session that reads (T-242 finding 1).
   function useCalc(r: MonthRow) {
-    for (const k of ['dauKy', 'cuoiKy'] as const) { const s = val(r.month, k); if (!s.trim() || (!unread(r.month, k) && parseSigned(s) !== null)) set(r.month, k, '') }
+    for (const k of ['dauKy', 'cuoiKy'] as const) { const s = val(r.month, k); if (!s.trim() || (!unread(r.month, k) && readMoney(s, 'box', 'balance').warn === undefined)) set(r.month, k, '') }
     void save(r)
   }
 
