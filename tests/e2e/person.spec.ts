@@ -109,7 +109,9 @@ test('private note stays in the Hub; renaming a person moves it and every [[link
   await win.getByLabel('Họ tên').fill('Lê Thị Mai Anh')
   await win.getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(win.getByRole('heading', { name: 'Lê Thị Mai Anh', exact: true })).toBeVisible()
-  await expect.poll(() => readFile(join(vault, 'Người', 'Đỗ Văn Liên.md'), 'utf8')).toContain('Bạn của [[Lê Thị Mai Anh]].') // the rename has finished
+  // The rename has finished only when Sửa is back: the form closes after main's renameNote returns, and main moves the
+  // private note after the [[links]] are written (T-251), so the heading or a fixed link alone came too early.
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
   expect(await exists(join(vault, 'Người', 'Lê Thị Mai Anh.md'))).toBe(true)
   expect(await exists(join(vault, 'Người', 'Lê Thị Mai.md'))).toBe(false)
   expect((await data('Lê Thị Mai Anh.md')).ho_ten).toBe('Lê Thị Mai Anh')

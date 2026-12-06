@@ -1,0 +1,9 @@
+
+Running 5 tests using 1 worker
+
+[1/5] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[2/5] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[3/5] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[4/5] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[5/5] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+  5 passed (15.9s)

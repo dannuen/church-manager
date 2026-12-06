@@ -1,0 +1,24 @@
+
+Running 20 tests using 1 worker
+
+[1/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[2/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[3/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[4/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[5/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[6/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[7/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[8/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[9/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[10/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[11/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[12/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[13/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[14/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[15/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[16/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[17/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[18/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[19/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[20/20] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+  20 passed (58.3s)

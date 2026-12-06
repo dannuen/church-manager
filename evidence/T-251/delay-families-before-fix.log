@@ -1,0 +1,7 @@
+
+Running 3 tests using 1 worker
+
+[1/3] tests\e2e\zz-old-families-t251.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[2/3] tests\e2e\zz-old-families-t251.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[3/3] tests\e2e\zz-old-families-t251.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+  3 passed (19.3s)

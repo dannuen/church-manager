@@ -1,0 +1,10 @@
+
+Running 6 tests using 1 worker
+
+[1/6] tests\e2e\families.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[2/6] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[3/6] tests\e2e\families.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[4/6] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+[5/6] tests\e2e\families.spec.ts:320:1 › T-107 family private note stays in the Hub; Đổi tên refuses a name another note uses, then renames and every link follows
+[6/6] tests\e2e\person.spec.ts:93:1 › private note stays in the Hub; renaming a person moves it and every [[link]] follows
+  6 passed (29.7s)
