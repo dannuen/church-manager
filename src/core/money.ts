@@ -173,7 +173,7 @@ export function chainYears(files: Map<number, YearRec>, gop: Map<string, number>
   const out = new Map<number, MonthRow[]>()
   const rowsOf = (y: number) => parseYear(files.get(y) ?? { name: String(y), data: {}, body: '' })
   for (const y of files.keys()) { const p = rowsOf(y); if (!p.bad) out.set(y, p.rows) }
-  for (const k of gop.keys()) { const y = Number(k.split('-')[0]); if (!files.has(y)) out.set(y, rowsOf(y).rows) }
+  for (const k of gop.keys()) { const y = Number(k.split('-')[0]); if (Number.isInteger(y) && !files.has(y)) out.set(y, rowsOf(y).rows) }
   if (shown !== undefined && !out.has(shown)) out.set(shown, rowsOf(shown).rows)
   return out
 }

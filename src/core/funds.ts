@@ -49,7 +49,9 @@ export function balance(f: Fund, funds: Fund[], seen: Set<string> = new Set()): 
 export function mainMerges(funds: Fund[]): Map<string, number> {
   const out = new Map<string, number>()
   for (const m of mergesInto(MAIN, funds)) {
-    const k = `${Number(m.ngay.slice(0, 4))}-${Number(m.ngay.slice(5, 7))}`
+    const y = Number(m.ngay.slice(0, 4)), mo = Number(m.ngay.slice(5, 7))
+    if (!Number.isInteger(y) || !(mo >= 1 && mo <= 12 && Number.isInteger(mo))) continue // a hand-typed day the app cannot read counts nowhere
+    const k = `${y}-${mo}`
     out.set(k, (out.get(k) ?? 0) + m.so)
   }
   return out

@@ -287,6 +287,14 @@ test('chainYears: a merge dated in a year with no file counts as 12 empty months
   expect(early.get(2026)![0].dauKy).toBe(300)
 })
 
+test('chainYears: only whole-number years join the chain (T-234), so a key with an unreadable year cannot break a new year', () => {
+  const files = new Map([[2026, yr('2026', { thang: { '12': { thu: 1000 } } })]])
+  const gop = new Map([['NaN-NaN', 900], ['2026-12', 0]])
+  const years = chainYears(files, gop, 2027)
+  expect([...years.keys()].sort()).toEqual([2026, 2027])
+  expect(ledger(years, gop).get(2027)![0]).toMatchObject({ dauKy: 1000, issues: [] })
+})
+
 test('chainYears: a broken year file is left out, so the next tháng 1 shows the "Chưa có tiền đầu kỳ" sentence; the shown year is always in', () => {
   const files = new Map([
     [2025, yr('2025', { thang: { '01': { dau_ky: 100 } } })],

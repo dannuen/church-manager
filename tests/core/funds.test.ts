@@ -19,6 +19,9 @@ test('merges: into Quỹ Tự trị by month, into another fund, a negative rema
   expect(balance(b, all)).toBe(400)
   expect(mergesInto(MAIN, all).map(m => [m.from, m.so])).toEqual([['C', -50], ['B', 400]])
   expect(mainMerges(all)).toEqual(new Map([['2026-3', -50], ['2026-12', 400]]))
+  // T-234: a hand-typed merge day the app cannot read stays out of every balance.
+  const bad = ['01-02-2027', '1/2/2027', 'sớm', '2027-13-01'].map((dong, i) => fund(`B${i}`, { mo: '2026-01-01', khoan: [{ ngay: '2026-01-02', thu: 7 }], dong, chuyen_vao: 'tu-tri' }))
+  expect(mainMerges(bad)).toEqual(new Map())
   const x = fund('X', { dong: '2026-01-01', chuyen_vao: 'Y' }), y = fund('Y', { khoan: [{ ngay: '2026-01-01', thu: 1 }], dong: '2026-01-01', chuyen_vao: 'X' })
   expect(() => balance(x, [x, y])).not.toThrow()
 })
