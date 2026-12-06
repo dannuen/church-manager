@@ -190,10 +190,62 @@ test('an alias in a money key: a save of another month keeps the alias and its a
   for (const l of ['x: &x 120.000', '    thu: *x', '    chi: 5.000']) expect(text.split('\n')).toContain(l)
   expect(text.startsWith(ALIAS.slice(0, ALIAS.indexOf('---\n## Tháng 3')))).toBe(true)
 })
-test('an alias that is not a money key (a whole month) reads as before; an alias that points nowhere keeps the file broken', () => {
-  const m = parseNote('---\na: &a {thu: 5000}\nthang:\n  "02": *a\n---\n')
-  expect(parseYear({ name: '2026', data: m.data, body: '' }).rows[1].thu).toBe(5000)
+test('an alias that points nowhere keeps the file broken', () => {
   expect(parseNote('---\nthang:\n  "03":\n    thu: *nowhere\n---\n').error).toBeTruthy()
+})
+
+// T-253 (answer A, every way an alias reaches a money value): a whole month, a fund line, a merge key (`<<: *a`, which this
+// YAML reads as a plain key, so its money was dropped with no notice), a whole `thang` or `khoan`. Each is refused: notice
+// (the alias as written), counts nowhere; money written in the file itself still counts; saves keep the bytes.
+const YEARS: [string, string, { m: number; thu: number | null; chi: number | null; warn: string }][] = [
+  ['month alias, anchor outside thang', 'a: &a {thu: 5.000}\nthang:\n  "02": *a\n', { m: 2, thu: null, chi: null, warn: '*a' }],
+  ['month alias, anchor a number', 'a: &a {thu: 5000}\nthang:\n  "02": *a\n', { m: 2, thu: null, chi: null, warn: '*a' }],
+  ['month alias, anchor another month', 'thang:\n  "01": &a {thu: 5.000}\n  "02": *a\n', { m: 2, thu: null, chi: null, warn: '*a' }],
+  ['merge key', 'a: &a {thu: 5.000}\nthang:\n  "02":\n    <<: *a\n    chi: 1.000\n', { m: 2, thu: null, chi: 1_000, warn: '*a' }],
+  ['merge key list', 'a: &a {thu: 5.000}\nb: &b {chi: 7.000}\nthang:\n  "02":\n    <<: [*a, *b]\n', { m: 2, thu: null, chi: null, warn: '*a, *b' }],
+  ['merge key, money also written', 'a: &a {thu: 5.000}\nthang:\n  "02":\n    <<: *a\n    thu: 2.000\n', { m: 2, thu: 2_000, chi: null, warn: '' }],
+]
+for (const [what, yaml, want] of YEARS) {
+  const raw = `---\nnam: 2026\n${yaml}---\n## Tháng 2\n`
+  test(`year file, ${what}: refused with a notice, counts nowhere; a save of another month keeps the bytes`, () => {
+    const n = parseNote(raw)
+    expect(n.error).toBeUndefined()
+    const row = parseYear({ name: '2026', data: n.data, body: '' }).rows[want.m - 1]
+    expect(row).toMatchObject({ thu: want.thu, chi: want.chi })
+    expect(row.warn ?? '').toBe(want.warn)
+    if (yaml.includes('"01": &a')) expect(parseYear({ name: '2026', data: n.data, body: '' }).rows[0].thu).toBe(5_000)
+    const next = setMonth(n.data, n.body, 4, 1_000, null, '', { dauKy: null, cuoiKy: null })
+    const text = serializeNote(n, next.data, next.body)
+    expect(text.startsWith(raw.slice(0, raw.indexOf('---\n## ')))).toBe(true)
+    expect(text).not.toMatch(/\*[ab]["']/) // the alias text read for the notice is never written back
+  })
+}
+const FUNDS: [string, string, { thu: number | null; chi: number | null; warn: string }][] = [
+  ['line alias', 'l: &l {thu: 5.000}\nkhoan:\n  - *l\n', { thu: null, chi: null, warn: '*l' }],
+  ['merge key', 'l: &l {thu: 5.000}\nkhoan:\n  - <<: *l\n    chi: 1.000\n', { thu: null, chi: 1_000, warn: '*l' }],
+]
+for (const [what, yaml, want] of FUNDS) {
+  const raw = `---\nten: A\nmo: "2026-01-01"\n${yaml}---\n`
+  test(`fund line, ${what}: refused with a notice, counts nowhere; adding a line keeps the bytes`, () => {
+    const n = parseNote(raw)
+    expect(n.error).toBeUndefined()
+    const f = parseFund({ rel: 'Tài chính/Quỹ/A.md', name: 'A', body: '', data: n.data })
+    expect(f.entries[0]).toMatchObject({ thu: want.thu, chi: want.chi, warn: want.warn })
+    expect(balance(f, [f])).toBe(0 - (want.chi ?? 0))
+    const text = serializeNote(n, addEntry(n.data, { ngay: '2026-03-01', thu: 9_000, chi: null, note: '' }), n.body)
+    expect(text.startsWith(raw.slice(0, raw.indexOf('---\n', 4)))).toBe(true)
+    expect(text).not.toMatch(/\*l["']/)
+  })
+}
+test('a whole thang or khoan written as an alias is refused: the file shows its notice and counts nowhere', () => {
+  const y = parseNote('---\nt: &t {"02": {thu: 5.000}}\nnam: 2026\nthang: *t\n---\n')
+  const yr = parseYear({ name: '2026', data: y.data, body: '' })
+  expect(yr.bad).toBe(true)
+  expect(yr.rows.every(r => r.thu === null)).toBe(true)
+  const f = parseNote('---\nk: &k [{thu: 5.000}]\nten: A\nkhoan: *k\n---\n')
+  const fund = parseFund({ rel: 'Tài chính/Quỹ/A.md', name: 'A', body: '', data: f.data })
+  expect(fund.bad).toBe(true)
+  expect(balance(fund, [fund])).toBe(0)
 })
 
 test('another note kind with a top-level khoan list: a save of another key keeps the khoan lines byte for byte', () => {

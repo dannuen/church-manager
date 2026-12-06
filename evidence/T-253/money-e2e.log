@@ -1,0 +1,28 @@
+
+Running 23 tests using 1 worker
+
+  ok  1 tests\e2e\money.spec.ts:48:1 › the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing (1.2s)
+  ok  2 tests\e2e\money.spec.ts:91:1 › a month is saved by its own Lưu (or Enter in a money box): only that month changes, with one log line (1.4s)
+  ok  3 tests\e2e\money.spec.ts:121:1 › letters, a comma, a decimal or a negative number are refused with the plain sentence and nothing is saved (1.4s)
+  ok  4 tests\e2e\money.spec.ts:138:1 › a hand-typed decimal shows as written with a warning, is not counted, and a note-only save cannot drop it (1.1s)
+  ok  5 tests\e2e\money.spec.ts:155:1 › saving only a note keeps a hand-written number line and its comment as they are (1.1s)
+  ok  6 tests\e2e\money.spec.ts:171:1 › the four switches hide and show their marks at once and are remembered after a restart, in the Hub only (2.2s)
+  ok  7 tests\e2e\money.spec.ts:198:1 › Năm mới opens an empty year in memory; the year file is made by the first Lưu; a wrong year is refused (1.2s)
+  ok  8 tests\e2e\money.spec.ts:224:1 › typed text not saved holds the way out with a question (1.3s)
+  ok  9 tests\e2e\money.spec.ts:236:1 › a row typed before an outside edit is not saved over it: Lưu is refused once, the typed text stays, Lưu again saves (2.8s)
+  ok 10 tests\e2e\money.spec.ts:256:1 › saving one row does not refuse another row typed before it (1.3s)
+  ok 11 tests\e2e\money.spec.ts:270:1 › a row typed before an outside edit is still refused after another row was saved (1.5s)
+  ok 12 tests\e2e\money.spec.ts:288:1 › đầu kỳ carries from last year; a typed đầu kỳ that does not match is named with the gap; Dùng số tính clears it (1.3s)
+  ok 13 tests\e2e\money.spec.ts:313:1 › Thêm quỹ makes a fund; its lines add up; Gộp quỹ moves the remainder into Quỹ Tự trị in that month (1.9s)
+  ok 14 tests\e2e\money.spec.ts:368:1 › a merge dated in a year with no year file counts in the chain on the page and the report; no file is made for that year (1.3s)
+  ok 15 tests\e2e\money.spec.ts:384:1 › a broken year file is left out of the chain on the page and the report alike: the next tháng 1 starts at 0 with the sentence (1.2s)
+  ok 16 tests\e2e\money.spec.ts:397:1 › a hand-typed đầu kỳ / cuối kỳ the app cannot read shows as written with a warning, and saving that month for another reason never drops it (1.5s)
+  ok 17 tests\e2e\money.spec.ts:422:1 › Dùng số tính never deletes a hand-typed balance the app cannot read: it clears only the readable one and saves nothing until that number is fixed (1.2s)
+  ok 18 tests\e2e\money.spec.ts:447:1 › a hand-typed đầu kỳ 812.347 the page cannot read survives Dùng số tính and a plain Lưu; only a number typed in the box saves (1.4s)
+  ok 19 tests\e2e\money.spec.ts:489:1 › two funds merged into each other by hand count their money once, each says to fix chuyen_vao, and nothing is written (1.4s)
+  ok 20 tests\e2e\money.spec.ts:509:1 › chuyen_vao typed as Quỹ Tự trị joins the main fund; an unknown name or an unreadable merge day shows a plain warning on that fund (1.4s)
+  ok 21 tests\e2e\money.spec.ts:524:1 › Gộp quỹ refuses a day before the fund's last line with a plain sentence and writes nothing; a blank or bad fund name names Tạo quỹ (1.6s)
+  ok 22 tests\e2e\money.spec.ts:549:1 › a hand-typed đầu kỳ 120.000 and a fund line thu 500.000 count as typed, not 1000 times smaller (1.3s)
+  ok 23 tests\e2e\money.spec.ts:573:1 › a note typed in a row with a refused Thu, then Thu fixed in Obsidian, then Lưu twice: the Obsidian fix stays (1.5s)
+
+  23 passed (34.5s)

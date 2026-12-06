@@ -1,0 +1,173 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ tests/core/money-reading.test.ts (219 tests | 8 failed) 645ms
+   × year file, month alias, anchor outside thang: refused with a notice, counts nowhere; a save of another month keeps the bytes 6ms
+   × year file, month alias, anchor a number: refused with a notice, counts nowhere; a save of another month keeps the bytes 1ms
+   × year file, month alias, anchor another month: refused with a notice, counts nowhere; a save of another month keeps the bytes 1ms
+   × year file, merge key: refused with a notice, counts nowhere; a save of another month keeps the bytes 1ms
+   × year file, merge key list: refused with a notice, counts nowhere; a save of another month keeps the bytes 1ms
+   × fund line, line alias: refused with a notice, counts nowhere; adding a line keeps the bytes 1ms
+   × fund line, merge key: refused with a notice, counts nowhere; adding a line keeps the bytes 1ms
+   × a whole thang or khoan written as an alias is refused: the file shows its notice and counts nowhere 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file, month alias, anchor outside thang: refused with a notice, counts nowhere; a save of another month keeps the bytes
+AssertionError: expected { month: 2, thu: 5, chi: null, …(1) } to match object { thu: null, chi: null }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "chi": null,
+-   "thu": null,
++   "thu": 5,
+  }
+
+ ❯ tests/core/money-reading.test.ts:214:17
+    212|     expect(n.error).toBeUndefined()
+    213|     const row = parseYear({ name: '2026', data: n.data, body: '' }).ro…
+    214|     expect(row).toMatchObject({ thu: want.thu, chi: want.chi })
+       |                 ^
+    215|     expect(row.warn ?? '').toBe(want.warn)
+    216|     if (yaml.includes('"01": &a')) expect(parseYear({ name: '2026', da…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file, month alias, anchor a number: refused with a notice, counts nowhere; a save of another month keeps the bytes
+ FAIL  tests/core/money-reading.test.ts > year file, month alias, anchor another month: refused with a notice, counts nowhere; a save of another month keeps the bytes
+AssertionError: expected { Object (month, thu, ...) } to match object { thu: null, chi: null }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "chi": null,
+-   "thu": null,
++   "thu": 5000,
+  }
+
+ ❯ tests/core/money-reading.test.ts:214:17
+    212|     expect(n.error).toBeUndefined()
+    213|     const row = parseYear({ name: '2026', data: n.data, body: '' }).ro…
+    214|     expect(row).toMatchObject({ thu: want.thu, chi: want.chi })
+       |                 ^
+    215|     expect(row.warn ?? '').toBe(want.warn)
+    216|     if (yaml.includes('"01": &a')) expect(parseYear({ name: '2026', da…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file, merge key: refused with a notice, counts nowhere; a save of another month keeps the bytes
+AssertionError: expected '' to be '*a' // Object.is equality
+
+- Expected
++ Received
+
+- *a
+
+ ❯ tests/core/money-reading.test.ts:215:28
+    213|     const row = parseYear({ name: '2026', data: n.data, body: '' }).ro…
+    214|     expect(row).toMatchObject({ thu: want.thu, chi: want.chi })
+    215|     expect(row.warn ?? '').toBe(want.warn)
+       |                            ^
+    216|     if (yaml.includes('"01": &a')) expect(parseYear({ name: '2026', da…
+    217|     const next = setMonth(n.data, n.body, 4, 1_000, null, '', { dauKy:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > year file, merge key list: refused with a notice, counts nowhere; a save of another month keeps the bytes
+AssertionError: expected '' to be '*a, *b' // Object.is equality
+
+- Expected
++ Received
+
+- *a, *b
+
+ ❯ tests/core/money-reading.test.ts:215:28
+    213|     const row = parseYear({ name: '2026', data: n.data, body: '' }).ro…
+    214|     expect(row).toMatchObject({ thu: want.thu, chi: want.chi })
+    215|     expect(row.warn ?? '').toBe(want.warn)
+       |                            ^
+    216|     if (yaml.includes('"01": &a')) expect(parseYear({ name: '2026', da…
+    217|     const next = setMonth(n.data, n.body, 4, 1_000, null, '', { dauKy:…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > fund line, line alias: refused with a notice, counts nowhere; adding a line keeps the bytes
+AssertionError: expected { ngay: '', thu: 5, chi: null, …(1) } to match object { thu: null, chi: null, warn: '*l' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "chi": null,
+-   "thu": null,
+-   "warn": "*l",
++   "thu": 5,
+  }
+
+ ❯ tests/core/money-reading.test.ts:232:26
+    230|     expect(n.error).toBeUndefined()
+    231|     const f = parseFund({ rel: 'Tài chính/Quỹ/A.md', name: 'A', body: …
+    232|     expect(f.entries[0]).toMatchObject({ thu: want.thu, chi: want.chi,…
+       |                          ^
+    233|     expect(balance(f, [f])).toBe(-(want.chi ?? 0))
+    234|     const text = serializeNote(n, addEntry(n.data, { ngay: '2026-03-01…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > fund line, merge key: refused with a notice, counts nowhere; adding a line keeps the bytes
+AssertionError: expected { Object (ngay, thu, ...) } to match object { thu: null, chi: 1000, warn: '*l' }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "chi": 1000,
+    "thu": null,
+-   "warn": "*l",
+  }
+
+ ❯ tests/core/money-reading.test.ts:232:26
+    230|     expect(n.error).toBeUndefined()
+    231|     const f = parseFund({ rel: 'Tài chính/Quỹ/A.md', name: 'A', body: …
+    232|     expect(f.entries[0]).toMatchObject({ thu: want.thu, chi: want.chi,…
+       |                          ^
+    233|     expect(balance(f, [f])).toBe(-(want.chi ?? 0))
+    234|     const text = serializeNote(n, addEntry(n.data, { ngay: '2026-03-01…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/core/money-reading.test.ts > a whole thang or khoan written as an alias is refused: the file shows its notice and counts nowhere
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/core/money-reading.test.ts:241:18
+    239|   const y = parseNote('---\nt: &t {"02": {thu: 5.000}}\nnam: 2026\ntha…
+    240|   const yr = parseYear({ name: '2026', data: y.data, body: '' })
+    241|   expect(yr.bad).toBe(true)
+       |                  ^
+    242|   expect(yr.rows.every(r => r.thu === null)).toBe(true)
+    243|   const f = parseNote('---\nk: &k [{thu: 5.000}]\nten: A\nkhoan: *k\n-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed | 211 passed (219)
+   Start at  21:11:25
+   Duration  875ms (tests 85%, import 8%, transform 6%, worker 1%)
+

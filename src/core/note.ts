@@ -1,5 +1,5 @@
 import { parseDocument, Document, YAMLMap, isMap, isSeq, isScalar, isAlias, isNode, visit } from 'yaml'
-import type { Tags, Pair } from 'yaml'
+import type { Tags, Pair, Alias } from 'yaml'
 import { MONEY_KEYS } from './money'
 
 export type Note = { data: Record<string, unknown>; body: string; raw: string; eol: '\n' | '\r\n'; error?: string }
@@ -23,16 +23,32 @@ function split(raw: string) {
 // T-246: one rule for every hand-typed money value: a top-level `thang` map's months (`thu`, `chi`, `dau_ky`, `cuoi_ky`)
 // and a fund's top-level `khoan` list lines (`thu`, `chi`). Every other note and key reads as before.
 function keepMoneyText(doc: Document) {
-  const top = (k: string) => (isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === k)?.value : null)
-  const thang = top('thang'), khoan = top('khoan')
-  const entries = [...(isMap(thang) ? thang.items.map(m => m.value) : []), ...(isSeq(khoan) ? khoan.items : [])]
-  for (const e of entries) if (isMap(e)) for (const p of e.items) {
-    const v = p.value
-    if (!isScalar(p.key) || !MONEY_KEYS.has(p.key.value as string)) continue
-    if (isScalar(v) && typeof v.value === 'number' && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
-    // T-250 (PLAN Open question 13, the pastor's A): an alias (`thu: *x`) reads as its written text, so readMoney refuses it.
-    // An alias that points nowhere is left, so the file stays broken as before.
-    else if (isAlias(v) && v.resolve(doc) !== undefined) p.value = doc.createNode('*' + v.source)
+  // T-250/T-253 (PLAN Open question 13, the pastor's A): every alias that reaches a money value reads as its written text
+  // (`*x`), so readMoney refuses it: a value, a whole month, a fund line, a whole `thang`/`khoan`, a merge key (`<<: *a`).
+  // An alias that points nowhere is left, so the file stays broken as before. Only the read changes; the file keeps its bytes.
+  const live = (v: unknown): v is Alias => isAlias(v) && v.resolve(doc) !== undefined
+  const asText = (a: Alias) => doc.createNode('*' + a.source)
+  const top = (k: string) => (isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === k) : undefined)
+  const tp = top('thang'), kp = top('khoan')
+  for (const p of [tp, kp]) if (p && live(p.value)) p.value = asText(p.value)
+  const thang = tp?.value, khoan = kp?.value
+  const entries: unknown[] = []
+  if (isMap(thang)) for (const m of thang.items) if (live(m.value)) m.value = asText(m.value); else entries.push(m.value)
+  if (isSeq(khoan)) khoan.items.forEach((e, i) => { if (live(e)) khoan.items[i] = asText(e); else entries.push(e) })
+  for (const e of entries) if (isMap(e)) {
+    for (const p of e.items) {
+      const v = p.value
+      if (!isScalar(p.key) || !MONEY_KEYS.has(p.key.value as string)) continue
+      if (isScalar(v) && typeof v.value === 'number' && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
+      else if (live(v)) p.value = asText(v)
+    }
+    // This YAML reads `<<` as a plain key, so a merged money value was dropped with no notice: each money key a merged map
+    // holds and this line does not write becomes the alias text (the first alias in a `<<` list wins, as in a YAML merge).
+    for (const p of [...e.items]) if (isScalar(p.key) && p.key.value === '<<')
+      for (const a of isSeq(p.value) ? p.value.items : [p.value]) if (live(a)) {
+        const src = a.resolve(doc)
+        if (isMap(src)) for (const q of src.items) if (isScalar(q.key) && MONEY_KEYS.has(q.key.value as string) && !e.has(q.key.value)) e.set(q.key.value, asText(a))
+      }
   }
 }
 
