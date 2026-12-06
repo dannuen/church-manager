@@ -1,0 +1,6 @@
+# Exact paths risky.py treats as RISKY when a commit touches them (team 0.2.6). One per line.
+# Money code: a mistake here changes the church's numbers.
+src/core/money.ts
+src/core/funds.ts
+src/core/note.ts
+tests/core/money-reading.test.ts
