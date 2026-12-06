@@ -55,6 +55,8 @@ US1, balance carries from month to month:
 - You should see: Tháng 1/2028's Đầu kỳ is the cuối kỳ of tháng 12/2026 plus the merge, with no "Chưa có tiền đầu kỳ" sentence; `Báo cáo năm` 2028 shows the same Đầu kỳ; no `2027.md` is made. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-228/merge-year-without-file-page.png`.)
 8. Make `2027.md` broken (`thang: hỏng rồi`) and open 2028 (T-228).
 - You should see: on the page and in `Báo cáo năm` alike, Đầu kỳ 2028 is `0 đ` and Tháng 1 says "Chưa có tiền đầu kỳ tháng 1/2028 (không có số liệu năm 2027) nên đang tính từ 0 đ. Hãy gõ số đầu kỳ." (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-228/broken-year-page.png`.)
+9. In Obsidian give a fund `chuyen_vao: tu-tri` and `dong: "01-02-2027"` (a day the app cannot read), then on Tài chính click `Năm mới` and open 2027 (T-234).
+- You should see: Tháng 1/2027's Đầu kỳ equals the Cuối kỳ of tháng 12/2026 (no `0 đ`, no "NaN" anywhere); that fund's money is not added to any Quỹ Tự trị month, and the fund (under `Quỹ đã gộp`) says "Ngày gộp trong tệp không đúng dạng năm-tháng-ngày (ví dụ 2026-11-25) nên số tiền này chưa được tính vào Quỹ Tự trị. Hãy sửa dòng dong của quỹ này trong Obsidian." (Seen by the Tester on screen in T-232, screenshots `evidence/T-232/E-nam-moi-2027-bad-merge-day.png` and `E-fund-warning.png`; the chain part is asserted in `tests/core/money.test.ts` and `tests/core/funds.test.ts`.)
 
 US2, separate funds and Gộp quỹ:
 1. On the Tài chính page look at the row of fund buttons.
@@ -89,7 +91,7 @@ US3, report and dashboard show the balances:
 3. With the merge of step US1 7 (and later the broken `2027.md` of step US1 8), open the dashboard with `window.__setToday('2028-01-15')`.
 - You should see: the tile's `Cuối kỳ` counts the 2027 merge; with `2027.md` broken it is `5 đ` (the chain starts again at 0), the same rule as the page and the report. (Seen in `tests/e2e/money-tile.spec.ts`.)
 
-Open questions 4 to 11 in `PLAN.md` list what the code does in the GOAL edge cases that are not settled (a negative or 0 remainder, a merge in a year with no file, a broken year file, the tháng 1 sentence). Questions 4 (an early merge day), 8 (a hand-made loop) and 11 (an unknown `chuyen_vao`) are settled by T-229: US2 steps 7 to 10.
+Open questions 4 to 12 in `PLAN.md` list what the code does in the GOAL edge cases. Settled: 4 (an early merge day, US2 step 7), 8 (a hand-made loop, US2 step 9) and 11 (an unknown `chuyen_vao` or merge day, US2 step 10 and US1 step 9) by T-229 and T-234; 7 (a merge in a year with no file, US1 step 7) and 9 (a broken year file, US1 step 8) by T-228. Still open: 5 and 6 (a negative or 0 remainder), 10 (the tháng 1 sentence) and 12 (small gaps, for example `Dùng số tính` also empties a balance the app cannot read).
 
 ### Plan 7, US1: Monthly Thu and Chi (built, T-205)
 The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
