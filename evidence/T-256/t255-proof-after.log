@@ -1,0 +1,36 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-255/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-255/alias-gaps.test.ts (5 tests | 1 failed) 27ms
+   × finding 2 (safe; not checked whether new): a month whose own thu carries the anchor of an alias elsewhere can no longer be saved 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-255/alias-gaps.test.ts > finding 2 (safe; not checked whether new): a month whose own thu carries the anchor of an alias elsewhere can no longer be saved
+AssertionError: expected [Function] to not throw an error but 'Error: note_unsafe' was thrown
+
+- Expected:
+undefined
+
++ Received:
+"Error: note_unsafe"
+
+ ❯ evidence/T-255/alias-gaps.test.ts:37:54
+     35|   const n = parseNote('---\nnam: 2026\nthang:\n  "01":\n    thu: &x 12…
+     36|   const x = setMonth(n.data, n.body, 1, 300000, null, '')
+     37|   expect(() => serializeNote(n, x.data, x.body)).not.toThrow() // FAIL…
+       |                                                      ^
+     38| })
+     39|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 5 passed (6)
+   Start at  21:20:30
+   Duration  286ms (import 41%, tests 28%, transform 26%, worker 5%)
+

@@ -28,6 +28,16 @@ function keepMoneyText(doc: Document) {
   // An alias that points nowhere is left, so the file stays broken as before. Only the read changes; the file keeps its bytes.
   const live = (v: unknown): v is Alias => isAlias(v) && v.resolve(doc) !== undefined
   const asText = (a: Alias) => doc.createNode('*' + a.source)
+  // The money keys a merged node gives: its own, those of nested merge keys, those of each map in a list. `seen` stops a loop.
+  const mergedMoney = (n: unknown, seen = new Set<unknown>()): string[] => {
+    if (isAlias(n)) n = n.resolve(doc)
+    if (!n || seen.has(n)) return []
+    seen.add(n)
+    if (isSeq(n)) return n.items.flatMap(i => mergedMoney(i, seen))
+    if (!isMap(n)) return []
+    return n.items.flatMap(q => !isScalar(q.key) ? [] : q.key.value === '<<' ? mergedMoney(q.value, seen)
+      : MONEY_KEYS.has(q.key.value as string) ? [q.key.value as string] : [])
+  }
   const top = (k: string) => (isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === k) : undefined)
   const tp = top('thang'), kp = top('khoan')
   for (const p of [tp, kp]) if (p && live(p.value)) p.value = asText(p.value)
@@ -44,11 +54,10 @@ function keepMoneyText(doc: Document) {
     }
     // This YAML reads `<<` as a plain key, so a merged money value was dropped with no notice: each money key a merged map
     // holds and this line does not write becomes the alias text (the first alias in a `<<` list wins, as in a YAML merge).
+    // T-256: also money reached through a merge key inside the merged map (`b: {<<: *a}`) or an alias to a list of maps.
     for (const p of [...e.items]) if (isScalar(p.key) && p.key.value === '<<')
-      for (const a of isSeq(p.value) ? p.value.items : [p.value]) if (live(a)) {
-        const src = a.resolve(doc)
-        if (isMap(src)) for (const q of src.items) if (isScalar(q.key) && MONEY_KEYS.has(q.key.value as string) && !e.has(q.key.value)) e.set(q.key.value, asText(a))
-      }
+      for (const a of isSeq(p.value) ? p.value.items : [p.value]) if (live(a))
+        for (const k of mergedMoney(a)) if (!e.has(k)) e.set(k, asText(a))
   }
 }
 

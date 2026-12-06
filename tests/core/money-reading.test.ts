@@ -203,6 +203,9 @@ const YEARS: [string, string, { m: number; thu: number | null; chi: number | nul
   ['month alias, anchor another month', 'thang:\n  "01": &a {thu: 5.000}\n  "02": *a\n', { m: 2, thu: null, chi: null, warn: '*a' }],
   ['merge key', 'a: &a {thu: 5.000}\nthang:\n  "02":\n    <<: *a\n    chi: 1.000\n', { m: 2, thu: null, chi: 1_000, warn: '*a' }],
   ['merge key list', 'a: &a {thu: 5.000}\nb: &b {chi: 7.000}\nthang:\n  "02":\n    <<: [*a, *b]\n', { m: 2, thu: null, chi: null, warn: '*a, *b' }],
+  // T-256 (T-255 Reviewer finding 2): a merge key in two steps, and a merge key to a list of maps.
+  ['merge key in two steps', 'a: &a {thu: 5.000}\nb: &b {<<: *a}\nthang:\n  "02":\n    <<: *b\n', { m: 2, thu: null, chi: null, warn: '*b' }],
+  ['merge key to a list of maps', 'l: &l [{thu: 5.000}, {chi: 7.000}]\nthang:\n  "02":\n    <<: *l\n', { m: 2, thu: null, chi: null, warn: '*l, *l' }],
   ['merge key, money also written', 'a: &a {thu: 5.000}\nthang:\n  "02":\n    <<: *a\n    thu: 2.000\n', { m: 2, thu: 2_000, chi: null, warn: '' }],
 ]
 for (const [what, yaml, want] of YEARS) {
@@ -217,12 +220,15 @@ for (const [what, yaml, want] of YEARS) {
     const next = setMonth(n.data, n.body, 4, 1_000, null, '', { dauKy: null, cuoiKy: null })
     const text = serializeNote(n, next.data, next.body)
     expect(text.startsWith(raw.slice(0, raw.indexOf('---\n## ')))).toBe(true)
-    expect(text).not.toMatch(/\*[ab]["']/) // the alias text read for the notice is never written back
+    expect(text).not.toMatch(/\*[abl]["']/) // the alias text read for the notice is never written back
   })
 }
 const FUNDS: [string, string, { thu: number | null; chi: number | null; warn: string }][] = [
   ['line alias', 'l: &l {thu: 5.000}\nkhoan:\n  - *l\n', { thu: null, chi: null, warn: '*l' }],
   ['merge key', 'l: &l {thu: 5.000}\nkhoan:\n  - <<: *l\n    chi: 1.000\n', { thu: null, chi: 1_000, warn: '*l' }],
+  // T-256 (T-255 Reviewer finding 2): the same two ways in a fund line.
+  ['merge key in two steps', 'a: &a {thu: 5.000}\nl: &l {<<: *a}\nkhoan:\n  - <<: *l\n    chi: 1.000\n', { thu: null, chi: 1_000, warn: '*l' }],
+  ['merge key to a list of maps', 'm: &l [{thu: 5.000}]\nkhoan:\n  - <<: *l\n    chi: 1.000\n', { thu: null, chi: 1_000, warn: '*l' }],
 ]
 for (const [what, yaml, want] of FUNDS) {
   const raw = `---\nten: A\nmo: "2026-01-01"\n${yaml}---\n`
