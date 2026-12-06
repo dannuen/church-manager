@@ -1287,3 +1287,25 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .report-note { padding: var(--sp-4) 28px; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); }
 .report-note h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-sm); color: var(--ink); }
 .report-note p { margin: 0; max-width: 90ch; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-soft); line-height: 1.6; }
+/* Quỹ + đầu kỳ / cuối kỳ (plan: tiền đầu kỳ + quỹ). A typed balance reads black; the computed one is the grey placeholder. */
+.money-funds { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); }
+.money-funds > button[aria-pressed] { height: 38px; padding: 0 18px; border-radius: var(--r-pill); background: var(--sand); color: var(--ink-soft); }
+.money-funds > button[aria-pressed='true'] { background: var(--accent); color: #fff8f1; }
+.money-funds > button.closed { opacity: .75; }
+.money-funds > .alert { flex-basis: 100%; }
+.money-box::placeholder { color: var(--muted); opacity: 1; }
+.money-table td[data-col='gop'] { line-height: 40px; }
+.money-table tr.money-off th[scope='row'] { box-shadow: inset 4px 0 0 var(--accent-deep); }
+.money-issue { margin: 0 0 var(--sp-2); color: var(--accent-deep); font-weight: 500; overflow-wrap: anywhere; max-width: 90ch; }
+.money-merge { margin: 0 0 var(--sp-2); color: var(--success); }
+.money-issues { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 28px; border-radius: var(--r-lg); background: var(--sand); color: var(--accent-deep); font-weight: 500; }
+.money-fund { display: grid; gap: var(--gap); }
+.money-closed { margin: 0; color: var(--ink-soft); }
+.money-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3); padding: var(--sp-5) 28px; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.money-add label, .money-fund-note, .ask label { display: inline-flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.money-add label.grow { flex: 1 1 16em; }
+.money-fund-table .money-merge-in td { color: var(--success); }
+/* Four money boxes in a row: narrower boxes and note so the year table fits a 1280-wide window. */
+.money-table .money-box { width: 8.2em; padding-left: 10px; padding-right: 10px; }
+.money-table .money-note { min-width: 9em; }
+.money-table th, .money-table td { padding-left: 8px; padding-right: 8px; }

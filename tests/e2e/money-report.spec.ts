@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote, serializeNote } from '../../src/core/note'
-import { parseYear, totals, formatDong, reportMarkdown, setMonth, newYear, type MonthRow } from '../../src/core/money'
+import { parseYear, totals, formatDong, reportMarkdown, setMonth, newYear, yearEnds, type MonthRow } from '../../src/core/money'
+import { reportExtra } from './money-ledger'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -60,11 +61,16 @@ test('the report shows the totals, the month table, the graph with all four mark
   await expect(p.locator('.money-sum dd[data-sum="thu"]')).toHaveText(formatDong(t.thu))
   await expect(p.locator('.money-sum dd[data-sum="chi"]')).toHaveText(formatDong(t.chi))
   await expect(p.locator('.money-sum dd[data-sum="con"]')).toHaveText(formatDong(t.balance))
-  // Từng tháng: 12 rows, December empty.
+  const extra = await reportExtra(vault, 2026), ends = yearEnds(rows, extra.bal)
+  await expect(p.locator('.money-sum dd[data-sum="dau"]')).toHaveText(formatDong(ends.dauKy))
+  await expect(p.locator('.money-sum dd[data-sum="cuoi"]')).toHaveText(formatDong(ends.cuoiKy))
+  // Từng tháng: 12 rows with đầu kỳ and cuối kỳ, December empty.
   const months = p.locator('.report-months tbody tr')
   await expect(months).toHaveCount(12)
-  await expect(months.nth(0)).toContainText(['Tháng 1', formatDong(rows[0].thu!), formatDong(rows[0].chi!), formatDong(rows[0].thu! - rows[0].chi!)].join(''))
-  await expect(months.nth(11).locator('td')).toHaveText(['', '', ''])
+  await expect(months.nth(0)).toContainText(['Tháng 1', formatDong(extra.bal[0].dauKy), formatDong(rows[0].thu!), formatDong(rows[0].chi!), formatDong(extra.bal[0].cuoiKy)].join(''))
+  await expect(months.nth(11).locator('td')).toHaveText(['', '', '', '', ''])
+  // Các quỹ khác: the fund opened in 2026, still open.
+  await expect(p.locator('.report-funds tbody tr')).toHaveText([/Lễ Cảm Tạ 2026.*Đang mở/])
   // The graph: all four marks, whatever the money page's switches say.
   const chart = p.locator('.money-chart')
   await expect(chart.getByRole('img')).toBeVisible()
@@ -89,7 +95,7 @@ test('the report shows the totals, the month table, the graph with all four mark
   // First save: the file is exactly reportMarkdown(…), one log line.
   await saveBtn(win).click()
   await expect(p.getByRole('status')).toHaveText('Đã lưu.')
-  const text = reportMarkdown(2026, rows, last)
+  const text = reportMarkdown(2026, rows, last, extra)
   expect(await readFile(reportFile(2026), 'utf8')).toBe(text)
   expect(text).toContain('Xem biểu đồ trong ứng dụng Church Manager.')
   expect((await logs()).match(/Lưu báo cáo tài chính 2026/g)).toHaveLength(1)
@@ -129,7 +135,7 @@ test('a saved report that differs asks first: Huỷ (or Escape) keeps it, Thay b
   await saveBtn(win).click()
   await ask.getByRole('button', { name: 'Thay báo cáo' }).click()
   await expect(page(win).getByRole('status')).toHaveText('Đã lưu.')
-  expect(await readFile(reportFile(2026), 'utf8')).toBe('---\ntags: [tài chính]\n---\n' + reportMarkdown(2026, rows, last))
+  expect(await readFile(reportFile(2026), 'utf8')).toBe('---\ntags: [tài chính]\n---\n' + reportMarkdown(2026, rows, last, await reportExtra(vault, 2026)))
   expect((await logs()).match(/Lưu báo cáo tài chính 2026/g)).toHaveLength(1)
   await win.screenshot({ path: 'test-results/evidence/T-207/report-replaced.png' })
 })

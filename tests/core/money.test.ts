@@ -1,5 +1,5 @@
 // T-204: money rules (plan 7 Task 1, docs/plans/plan-7.md decision 2). Fake data only.
-import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, type MonthRow } from '../../src/core/money'
+import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, ledger, yearEnds, parseSigned, type MonthRow } from '../../src/core/money'
 import type { NoteRec } from '../../src/core/records'
 
 const rec = (data: Record<string, unknown>, body = '', name = '2026'): NoteRec => ({ rel: `Tài chính/${name}.md`, name, data, body, mtimeMs: 0 })
@@ -216,4 +216,56 @@ test('setMonth refuses (MONEY_SHAPE) a month written as a bare value instead of 
   // An empty month key (`'02':` with nothing) is no value and still saves.
   const m = parseNote("---\nnam: 2026\nthang:\n  '02':\n---\n## Tháng 2\n")
   expect(setMonth(m.data, m.body, 2, 1000, null, '').data.thang).toEqual({ '02': { thu: 1000 } })
+})
+
+// Đầu kỳ / cuối kỳ (plan: tiền đầu kỳ + quỹ). Fake data only.
+const typed = (r: MonthRow[], m: number, dauKy?: number, cuoiKy?: number) => { if (dauKy !== undefined) r[m - 1].dauKy = dauKy; if (cuoiKy !== undefined) r[m - 1].cuoiKy = cuoiKy; return r }
+
+test('ledger: carries month to month and tháng 12 to tháng 1 of the next year', () => {
+  const y25 = typed(rows({ 12: [1000, 400] }), 1, 5000)
+  const y26 = rows({ 1: [2000, 500], 2: [0, 300] })
+  const l = ledger(new Map([[2025, y25], [2026, y26]]))
+  expect(l.get(2025)![0].dauKy).toBe(5000)
+  expect(l.get(2025)![11].cuoiKy).toBe(5600)
+  expect(l.get(2026)![0]).toMatchObject({ dauKy: 5600, calcDauKy: 5600, cuoiKy: 7100, issues: [] })
+  expect(l.get(2026)![1].cuoiKy).toBe(6800)
+  expect(yearEnds(y26, l.get(2026))).toEqual({ dauKy: 5600, cuoiKy: 6800 })
+})
+
+test('ledger: no year before starts at 0 with a notice; a typed đầu kỳ clears it; a gap breaks the chain', () => {
+  const l = ledger(new Map([[2026, rows({ 1: [100, 0] })]]))
+  expect(l.get(2026)![0].dauKy).toBe(0)
+  expect(l.get(2026)![0].issues[0]).toContain('Chưa có tiền đầu kỳ tháng 1/2026')
+  expect(ledger(new Map([[2026, typed(rows({}), 1, 900)]])).get(2026)![0].issues).toEqual([])
+  const gap = ledger(new Map([[2024, rows({ 1: [100, 0] })], [2026, rows({})]]))
+  expect(gap.get(2026)![0].calcDauKy).toBeNull()
+})
+
+test('ledger: a typed number wins, carries on, and a mismatch names the spot and the gap', () => {
+  const r = typed(typed(rows({ 1: [1000, 0], 2: [1200000, 300000], 3: [10, 0] }), 1, 4800000), 2, 5000000, 6000000)
+  const l = ledger(new Map([[2026, r]])).get(2026)!
+  // month 1 cuối kỳ = 4.801.000
+  expect(l[1].issues[0]).toBe('Đầu kỳ tháng 2 là 5.000.000 đ nhưng cuối kỳ tháng 1 là 4.801.000 đ, lệch +199.000 đ.')
+  expect(l[1].issues[1]).toBe('Cuối kỳ tháng 2 gõ 6.000.000 đ, tính ra 5.900.000 đ (5.000.000 đ + 1.200.000 đ − 300.000 đ), lệch +100.000 đ.')
+  expect(l[2].dauKy).toBe(6000000) // the typed cuối kỳ carries
+  const jan = ledger(new Map([[2025, typed(rows({}), 1, 10)], [2026, typed(rows({}), 1, 7)]])).get(2026)!
+  expect(jan[0].issues[0]).toBe('Đầu kỳ tháng 1 là 7 đ nhưng cuối kỳ tháng 12/2025 là 10 đ, lệch -3 đ.')
+})
+
+test('ledger: funds merged in count in cuối kỳ and show in the sum', () => {
+  const r = typed(rows({ 3: [100, 0] }), 1, 0)
+  r[2].cuoiKy = 0
+  const l = ledger(new Map([[2026, r]]), new Map([['2026-3', -40]])).get(2026)!
+  expect(l[2]).toMatchObject({ gop: -40, calcCuoiKy: 60 })
+  expect(l[2].issues[0]).toContain('(0 đ + 100 đ − 0 đ − gộp quỹ 40 đ)')
+})
+
+test('parseYear and setMonth: dau_ky / cuoi_ky read (negative allowed) and written; no bal leaves them', () => {
+  const y = parseYear(rec({ thang: { '01': { dau_ky: -1200, cuoi_ky: '5.000' } } }))
+  expect(y.rows[0]).toMatchObject({ dauKy: -1200, cuoiKy: 5000 })
+  expect(parseSigned('-1.200')).toBe(-1200)
+  const s = setMonth({ thang: { '01': { thu: 1, dau_ky: 5 } } }, '## Tháng 1\n', 1, 1, null, '')
+  expect((s.data.thang as Record<string, unknown>)['01']).toEqual({ thu: 1, dau_ky: 5 })
+  const t = setMonth(s.data, s.body, 1, 1, null, '', { dauKy: null, cuoiKy: -7 })
+  expect((t.data.thang as Record<string, unknown>)['01']).toEqual({ thu: 1, cuoi_ky: -7 })
 })

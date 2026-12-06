@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote, serializeNote } from '../../src/core/note'
 import { parseYear, setMonth, formatDong } from '../../src/core/money'
+import { ledgerOf } from './money-ledger'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -36,8 +37,9 @@ async function launch(today: string): Promise<Page> {
 }
 const tile = (win: Page) => win.locator('.tile[data-module="money"]')
 const kpi = (win: Page, k: 'thu' | 'chi' | 'con') => tile(win).locator(`[data-kpi="${k}"]`)
+const cuoi = async (m: number) => formatDong((await ledgerOf(vault)).bals.get(2026)![m - 1].cuoiKy)
 
-test('November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile', async () => {
+test('November 2026: Thu, Chi and Cuối kỳ of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile', async () => {
   // TB Chi is switched off in the Hub: the tile follows the page's switches (decision 5).
   await mkdir(join(hub, '_app', 'settings'), { recursive: true })
   await writeFile(join(hub, '_app', 'settings', `${id}.json`), JSON.stringify({ money: { show: { avgChi: false } } }))
@@ -52,8 +54,8 @@ test('November 2026: Thu, Chi and Còn lại of Tháng 11 and a small graph with
   await expect(kpi(win, 'thu')).toContainText(formatDong(nov.thu!))
   await expect(kpi(win, 'chi')).toContainText('Chi tháng 11')
   await expect(kpi(win, 'chi')).toContainText(formatDong(nov.chi!))
-  await expect(kpi(win, 'con')).toContainText('Còn lại')
-  await expect(kpi(win, 'con')).toContainText(formatDong(nov.thu! - nov.chi!))
+  await expect(kpi(win, 'con')).toContainText('Cuối kỳ')
+  await expect(kpi(win, 'con')).toContainText(await cuoi(11))
 
   const chart = tile(win).locator('.money-chart.compact')
   await expect(chart.getByRole('img')).toBeVisible()
@@ -94,7 +96,7 @@ test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts a
   await writeFile(file(2026), serializeNote(n, next.data, next.body))
   await expect(kpi(win, 'thu')).toContainText('61.000.000 đ', { timeout: 2000 })
   await expect(kpi(win, 'chi')).toContainText('45.500.000 đ')
-  await expect(kpi(win, 'con')).toContainText('15.500.000 đ')
+  await expect(kpi(win, 'con')).toContainText(await cuoi(12))
   await expect(tile(win)).not.toContainText('Chưa nhập')
   await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(12)
   await win.screenshot({ path: 'test-results/evidence/T-206/tile-dec-outside-edit.png' })
@@ -134,7 +136,8 @@ for (const size of ['1×1', '1×2'] as const) {
     for (const [thu, chi] of [[999_999_999_999, 0], [0, 999_999_999_999]]) {
       const next = setMonth(n.data, n.body, 12, thu, chi, '')
       await writeFile(file(2026), serializeNote(n, next.data, next.body))
-      await expect(kpi(win, 'con')).toContainText(formatDong(thu - chi), { timeout: 2000 })
+      await expect(kpi(win, 'chi')).toContainText(formatDong(chi), { timeout: 2000 })
+      await expect(kpi(win, 'con')).toContainText(await cuoi(12), { timeout: 2000 })
       for (const w of [1280, 1366, 1920, 2560, 3840]) {
         await setWidth(win, w)
         const bad = await tile(win).evaluate(el => {
