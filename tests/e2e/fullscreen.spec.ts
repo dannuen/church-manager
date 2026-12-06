@@ -97,7 +97,18 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Thăm viếng', async () => { await rail.getByRole('button', { name: 'Thăm viếng' }).click(); await expect(win.locator('.care-visits tbody tr').first()).toBeVisible() }],
     ['Tài chính', async () => { await rail.getByRole('button', { name: 'Tài chính' }).click(); await expect(win.locator('.page[data-page="money"] .money-chart svg')).toBeVisible() }],
     ['Báo cáo năm', async () => { await win.getByRole('button', { name: 'Báo cáo năm' }).click(); await expect(win.locator('.page[data-page="money-report"] .money-chart svg')).toBeVisible() }],
-    ['Danh sách', async () => { await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
+    // The fund view (T-230): an open fund, a merged fund, and the Gộp quỹ question over the open fund.
+    ['Một quỹ', async () => { await rail.getByRole('button', { name: 'Tài chính' }).click(); await win.getByRole('group', { name: 'Quỹ' }).getByRole('button', { name: 'Lễ Cảm Tạ 2026' }).click(); await expect(win.locator('section.money-fund form.money-add')).toBeVisible() }],
+    ['Quỹ đã gộp', async () => {
+      const funds = win.getByRole('group', { name: 'Quỹ' })
+      await funds.getByRole('button', { name: /^Quỹ đã gộp/ }).click(); await funds.getByRole('button', { name: 'Giáng Sinh 2025 (đã gộp)' }).click()
+      await expect(win.locator('section.money-fund .money-closed')).toBeVisible()
+    }],
+    ['Câu hỏi gộp quỹ', async () => {
+      await win.getByRole('group', { name: 'Quỹ' }).getByRole('button', { name: 'Lễ Cảm Tạ 2026' }).click()
+      await win.getByRole('button', { name: 'Gộp quỹ' }).click(); await expect(win.getByRole('alertdialog')).toBeVisible()
+    }],
+    ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
 
