@@ -5,9 +5,9 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
-import { parseNote } from '../../src/core/note'
+import { parseNote, serializeNote } from '../../src/core/note'
 import { parseYear, totals, formatDong, yearEnds, type MonthRow } from '../../src/core/money'
-import { ledgerOf } from './money-ledger'
+import { ledgerOf, MERGE_2027, YEAR_2028, BROKEN_2027 } from './money-ledger'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -43,7 +43,7 @@ async function openMoney(today = '2026-11-15'): Promise<Page> {
   return win
 }
 const row = (win: Page, m: number) => win.locator(`.money-table tbody[data-month="${m}"]`)
-const sum = (win: Page, key: 'thu' | 'chi' | 'dau' | 'cuoi') => win.locator(`.money-sum dd[data-sum="${key}"]`)
+const sum = (win: Page, key: 'thu' | 'chi' | 'con' | 'dau' | 'cuoi') => win.locator(`.money-sum dd[data-sum="${key}"]`)
 
 test('the year picker lists the years with a file, this year opens, and the page shows the totals, the 12 rows and the graph; browsing writes nothing', async () => {
   const before = await read(2026)
@@ -56,6 +56,7 @@ test('the year picker lists the years with a file, this year opens, and the page
   const rows = rowsOf(before), t = totals(rows)
   await expect(sum(win, 'thu')).toHaveText(formatDong(t.thu))
   await expect(sum(win, 'chi')).toHaveText(formatDong(t.chi))
+  await expect(sum(win, 'con')).toHaveText(formatDong(t.thu - t.chi)) // Còn lại = Thu − Chi (T-228, the pastor's yes of 2026-12-06)
   const bal = (await ledgerOf(vault)).bals.get(2026)!, ends = yearEnds(rows, bal)
   await expect(sum(win, 'dau')).toHaveText(formatDong(ends.dauKy))
   await expect(sum(win, 'cuoi')).toHaveText(formatDong(ends.cuoiKy))
@@ -355,4 +356,64 @@ test('Thêm quỹ makes a fund; its lines add up; Gộp quỹ moves the remainde
   expect(b.gop).toBe(2_000_000)
   await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 11', exact: true })).toHaveAttribute('placeholder', box(b.calcCuoiKy))
   expect((await logs()).match(/Gộp quỹ Giáng Sinh 2026 vào Quỹ Tự trị/g)).toHaveLength(1)
+})
+
+// T-228: one rule for the years the chain walks (PLAN Open questions 7 and 9), a hand-typed balance kept, Còn lại back.
+const report = (win: Page, key: 'dau' | 'cuoi' | 'con') => win.locator(`.page[data-page="money-report"] dd[data-sum="${key}"]`)
+async function show2028(win: Page) {
+  await win.getByRole('combobox', { name: 'Năm' }).selectOption('2028')
+  await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue('5')
+}
+
+test('a merge dated in a year with no year file counts in the chain on the page and the report; no file is made for that year', async () => {
+  const dec26 = (await ledgerOf(vault)).bals.get(2026)![11].cuoiKy
+  await writeFile(join(vault, 'Tài chính', 'Quỹ', 'Xây Dựng.md'), MERGE_2027)
+  await writeFile(file(2028), YEAR_2028)
+  const win = await openMoney('2028-01-15')
+  await show2028(win)
+  await expect(sum(win, 'dau')).toHaveText(formatDong(dec26 + 900))
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 1', exact: true })).toHaveAttribute('placeholder', box(dec26 + 900))
+  await expect(row(win, 1).locator('.money-issue')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/evidence/T-228/merge-year-without-file-page.png' })
+  await win.getByRole('button', { name: 'Báo cáo năm' }).click()
+  await expect(report(win, 'dau')).toHaveText(formatDong(dec26 + 900))
+  await expect(report(win, 'cuoi')).toHaveText(formatDong(dec26 + 900 + 5))
+  await expect(readFile(file(2027), 'utf8')).rejects.toThrow()
+})
+
+test('a broken year file is left out of the chain on the page and the report alike: the next tháng 1 starts at 0 with the sentence', async () => {
+  await writeFile(file(2027), BROKEN_2027)
+  await writeFile(file(2028), YEAR_2028)
+  const win = await openMoney('2028-01-15')
+  await show2028(win)
+  await expect(sum(win, 'dau')).toHaveText('0 đ')
+  await expect(row(win, 1).locator('.money-issue')).toHaveText('Chưa có tiền đầu kỳ tháng 1/2028 (không có số liệu năm 2027) nên đang tính từ 0 đ. Hãy gõ số đầu kỳ.')
+  await win.screenshot({ path: 'test-results/evidence/T-228/broken-year-page.png' })
+  await win.getByRole('button', { name: 'Báo cáo năm' }).click()
+  await expect(report(win, 'dau')).toHaveText('0 đ')
+  await expect(report(win, 'cuoi')).toHaveText('5 đ')
+})
+
+test('a hand-typed đầu kỳ / cuối kỳ the app cannot read shows as written with a warning, and saving that month for another reason never drops it', async () => {
+  const n = parseNote(await read(2026)), data = structuredClone(n.data), t = data.thang as Record<string, Record<string, unknown>>
+  const k = Object.keys(t).find(x => Number(x) === 3)!
+  t[k] = { ...t[k], dau_ky: '1,200,000', cuoi_ky: 5000.5 }
+  await writeFile(file(2026), serializeNote(n, data, n.body))
+  expect(await read(2026)).toContain('dau_ky: 1,200,000')
+  const before = await read(2026)
+  const win = await openMoney()
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true })).toHaveValue('1,200,000')
+  await expect(win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true })).toHaveValue('5000.5')
+  await expect(row(win, 3).locator('.money-warn')).toContainText('1,200,000, 5000.5')
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 3', exact: true }).fill('Chỉ sửa ghi chú')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('alert')).toHaveText('Hãy nhập số tiền bằng đồng, ví dụ 52400000')
+  await win.screenshot({ path: 'test-results/evidence/T-228/typed-balance-kept.png' })
+  expect(await read(2026)).toBe(before)
+  // Fixing the number then saves it.
+  await win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true }).fill('1.200.000')
+  await win.getByRole('textbox', { name: 'Cuối kỳ tháng 3', exact: true }).fill('5000')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  expect(rowsOf(await read(2026))[2]).toMatchObject({ dauKy: 1_200_000, cuoiKy: 5000, note: 'Chỉ sửa ghi chú' })
 })

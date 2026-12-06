@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote, serializeNote } from '../../src/core/note'
 import { parseYear, setMonth, formatDong } from '../../src/core/money'
-import { ledgerOf } from './money-ledger'
+import { ledgerOf, MERGE_2027, YEAR_2028, BROKEN_2027 } from './money-ledger'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, id: string, app: ElectronApplication | null = null
@@ -36,10 +36,10 @@ async function launch(today: string): Promise<Page> {
   return win
 }
 const tile = (win: Page) => win.locator('.tile[data-module="money"]')
-const kpi = (win: Page, k: 'thu' | 'chi' | 'con') => tile(win).locator(`[data-kpi="${k}"]`)
+const kpi = (win: Page, k: 'thu' | 'chi' | 'con' | 'cuoi') => tile(win).locator(`[data-kpi="${k}"]`)
 const cuoi = async (m: number) => formatDong((await ledgerOf(vault)).bals.get(2026)![m - 1].cuoiKy)
 
-test('November 2026: Thu, Chi and Cuối kỳ of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile', async () => {
+test('November 2026: Thu, Chi, Còn lại and Cuối kỳ of Tháng 11 and a small graph with the remembered switches, inside the 1×1 tile', async () => {
   // TB Chi is switched off in the Hub: the tile follows the page's switches (decision 5).
   await mkdir(join(hub, '_app', 'settings'), { recursive: true })
   await writeFile(join(hub, '_app', 'settings', `${id}.json`), JSON.stringify({ money: { show: { avgChi: false } } }))
@@ -54,8 +54,10 @@ test('November 2026: Thu, Chi and Cuối kỳ of Tháng 11 and a small graph wit
   await expect(kpi(win, 'thu')).toContainText(formatDong(nov.thu!))
   await expect(kpi(win, 'chi')).toContainText('Chi tháng 11')
   await expect(kpi(win, 'chi')).toContainText(formatDong(nov.chi!))
-  await expect(kpi(win, 'con')).toContainText('Cuối kỳ')
-  await expect(kpi(win, 'con')).toContainText(await cuoi(11))
+  await expect(kpi(win, 'con')).toContainText('Còn lại')
+  await expect(kpi(win, 'con')).toContainText(formatDong(nov.thu! - nov.chi!))
+  await expect(kpi(win, 'cuoi')).toContainText('Cuối kỳ')
+  await expect(kpi(win, 'cuoi')).toContainText(await cuoi(11))
 
   const chart = tile(win).locator('.money-chart.compact')
   await expect(chart.getByRole('img')).toBeVisible()
@@ -65,7 +67,7 @@ test('November 2026: Thu, Chi and Cuối kỳ of Tháng 11 and a small graph wit
   await expect(chart.locator('.avg-chi')).toHaveCount(0)
   // Works at 1×1: the numbers, the graph and Xem tất cả are inside the tile, and nothing scrolls sideways.
   const box = (await tile(win).boundingBox())!
-  for (const el of [kpi(win, 'con'), chart.getByRole('img'), tile(win).getByRole('button', { name: 'Xem tất cả' })]) {
+  for (const el of [kpi(win, 'con'), kpi(win, 'cuoi'), chart.getByRole('img'), tile(win).getByRole('button', { name: 'Xem tất cả' })]) {
     const b = (await el.boundingBox())!
     expect(b.x >= box.x - 1 && b.y >= box.y - 1 && b.x + b.width <= box.x + box.width + 1 && b.y + b.height <= box.y + box.height + 1).toBe(true)
   }
@@ -96,7 +98,8 @@ test('December 2026 has no data: Chưa nhập tháng 12; a warned value counts a
   await writeFile(file(2026), serializeNote(n, next.data, next.body))
   await expect(kpi(win, 'thu')).toContainText('61.000.000 đ', { timeout: 2000 })
   await expect(kpi(win, 'chi')).toContainText('45.500.000 đ')
-  await expect(kpi(win, 'con')).toContainText(await cuoi(12))
+  await expect(kpi(win, 'con')).toContainText('15.500.000 đ')
+  await expect(kpi(win, 'cuoi')).toContainText(await cuoi(12))
   await expect(tile(win)).not.toContainText('Chưa nhập')
   await expect(tile(win).locator('.money-chart.compact .bar-thu')).toHaveCount(12)
   await win.screenshot({ path: 'test-results/evidence/T-206/tile-dec-outside-edit.png' })
@@ -137,7 +140,8 @@ for (const size of ['1×1', '1×2'] as const) {
       const next = setMonth(n.data, n.body, 12, thu, chi, '')
       await writeFile(file(2026), serializeNote(n, next.data, next.body))
       await expect(kpi(win, 'chi')).toContainText(formatDong(chi), { timeout: 2000 })
-      await expect(kpi(win, 'con')).toContainText(await cuoi(12), { timeout: 2000 })
+      await expect(kpi(win, 'con')).toContainText(formatDong(thu - chi), { timeout: 2000 })
+      await expect(kpi(win, 'cuoi')).toContainText(await cuoi(12), { timeout: 2000 })
       for (const w of [1280, 1366, 1920, 2560, 3840]) {
         await setWidth(win, w)
         const bad = await tile(win).evaluate(el => {
@@ -188,4 +192,19 @@ test('Nhập ngay opens the money page at that month: the focus is in its Thu bo
   await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toBeFocused()
   await expect(win.getByRole('textbox', { name: 'Thu tháng 1', exact: true })).toHaveValue('')
   await expect(readFile(file(2027), 'utf8')).rejects.toThrow()
+})
+
+// T-228 (PLAN Open questions 7 and 9): the tile walks the same years as the page and the report.
+test('the tile counts a merge dated in a year with no file, and leaves a broken year file out', async () => {
+  const dec26 = (await ledgerOf(vault)).bals.get(2026)![11].cuoiKy
+  await writeFile(join(vault, 'Tài chính', 'Quỹ', 'Xây Dựng.md'), MERGE_2027)
+  await writeFile(file(2028), YEAR_2028)
+  let win = await launch('2028-01-15')
+  await expect(kpi(win, 'con').locator('dd')).toHaveText('5 đ')
+  await expect(kpi(win, 'cuoi').locator('dd')).toHaveText(formatDong(dec26 + 900 + 5))
+  await app!.close(); app = null
+
+  await writeFile(file(2027), BROKEN_2027)
+  win = await launch('2028-01-15')
+  await expect(kpi(win, 'cuoi').locator('dd')).toHaveText('5 đ')
 })

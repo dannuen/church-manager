@@ -49,6 +49,12 @@ US1, balance carries from month to month:
 - You should see: `-1.200.000` is saved (a balance may be below 0); `1,5` and `abc` give "Hãy nhập số tiền bằng đồng, ví dụ 52400000" and nothing is saved.
 5. Open a year with no year before it (e.g. `Năm mới` 2030 and save one month). (From the code.)
 - You should see: Tháng 1 starts at `0` and says "Chưa có tiền đầu kỳ tháng 1/2030 (không có số liệu năm 2029) nên đang tính từ 0 đ. Hãy gõ số đầu kỳ."
+6. In Obsidian write `dau_ky: 1,200,000` and `cuoi_ky: 5000.5` in month 03 of `2026.md`; on the page type a note in Tháng 3 and click `Lưu` (T-228).
+- You should see: the Đầu kỳ box shows `1,200,000` and the Cuối kỳ box `5000.5` as written, with "Số 1,200,000, 5000.5 trong tệp không phải số đồng nguyên…" under the row; `Lưu` gives "Hãy nhập số tiền bằng đồng, ví dụ 52400000" and the file stays byte for byte the same. Typing `1.200.000` and `5000` then saves. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-228/typed-balance-kept.png`.)
+7. Merge a fund into Quỹ Tự trị dated 2027-02-01 (no `2027.md`), with `2028.md` holding Thu 5 in tháng 1, and open 2028 (T-228).
+- You should see: Tháng 1/2028's Đầu kỳ is the cuối kỳ of tháng 12/2026 plus the merge, with no "Chưa có tiền đầu kỳ" sentence; `Báo cáo năm` 2028 shows the same Đầu kỳ; no `2027.md` is made. (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-228/merge-year-without-file-page.png`.)
+8. Make `2027.md` broken (`thang: hỏng rồi`) and open 2028 (T-228).
+- You should see: on the page and in `Báo cáo năm` alike, Đầu kỳ 2028 is `0 đ` and Tháng 1 says "Chưa có tiền đầu kỳ tháng 1/2028 (không có số liệu năm 2027) nên đang tính từ 0 đ. Hãy gõ số đầu kỳ." (Seen in `tests/e2e/money.spec.ts`; screenshot `test-results/evidence/T-228/broken-year-page.png`.)
 
 US2, separate funds and Gộp quỹ:
 1. On the Tài chính page look at the row of fund buttons.
@@ -68,14 +74,16 @@ US3, report and dashboard show the balances:
 1. Click `Báo cáo năm` (2026).
 - You should see: Đầu kỳ and Cuối kỳ equal to the page's; Từng tháng with Đầu kỳ, Thu, Chi, Gộp quỹ, Cuối kỳ; "Các quỹ khác" with one row `Lễ Cảm Tạ 2026` … `Đang mở`. `Lưu báo cáo` saves the same text the core gives. (Seen in `tests/e2e/money-report.spec.ts`.)
 2. Open the dashboard with `window.__setToday('2026-11-15')`.
-- You should see: the money tile's third number is `Cuối kỳ`, equal to the page's cuối kỳ of tháng 11/2026. (Seen in `tests/e2e/money-tile.spec.ts`.)
+- You should see: the money tile shows `Thu tháng 11`, `Chi tháng 11`, `Còn lại` (Thu − Chi) and `Cuối kỳ`, the last equal to the page's cuối kỳ of tháng 11/2026 (T-228 brought `Còn lại` back). (Seen in `tests/e2e/money-tile.spec.ts`.)
+3. With the merge of step US1 7 (and later the broken `2027.md` of step US1 8), open the dashboard with `window.__setToday('2028-01-15')`.
+- You should see: the tile's `Cuối kỳ` counts the 2027 merge; with `2027.md` broken it is `5 đ` (the chain starts again at 0), the same rule as the page and the report. (Seen in `tests/e2e/money-tile.spec.ts`.)
 
 Open questions 4 to 11 in `PLAN.md` list what the code does in the GOAL edge cases that are not settled (a merge day before the fund's last line, a negative or 0 remainder, a merge in a year with no file, a hand-made loop of two funds, a broken year file, the tháng 1 sentence, an unknown `chuyen_vao`).
 
 ### Plan 7, US1: Monthly Thu and Chi (built, T-205)
 The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.md` (January to November), with notes on 4 months of 2026.
 1. Click `Tài chính` in the rail.
-- You should see: `Năm` with 2026 chosen (the list holds 2026 and 2025) and `Năm mới`; Đầu kỳ, Tổng thu, Tổng chi and Cuối kỳ of 2026 (since `5ebfdbd`); four switches `Thu`, `Chi`, `TB Thu`, `TB Chi`, all on; the graph with 11 Thu bars, 11 Chi bars and a dashed line for each average, with `T1` … `T12` under it; and a table of 12 months: Tháng, Đầu kỳ, Thu, Chi, Gộp quỹ, Cuối kỳ, Ghi chú, `Lưu` (since `5ebfdbd`; the Đầu kỳ and Cuối kỳ boxes are empty and show the worked-out number in grey). The boxes show numbers like `65.918.000`. Choosing 2025 shows 12 bars of each. Looking and leaving writes nothing.
+- You should see: `Năm` with 2026 chosen (the list holds 2026 and 2025) and `Năm mới`; Đầu kỳ, Tổng thu, Tổng chi, Còn lại (Thu − Chi, back since T-228) and Cuối kỳ of 2026; four switches `Thu`, `Chi`, `TB Thu`, `TB Chi`, all on; the graph with 11 Thu bars, 11 Chi bars and a dashed line for each average, with `T1` … `T12` under it; and a table of 12 months: Tháng, Đầu kỳ, Thu, Chi, Gộp quỹ, Cuối kỳ, Ghi chú, `Lưu` (since `5ebfdbd`; the Đầu kỳ and Cuối kỳ boxes are empty and show the worked-out number in grey). The boxes show numbers like `65.918.000`. Choosing 2025 shows 12 bars of each. Looking and leaving writes nothing.
 2. In the row `Tháng 12` type Thu `52.400.000`, Chi `41 200 000` and a note, then click that row's `Lưu` (or press Enter in a Thu or Chi box).
 - You should see: "Đã lưu." beside `Lưu` and Tổng thu grows by 52.400.000 đ. The file `Tài chính/2026.md` gets only the December entry and the note under `## Tháng 12`; every other month's lines stay exactly as they were; one log line `Sửa tài chính tháng 12/2026`. `Lưu` again with nothing changed writes nothing.
 3. Type `52,4tr`, `-5`, `1.5` or `52.400.000 đ` in a Thu box and click `Lưu`.
@@ -91,15 +99,15 @@ The fake church has `Tài chính/2025.md` (all 12 months) and `Tài chính/2026.
 
 ### Plan 7, US2: Money on the dashboard (built, T-206)
 1. Open the fake church. In DevTools run `window.__setToday('2026-11-15')` (or use a real month that has numbers).
-- You should see: the `Tài chính` tile (1×1) shows `Thu tháng 11`, `Chi tháng 11` and `Cuối kỳ` (since `5ebfdbd`; the test checks it equals the page's cuối kỳ of tháng 11/2026) with their amounts, and below them a small graph of the year with the same switches as the page (a switch turned off on the page is off here too). The numbers, the graph and `Xem tất cả` fit inside the tile at 1280 and 3840 wide. `Xem tất cả` opens the Tài chính page. (Seen in `tests/e2e/money-tile.spec.ts`; screenshot `evidence/T-206/tile-nov-2026.png`.)
+- You should see: the `Tài chính` tile (1×1) shows `Thu tháng 11`, `Chi tháng 11`, `Còn lại` and `Cuối kỳ` (`Còn lại` back since T-228; the test checks it equals the page's cuối kỳ of tháng 11/2026) with their amounts, and below them a small graph of the year with the same switches as the page (a switch turned off on the page is off here too). The numbers, the graph and `Xem tất cả` fit inside the tile at 1280 and 3840 wide. `Xem tất cả` opens the Tài chính page. (Seen in `tests/e2e/money-tile.spec.ts`; screenshot `evidence/T-206/tile-nov-2026.png`.)
 2. Run `window.__setToday('2026-12-15')` (December 2026 has no numbers in the fake church).
 - You should see: "Chưa nhập tháng 12" and a `Nhập ngay` button; the year's graph still shows. A value typed in the file as `52400000.5` still counts as no value.
 3. In Obsidian (or any editor) add December's `thu` and `chi` to `Tài chính\2026.md` and save.
-- You should see: within 2 seconds, without a restart, the tile shows `Thu tháng 12`, `Chi tháng 12` and `Cuối kỳ` (the test writes 61.000.000 and 45.500.000 and sees the Chi and the cuối kỳ of tháng 12 worked out from the files).
+- You should see: within 2 seconds, without a restart, the tile shows `Thu tháng 12`, `Chi tháng 12`, `Còn lại` and `Cuối kỳ` (the test writes 61.000.000 and 45.500.000 and sees the Chi, `Còn lại` 15.500.000 đ and the cuối kỳ of tháng 12 worked out from the files).
 4. Back in a month with no numbers, click `Nhập ngay`.
 - You should see: the Tài chính page on that year with the keyboard focus in that month's Thu box, scrolled into view. In a year with no file yet (e.g. January 2027) it opens that year with 12 empty rows and writes nothing until you press `Lưu`.
 5. Save December with Thu `999.999.999.999` and Chi `0` (then Thu `0` and Chi `999.999.999.999`), on the 1×1 tile and on a 1×2 tile, at 1280 and 3840 wide.
-- You should see: every amount whole on one line, never cut with "…"; when three do not fit side by side, the third (`Cuối kỳ` since `5ebfdbd`) moves to the next line and the graph gets smaller, staying above `Xem tất cả`. (Seen in `tests/e2e/money-tile.spec.ts`, which also checks 1366, 1920 and 2560; screenshots `evidence/T-218/`.)
+- You should see: every amount whole on one line, never cut with "…"; when the four do not fit side by side, `Còn lại` and `Cuối kỳ` move to the next line and the graph gets smaller, staying above `Xem tất cả`. (Seen in `tests/e2e/money-tile.spec.ts`, which also checks 1366, 1920 and 2560; screenshots `evidence/T-218/`.)
 
 ### Plan 7, US3: Year-end report (built, T-207)
 1. On the Tài chính page (year 2026) click `Báo cáo năm`.

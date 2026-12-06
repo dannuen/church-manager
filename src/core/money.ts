@@ -163,7 +163,22 @@ export function ledger(years: Map<number, MonthRow[]>, gop: Map<string, number> 
   return out
 }
 
-/** The month counts as filled: a thu/chi, a typed balance or a merge in. */
+/**
+ * The years `ledger` walks; one rule for the money page, the report and the tile (PLAN Open questions 7 and 9). Every year file
+ * that reads; a broken one is left out (its numbers cannot be trusted), so the next tháng 1 shows the "Chưa có tiền đầu kỳ"
+ * sentence. A year with no file that a merge into Quỹ Tự trị is dated in counts as 12 empty months (no file is made).
+ * `shown` (the year on screen) is always in, with the numbers its file gives (none when broken or missing).
+ */
+export function chainYears(files: Map<number, YearRec>, gop: Map<string, number>, shown?: number): Map<number, MonthRow[]> {
+  const out = new Map<number, MonthRow[]>()
+  const rowsOf = (y: number) => parseYear(files.get(y) ?? { name: String(y), data: {}, body: '' })
+  for (const y of files.keys()) { const p = rowsOf(y); if (!p.bad) out.set(y, p.rows) }
+  for (const k of gop.keys()) { const y = Number(k.split('-')[0]); if (!files.has(y)) out.set(y, rowsOf(y).rows) }
+  if (shown !== undefined && !out.has(shown)) out.set(shown, rowsOf(shown).rows)
+  return out
+}
+
+/** The month counts as filled:a thu/chi, a typed balance or a merge in. */
 export const filled = (r: MonthRow, b?: MonthBal) => r.thu !== null || r.chi !== null || r.dauKy != null || r.cuoiKy != null || !!b?.gop
 
 /** The year's đầu kỳ (tháng 1) and cuối kỳ (the last filled month; tháng 1's đầu kỳ when none is filled). */

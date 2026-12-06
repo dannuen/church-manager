@@ -6,10 +6,11 @@
   import { useNotes, saveNote } from '../data.svelte'
   import { clock } from '../clock.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, formatDong, totals, reportMarkdown, signed, percent, ledger, yearEnds, filled, type MonthRow } from '../../core/money'
+  import { parseYear, formatDong, totals, reportMarkdown, signed, percent, ledger, chainYears, yearEnds, filled, type MonthRow } from '../../core/money'
   import { parseFund, mainMerges, fundLines } from '../../core/funds'
   import { plainError, MONEY_SHAPE, type Plain } from '../../shared/errors'
   import MoneyChart from '../components/MoneyChart.svelte'
+  import type { NoteRec } from '../../shared/api'
 
   let { arg }: { arg?: string } = $props()
   const year = /^\d{4}$/.test(arg ?? '') ? Number(arg) : clock.now.getFullYear()
@@ -31,16 +32,13 @@
     return p.bad || !p.rows.some(has) ? null : p.rows
   })
   const sum = $derived(totals(rows))
-  // Đầu kỳ / cuối kỳ come from every readable year file in order, with the funds merged into Quỹ Tự trị.
+  // Đầu kỳ / cuối kỳ: the years `chainYears` picks (the same rule as the page and the tile), with the funds merged into Quỹ Tự trị.
   const funds = $derived(notes.list.filter(r => /^Tài chính\/Quỹ\/[^/]+\.md$/.test(nfc(r.rel))).map(parseFund))
   const bal = $derived.by(() => {
-    const years = new Map<number, MonthRow[]>()
-    for (const r of notes.list) {
-      const m = /^Tài chính\/(\d{4})\.md$/.exec(nfc(r.rel))
-      if (m && !r.error) { const p = parseYear(r); if (!p.bad) years.set(Number(m[1]), p.rows) }
-    }
-    if (!years.has(year)) years.set(year, rows)
-    return ledger(years, mainMerges(funds)).get(year) ?? []
+    const files = new Map<number, NoteRec>()
+    for (const r of notes.list) { const m = /^Tài chính\/(\d{4})\.md$/.exec(nfc(r.rel)); if (m) files.set(Number(m[1]), r) }
+    const gop = mainMerges(funds)
+    return ledger(chainYears(files, gop, year), gop).get(year) ?? []
   })
   const ends = $derived(yearEnds(rows, bal))
   const lines = $derived(fundLines(year, funds))

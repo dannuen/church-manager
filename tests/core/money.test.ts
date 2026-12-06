@@ -1,5 +1,5 @@
 // T-204: money rules (plan 7 Task 1, docs/plans/plan-7.md decision 2). Fake data only.
-import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, ledger, yearEnds, parseSigned, type MonthRow } from '../../src/core/money'
+import { parseDong, formatDong, parseYear, averages, totals, setMonth, newYear, reportMarkdown, moneyShow, ledger, yearEnds, parseSigned, chainYears, type MonthRow } from '../../src/core/money'
 import type { NoteRec } from '../../src/core/records'
 
 const rec = (data: Record<string, unknown>, body = '', name = '2026'): NoteRec => ({ rel: `Tài chính/${name}.md`, name, data, body, mtimeMs: 0 })
@@ -268,4 +268,38 @@ test('parseYear and setMonth: dau_ky / cuoi_ky read (negative allowed) and writt
   expect((s.data.thang as Record<string, unknown>)['01']).toEqual({ thu: 1, dau_ky: 5 })
   const t = setMonth(s.data, s.body, 1, 1, null, '', { dauKy: null, cuoiKy: -7 })
   expect((t.data.thang as Record<string, unknown>)['01']).toEqual({ thu: 1, cuoi_ky: -7 })
+})
+
+// T-228: one rule for which years the chain walks, on the page, the report and the tile (PLAN Open questions 7 and 9).
+const yr = (name: string, data: Record<string, unknown>, error?: string) => ({ name, data, body: '', error })
+
+test('chainYears: a merge dated in a year with no file counts as 12 empty months, so the chain runs through it', () => {
+  const files = new Map([[2026, yr('2026', { thang: { '12': { thu: 1000 } } })], [2028, yr('2028', { thang: { '01': { thu: 5 } } })]])
+  const gop = new Map([['2027-2', 900]])
+  const years = chainYears(files, gop)
+  expect([...years.keys()].sort()).toEqual([2026, 2027, 2028])
+  expect(years.get(2027)!.every(r => r.thu === null && r.chi === null)).toBe(true)
+  const l = ledger(years, gop)
+  expect(l.get(2027)![1].cuoiKy).toBe(1900)
+  expect(l.get(2028)![0]).toMatchObject({ dauKy: 1900, calcDauKy: 1900, issues: [] })
+  // A merge dated before the first year file is no longer lost either.
+  const early = ledger(chainYears(new Map([[2026, yr('2026', {})]]), new Map([['2025-6', 300]])), new Map([['2025-6', 300]]))
+  expect(early.get(2026)![0].dauKy).toBe(300)
+})
+
+test('chainYears: a broken year file is left out, so the next tháng 1 shows the "Chưa có tiền đầu kỳ" sentence; the shown year is always in', () => {
+  const files = new Map([
+    [2025, yr('2025', { thang: { '01': { dau_ky: 100 } } })],
+    [2026, yr('2026', {}, 'broken')],
+    [2027, yr('2027', { thang: 'hỏng' })],
+    [2028, yr('2028', { thang: { '01': { thu: 1 } } })],
+  ])
+  const years = chainYears(files, new Map())
+  expect([...years.keys()].sort()).toEqual([2025, 2028])
+  expect(ledger(years).get(2028)![0].issues[0]).toContain('Chưa có tiền đầu kỳ tháng 1/2028')
+  // A merge in a broken year does not bring the broken year back.
+  expect([...chainYears(files, new Map([['2026-3', 50]])).keys()]).toEqual([2025, 2028])
+  // The year on screen is in even with no file (or a broken one), as 12 rows with no numbers.
+  expect([...chainYears(files, new Map(), 2030).keys()].sort()).toEqual([2025, 2028, 2030])
+  expect(chainYears(files, new Map(), 2026).get(2026)!.every(r => r.thu === null)).toBe(true)
 })

@@ -1,0 +1,44 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (evidence/T-226/vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v5.1.2 F:/Church Manager App
+
+ ❯ evidence/T-226/typed-balance-lost.test.ts (1 test | 1 failed) 15ms
+   × a hand-typed dau_ky / cuoi_ky the app cannot read survives a save of the same month 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  evidence/T-226/typed-balance-lost.test.ts > a hand-typed dau_ky / cuoi_ky the app cannot read survives a save of the same month
+AssertionError: expected '---\nnam: 2026\nthang:\n  "03":\n    …' to contain 'dau_ky: 1,200,000'
+
+- Expected
++ Received
+
+- dau_ky: 1,200,000
++ ---
++ nam: 2026
++ thang:
++   "03":
++     thu: 1000
++ ---
++ ## Tháng 3
++ Ghi chú mới
++
+
+ ❯ evidence/T-226/typed-balance-lost.test.ts:34:16
+     32|   const next = setMonth(n.data, n.body, 3, row.thu, row.chi, 'Ghi chú …
+     33|   const text = serializeNote(n, next.data, next.body)
+     34|   expect(text).toContain('dau_ky: 1,200,000')
+       |                ^
+     35|   expect(text).toContain('cuoi_ky: 5000.5')
+     36| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:06:06
+   Duration  252ms (import 52%, transform 30%, tests 12%, worker 6%)
+

@@ -8,7 +8,7 @@
   import { clock, isoDay } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, parseDong, parseSigned, formatDong, totals, setMonth, newYear, moneyShow, ledger, yearEnds, filled, type MonthRow, type MoneyShow } from '../../core/money'
+  import { parseYear, parseDong, parseSigned, formatDong, totals, setMonth, newYear, moneyShow, ledger, chainYears, yearEnds, filled, type MonthRow, type MoneyShow } from '../../core/money'
   import { parseFund, mainMerges, mergesInto, mergeLine, newFund, MAIN, MAIN_NAME, FUND_DIR } from '../../core/funds'
   import { personNameError } from '../../core/people'
   import { plainError, changed, MONEY_AMOUNT, MONEY_NOTE, MONEY_YEAR, MONEY_FILE, MONEY_SHAPE, FUND, type Plain } from '../../shared/errors'
@@ -54,8 +54,8 @@
   const parsed = $derived(year === null ? null : yearOf(year))
   const rows = $derived(parsed?.rows ?? [])
   const sum = $derived(totals(rows))
-  // Đầu kỳ / cuối kỳ walk every year file in order (and the shown year even before its file exists).
-  const bals = $derived(ledger(new Map([...new Set([...yearRecs.keys(), ...(year === null ? [] : [year])])].map((y): [number, MonthRow[]] => [y, yearOf(y).rows])), merges))
+  // Đầu kỳ / cuối kỳ walk the years `chainYears` picks (the same rule as the report and the tile), plus the shown year.
+  const bals = $derived(ledger(chainYears(yearRecs, merges, year ?? undefined), merges))
   const bal = $derived(year === null ? [] : bals.get(year) ?? [])
   const ends = $derived(yearEnds(rows, bal))
   const anyFilled = $derived(rows.some((r, i) => filled(r, bal[i])))
@@ -71,7 +71,7 @@
 
   // What a box shows from the file: the number with dots (no đ), or a warned value as written.
   const box = (n: number) => formatDong(n).replace(' đ', '')
-  function raw(r: NoteRec | undefined, month: number, k: 'thu' | 'chi'): string {
+  function raw(r: NoteRec | undefined, month: number, k: 'thu' | 'chi' | 'dau_ky' | 'cuoi_ky'): string {
     const t = r?.data.thang
     if (!t || typeof t !== 'object') return ''
     const e = Object.entries(t).find(([key]) => /^\d+$/.test(key) && Number(key) === month)?.[1] as Record<string, unknown> | undefined
@@ -79,11 +79,12 @@
     return v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v)
   }
   type Draft = { thu: string; chi: string; dauKy: string; cuoiKy: string; note: string }
-  // A typed balance shows in the box; an empty box shows the computed one as a grey placeholder.
+  // A typed balance shows in the box; an empty box shows the computed one as a grey placeholder. A balance the app cannot
+  // read shows as written, like Thu and Chi, so Lưu is refused until it is fixed and never drops it (T-226 finding 1).
   function shownOf(y: number, month: number): Draft {
     const row = yearOf(y).rows[month - 1], r = yearRecs.get(y)
     return { thu: row.thu !== null ? box(row.thu) : raw(r, month, 'thu'), chi: row.chi !== null ? box(row.chi) : raw(r, month, 'chi'),
-      dauKy: row.dauKy != null ? box(row.dauKy) : '', cuoiKy: row.cuoiKy != null ? box(row.cuoiKy) : '', note: row.note }
+      dauKy: row.dauKy != null ? box(row.dauKy) : raw(r, month, 'dau_ky'), cuoiKy: row.cuoiKy != null ? box(row.cuoiKy) : raw(r, month, 'cuoi_ky'), note: row.note }
   }
 
   // Typed text per `<year>-<month>`, kept until that row is saved; a box with no draft shows the file.
@@ -229,6 +230,7 @@
       <div><dt>Đầu kỳ</dt><dd data-sum="dau">{formatDong(ends.dauKy)}</dd></div>
       <div><dt>Tổng thu</dt><dd data-sum="thu">{formatDong(sum.thu)}</dd></div>
       <div><dt>Tổng chi</dt><dd data-sum="chi">{formatDong(sum.chi)}</dd></div>
+      <div><dt>Còn lại</dt><dd data-sum="con">{formatDong(sum.balance)}</dd></div>
       <div><dt>Cuối kỳ</dt><dd data-sum="cuoi">{formatDong(ends.cuoiKy)}</dd></div>
     </dl>
 
