@@ -543,3 +543,51 @@ test('Gộp quỹ refuses a day before the fund\'s last line with a plain senten
   await win.getByRole('button', { name: 'Tạo quỹ' }).click()
   await expect(funds.getByRole('alert')).toHaveText(/Hãy sửa rồi bấm Tạo quỹ lại\.$/)
 })
+
+// T-246 (T-245 finding 1): every hand-typed money value in a file follows one rule: thousands dots read as typed. A typed
+// đầu kỳ 120.000 counts as 120.000 đ with no notice, and a fund line thu 500.000 merges as 500.000 đ.
+test('a hand-typed đầu kỳ 120.000 and a fund line thu 500.000 count as typed, not 1000 times smaller', async () => {
+  const n = parseNote(await read(2026)), data = structuredClone(n.data), t = data.thang as Record<string, Record<string, unknown>>
+  const k = Object.keys(t).find(x => Number(x) === 3)!
+  t[k] = { ...t[k], dau_ky: 777777 }
+  await writeFile(file(2026), serializeNote(n, data, n.body).replace('dau_ky: 777777', 'dau_ky: 120.000'))
+  await writeFile(join(vault, 'Tài chính', 'Quỹ', 'Tay Chấm.md'), fundFile('Tay Chấm', '500.000', '2026-04-10', 'tu-tri'))
+  const before = await read(2026)
+  const win = await openMoney()
+  await expect(win.getByRole('textbox', { name: 'Đầu kỳ tháng 3', exact: true })).toHaveValue('120.000')
+  await expect(row(win, 3).locator('.money-warn')).toHaveCount(0)
+  await expect(row(win, 3).locator('.money-issue')).toContainText('120.000 đ')
+  await expect(row(win, 4).locator('[data-col="gop"]')).toHaveText('500.000 đ')
+  // Saving the month for another reason keeps the written 120.000 line as it is.
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 3', exact: true }).fill('Ghi chú mới')
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  const after = await read(2026)
+  expect(after).toContain('dau_ky: 120.000')
+  expect(rowsOf(after)[2]).toMatchObject({ dauKy: 120_000, note: 'Ghi chú mới' })
+  expect(before).not.toBe(after)
+})
+
+// T-246 (T-245 finding 2): a draft keeps only the boxes the pastor typed. A refused Thu he never typed follows the file, so an
+// Obsidian fix of it is never written over with a number nobody typed.
+test('a note typed in a row with a refused Thu, then Thu fixed in Obsidian, then Lưu twice: the Obsidian fix stays', async () => {
+  const n = parseNote(await read(2026)), data = structuredClone(n.data), t = data.thang as Record<string, Record<string, unknown>>
+  const k = Object.keys(t).find(x => Number(x) === 3)!
+  t[k] = { ...t[k], thu: 888888 }
+  await writeFile(file(2026), serializeNote(n, data, n.body).replace('thu: 888888', 'thu: 812.347'))
+  const win = await openMoney()
+  const thu = win.getByRole('textbox', { name: 'Thu tháng 3', exact: true })
+  await expect(thu).toHaveValue('812.347')
+  await win.getByRole('textbox', { name: 'Ghi chú tháng 3', exact: true }).fill('Ghi chú mới')
+  const outside = (await read(2026)).replace('thu: 812.347', 'thu: 900000')
+  await writeFile(file(2026), outside)
+  await expect(thu).toHaveValue('900.000') // the untouched box follows the file
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng')
+  expect(await read(2026)).toBe(outside)
+  await row(win, 3).getByRole('button', { name: 'Lưu tháng 3', exact: true }).click()
+  await expect(row(win, 3).getByRole('status')).toHaveText('Đã lưu.')
+  const after = await read(2026)
+  expect(after).not.toMatch(/thu: 812347\b/)
+  expect(rowsOf(after)[2]).toMatchObject({ thu: 900_000, note: 'Ghi chú mới' })
+})

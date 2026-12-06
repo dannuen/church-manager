@@ -76,3 +76,20 @@ test('Gộp quỹ refuses a day before the fund\'s last line or before mo; nothi
   const w = { ...d, khoan: [{ ngay: '2026-11-02', thu: 1.5 }] }
   expect(() => mergeFund(w, parseFund({ rel: 'r', name: 'GS', data: w, body: '' }), [f], '2026-12-31', MAIN)).toThrow('FUND_WARN')
 })
+
+// T-246 (T-245 finding 1): a fund line typed by hand in Obsidian with thousands dots reads by its written text, like a month's thu.
+import { parseNote } from '../../src/core/note'
+test('a hand-typed fund line thu: 500.000 reads as 500.000 đ; a decimal is warned', () => {
+  const n = parseNote('---\nten: GS\nkhoan:\n  - ngay: "2026-11-02"\n    thu: 500.000\n  - {ngay: "2026-11-03", chi: 1.000}\n  - ngay: "2026-11-04"\n    thu: 812.347\n---\n')
+  const f = parseFund({ rel: 'Tài chính/Quỹ/GS.md', name: 'GS', data: n.data, body: n.body })
+  expect(f.entries.map(e => [e.thu, e.chi, e.warn])).toEqual([[500000, null, undefined], [null, 1000, undefined], [null, null, '812.347']])
+  expect(balance(f, [f])).toBe(499000)
+})
+
+test('adding a fund line keeps a hand-typed thu: 500.000 line byte for byte', async () => {
+  const { serializeNote } = await import('../../src/core/note')
+  const raw = '---\nten: GS\nkhoan:\n  - ngay: "2026-11-02"\n    thu: 500.000\n---\n'
+  const n = parseNote(raw)
+  const out = serializeNote(n, addEntry(n.data, { ngay: '2026-11-05', thu: 7, chi: null, note: '' }), n.body)
+  expect(out.startsWith('---\nten: GS\nkhoan:\n  - ngay: "2026-11-02"\n    thu: 500.000\n  - ')).toBe(true)
+})

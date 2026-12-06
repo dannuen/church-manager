@@ -19,13 +19,16 @@ function split(raw: string) {
 
 // T-210 (plan 7 decision 2): a year file's `thang.<month>.thu|chi` number reads as its written text when YAML's value would
 // say something else (`500.000` is 500 to YAML, `52400000.0` is 52400000), so money.ts reads it like a typed box or warns.
-// Only a top-level `thang` map's month maps; every other note and key reads as before.
+// T-246: one rule for every hand-typed money value: a top-level `thang` map's months (`thu`, `chi`, `dau_ky`, `cuoi_ky`)
+// and a fund's top-level `khoan` list lines (`thu`, `chi`). Every other note and key reads as before.
+const MONEY_KEYS = new Set(['thu', 'chi', 'dau_ky', 'cuoi_ky'])
 function keepMoneyText(doc: Document) {
-  const thang = isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === 'thang')?.value : null
-  if (!isMap(thang)) return
-  for (const m of thang.items) if (isMap(m.value)) for (const p of m.value.items) {
+  const top = (k: string) => (isMap(doc.contents) ? doc.contents.items.find(p => isScalar(p.key) && p.key.value === k)?.value : null)
+  const thang = top('thang'), khoan = top('khoan')
+  const entries = [...(isMap(thang) ? thang.items.map(m => m.value) : []), ...(isSeq(khoan) ? khoan.items : [])]
+  for (const e of entries) if (isMap(e)) for (const p of e.items) {
     const v = p.value
-    if (isScalar(p.key) && (p.key.value === 'thu' || p.key.value === 'chi') && isScalar(v) && typeof v.value === 'number'
+    if (isScalar(p.key) && MONEY_KEYS.has(p.key.value as string) && isScalar(v) && typeof v.value === 'number'
       && typeof v.source === 'string' && v.source !== String(v.value)) v.value = v.source
   }
 }

@@ -87,8 +87,9 @@
       dauKy: row.dauKy != null ? box(row.dauKy) : raw(r, month, 'dau_ky'), cuoiKy: row.cuoiKy != null ? box(row.cuoiKy) : raw(r, month, 'cuoi_ky'), note: row.note }
   }
 
-  // Typed text per `<year>-<month>`, kept until that row is saved; a box with no draft shows the file.
-  let drafts = $state<Record<string, Draft>>({})
+  // Typed text per `<year>-<month>`, kept until that row is saved. Only the boxes actually typed are kept: an untouched box
+  // always shows and saves the file's value, so an Obsidian fix of it is never written over (T-245 finding 2).
+  let drafts = $state<Record<string, Partial<Draft>>>({})
   // The mtimeMs of the copy each draft was typed on (null: no file yet), so Lưu never writes over an Obsidian edit.
   let bases: Record<string, number | null> = {}
   let saved = $state<Record<string, boolean>>({}), errors = $state<Record<string, Plain>>({}), busy = $state<Record<string, boolean>>({})
@@ -97,7 +98,7 @@
   function set(m: number, k: keyof Draft, v: string) {
     const id = key(m)
     if (!(id in bases)) bases[id] = yearRecs.get(year!)?.mtimeMs ?? null
-    drafts[id] = { ...(drafts[id] ?? shownOf(year!, m)), [k]: v }
+    drafts[id] = { ...drafts[id], [k]: v }
     saved[id] = false
   }
   // A box still showing a file value the file reader refused (the MONEY_FILE notice). Its text may read another way
@@ -108,7 +109,7 @@
   }
   const dirty = $derived(Object.entries(drafts).some(([id, d]) => {
     const [y, m] = id.split('-').map(Number), s = shownOf(y, m)
-    return d.thu !== s.thu || d.chi !== s.chi || d.dauKy !== s.dauKy || d.cuoiKy !== s.cuoiKy || d.note !== s.note
+    return (Object.keys(d) as (keyof Draft)[]).some(k => d[k] !== s[k])
   }))
   let asking = $state<(() => void) | null>(null)
   $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))

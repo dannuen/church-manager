@@ -1,0 +1,24 @@
+
+Running 3 tests using 1 worker
+
+Đầu kỳ tháng 3 box: "120.000" notices in the row: 0 sentences: ["Đầu kỳ tháng 3 là 120.000 đ nhưng cuối kỳ tháng 2 là 211.593.000 đ, lệch -211.473.000 đ."]
+  ok 1 evidence\T-245\screen.spec.ts:51:1 › finding 1: dau_ky: 120.000.000-style dots. A hand-typed `dau_ky: 120.000` must show as 120.000 (or get the notice), not as 120 đ with no notice (1.3s)
+Thu box after the refusal: "900.000"
+thu line after the second Lưu: "thu: 900000"
+  ok 2 evidence\T-245\screen.spec.ts:62:1 › finding 2 (optional): a note typed in the row, then thu fixed in Obsidian, then Lưu twice must not write 812347, a number nobody typed (3.1s)
+  ok 3 evidence\T-245\screen.spec.ts:84:1 › control: thu: 812.347 in the file, only the note typed, Lưu is refused and the file stays byte for byte (1.2s)
+
+  3 passed (6.2s)
+
+Running 2 tests using 1 worker
+
+  ok 1 evidence\T-238\dung-so-tinh.spec.ts:46:1 › control: Lưu tháng 3 is refused and the file keeps the hand-typed cuối kỳ (1.1s)
+  ok 2 evidence\T-238\dung-so-tinh.spec.ts:56:1 › Dùng số tính must not delete the hand-typed cuối kỳ the app cannot read (FAILS today) (1.4s)
+
+  2 passed (3.0s)
+
+Running 1 test using 1 worker
+
+  ok 1 evidence\T-242\dung-so-tinh-decimal.spec.ts:47:1 › Dùng số tính must not delete the hand-typed cuối kỳ 812.347 that the page says it cannot read (1.4s)
+
+  1 passed (1.9s)

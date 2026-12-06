@@ -311,3 +311,14 @@ test('chainYears: a broken year file is left out, so the next tháng 1 shows the
   expect([...chainYears(files, new Map(), 2030).keys()].sort()).toEqual([2025, 2028, 2030])
   expect(chainYears(files, new Map(), 2026).get(2026)!.every(r => r.thu === null)).toBe(true)
 })
+
+// T-246 (T-245 finding 1): one rule for every hand-typed money value in a file. `dau_ky`/`cuoi_ky` typed with thousands dots
+// read by their written text like thu/chi, never as YAML's 120.
+test('a hand-typed dau_ky or cuoi_ky with thousands dots reads as typed, never 1000 times smaller', () => {
+  const n = parseNote(`---\nthang:\n  '01':\n    dau_ky: 120.000\n    cuoi_ky: -600.000\n  '02':\n    cuoi_ky: 1.500\n  '03':\n    dau_ky: 812.347\n---\n`)
+  const rows = parseYear({ name: '2026', data: n.data, body: n.body }).rows
+  expect(rows[0]).toMatchObject({ dauKy: 120000, cuoiKy: -600000 })
+  expect(rows[0].warn).toBeUndefined()
+  expect(rows[1].cuoiKy).toBe(1500)
+  expect(rows[2].dauKy).toBeUndefined(); expect(rows[2].warn).toBe('812.347') // a decimal stays refused with the notice
+})
