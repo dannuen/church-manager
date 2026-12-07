@@ -19,8 +19,9 @@
   let adding = $state(false), name = $state(''), busy = $state(false), error = $state<Plain | null>(null)
   let addBtn = $state<HTMLElement | null>(null) // drawn again when the form closes (WCAG 2.4.3), so focus the new one
   const focus = (el: HTMLElement) => el.focus()
-  function open() { name = ''; error = null; adding = true }
-  async function close() { adding = false; error = null; await tick(); addBtn?.focus() }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
+  function open() { opened++; name = ''; error = null; adding = true }
+  async function close(at = opened) { if (at !== opened) return; adding = false; error = null; await tick(); addBtn?.focus() }
 
   let leaveAsk: LeaveAsk
   const cancel = () => leaveAsk.closing(close)
@@ -31,11 +32,12 @@
     if (!n) { error = { text: 'Hãy gõ tên.', retry: false }; return } // not the forbidden-letters sentence (T-127 finding 5)
     const bad = /[/\\]/.test(n) ? 'bad_name' : personNameError(n)
     if (bad) { error = GROUP_NAME[bad]; return }
+    const at = opened
     busy = true; error = null
     try {
       // Main refuses a name any other note uses (letter case ignored), so nothing is overwritten (T-119).
       await createNote(`Chi phái/${n}.md`, { ten: n, truong: [] }, '', `Thêm Chi phái: ${linkTo(n)}`)
-      await close()
+      await close(at)
     } catch (err) { error = plainError(err, 'group') }
     finally { busy = false }
   }

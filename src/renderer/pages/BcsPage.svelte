@@ -69,7 +69,9 @@
     const b = e.currentTarget as HTMLElement
     leaveAsk.closing(() => editNow(b, m, name, cur))
   }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
   function editNow(b: HTMLElement, m: Mode, name: string, cur: string) {
+    opened++
     openedBy = { text: b.textContent ?? '', row: b.dataset.who }
     adding = false; mode = m; who = name; pos = cur; curPos = cur; error = null
     from = shown ? txt(shown.rec.data.tu) : ''; to = shown ? txt(shown.rec.data.den) : ''; base = shown?.rec.mtimeMs ?? null
@@ -83,14 +85,15 @@
     if (shown && inTerm(shown.rec.data, who)) return false
     await stop(); error = GONE_FROM(who, 'nhiệm kỳ này'); return true
   }
-  async function stop() { mode = ''; error = null; await refocus() }
+  async function stop(at = opened) { if (at !== opened) return; mode = ''; error = null; await refocus() }
 
   // The term's copy on screen at Lưu: an Obsidian edit since is in it, or main refuses with note_changed.
   async function write(data: Record<string, unknown>, logText: string): Promise<void> {
     const r = shown?.rec
     if (!r || r.error) return
+    const at = opened
     busy = true; error = null
-    try { await saveNote(r.rel, data, r.body, logText, r.mtimeMs); await stop() }
+    try { await saveNote(r.rel, data, r.body, logText, r.mtimeMs); await stop(at) }
     catch (err) { error = plainError(err, 'note') }
     finally { busy = false }
   }
@@ -128,7 +131,7 @@
     const bad = termDatesError(f, t)
     if (bad) { error = bad === 'month' ? TERM_MONTH : TERM_END(f); return }
     const next = renamedTerm(r.name, txt(r.data.ten), txt(r.data.tu), txt(r.data.den), f, t)
-    const move = next !== null && next !== nfc(r.name) // equal: the file already has this name (a stuck rename undone)
+    const move = next !== null && next !== nfc(r.name), at = opened // equal: the file already has this name (a stuck rename undone)
     busy = true; error = null
     try {
       if (move) {
@@ -138,7 +141,7 @@
       const ten = next && next !== (txt(r.data.ten) || nfc(r.name)) ? { ten: next } : {}
       try { await saveNote(r.rel, { ...r.data, ...ten, tu: f, den: t }, r.body, `Sửa ngày ${linkTo(r.name)}: ${f} → ${t}`, base) }
       catch (e) { error = plainError(e, 'edit'); if (changed(e)) base = shown?.rec.mtimeMs ?? null; return } // only after the outside-edit warning may the next Lưu save over the newer copy
-      if (!move) { if (next) delete pendingRenames[nfc(r.rel)]; return await stop() }
+      if (!move) { if (next) delete pendingRenames[nfc(r.rel)]; return await stop(at) }
       const err = await moveTerm(r.rel, r.rel, `${r.rel.slice(0, r.rel.lastIndexOf('/') + 1)}${next}.md`)
       if (err && /cm:(exists|bad_name|bad_path)(\||$)/.test(err instanceof Error ? err.message : '')) await undoDates(r, err)
     } finally { busy = false }
@@ -172,7 +175,7 @@
 
   const open = () => leaveAsk.closing(openNew)
   function openNew() {
-    mode = ''
+    opened++; mode = ''
     const n = latest ? nextTerm(latest) : null
     from = latest ? latest.to : monthOf(today)
     to = n ? String(n.data.den) : addYears(from, 2)
@@ -190,12 +193,11 @@
     // The page's own check (decision 15); main checks every note in the vault too.
     const low = name.toLowerCase()
     if ([...notes.list, ...people.list, ...bans.list].some(r => nfc(r.name).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'term'); return }
+    const at = opened
     busy = true; error = null
     try {
       await createNote(`Ban Chấp sự/${name}.md`, termData(f, t, copy && latest ? latest.members : []), '', `Lập nhiệm kỳ: ${linkTo(name)}`)
-      adding = false
-      focusHead = true
-      go('bcs', name)
+      if (at === opened) { adding = false; focusHead = true; go('bcs', name) }
     } catch (err) { error = plainError(err, 'term') }
     finally { busy = false }
   }
@@ -291,7 +293,7 @@
             <p>{`Bỏ ${who} khỏi ${shown.name}? Các nhiệm kỳ khác vẫn giữ người này.`}</p>
             {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
             {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-            <div class="form-actions"><button class="primary" onclick={removeOne} disabled={busy}>Bỏ</button><button onclick={stop} use:focus>Huỷ</button></div>
+            <div class="form-actions"><button class="primary" onclick={removeOne} disabled={busy}>Bỏ</button><button onclick={() => stop()} use:focus>Huỷ</button></div>
           </div>
         {/if}
       </div>

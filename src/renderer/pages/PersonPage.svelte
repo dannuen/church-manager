@@ -76,7 +76,8 @@
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-136, as T-132).
   let base: number | null = null
   let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
-  const open = (e: MouseEvent, m: Mode) => { opener = e.currentTarget as HTMLElement; newStatus = since = mLoai = mNgay = mTu = mDen = mNoi = mBoi = ''; bDate = isoToday; mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
+  const open = (e: MouseEvent, m: Mode) => { opened++; opener = e.currentTarget as HTMLElement; newStatus = since = mLoai = mNgay = mTu = mDen = mNoi = mBoi = ''; bDate = isoToday; mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
 
   // Cần thăm on the same page saved this note: not an outside edit, unless one came before it.
   const ownSave = (before: number) => { if (base === before) base = rec?.mtimeMs ?? null }
@@ -96,7 +97,7 @@
   let askClose = $state(false) // the question is for Huỷ or Escape in a form, not for leaving the page
   $effect(() => holdLeave(() => dirty, proceed => { askClose = false; asking = proceed }))
   // Huỷ and Escape in Sửa ask first when text was typed, as Quay lại does (T-84 findings 3, 4).
-  async function closeEdit() { mode = ''; formDirty = false; error = null; await tick(); refocus(opener, actionsEl) }
+  async function closeEdit(at = opened) { if (at !== opened) return; mode = ''; formDirty = false; error = null; await tick(); refocus(opener, actionsEl) }
   const cancelEdit = () => { if (typed) { askClose = true; asking = closeEdit } else closeEdit() }
   const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEdit() } }
   const stay = () => { asking = null }
@@ -118,7 +119,7 @@
   let askTag = $state(false)
   let tag = $state('')
   async function saveEdit(data: Record<string, unknown>, body: string) {
-    const r = rec
+    const r = rec, at = opened
     if (!r) return
     const name = str(data, 'ho_ten')
     if (!name) { error = { text: 'Hãy gõ họ tên.', retry: false }; return }
@@ -144,13 +145,13 @@
       }
     }
     if (!await write(data, body, `Sửa người ${r.name}`)) return
-    if (file !== r.name) { await rename(r.rel, `Người/${file}.md`); return }
+    if (file !== r.name) { await rename(r.rel, `Người/${file}.md`, at); return }
     if (pend && nfc(pend.from) === nfc(r.rel)) delete pendingRenames[nfc(r.rel)] // the name went back to the file's name
-    closeEdit()
+    closeEdit(at)
   }
 
   // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
-  async function rename(from: string, to: string) {
+  async function rename(from: string, to: string, at = opened) {
     const cur = rec ? nfc(rec.rel) : nfc(from)
     busy = true; error = null
     let moved = true
@@ -165,7 +166,7 @@
       pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e) } // ho_ten is saved either way
     } finally { busy = false }
     if (!moved) return // the form stays open; Lưu or Thử lại tries again
-    closeEdit()
+    closeEdit(at)
     const name = noteName(to)
     if (nfc(name) === nfc(arg) || !replaceArg('person', arg, noteName(from), name)) return
     carry = { arg: name, privText: privDirty ? privText : null }
@@ -182,7 +183,8 @@
     if (!rec) return
     if (!newStatus) { error = { text: 'Hãy chọn một trạng thái.', retry: false }; return }
     if (since.trim() && !realDate(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
-    if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) closeEdit()
+    const at = opened
+    if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) closeEdit(at)
   }
 
   // Thêm mốc. Kỷ luật has only from/to dates; its reason goes in the private note.
@@ -203,7 +205,8 @@
     const m: Record<string, string> = { loai }
     const put = (k: string, v: string) => { if (v.trim()) m[k] = v.normalize('NFC').trim() }
     if (discipline) { put('tu', mTu); put('den', mDen) } else { put('ngay', mNgay); put('noi', mNoi); put('boi', mBoi) }
-    if (await write({ ...rec.data, moc: [...arr(rec.data, 'moc'), m] }, rec.body, `Thêm mốc ${loai}: ${rec.name}`)) closeEdit()
+    const at = opened
+    if (await write({ ...rec.data, moc: [...arr(rec.data, 'moc'), m] }, rec.body, `Thêm mốc ${loai}: ${rec.name}`)) closeEdit(at)
   }
 
   // Tin Chúa: only offered for a Thân hữu; core refuses anyone else too.
@@ -214,7 +217,8 @@
     if (!realDate(bDate.trim())) { error = { text: 'Hãy chọn ngày tin Chúa.', retry: false }; return }
     const next = believe(rec.data, bDate, new Date())
     if (next === rec.data) { error = { text: 'Không có gì thay đổi: người này đã có mốc Tin Chúa hoặc không còn là Thân hữu.', retry: false }; return }
-    if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) closeEdit()
+    const at = opened
+    if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) closeEdit(at)
   }
 
   // Liên kết đến đây: every note that links to this person; read again whenever the people list changes.

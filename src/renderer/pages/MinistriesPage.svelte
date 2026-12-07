@@ -33,8 +33,9 @@
   let busy = $state(false), error = $state<Plain | null>(null)
   let addBtn = $state<HTMLElement | null>(null) // drawn again when the form closes (T-150, WCAG 2.4.3), so focus the new one
   const focus = (el: HTMLElement) => el.focus()
-  function open() { name = ''; kind = 'tuoi'; from = ''; to = ''; gender = ''; min = String(DEFAULT_MIN_AGE); error = null; adding = true }
-  async function close() { adding = false; error = null; await tick(); addBtn?.focus() }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
+  function open() { opened++; name = ''; kind = 'tuoi'; from = ''; to = ''; gender = ''; min = String(DEFAULT_MIN_AGE); error = null; adding = true }
+  async function close(at = opened) { if (at !== opened) return; adding = false; error = null; await tick(); addBtn?.focus() }
 
   const dirty = $derived(adding && !!(name.trim() || from.trim() || to.trim() || gender || min !== String(DEFAULT_MIN_AGE)))
   let leaveAsk: LeaveAsk
@@ -54,10 +55,11 @@
     // The page's own check (decision 11); main checks every note in the vault too.
     const low = nfc(n).toLowerCase()
     if ([...bans.list, ...people.list].some(r => nfc(r.name).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'ministry'); return }
+    const at = opened
     busy = true; error = null
     try {
       await createNote(`Ban ngành/${n}.md`, { ten: n, loai: kind, ...(range ? { tuoi_tu: range[0], tuoi_den: range[1] } : {}), ...(kind === 'gioi_tinh' ? { gioi_tinh: gender, tuoi_tu: youngest } : {}) }, '', `Thêm ban: ${linkTo(n)}`)
-      await close()
+      await close(at)
     } catch (err) { error = plainError(err, 'ministry') }
     finally { busy = false }
   }

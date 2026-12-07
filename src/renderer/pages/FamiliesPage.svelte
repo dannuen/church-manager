@@ -34,18 +34,19 @@
   let busy = $state(false)
   let error = $state<Plain | null>(null)
   let from: HTMLElement | null = null, bar: HTMLElement
-  function open(data: Record<string, unknown>, e: MouseEvent) { from = e.currentTarget as HTMLElement; error = null; start = data }
-  async function close() { start = null; await tick(); refocus(from, bar) }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
+  function open(data: Record<string, unknown>, e: MouseEvent) { opened++; from = e.currentTarget as HTMLElement; error = null; start = data }
+  async function close(at = opened) { if (at !== opened) return; start = null; await tick(); refocus(from, bar) }
   let leaveAsk: LeaveAsk
   const cancel = () => leaveAsk.closing(close)
   const forOne = (name: string, address: string) => ({ ten: `Gia đình ${name}`, dia_chi: address, thanh_vien: [{ nguoi: linkTo(name), vai: 'Chủ hộ' }] })
 
   async function add(data: Record<string, unknown>, body: string) {
-    const name = str(data, 'ten')
+    const name = str(data, 'ten'), at = opened
     busy = true; error = null
     try {
       await createNote(`Gia đình/${name}.md`, data, body, `Lập gia đình: ${linkTo(name)}`)
-      await close()
+      await close(at)
     } catch (e) {
       error = plainError(e, 'group') // a taken name: the form stays filled in to change it
     } finally { busy = false }

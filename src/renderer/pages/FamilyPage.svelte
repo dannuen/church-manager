@@ -80,13 +80,14 @@
     const by = e.currentTarget as HTMLElement
     leaveAsk.closing(() => openNow(by, m, person), typed)
   }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
   function openNow(by: HTMLElement, m: Mode, person: string) {
-    opener = by
+    opened++; opener = by
     mode = m; error = null; who = person; date = ''; cp = ''; role = roles.includes('Con') ? 'Con' : roles[0] ?? ''
     base = rec?.mtimeMs ?? null
     newName = m === 'rename' ? rec?.name ?? '' : ''
   }
-  async function shut() { mode = ''; error = null; await tick(); refocus(opener, actionsEl) }
+  async function shut(at = opened) { if (at !== opened) return; mode = ''; error = null; await tick(); refocus(opener, actionsEl) }
   const close = () => leaveAsk.closing(shut, typed)
   const focus = (el: HTMLElement) => el.focus()
 
@@ -99,8 +100,9 @@
 
   async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
     if (!rec) return false
+    const at = opened
     busy = true; error = null
-    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); shut(); return true }
+    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); shut(at); return true }
     catch (e) { error = plainError(e, mode === 'edit' ? 'edit' : 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
     finally { busy = false }
   }
@@ -134,9 +136,9 @@
 
   // Đổi tên (docs/plans/plan-4.md decision 7), shared with ChiPhaiPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
-  async function done(from: string, to?: string) {
+  async function done(from: string, to?: string, at = opened) {
     if (!to) return
-    shut()
+    shut(at)
     const name = noteName(to)
     if (nfc(name) === nfc(arg) || !replaceArg('family', arg, noteName(from), name)) return
     carry = { arg: name, privText }
@@ -145,10 +147,10 @@
   }
   async function rename(e: SubmitEvent) {
     e.preventDefault()
-    const r = rec
+    const r = rec, at = opened
     if (!r || busy) return
     busy = true; error = null
-    try { const res = await renameGroup(api, pendingRenames, r, newName, `Sửa gia đình ${linkTo(r.name)}`, cpNames); error = res.error ?? null; done(r.rel, res.to) }
+    try { const res = await renameGroup(api, pendingRenames, r, newName, `Sửa gia đình ${linkTo(r.name)}`, cpNames); error = res.error ?? null; done(r.rel, res.to, at) }
     finally { busy = false }
   }
   async function retry(from: string, to: string) {

@@ -68,15 +68,16 @@
     const by = e.currentTarget as HTMLElement
     leaveAsk.closing(() => openNow(by, md, name, cur))
   }
+  let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
   function openNow(by: HTMLElement, md: Mode, name: string, cur: string) {
-    opener = by
+    opened++; opener = by
     mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
     from = m?.kind === 'gioi_tinh' ? String(m.from) : txt(rec?.data.tuoi_tu); gender = m?.gender ?? ''; to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
     start = boxes()
   }
   // T-160: the person left (or was renamed) outside the app while the form was open: close it, save nothing, say why.
   async function gone() { const p = who; await close(); error = GONE_FROM(p, 'ban này') }
-  async function close() { mode = ''; error = null; choosing = ''; await tick(); refocus(opener, actionsEl) }
+  async function close(at = opened) { if (at !== opened) return; mode = ''; error = null; choosing = ''; await tick(); refocus(opener, actionsEl) }
 
   // The person's copy now on screen (decision 5): a later Obsidian edit is in it, or main refuses with note_changed.
   const personRec = (name: string) => people.list.find(r => !r.error && nfc(r.name) === nfc(name))
@@ -100,31 +101,34 @@
 
   async function addPerson(e: SubmitEvent) {
     e.preventDefault()
+    const at = opened
     if (!m) return
     const p = who.normalize('NFC').trim()
     if (!personRec(p)) { error = { text: 'Hãy chọn một người có trong danh sách Người.', retry: false }; return }
     if (members.some(x => x.person.rec.name === nfc(p))) { error = { text: `${p} đang ở trong ban này.`, retry: false }; return }
     const d = dateFor()
-    if (d && await savePerson(p, data => joinMinistry(data, m.name, role, d), `Thêm ${linkTo(p)} vào ${linkTo(m.name)}`)) await close()
+    if (d && await savePerson(p, data => joinMinistry(data, m.name, role, d), `Thêm ${linkTo(p)} vào ${linkTo(m.name)}`)) await close(at)
   }
 
   async function changeRole(e: SubmitEvent) {
     e.preventDefault()
+    const at = opened
     const x = members.find(y => y.person.rec.name === who)
     if (!m) return
     if (!x) return gone()
     if (role === x.role) { error = { text: `${who} đang là ${role} trong ban này. Hãy chọn vai trò khác.`, retry: false }; return }
     const d = dateFor(x.since)
-    if (d && await savePerson(who, data => setRole(data, m.name, role, d), `Đổi vai trò ${linkTo(who)} trong ${linkTo(m.name)}: ${role}`)) await close()
+    if (d && await savePerson(who, data => setRole(data, m.name, role, d), `Đổi vai trò ${linkTo(who)} trong ${linkTo(m.name)}: ${role}`)) await close(at)
   }
 
   async function leave(e: SubmitEvent) {
     e.preventDefault()
+    const at = opened
     const x = members.find(y => y.person.rec.name === who)
     if (!m) return
     if (!x) return gone()
     const d = dateFor(x.since)
-    if (d && await savePerson(who, data => leaveMinistry(data, m.name, d), `${linkTo(who)} rời ${linkTo(m.name)}`)) await close()
+    if (d && await savePerson(who, data => leaveMinistry(data, m.name, d), `${linkTo(who)} rời ${linkTo(m.name)}`)) await close(at)
   }
 
   // Chuyển (decision 7): this month, no date box; one target moves at once, two or more ask which.
@@ -159,12 +163,12 @@
   }
 
   async function saveBan(change: Record<string, unknown>, log: (name: string) => string) {
-    const r = rec
+    const r = rec, at = opened
     if (!r || !m) return
     busy = true; error = null
     try {
       await saveNote(r.rel, { ...r.data, ...change }, r.body, log(m.name), base)
-      await close()
+      await close(at)
     } catch (e) { error = plainError(e, 'edit'); if (changed(e)) base = rec?.mtimeMs ?? null } // only after the outside-edit warning may the next Lưu save over the newer copy
     finally { busy = false }
   }
