@@ -8,7 +8,9 @@
   // Tuổi, Lớp, Trạng thái, Chưa tin Chúa, Thành viên cũ, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa, Đổi tên,
   // shared notes and the Hub private note. Every change is one saveNote with the mtimeMs of the copy on screen; a rename
   // saves `ten`, then renameNote. History only grows: entries get `den`, nothing is deleted.
-  import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { untrack } from 'svelte'
+  import { clock, isoDay } from '../clock.svelte'
+  import { useNotes, heldNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
   import PersonName from '../components/PersonName.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
@@ -23,13 +25,18 @@
   import { linkTo } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
+  import { plainError, changed, EARLY_END, UNREADABLE_NOW, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
 
-  let { arg = '' }: { arg?: string } = $props()
+  let { arg: shownArg = '' }: { arg?: string } = $props()
+  // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
+  const arg = untrack(() => shownArg)
 
   const fams = useNotes('Gia đình'), cps = useNotes('Chi phái'), people = useNotes('Người'), lists = useNotes('Danh sách')
-  const rec = $derived(fams.list.find(r => nfc(r.name) === nfc(arg)))
+  let flagOpen = $state(false)
+  const held = heldNote(() => fams.list.find(r => nfc(r.name) === nfc(arg)), () => !!mode || flagOpen)
+  const rec = $derived(held.rec)
+  const broken = $derived(held.broken && !busy) // a rename of ours moves the file for a moment too
   const f = $derived(rec && !rec.error ? parseFamily(rec) : null)
   const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
   const persons = $derived(new Map(people.list.filter(r => !r.error).map(r => [nfc(r.name), parsePerson(r, status)])))
@@ -40,11 +47,10 @@
   const cpNames = $derived(gatherChiPhai(cps.list, fams.list.filter(r => !r.error).map(parseFamily)).map(g => g.cp.name))
   const cpHasNote = $derived(!!f?.chiPhai && cps.list.some(r => nfc(r.name) === f!.chiPhai))
   const unbelievers = $derived(f ? notYetBelievers(f, persons) : [])
-  const today = new Date()
+  const today = $derived(clock.today)
   const row = (m: Member) => { const p = persons.get(m.person); const ag = p ? ageAndGrade(p, today) : null; return { age: ag?.age ?? null, grade: ag?.grade ?? '', status: p?.status ?? '' } }
 
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const month = $derived(isoDay(today).slice(0, 7))
   const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
   const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
@@ -60,16 +66,20 @@
   let privText = $state<string | null>(carried?.privText ?? null)
   // Unsaved text in Ghi chú riêng (T-179 finding 3) or in the open form: Quay lại, Alt+← and the rail ask before dropping it.
   let privDirty = $state(false), formDirty = $state(false)
-  const dirty = $derived(privDirty || (mode === 'edit' ? formDirty : mode === 'rename' ? newName !== rec?.name : !!mode && !!(date.trim() || cp || (mode === 'add' && who.trim()))))
+  const typed = $derived(mode === 'edit' ? formDirty : mode === 'rename' ? newName !== rec?.name : !!mode && !!(date.trim() || cp || (mode === 'add' && who.trim())))
+  const dirty = $derived(privDirty || typed)
+  let leaveAsk: LeaveAsk
 
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-132).
   let base: number | null = null
-  function open(m: Mode, person = '') {
+  // Cần thăm on the same page saved this note: not an outside edit, unless one came before it.
+  const ownSave = (before: number) => { if (base === before) base = rec?.mtimeMs ?? null }
+  const open = (m: Mode, person = '') => leaveAsk.closing(() => {
     mode = m; error = null; who = person; date = ''; cp = ''; role = roles.includes('Con') ? 'Con' : roles[0] ?? ''
     base = rec?.mtimeMs ?? null
     newName = m === 'rename' ? rec?.name ?? '' : ''
-  }
-  const close = () => { mode = ''; error = null }
+  }, typed)
+  const close = () => leaveAsk.closing(() => { mode = ''; error = null }, typed)
   const focus = (el: HTMLElement) => el.focus()
 
   /** A typed date, or this month when blank (a blank date never reaches the core, T-111); null after showing the error. */
@@ -116,30 +126,30 @@
 
   // Đổi tên (docs/plans/plan-4.md decision 7), shared with ChiPhaiPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
-  function done(to?: string) {
+  function done(from: string, to?: string) {
     if (!to) return
     mode = ''
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg)) { carry = { arg: name, privText }; replaceArg(name) }
+    if (nfc(name) !== nfc(arg) && replaceArg('family', arg, noteName(from), name)) carry = { arg: name, privText }
   }
   async function rename(e: SubmitEvent) {
     e.preventDefault()
     const r = rec
     if (!r || busy) return
     busy = true; error = null
-    try { const res = await renameGroup(api, pendingRenames, r, newName, `Sửa gia đình ${linkTo(r.name)}`, cpNames); error = res.error ?? null; done(res.to) }
+    try { const res = await renameGroup(api, pendingRenames, r, newName, `Sửa gia đình ${linkTo(r.name)}`, cpNames); error = res.error ?? null; done(r.rel, res.to) }
     finally { busy = false }
   }
   async function retry(from: string, to: string) {
     busy = true; error = null
-    try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(to) }
+    try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(from, to) }
     finally { busy = false }
   }
 </script>
 
 {#snippet actions()}
   {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+  <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
 {/snippet}
 
 {#if !rec}
@@ -169,6 +179,7 @@
       <div role="alert" class="alert">{pend.error.text}</div>
       {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && retry(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
     {/if}
+    {#if broken}<div role="alert" class="alert">{UNREADABLE_NOW.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes inside the forms) -->
@@ -206,7 +217,7 @@
         </form>
       {:else if mode === 'edit'}
         <section class="family-edit" aria-label="Sửa gia đình">
-          <FamilyForm data={rec.data} body={rec.body} {busy} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} onDirty={d => (formDirty = d)} />
+          <FamilyForm data={rec.data} body={rec.body} busy={busy || broken} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} onDirty={d => (formDirty = d)} />
         </section>
       {/if}
     </div>
@@ -230,7 +241,7 @@
     {#if unbelievers.length}<p class="family-unbelievers">{'Chưa tin Chúa: '}{#each unbelievers as n, i (`${n}|${i}`)}{i ? ', ' : ''}<PersonName name={n} />{/each}</p>{/if}
 
     <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the family or a current member, newest first. -->
-    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} /></section>
+    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken} bind:open={flagOpen} onSaved={ownSave} /></section>
     <section class="family-visits" aria-label="Các lần thăm">
       <h4>Các lần thăm</h4>
       <div class="form-actions"><button onclick={() => go('care', f.name)}>Ghi lần thăm</button></div>
@@ -247,5 +258,5 @@
     <PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} />
   </section>
 {/if}
-<LeaveAsk {dirty} />
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 <button onclick={() => go('families')}>Xem tất cả gia đình</button>

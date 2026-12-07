@@ -35,6 +35,8 @@
   let from: HTMLElement | null = null
   function open(data: Record<string, unknown>, e: MouseEvent) { from = e.currentTarget as HTMLElement; error = null; start = data }
   async function close() { start = null; await tick(); from?.focus() }
+  let leaveAsk: LeaveAsk
+  const cancel = () => leaveAsk.closing(close)
   const forOne = (name: string, address: string) => ({ ten: `Gia đình ${name}`, dia_chi: address, thanh_vien: [{ nguoi: linkTo(name), vai: 'Chủ hộ' }] })
 
   async function add(data: Record<string, unknown>, body: string) {
@@ -51,7 +53,7 @@
   const loading = $derived(notes.loading && !notes.list.length)
 </script>
 
-<LeaveAsk dirty={!!start && formDirty} />
+<LeaveAsk dirty={!!start && formDirty} bind:this={leaveAsk} />
 <div class="families-bar">
   <input type="search" aria-label="Tìm gia đình" placeholder="Tìm theo tên gia đình, địa chỉ hoặc thành viên" bind:value={query} />
   {#if !start}<button class="primary" onclick={e => open({}, e)}>Lập gia đình mới</button>{/if}
@@ -59,10 +61,10 @@
 
 {#if start}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-  <section class="families-add" aria-label="Lập gia đình mới" onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+  <section class="families-add" aria-label="Lập gia đình mới" onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancel() } }}>
     <h3>Lập gia đình mới</h3>
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    {#key start}<FamilyForm data={start} body="" isNew {busy} {error} onSave={add} onCancel={close} onDirty={d => (formDirty = d)} />{/key}
+    {#key start}<FamilyForm data={start} body="" isNew {busy} {error} onSave={add} onCancel={cancel} onDirty={d => (formDirty = d)} />{/key}
   </section>
 {/if}
 

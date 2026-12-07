@@ -14,13 +14,13 @@ step, and a design step never adds features.
 |---|---|---|
 | done | Plan 1: skeleton | coding |
 | done (stopped r24, bar 8 not reached) | **D1** (was "plan 2"): dashboard, start screen, leave dialog | design |
-| next | Plan 3: People + Lists | coding |
-| after plan 3 | **D2**: design system + list, detail and form pages | design |
+| done | Plan 3: People + Lists | coding |
+| done | **D2**: design system + list, detail and form pages | design |
 | done | Plan 4: Families + Chi phái | coding |
 | done | **DF**: full-screen pass on every screen built so far | design |
-| | Plans 5–7: Ministries + BCS, Care, Money | coding |
-| after plan 7 | **D3**: family, ministry, care and money screens; charts | design |
-| | Plans 8–9: Documents + Biên bản, History + Photos | coding |
+| done | Plans 5–7: Ministries + BCS, Care, Money | coding |
+| not run yet (holds nothing up) | **D3**: family, ministry, care and money screens; charts | design |
+| next | Plans 8–9: Documents + Biên bản, History + Photos | coding |
 | after plan 9 | **D4**: documents, History article, album, photo viewer | design |
 | | Plans 10–11: Roster display, Handover + AGENTS.md | coding |
 | after plan 11 | **D5**: whole-app pass, dark mode, the extra theme | design |

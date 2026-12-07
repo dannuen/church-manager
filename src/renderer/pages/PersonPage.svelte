@@ -6,7 +6,9 @@
 <script lang="ts">
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
-  import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { untrack } from 'svelte'
+  import { useNotes, heldNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { clock, isoDay } from '../clock.svelte'
   import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
   import PersonForm from '../components/PersonForm.svelte'
@@ -23,16 +25,21 @@
   import { nfc, noteName } from '../../core/links'
   import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
-  import { plainError, changed, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
+  import { plainError, changed, plainRenameError, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
 
-  let { arg = '' }: { arg?: string } = $props()
+  let { arg: shownArg = '' }: { arg?: string } = $props()
+  // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
+  const arg = untrack(() => shownArg)
 
   const notes = useNotes('Người')
   const lists = useNotes('Danh sách')
   const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
-  const rec = $derived(notes.list.find(r => nfc(r.name) === nfc(arg)))
+  let flagOpen = $state(false)
+  const held = heldNote(() => notes.list.find(r => nfc(r.name) === nfc(arg)), () => !!mode || flagOpen)
+  const rec = $derived(held.rec)
+  const broken = $derived(held.broken && !busy) // a rename of ours moves the file for a moment too
   const p = $derived(rec ? parsePerson(rec, status) : null)
-  const ag = $derived(p ? ageAndGrade(p, new Date()) : null)
+  const ag = $derived(p ? ageAndGrade(p, clock.today) : null)
   // Families (docs/plans/plan-4.md decision 8): the family files point to their members; the person file holds no family.
   const fams = useNotes('Gia đình')
   const famOf = $derived(rec && !rec.error ? familiesOf(rec.name, fams.list.filter(r => !r.error).map(parseFamily)) : { current: [], past: [] })
@@ -46,7 +53,7 @@
   const suggG = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? genderSuggestion(rec.data, p.gender, ag?.age ?? null, minis) : [])
   async function addTo(m: Ministry) {
     if (!rec) return
-    const mo = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
+    const mo = isoToday.slice(0, 7)
     await write(joinMinistry(rec.data, m.name, '', mo), rec.body, `Thêm ${linkTo(rec.name)} vào ${linkTo(m.name)}`)
   }
   // Deacon line (plan 5 decision 17): current deacon with the term's name, else a small note for a former one.
@@ -55,9 +62,7 @@
   const wasDeacon = $derived(!!rec && !isDeacon && dc.former.has(nfc(rec.name)))
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
 
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const now = new Date()
-  const isoToday = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+  const isoToday = $derived(isoDay(clock.today))
   const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/ // what the timeline sorts correctly
   // YYYY, YYYY-MM or YYYY-MM-DD that is a real date: no month 13, no 45 February (T-83 finding 9).
   const realDate = (s: string) => { const d = parsePartialDate(s); return DATE.test(s) && typeof d === 'object' && !('error' in d) }
@@ -68,7 +73,10 @@
   let busy = $state(false)
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-136, as T-132).
   let base: number | null = null
-  const open = (m: Mode) => { mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
+  const open = (m: Mode) => { newStatus = since = mLoai = mNgay = mTu = mDen = mNoi = mBoi = ''; bDate = isoToday; mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
+
+  // Cần thăm on the same page saved this note: not an outside edit, unless one came before it.
+  const ownSave = (before: number) => { if (base === before) base = rec?.mtimeMs ?? null }
 
   // Unsaved typed text: Quay lại, Alt+← and the rail ask before dropping it (T-71 finding 3).
   let formDirty = $state(false)
@@ -78,13 +86,15 @@
   let privText = $state<string | null>(carried?.privText ?? null)
   // A name change whose file rename is not finished: its sentence and Thử lại stay until it is done (T-83 findings 1, 2).
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
-  const dirty = $derived((mode === 'edit' && formDirty) || privDirty)
+  const typed = $derived(mode === 'edit' ? formDirty : mode === 'status' ? !!(newStatus || since.trim())
+    : mode === 'moc' ? [mLoai, mNgay, mTu, mDen, mNoi, mBoi].some(x => x.trim()) : mode === 'believe' && bDate !== isoToday)
+  const dirty = $derived(typed || privDirty)
   let asking = $state<(() => void) | null>(null)
-  let askClose = $state(false) // the question is for Huỷ or Escape in Sửa, not for leaving the page
+  let askClose = $state(false) // the question is for Huỷ or Escape in a form, not for leaving the page
   $effect(() => holdLeave(() => dirty, proceed => { askClose = false; asking = proceed }))
   // Huỷ and Escape in Sửa ask first when text was typed, as Quay lại does (T-84 findings 3, 4).
   const closeEdit = () => { mode = ''; formDirty = false; error = null }
-  const cancelEdit = () => { if (formDirty) { askClose = true; asking = closeEdit } else closeEdit() }
+  const cancelEdit = () => { if (typed) { askClose = true; asking = closeEdit } else closeEdit() }
   const stay = () => { asking = null }
   const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; if (!askClose) privDirty = false; go?.() } // Huỷ in Sửa keeps the private note's text on screen
   const focus = (el: HTMLElement) => el.focus()
@@ -153,7 +163,7 @@
     if (!moved) return // the form stays open; Lưu or Thử lại tries again
     mode = ''; formDirty = false
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg)) { carry = { arg: name, privText: privDirty ? privText : null }; replaceArg(name) }
+    if (nfc(name) !== nfc(arg) && replaceArg('person', arg, noteName(from), name)) carry = { arg: name, privText: privDirty ? privText : null }
   }
   const retry = () => { if (pend) rename(pend.from, pend.to) }
 
@@ -192,7 +202,7 @@
   }
 
   // Tin Chúa: only offered for a Thân hữu; core refuses anyone else too.
-  let bDate = $state(isoToday)
+  let bDate = $state('')
   async function doBelieve(e: SubmitEvent) {
     e.preventDefault()
     if (!rec) return
@@ -259,24 +269,26 @@
         <button onclick={() => open('edit')}>Sửa</button>
         <button onclick={() => open('status')}>Đổi trạng thái</button>
         <button onclick={() => open('moc')}>Thêm mốc</button>
-        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={() => { bDate = isoToday; open('believe') }}>Tin Chúa</button>{/if}
+        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={() => open('believe')}>Tin Chúa</button>{/if}
       </div>
     {/if}
     <!-- In Sửa the form shows its own error next to Lưu (T-138); a stopped rename's sentence stays here. -->
     {#if (mode === 'edit' ? null : error) ?? pend?.error}<div role="alert" class="alert">{((mode === 'edit' ? null : error) ?? pend?.error)!.text}</div>{/if}
     {#if pend?.error.retry && !error}<div class="form-actions"><button onclick={retry} disabled={busy}>Thử lại</button></div>{/if}
+    {#if broken && mode !== 'edit'}<div role="alert" class="alert">{UNREADABLE_NOW.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     {#if mode === 'edit'}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
       <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
-        <PersonForm data={rec.data} body={rec.body} {busy} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)} {error}>
+        <PersonForm data={rec.data} body={rec.body} busy={busy || broken} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)} {error}>
           {#if askTag}
             <label class="wide">
               <span>Chữ ngắn để phân biệt</span>
               <input bind:value={tag} use:focus placeholder="Ví dụ: Q7, chi phái Bình Thạnh" />
             </label>
           {/if}
+          {#if broken}<div role="alert" class="alert wide">{UNREADABLE_NOW.text}</div>{/if}
         </PersonForm>
       </section>
     {:else if mode === 'status'}
@@ -292,7 +304,7 @@
           </select>
         </label>
         <label><span>Từ ngày</span><input bind:value={since} placeholder="Để trống là tháng này" /></label>
-        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>
       </form>
     {:else if mode === 'moc'}
       <form class="person-form people-add" onsubmit={addMilestone} aria-label="Thêm mốc">
@@ -307,13 +319,13 @@
           <label><span>Nơi</span><input bind:value={mNoi} /></label>
           <label><span>Bởi</span><input bind:value={mBoi} /></label>
         {/if}
-        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>
       </form>
     {:else if mode === 'believe'}
       <form class="person-form people-add" onsubmit={doBelieve} aria-label="Tin Chúa">
         <label><span>Ngày tin Chúa</span><input type="date" bind:value={bDate} use:focus /></label>
         <p class="wide muted">Trạng thái sẽ thành Tân tín hữu{#if p.responsible}, và {p.responsible} (người phụ trách) sẽ là người chăm sóc{/if}.</p>
-        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => { mode = ''; error = null }}>Huỷ</button></div>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>
       </form>
     {/if}
 
@@ -337,13 +349,13 @@
         {#if sugg.length}
           <p class="person-suggest">{`Gợi ý: ${sugg.map(m => m.name).join(', ')}`}</p>
           <div class="person-suggest-actions">
-            {#if sugg.length === 1}<button onclick={() => addTo(sugg[0])} disabled={busy}>Thêm vào ban</button>
-            {:else}{#each sugg as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy}>{`Thêm vào ${m.name}`}</button>{/each}{/if}
+            {#if sugg.length === 1}<button onclick={() => addTo(sugg[0])} disabled={busy || broken}>Thêm vào ban</button>
+            {:else}{#each sugg as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy || broken}>{`Thêm vào ${m.name}`}</button>{/each}{/if}
           </div>
         {/if}
         {#if suggG.length}
           <p class="person-suggest">{`Gợi ý: ${suggG.map(m => m.name).join(', ')}`}</p>
-          <div class="person-suggest-actions">{#each suggG as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy}>{`Thêm vào ${m.name}`}</button>{/each}</div>
+          <div class="person-suggest-actions">{#each suggG as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy || broken}>{`Thêm vào ${m.name}`}</button>{/each}</div>
         {/if}
       </section>
       <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>
@@ -365,7 +377,7 @@
         {:else}<p class="muted">Chưa có.</p>{/if}
       </section>
       <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the person or a current family, newest first. -->
-      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} /></section>
+      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken} bind:open={flagOpen} onSaved={ownSave} /></section>
       <section class="wide person-visits" aria-label="Các lần thăm">
         <h4>Các lần thăm</h4>
         <div class="form-actions"><button onclick={() => go('care', rec.name)}>Ghi lần thăm</button></div>
@@ -388,7 +400,7 @@
   <div class="ask-scrim" aria-hidden="true"></div>
   <div class="ask" role="alertdialog" aria-labelledby="person-ask-title" aria-describedby="person-ask-text" tabindex="-1">
     <h2 id="person-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? 'Nếu đóng ô Sửa, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
+    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? mode !== 'edit' ? 'Nếu đóng ô này, chữ vừa gõ sẽ mất.' : 'Nếu đóng ô Sửa, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
     <div class="ask-actions">
       <button class="safe" use:focus onclick={stay}>Ở lại</button>
       <button class="drop" onclick={drop}>{askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'}</button>

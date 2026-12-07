@@ -5,6 +5,8 @@
   // Membership lives on the person (ban_nganh): every member action is one saveNote of that person's file, built from the
   // copy on screen at Lưu with its mtimeMs. Sửa độ tuổi is an edit form: it sends the mtimeMs from when it opened (decision 18).
   import { tick } from 'svelte'
+  import { clock, isoDay } from '../clock.svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { useNotes, saveNote } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
   import { parseMinistry, membersOf, outOfRange, wrongGender, suggest, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
@@ -25,7 +27,7 @@
   const rec = $derived(bans.list.find(r => nfc(r.name) === nfc(arg)))
   const m = $derived(rec ? parseMinistry(rec) : null)
   const ministries = $derived(bans.list.filter(r => !r.error).map(parseMinistry))
-  const today = new Date()
+  const today = $derived(clock.today)
   const ageOf = (p: Person) => ageAndGrade(p, today).age
   const members = $derived(m ? membersOf(m, persons).sort((a, b) => a.person.rec.name.localeCompare(b.person.rec.name, 'vi')) : [])
   const out = $derived(m ? outOfRange(m, persons, today) : [])
@@ -34,8 +36,7 @@
   const roles = $derived([DEFAULT_ROLE, ...(m?.kind === 'chuc_nang' ? ROLES_FUNCTIONAL : ROLES_AGE)])
   const canSave = $derived(!!rec && !rec.error)
 
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const month = $derived(isoDay(today).slice(0, 7))
   const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
   const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
@@ -63,10 +64,21 @@
     ;(again ?? actionsEl?.querySelector<HTMLElement>('button'))?.focus()
   }
 
+  // Typed text in the open form: Huỷ, Escape, another form and leaving the page ask before dropping it.
+  const boxes = () => JSON.stringify([who, role, date, from, to, gender])
+  let start = $state('')
+  const dirty = $derived(!!mode && boxes() !== start)
+  let leaveAsk: LeaveAsk
+  const cancel = () => leaveAsk.closing(close)
   function open(e: MouseEvent, md: Mode, name = '', cur = DEFAULT_ROLE) {
-    opener = e.currentTarget as HTMLElement
+    const by = e.currentTarget as HTMLElement
+    leaveAsk.closing(() => openNow(by, md, name, cur))
+  }
+  function openNow(by: HTMLElement, md: Mode, name: string, cur: string) {
+    opener = by
     mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
     from = m?.kind === 'gioi_tinh' ? String(m.from) : txt(rec?.data.tuoi_tu); gender = m?.gender ?? ''; to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
+    start = boxes()
   }
   // T-160: the person left (or was renamed) outside the app while the form was open: close it, save nothing, say why.
   async function gone() { const p = who; await close(); error = GONE_FROM(p, 'ban này') }
@@ -129,7 +141,8 @@
     if (await savePerson(p.rec.name, data => moveMinistry(data, m.name, t.name, month), `Chuyển ${linkTo(p.rec.name)} từ ${linkTo(m.name)} sang ${linkTo(t.name)}`)) { choosing = ''; await focusMove(p.rec.rel) }
   }
   function cancelMove(p: Person) { choosing = ''; error = null; focusMove(p.rec.rel) }
-  function startMove(p: Person) {
+  const startMove = (p: Person) => leaveAsk.closing(() => moveNow(p))
+  function moveNow(p: Person) {
     const ts = targets(p)
     error = null; mode = ''
     if (ts.length === 1) move(p, ts[0])
@@ -165,12 +178,13 @@
 
 {#snippet actions()}
   {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
 {/snippet}
 {#snippet dateBox()}
   <label><span>Từ ngày</span><input bind:value={date} placeholder={`Để trống là tháng này (${month})`} /></label>
 {/snippet}
 
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 {#if !rec || !m}
   <p>{bans.loading ? 'Đang đọc…' : 'Không tìm thấy ban này. Có thể ghi chú đã được đổi tên hoặc xoá bên ngoài ứng dụng.'}</p>
 {:else}
@@ -195,7 +209,7 @@
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
 
     <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes inside the forms) -->
-    <div class="ministry-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); close() } }}>
+    <div class="ministry-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); cancel() } }}>
       {#if mode === 'range'}
         <form class="ministry-form" aria-label="Sửa độ tuổi" onsubmit={saveRange}>
           <label><span>Từ tuổi</span><input bind:value={from} use:focus inputmode="numeric" /></label>

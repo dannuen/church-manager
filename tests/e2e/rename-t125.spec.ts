@@ -84,6 +84,7 @@ test('family: Đổi tên to a list note name or a blank name saves nothing; the
   expect(await readFile(FAM(), 'utf8')).toBe(LE)
   expect(await logText()).toBe(log0)
   await form.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
 
   // Rời gia đình and Đổi Chi phái dated before the entry they close.
   await page.getByRole('button', { name: 'Rời gia đình: Lê Thị Con' }).click()
@@ -92,6 +93,7 @@ test('family: Đổi tên to a list note name or a blank name saves nothing; the
   await leave.getByRole('button', { name: 'Lưu' }).click()
   await expect(leave.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày bắt đầu (từ 2016-03). Hãy gõ một ngày từ 2016-03 trở về sau.')
   await leave.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
   await page.getByRole('button', { name: 'Đổi Chi phái' }).click()
   const move = page.getByRole('form', { name: 'Đổi Chi phái' })
   await move.getByLabel('Chi phái mới').selectOption({ index: 1 })
@@ -116,6 +118,7 @@ test('Chi phái: Đổi tên to a list note name or a blank name saves nothing; 
     await expect(form.getByRole('alert'), `"${n}"`).toHaveText(want)
   }
   await form.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
   await page.getByRole('button', { name: 'Đổi Trưởng Chi phái' }).click()
   const lead = page.getByRole('form', { name: 'Đổi Trưởng Chi phái' })
   await lead.getByLabel('Trưởng mới').fill('Lê Văn Mới')

@@ -265,6 +265,7 @@ test('T-85: no Tin Chúa button once the milestone is there; impossible dates ar
   await st.getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(win.getByRole('alert')).toHaveText(/^Ngày chưa đúng\./)
   await st.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
 
   await win.getByRole('button', { name: 'Thêm mốc' }).click()
   const m = win.getByRole('form', { name: 'Thêm mốc' })

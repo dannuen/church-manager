@@ -1,6 +1,7 @@
 <script lang="ts">
   // The 4 lists in Danh sách/ (plan 3 Task 4). Add, rename, hide/show; statuses also move up/down within their group.
   // A rename rewrites the list file and every person (and family, for Vai trò gia đình) who uses the old name in one saveMany (one log line).
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { useNotes, saveNote, saveMany } from '../data.svelte'
   import { FIXED_STATUS, GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList, statusData, listData, renameItem, type ListKind, type StatusGroup, type StatusLists, type List } from '../../core/lists'
   import { plainError, plainManyError, type Plain } from '../../shared/errors'
@@ -75,7 +76,11 @@
     run(() => saveMany(plan.items, plan.logText).then(() => { editing = null }), () => rename(k, from), plan.items.length)
   }
 
-  const startRename = (k: ListKind, name: string) => { editing = `${k}|${name}`; newName = name; error = null }
+  const renaming = $derived(editing !== null && newName !== editing.slice(editing.indexOf('|') + 1))
+  const dirty = $derived(renaming || Object.values(adding).some(x => x.trim()))
+  let leaveAsk: LeaveAsk
+  const startRename = (k: ListKind, name: string) => leaveAsk.closing(() => { editing = `${k}|${name}`; newName = name; error = null }, renaming)
+  const cancelRename = () => leaveAsk.closing(() => { editing = null; error = null }, renaming)
   const focus = (el: HTMLInputElement) => { el.focus(); el.select() }
   // A group keeps at least one visible status.
   const lastVisible = (g: StatusGroup, name: string) => !status.hidden.includes(name) && status.groups[g].filter(x => !status.hidden.includes(x)).length <= 1
@@ -85,9 +90,9 @@
   <li class="list-row" class:hidden>
     {#if editing === `${k}|${name}`}
       <form onsubmit={e => { e.preventDefault(); rename(k, name) }}>
-        <input aria-label="Tên mới cho {name}" bind:value={newName} use:focus onkeydown={e => { if (e.key === 'Escape') editing = null }} />
+        <input aria-label="Tên mới cho {name}" bind:value={newName} use:focus onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancelRename() } }} />
         <button class="primary" type="submit" disabled={!ready}>Lưu</button>
-        <button type="button" onclick={() => { editing = null; error = null }}>Huỷ</button>
+        <button type="button" onclick={cancelRename}>Huỷ</button>
       </form>
     {:else}
       <span class="list-name">{name}</span>
@@ -111,7 +116,8 @@
   </form>
 {/snippet}
 
-<p class="list-intro">Tên bị ẩn vẫn đúng trên hồ sơ cũ, nhưng không còn hiện để chọn. Đổi tên sẽ sửa luôn mọi hồ sơ đang dùng tên cũ. Riêng {FIXED_STATUS.join(' và ')} không đổi tên được, vì nút Tin Chúa và danh sách thăm dùng hai tên này.</p>
+<LeaveAsk {dirty} bind:this={leaveAsk} />
+<p class="list-intro">Tên bị ẩn vẫn đúng trên hồ sơ cũ, nhưng không còn hiện để chọn. Đổi tên sẽ sửa luôn mọi hồ sơ đang dùng tên cũ, trừ các lần thăm đã ghi. Riêng {FIXED_STATUS.join(' và ')} không đổi tên được, vì nút Tin Chúa và danh sách thăm dùng hai tên này.</p>
 
 {#if error}
   <div role="alert" class="alert">

@@ -2,12 +2,13 @@
   // Ban Chấp sự tile (plan 5 decision 16): the current term, its Thư ký and Thủ quỹ, how many Ủy viên, and the reminder.
   import Icon from '../Icon.svelte'
   import PersonName from '../components/PersonName.svelte'
+  import { clock } from '../clock.svelte'
   import { useNotes } from '../data.svelte'
   import { parseTerm, currentTerm, endingSoon, DEFAULT_POSITION } from '../../core/bcs'
   let { title }: { title: string; w?: number; h?: number } = $props()
 
   const notes = useNotes('Ban Chấp sự')
-  const today = new Date()
+  const today = $derived(clock.today)
   const term = $derived(currentTerm(notes.list.map(parseTerm), today).term)
   const holders = (p: string) => term?.members.filter(m => m.position === p).map(m => m.person) ?? []
   const ready = $derived(!notes.loading || notes.list.length > 0)

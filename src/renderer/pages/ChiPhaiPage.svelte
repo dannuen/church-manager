@@ -30,6 +30,8 @@
   // One Chi phái (plan 4 Task 4, docs/plans/plan-4.md "Bridge and pages (plan 4)", decisions 6, 7, 10): Trưởng and Các Trưởng trước,
   // Theo gia đình and Theo người, Đổi Trưởng Chi phái, Sửa ghi chú, Đổi tên (only with a note), Tạo ghi chú (only without).
   // Every change to the note is one saveNote with the mtimeMs of the copy on screen; a rename saves `ten`, then renameNote.
+  import { untrack } from 'svelte'
+  import { clock, isoDay } from '../clock.svelte'
   import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
@@ -44,7 +46,9 @@
   import { plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
 
-  let { arg = '' }: { arg?: string } = $props()
+  let { arg: shownArg = '' }: { arg?: string } = $props()
+  // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
+  const arg = untrack(() => shownArg)
 
   const fams = useNotes('Gia đình'), cps = useNotes('Chi phái'), people = useNotes('Người'), lists = useNotes('Danh sách')
   const groups = $derived(gatherChiPhai(cps.list, fams.list.filter(r => !r.error).map(parseFamily)))
@@ -54,7 +58,7 @@
   const leaderSince = $derived(g?.cp.leaders.findLast(x => !x.until && x.person === g?.cp.leader)?.since)
   const status = $derived(readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel)))
   const persons = $derived(new Map(people.list.filter(r => !r.error).map(r => [nfc(r.name), parsePerson(r, status)])))
-  const today = new Date()
+  const today = $derived(clock.today)
 
   let view = $state<'families' | 'people'>('families')
   let col = $state<Col>('name'), up = $state(true)
@@ -65,8 +69,7 @@
   const COLS: [Col, string][] = [['name', 'Họ tên'], ['age', 'Tuổi'], ['birthday', 'Sinh nhật'], ['grade', 'Lớp'], ['status', 'Trạng thái']]
   function sortBy(c: Col) { if (col === c) up = !up; else { col = c; up = true } }
 
-  const pad = (n: number) => String(n).padStart(2, '0')
-  const month = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`
+  const month = $derived(isoDay(today).slice(0, 7))
   const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
   const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
@@ -80,7 +83,8 @@
   // The copy Sửa ghi chú's text came from: an outside edit after the form opened is refused, never written over (T-132).
   let base: number | null = null
   function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
-  const close = () => { mode = ''; error = null }
+  let leaveAsk: LeaveAsk
+  const close = () => leaveAsk.closing(() => { mode = ''; error = null })
   const dirty = $derived(mode === 'notes' ? body !== startBody : mode === 'rename' ? newName !== g?.cp.name : mode === 'leader' && !!(who.trim() || date.trim()))
   const focus = (el: HTMLElement) => el.focus()
 
@@ -122,11 +126,11 @@
 
   // Đổi tên (docs/plans/plan-4.md decision 7), shared with FamilyPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
-  function done(to?: string) {
+  function done(from: string, to?: string) {
     if (!to) return
     mode = ''
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg)) replaceArg(name)
+    if (nfc(name) !== nfc(arg)) replaceArg('chiphai', arg, noteName(from), name)
   }
   async function rename(e: SubmitEvent) {
     e.preventDefault()
@@ -135,12 +139,12 @@
     busy = true; error = null
     try {
       const res = await renameGroup(api, pendingRenames, r, newName, `Sửa Chi phái ${linkTo(r.name)}`, groups.filter(x => !x.cp.rec).map(x => x.cp.name))
-      error = res.error ?? null; done(res.to)
+      error = res.error ?? null; done(r.rel, res.to)
     } finally { busy = false }
   }
   async function retry(from: string, to: string) {
     busy = true; error = null
-    try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(to) }
+    try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(from, to) }
     finally { busy = false }
   }
 </script>
@@ -252,5 +256,5 @@
     {/if}
   </section>
 {/if}
-<LeaveAsk {dirty} />
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 <button onclick={() => go('chiphai-list')}>Xem tất cả Chi phái</button>

@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
   import Icon from './Icon.svelte'
+  import { clock } from './clock.svelte'
   import { nav, go, back, leave, unsaved } from './nav.svelte'
 
   let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
@@ -13,7 +14,7 @@
   const focus = (el: HTMLElement) => { el.focus() }
   // Saved (Xong) or undone to the start: nothing unsaved, so the question would say something false.
   $effect(() => { if (!dirty) asking = false })
-  const today = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const today = $derived(clock.today.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
 </script>
 
 <!-- Escape = stay wherever the focus is, while the question is open. -->

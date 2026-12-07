@@ -175,6 +175,9 @@ export function plainManyError(e: unknown, total: number, button = 'Thử lại'
   return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm ${button} để làm nốt.`, retry: true }
 }
 
+/** An open form whose note cannot be read right now: the typed text stays, Lưu is off until it reads again. */
+export const UNREADABLE_NOW: Plain = { text: 'Ứng dụng đang không đọc được ghi chú này. Chữ bạn gõ vẫn còn. Nút Lưu sẽ dùng lại được khi ghi chú đọc được; nếu chờ lâu, hãy xem ghi chú trong Obsidian.', retry: false }
+
 /** An end date before the start of the entry it closes (T-121 finding 3): Rời gia đình, Đổi Chi phái, Đổi Trưởng Chi phái. */
 export const EARLY_END = (since: string): Plain => ({ text: `Ngày này sớm hơn ngày bắt đầu (từ ${since}). Hãy gõ một ngày từ ${since} trở về sau.`, retry: false })
 

@@ -132,6 +132,7 @@ test('Nhiệm kỳ mới makes the next term with the same members; the page swi
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form.getByRole('alert')).toContainText('Đã có một nhiệm kỳ (hoặc một ghi chú khác) cùng tên.')
   await form.getByLabel('Từ tháng').press('Escape')
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
   await expect(form).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Nhiệm kỳ mới' })).toBeFocused()
 
@@ -246,6 +247,7 @@ test('first term, add a Thư ký, Đổi vị trí, Bỏ asks first (Huỷ and E
   await f.getByRole('button', { name: 'Lưu' }).click()
   await expect(f.getByRole('alert')).toHaveText('Hãy chọn một người có trong danh sách Người.')
   await f.getByLabel('Người').press('Escape')
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
   await expect(f).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Thêm Chấp sự' })).toBeFocused()
 

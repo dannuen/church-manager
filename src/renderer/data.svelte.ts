@@ -38,6 +38,19 @@ export function useNotes(folder: string): { readonly list: NoteRec[]; readonly l
   return { get list() { return e.list }, get loading() { return e.loading } }
 }
 
+/** The note a page shows. While a form is open (`holding`), a note that cannot be read for a moment (half saved by Obsidian,
+ *  locked) keeps its last good copy, so the form and its typed text stay; `broken` is true then and Lưu must be off. */
+export function heldNote(find: () => NoteRec | undefined, holding: () => boolean): { readonly rec: NoteRec | undefined; readonly broken: boolean } {
+  let good: NoteRec | undefined
+  const live = $derived(find())
+  const rec = $derived.by(() => {
+    if (live && !live.error) return (good = live)
+    return holding() ? good ?? live : live
+  })
+  const broken = $derived(!!rec && rec !== live)
+  return { get rec() { return rec }, get broken() { return broken } }
+}
+
 /** Drops every cached folder (the church was closed). */
 export function clearNotes(): void {
   for (const e of cache.values()) e.stop()

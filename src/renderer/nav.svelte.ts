@@ -1,5 +1,6 @@
 // The page router: which page shows, with a history stack for Quay lại and Alt+←. Standard library only.
 import type { StatusGroup } from '../core/lists'
+import { nfc } from '../core/links'
 // y: where the page scroller should stand once the move lands (0 for a new page, the remembered spot for Quay lại);
 // n counts moves, so the same y twice still scrolls (T-164).
 export const nav = $state<{ page: string; arg?: string; y: number; n: number }>({ page: 'home', y: 0, n: 0 })
@@ -54,9 +55,13 @@ export function back(): void {
   })
 }
 
-/** The same page shows another note (a person renamed): no history entry, no question. */
-export function replaceArg(arg: string): void {
-  nav.arg = arg
+/** A note was renamed: `page`, if it still shows `arg`, shows `to` (no history entry, no question), and Quay lại finds `to` where it
+ *  had `from`. False: the pastor is on another page by now, which stays as it is. */
+export function replaceArg(page: string, arg: string, from: string, to: string): boolean {
+  for (const h of history) if (h.arg && nfc(h.arg) === nfc(from)) h.arg = to // note names are unique in the vault, so any page
+  if (nav.page !== page || nfc(nav.arg ?? '') !== nfc(arg)) return false
+  nav.arg = to
+  return true
 }
 
 /** Leaving the church: the next one starts on its dashboard. */

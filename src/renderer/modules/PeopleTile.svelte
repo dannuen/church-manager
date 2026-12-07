@@ -2,6 +2,7 @@
   import Icon from '../Icon.svelte'
   import Preview from './Preview.svelte'
   import PersonName from '../components/PersonName.svelte'
+  import { clock } from '../clock.svelte'
   import { useNotes } from '../data.svelte'
   import { parsePerson, isInside } from '../../core/people'
   import { readStatusLists, LISTS } from '../../core/lists'
@@ -20,7 +21,7 @@
   const friends = $derived(people.filter(p => p.status === 'Thân hữu').length)
   // Birthdays need a known day and month; the week is Monday to Sunday.
   const birthdays = $derived.by(() => {
-    const days = birthdayDays(new Date())
+    const days = birthdayDays(clock.today)
     return inside.filter(p => p.birth !== 'unknown' && p.birth.m && p.birth.d && days.has(`${String(p.birth.m).padStart(2, '0')}-${String(p.birth.d).padStart(2, '0')}`))
   })
   const broken = $derived(notes.list.filter(r => r.error).map(r => r.name))

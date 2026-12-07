@@ -2,6 +2,7 @@
   // The Cần thăm flag on a person or family note (plan 6 decision 7): `can_tham: { ly_do, tu }`, the last key of a file
   // that had none. One saveNote with the on-screen mtimeMs and one log line per action; a broken note shows no button.
   import { tick } from 'svelte'
+  import LeaveAsk from './LeaveAsk.svelte'
   import type { NoteRec } from '../../shared/api'
   import { saveNote } from '../data.svelte'
   import { clock, isoDay } from '../clock.svelte'
@@ -9,13 +10,23 @@
   import { linkTo } from '../../core/records'
   import { plainError, FLAG_REASON, type Plain } from '../../shared/errors'
 
-  let { rec }: { rec: NoteRec } = $props()
+  let { rec, off = false, open = $bindable(false), onSaved }: {
+    rec: NoteRec
+    /** The note cannot be read right now: nothing saves. */
+    off?: boolean
+    open?: boolean
+    /** After this part's own save, with the mtimeMs it was made from: an open Sửa form moves its base on. */
+    onSaved?(before: number): void
+  } = $props()
 
   const REASONS = ['Bệnh', 'Mới đến', 'Ngưng nhóm']
   const flag = $derived(rec.error ? null : flagOf(rec.data))
-  let open = $state(false), busy = $state(false)
+  let busy = $state(false)
   let error = $state<Plain | null>(null)
   let choice = $state('Bệnh'), other = $state('')
+  let start0 = $state('')
+  const dirty = $derived(open && `${choice}|${other}` !== start0)
+  let leaveAsk: LeaveAsk
   let opener = $state<HTMLButtonElement>()
 
   function start() {
@@ -23,14 +34,17 @@
     const r = flag?.reason ?? 'Bệnh'
     choice = REASONS.includes(r) ? r : 'Khác'
     other = REASONS.includes(r) ? '' : r
+    start0 = `${choice}|${other}`
     open = true
   }
   function close() { open = false; error = null; tick().then(() => opener?.focus()) }
+  const cancel = () => leaveAsk.closing(close)
   const focus = (el: HTMLElement) => el.focus()
 
   async function write(data: Record<string, unknown>, logText: string): Promise<boolean> {
     busy = true; error = null
-    try { await saveNote(rec.rel, data, rec.body, logText, rec.mtimeMs); return true }
+    const before = rec.mtimeMs
+    try { await saveNote(rec.rel, data, rec.body, logText, before); onSaved?.(before); return true }
     catch (e) { error = plainError(e, 'note'); return false }
     finally { busy = false }
   }
@@ -50,6 +64,7 @@
   }
 </script>
 
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 {#if !rec.error}
   <div class="care-flag">
     {#if flag}
@@ -58,16 +73,16 @@
     {#if !open}
       <div class="form-actions">
         {#if flag}
-          <button bind:this={opener} onclick={start} disabled={busy}>Sửa lý do</button>
-          <button onclick={remove} disabled={busy}>Bỏ đánh dấu</button>
+          <button bind:this={opener} onclick={start} disabled={busy || off}>Sửa lý do</button>
+          <button onclick={remove} disabled={busy || off}>Bỏ đánh dấu</button>
         {:else}
-          <button bind:this={opener} onclick={start} disabled={busy}>Đánh dấu cần thăm</button>
+          <button bind:this={opener} onclick={start} disabled={busy || off}>Đánh dấu cần thăm</button>
         {/if}
       </div>
       {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {:else}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-      <form class="care-flag-form" aria-label="Đánh dấu cần thăm" onsubmit={save} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+      <form class="care-flag-form" aria-label="Đánh dấu cần thăm" onsubmit={save} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancel() } }}>
         <fieldset>
           <legend>Lý do cần thăm</legend>
           {#each [...REASONS, 'Khác'] as r, i (r)}
@@ -77,7 +92,7 @@
         </fieldset>
         {#if choice === 'Khác'}<label class="wide"><span>Lý do khác</span><input bind:value={other} maxlength="400" /></label>{/if}
         {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-        <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+        <div class="form-actions"><button class="primary" type="submit" disabled={busy || off}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
       </form>
     {/if}
   </div>

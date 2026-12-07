@@ -78,6 +78,7 @@ test('rename Tín hữu on a 1,000-person church: one log line, untouched files 
   await win.getByRole('textbox', { name: 'Tên mới cho Khách' }).press('Enter')
   await expect(win.getByRole('alert')).toContainText('Đã có')
   await win.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
   expect(await logLines()).toBe(log0 + 1)
 
   // The last visible status in a group cannot be hidden.

@@ -207,3 +207,150 @@ test('Báo cáo năm names an amount it could not read, on screen and in the sav
   await expect(win.getByRole('button', { name: 'Đổi tên Tân tín hữu' })).toBeDisabled()
   await expect(win.getByRole('button', { name: 'Đổi tên Khách' })).toBeEnabled()
 })
+
+// Findings 9 to 12 of docs/kiem-tra-2026-12-07.md, and the forms left over from finding 2.
+const box = (win: Page, name: string) => win.getByRole('textbox', { name, exact: true })
+const btn = (win: Page, name: string) => win.getByRole('button', { name, exact: true })
+const UNREADABLE = /Ứng dụng đang không đọc được ghi chú này/
+
+test('a note that cannot be read for a moment keeps the open form: typed text stays, Lưu is off, then works again', async () => {
+  const win = await start()
+  for (const [file, open, label, text, key] of [
+    [join(vault, 'Người', 'An Thử.md'), () => openPerson(win), 'Tên gọi', 'Bé An', /ten_goi: "?Bé An/],
+    [join(vault, 'Gia đình', 'Gia đình Thử.md'), async () => { await rail(win, 'Gia đình').click(); await btn(win, 'Gia đình Thử').click() }, 'Địa chỉ', '12 Lê Lợi', /dia_chi: "?12 Lê Lợi/],
+  ] as const) {
+    const good = await readFile(file, 'utf8')
+    await open()
+    await btn(win, 'Sửa').click()
+    await box(win, label).fill(text)
+    await writeFile(file, '---\nho_ten: [An\n')
+    await expect(win.getByText(UNREADABLE)).toBeVisible()
+    await expect(box(win, label)).toHaveValue(text)
+    await expect(btn(win, 'Lưu')).toBeDisabled()
+    await writeFile(file, good)
+    await expect(win.getByText(UNREADABLE)).toHaveCount(0)
+    await expect(box(win, label)).toHaveValue(text)
+    await btn(win, 'Lưu').click()
+    await expect(win.getByText(/vừa được sửa bên ngoài/)).toBeVisible() // it was: the file is newer than the form
+    await btn(win, 'Lưu').click()
+    await expect(btn(win, 'Sửa')).toBeVisible()
+    expect(await readFile(file, 'utf8')).toMatch(key)
+    // With no form open the page says the note is broken, as before.
+    await writeFile(file, '---\nho_ten: [An\n')
+    await expect(win.getByText(/có lỗi, hãy sửa trong Obsidian/)).toBeVisible()
+    await writeFile(file, good)
+    await expect(btn(win, 'Sửa')).toBeVisible()
+  }
+})
+
+test('Cần thăm saved while Sửa is open is not an outside edit; a real one before it still is', async () => {
+  // The family page: the person page hides Cần thăm while Sửa is open.
+  const win = await start()
+  const file = join(vault, 'Gia đình', 'Gia đình Thử.md')
+  await rail(win, 'Gia đình').click()
+  await btn(win, 'Gia đình Thử').click()
+  const edit = win.getByRole('region', { name: 'Sửa gia đình' })
+  await btn(win, 'Sửa').click()
+  await box(win, 'Địa chỉ').fill('12 Lê Lợi')
+  await btn(win, 'Đánh dấu cần thăm').click()
+  await win.getByRole('form', { name: 'Đánh dấu cần thăm' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(btn(win, 'Sửa lý do')).toBeVisible()
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit).toHaveCount(0)
+  const text = await readFile(file, 'utf8')
+  expect(text).toContain('12 Lê Lợi'); expect(text).toContain('ly_do: Bệnh')
+
+  await btn(win, 'Sửa').click()
+  await box(win, 'Địa chỉ').fill('34 Lê Lợi')
+  await writeFile(file, text.replace('vai: Chủ hộ', 'vai: Vợ'))
+  await expect(win.locator('.family-members')).toContainText('Vợ')
+  await btn(win, 'Bỏ đánh dấu').click()
+  await expect(btn(win, 'Đánh dấu cần thăm')).toBeVisible()
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.getByText(/vừa được sửa bên ngoài/)).toBeVisible()
+})
+
+test('a rename that ends after the pastor left: the page now open keeps its name, Quay lại finds the new one', async () => {
+  const win = await start()
+  await openPerson(win)
+  await btn(win, 'Sửa').click()
+  await box(win, 'Họ tên').fill('An Đổi')
+  const release = await hold('church:renameNote')
+  await btn(win, 'Lưu').click()
+  await expect.poll(() => readFile(join(vault, 'Người', 'An Thử.md'), 'utf8')).toContain('ho_ten: An Đổi')
+  await rail(win, 'Gia đình').click()
+  await btn(win, 'Gia đình Thử').click()
+  await release()
+  await expect(win.locator('.family-members')).toContainText('An Đổi')
+  await expect(win.locator('.family-title')).toHaveText('Gia đình Thử')
+  await btn(win, 'Quay lại').click()
+  await btn(win, 'Quay lại').click()
+  await expect(win.locator('.person h3').first()).toHaveText('An Đổi')
+})
+
+test('the day turns over while the app is open: the date at the top follows', async () => {
+  const win = await start()
+  await win.evaluate(() => (window as any).__setToday('2031-03-04'))
+  await expect(win.locator('.today')).toContainText('2031')
+})
+
+test('the other forms ask too, on leaving and on Huỷ or Escape', async () => {
+  await writeFile(join(vault, 'Ban Chấp sự', 'Nhiệm kỳ 2025-2027.md'), '---\nten: Nhiệm kỳ 2025-2027\ntu: "2025-01"\nden: "2027-01"\nthanh_vien: []\n---\n')
+  const win = await start()
+  const open = async (page: string, ...clicks: string[]) => { await rail(win, page).click(); for (const c of clicks) await btn(win, c).click() }
+  /** Escape asks; Ở lại keeps the text; Huỷ asks; Bỏ chữ đã gõ closes the form. */
+  const closing = async (label: string, text: string) => {
+    const b = box(win, label)
+    await b.fill(text)
+    await b.press('Escape')
+    await ask(win).getByRole('button', { name: 'Ở lại' }).click()
+    await expect(b).toHaveValue(text)
+    await btn(win, 'Huỷ').click()
+    await ask(win).getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+    await expect(b).toHaveCount(0)
+    await expect(ask(win)).toHaveCount(0)
+  }
+  await open('Chi phái', 'Thêm Chi phái'); await closing('Tên Chi phái', 'Chi phái 99')
+  await btn(win, 'Thêm Chi phái').click(); await guarded(win, box(win, 'Tên Chi phái'), 'Chi phái 99')
+  await open('Chi phái', 'Chi phái 1', 'Sửa ghi chú'); await closing('Ghi chú chung', 'Chữ mới')
+  await open('Gia đình', 'Lập gia đình mới'); await closing('Tên gia đình', 'Gia đình Mới')
+  await open('Gia đình', 'Gia đình Thử', 'Sửa'); await closing('Địa chỉ', '12 Lê Lợi')
+  await open('Ban ngành', 'Thêm ban'); await closing('Tên ban', 'Ban Mới')
+  await btn(win, 'Thêm ban').click(); await guarded(win, box(win, 'Tên ban'), 'Ban Mới')
+  await open('Ban ngành'); await win.locator('.ministry-name').first().click()
+  await btn(win, 'Thêm người').click(); await closing('Từ ngày', '2026')
+  await btn(win, 'Thêm người').click(); await guarded(win, box(win, 'Từ ngày'), '2026')
+  await open('Ban Chấp sự', 'Nhiệm kỳ mới'); await closing('Đến tháng', '2035-01')
+  await btn(win, 'Sửa ngày').click(); await closing('Đến tháng', '2035-01')
+  await btn(win, 'Sửa ngày').click(); await guarded(win, box(win, 'Đến tháng'), '2035-01')
+
+  await openPerson(win)
+  await btn(win, 'Thêm mốc').click()
+  await box(win, 'Nơi').fill('Đà Nẵng')
+  await btn(win, 'Huỷ').click()
+  await ask(win).getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await btn(win, 'Thêm mốc').click()
+  await expect(box(win, 'Nơi')).toHaveValue('')
+  await guarded(win, box(win, 'Nơi'), 'Đà Nẵng')
+
+  // Danh sách (the page guarded() goes to) and Cài đặt.
+  await btn(win, 'Đổi tên Khách').click()
+  const name = box(win, 'Tên mới cho Khách')
+  await name.fill('Khách mới')
+  await name.press('Escape')
+  await ask(win).getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
+  await expect(name).toHaveCount(0)
+  await box(win, 'Thêm chức vụ').fill('Thử')
+  await rail(win, 'Cài đặt').click()
+  await ask(win).getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  const week = box(win, 'Số lần thăm mỗi tuần')
+  await expect(week).toBeEnabled()
+  await guarded(win, week, '7')
+  await rail(win, 'Cài đặt').click()
+  await expect(week).toBeEnabled()
+  await week.fill('7')
+  await btn(win, 'Lưu').click()
+  await expect(win.getByText('Đã lưu.')).toBeVisible()
+  await rail(win, 'Danh sách').click() // saved: no question
+  await expect(win.locator('.page[data-page="lists"]')).toBeVisible()
+})

@@ -1,5 +1,6 @@
 <script lang="ts">
   // People list (plan 3 Task 5): accent-free search, status group filter, Thêm người.
+  import { clock } from '../clock.svelte'
   import { useNotes, createNote } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
   import PersonForm from '../components/PersonForm.svelte'
@@ -14,7 +15,7 @@
 
   const notes = useNotes('Người')
   const lists = useNotes('Danh sách')
-  const today = new Date()
+  const today = $derived(clock.today)
   const people = $derived.by(() => {
     const l = readStatusLists(lists.list.find(r => r.rel.normalize('NFC') === LISTS.trang_thai.rel))
     return notes.list.map(r => {

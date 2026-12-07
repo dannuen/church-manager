@@ -9,7 +9,9 @@
   // Editing a term (Task 3b, T-146, decisions 13, 14, 18): Sửa ngày (an edit form: the mtimeMs from when it opened),
   // Thêm Chấp sự, Đổi vị trí, Bỏ khỏi nhiệm kỳ (asks first). Those three build from the copy on screen at Lưu, and from the
   // raw `thanh_vien` entries (core), so nothing the pastor did not touch changes. One saveNote each, one log line.
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
+  import { clock } from '../clock.svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { useNotes, createNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -20,10 +22,12 @@
   import { moveGroupFile } from '../rename-group'
   import { plainError, changed, TERM_MONTH, TERM_END, TERM_SWAPPED, GONE_FROM, type Plain } from '../../shared/errors'
 
-  let { arg = '' }: { arg?: string } = $props()
+  let { arg: shownArg = '' }: { arg?: string } = $props()
+  // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
+  const arg = untrack(() => shownArg)
 
   const notes = useNotes('Ban Chấp sự'), people = useNotes('Người'), bans = useNotes('Ban ngành')
-  const today = new Date()
+  const today = $derived(clock.today)
   const terms = $derived(notes.list.map(parseTerm))
   const now = $derived(currentTerm(terms, today))
   const latest = $derived(readableTerms(terms)[0] ?? null)
@@ -56,12 +60,21 @@
     const bs = [...(viewEl?.querySelectorAll<HTMLElement>(openedBy.row === undefined ? '.bcs-actions button' : `button[data-who="${CSS.escape(openedBy.row)}"]`) ?? [])]
     ;(bs.find(b => b.textContent === openedBy.text) ?? actionsEl?.querySelector('button'))?.focus()
   }
+  // Typed text in the open form: Huỷ, Escape, another form and leaving the page ask before dropping it.
+  const boxes = () => JSON.stringify([from, to, copy, who, pos])
+  let start = $state('')
+  const dirty = $derived((adding || !!mode) && boxes() !== start)
+  let leaveAsk: LeaveAsk
   function edit(e: MouseEvent, m: Mode, name = '', cur = DEFAULT_POSITION) {
     const b = e.currentTarget as HTMLElement
+    leaveAsk.closing(() => editNow(b, m, name, cur))
+  }
+  function editNow(b: HTMLElement, m: Mode, name: string, cur: string) {
     openedBy = { text: b.textContent ?? '', row: b.dataset.who }
     adding = false; mode = m; who = name; pos = cur; curPos = cur; error = null
     from = shown ? txt(shown.rec.data.tu) : ''; to = shown ? txt(shown.rec.data.den) : ''; base = shown?.rec.mtimeMs ?? null
     openRel = shown?.rec.rel ?? ''
+    start = boxes()
   }
   // T-158 finding 2: the shown term changed under an open form: close it, save nothing, say why.
   $effect(() => { if (mode && shown?.rec.rel !== openRel) { mode = ''; error = TERM_SWAPPED } })
@@ -147,8 +160,8 @@
     const err = await moveGroupFile(api, pendingRenames, cur, fromRel, toRel, LABEL)
     mode = ''; error = null
     if (err) return err
+    if (!replaceArg('bcs', arg, noteName(fromRel), noteName(toRel))) return
     focusHead = true // the term shows under its new name: focus its heading
-    replaceArg(noteName(toRel))
     await tick()
     if (focusHead && head?.isConnected) { focusHead = false; head.focus() }
   }
@@ -157,12 +170,14 @@
     try { await moveTerm(shown ? shown.rec.rel : fromRel, fromRel, toRel) } finally { busy = false }
   }
 
-  function open() {
+  const open = () => leaveAsk.closing(openNew)
+  function openNew() {
     mode = ''
     const n = latest ? nextTerm(latest) : null
     from = latest ? latest.to : monthOf(today)
     to = n ? String(n.data.den) : addYears(from, 2)
     copy = !!latest; error = null; adding = true
+    start = boxes()
   }
   async function close() { adding = false; error = null; await tick(); newBtn?.focus() }
 
@@ -189,9 +204,10 @@
 {#snippet formEnd()}
   {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
   {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={stop}>Huỷ</button></div>
+  <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => leaveAsk.closing(stop)}>Huỷ</button></div>
 {/snippet}
 
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 <div class="bcs-bar">
   {#if !adding}<button class:primary={!terms.length} onclick={open} bind:this={newBtn}>Nhiệm kỳ mới</button>{/if}
   <button onclick={() => go('bcs-history')}>Các đời Chấp sự</button>
@@ -199,14 +215,14 @@
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-  <form class="bcs-new bcs-form" aria-label="Nhiệm kỳ mới" onsubmit={save} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+  <form class="bcs-new bcs-form" aria-label="Nhiệm kỳ mới" onsubmit={save} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); leaveAsk.closing(close) } }}>
     <h3>Nhiệm kỳ mới</h3>
     <label><span>Từ tháng</span><input bind:value={from} use:focus placeholder="Ví dụ: 2027-01" /></label>
     <label><span>Đến tháng</span><input bind:value={to} placeholder="Ví dụ: 2029-01" /></label>
     {#if latest}<label class="span-2 check"><input type="checkbox" bind:checked={copy} /><span>Chép Chấp sự từ {latest.name}</span></label>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={() => leaveAsk.closing(close)}>Huỷ</button></div>
   </form>
 {/if}
 
@@ -246,7 +262,7 @@
       {/if}
 
       <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes and buttons inside) -->
-      <div class="bcs-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); stop() } }}>
+      <div class="bcs-mode" onkeydown={e => { if (e.key === 'Escape' && mode) { e.preventDefault(); leaveAsk.closing(stop) } }}>
         {#if mode === 'dates'}
           <form class="bcs-form" aria-label="Sửa ngày" onsubmit={saveDates}>
             <h3>Sửa ngày</h3>

@@ -2,6 +2,7 @@
   // Ministries (plan 5 Task 2, docs/plans/plan-5.md "Bridge and pages (plan 5)", decisions 3, 9, 11): Ban theo tuổi (range and count),
   // Ban theo giới tính (Nam or Nữ and count, decision 23), Ban chức năng (count), Ghi chú có lỗi (not counted), and Thêm ban (createNote; main refuses a taken name).
   import { tick } from 'svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
   import { parseMinistry, membersOf, DEFAULT_MIN_AGE, type Ministry } from '../../core/ministries'
@@ -34,6 +35,10 @@
   const focus = (el: HTMLElement) => el.focus()
   function open() { name = ''; kind = 'tuoi'; from = ''; to = ''; gender = ''; min = String(DEFAULT_MIN_AGE); error = null; adding = true }
   async function close() { adding = false; error = null; await tick(); addBtn?.focus() }
+
+  const dirty = $derived(adding && !!(name.trim() || from.trim() || to.trim() || gender || min !== String(DEFAULT_MIN_AGE)))
+  let leaveAsk: LeaveAsk
+  const cancel = () => leaveAsk.closing(close)
 
   async function add(e: SubmitEvent) {
     e.preventDefault()
@@ -77,13 +82,14 @@
   </section>
 {/snippet}
 
+<LeaveAsk {dirty} bind:this={leaveAsk} />
 <div class="ministries-bar">
   {#if !adding}<button class="primary" onclick={open} bind:this={addBtn}>Thêm ban</button>{/if}
 </div>
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-  <form class="ministries-add" aria-label="Thêm ban" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+  <form class="ministries-add" aria-label="Thêm ban" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancel() } }}>
     <h3>Thêm ban</h3>
     <label class="span-2"><span>Tên ban</span><input bind:value={name} use:focus placeholder="Ví dụ: Thiếu niên" /></label>
     <label class="span-2"><span>Loại ban</span>
@@ -98,7 +104,7 @@
     {/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
   </form>
 {/if}
 

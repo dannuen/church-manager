@@ -2,11 +2,13 @@
 
 <!-- Idea adapted from github/spec-kit's plan (MIT, copyright GitHub, Inc.). First written in plan 1's Plan Task (T-01); T-60 updated it for plan 3 (People + Lists) and checked it against the code plan 1 built. -->
 
-Goal: see GOAL.md
+Goal: none open on 2026-12-07. While a Goal runs its GOAL.md is in this folder; finished ones are in `goals/`.
+
+Status: plans 1 and 3 to 7 are done (plan 2 became the design steps, `docs/plans/2026-11-28-design-steps.md`). Next: plans 8, 9, 10, 11, build plans `docs/plans/2026-11-28-vault-app-<n>-*.md`. Plan 9 needs plan 8; plan 10 stands alone; plan 11 is last. Each gets its own decision file, as `docs/plans/plan-7.md`, when it starts. Known faults and clean-up still open: `docs/kiem-tra-2026-12-07.md`.
 
 Last changed: see the last line of `docs/plans/plan-changes.md`.
 
-The detailed build plan, with file names, interfaces and tests for every Task, is
+The newest finished build plan, with file names, interfaces and tests for every Task, is
 
 `F:\Church Manager App\docs\plans\2026-11-28-vault-app-7-money.md` (design: `docs/specs/2026-11-27-markdown-vault-redesign-design.md` §2 money rule, §6.8 Money). This page is the short version. If the two disagree, the build plan wins, except where "Decisions for plan 7" (`docs/plans/plan-7.md`) settles a gap or a mismatch with GOAL.md or the code plans 1 and 3 to 6 built (the build plan was written before plans 4 to 6 were built; decision 15 lists every difference found).
 

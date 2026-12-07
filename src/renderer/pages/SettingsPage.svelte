@@ -1,6 +1,7 @@
 <script lang="ts">
   // Cài đặt (plan 6 Task 2, docs/plans/plan-6.md decision 6): the open church's own settings, kept in the Hub, not in the vault.
   // Section Thăm viếng: how many visits a week and whether the rotation counts people or families. Later plans add sections.
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { careSettings, type CareMode } from '../../core/care'
   import { plainError, PER_WEEK, SETTINGS_MOVED, type Plain } from '../../shared/errors'
@@ -9,13 +10,15 @@
   let mode = $state<CareMode>('nguoi')
   let filled = $state(false), busy = $state(false), saved = $state(false)
   let error = $state<Plain | null>(null)
+  const boxes = () => `${perWeek.trim()}|${mode}`
+  let start = $state('') // what is saved
 
   $effect(() => { void settingsStore.load() })
   // The boxes take the saved values once they arrive; after that they hold what the pastor types.
   $effect(() => {
     if (!settingsStore.loaded || filled) return
     const c = careSettings(settingsStore.get('care', null))
-    perWeek = String(c.perWeek); mode = c.mode; filled = true
+    perWeek = String(c.perWeek); mode = c.mode; start = boxes(); filled = true
   })
 
   async function save(e: SubmitEvent) {
@@ -26,12 +29,14 @@
     if (n < 1 || n > 20) { error = PER_WEEK; return }
     // The store lays this over the file's own care map, so keys this form does not show (the week's skips) stay.
     busy = true; error = null
-    try { await settingsStore.set('care', { perWeek: n, mode }); saved = true }
+    const sent = boxes()
+    try { await settingsStore.set('care', { perWeek: n, mode }); start = sent; saved = boxes() === sent }
     catch (err) { error = plainError(err) }
     finally { busy = false }
   }
 </script>
 
+<LeaveAsk dirty={filled && boxes() !== start} />
 <div class="settings">
   {#if settingsStore.movedTo}<div role="alert" class="alert">{SETTINGS_MOVED(settingsStore.movedTo).text}</div>{/if}
   {#if settingsStore.error}<div role="alert" class="alert">{settingsStore.error.text}</div>{/if}

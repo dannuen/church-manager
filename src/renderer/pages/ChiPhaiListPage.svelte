@@ -4,6 +4,7 @@
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
   import { tick } from 'svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import { parseFamily } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { personNameError } from '../../core/people'
@@ -21,6 +22,9 @@
   function open(e: MouseEvent) { from = e.currentTarget as HTMLElement; name = ''; error = null; adding = true }
   async function close() { adding = false; error = null; await tick(); from?.focus() }
 
+  let leaveAsk: LeaveAsk
+  const cancel = () => leaveAsk.closing(close)
+
   async function add(e: SubmitEvent) {
     e.preventDefault()
     const n = name.normalize('NFC').trim()
@@ -37,17 +41,18 @@
   }
 </script>
 
+<LeaveAsk dirty={adding && !!name.trim()} bind:this={leaveAsk} />
 <div class="chiphai-bar">
   {#if !adding}<button class="primary" onclick={open}>Thêm Chi phái</button>{/if}
 </div>
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the box inside the form) -->
-  <form class="chiphai-add" aria-label="Thêm Chi phái" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
+  <form class="chiphai-add" aria-label="Thêm Chi phái" onsubmit={add} onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); cancel() } }}>
     <label class="span-2"><span>Tên Chi phái</span><input bind:value={name} use:focus placeholder="Ví dụ: Chi phái 9" /></label>
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+    <div class="form-actions"><button class="primary" type="submit" disabled={busy}>Lưu</button><button type="button" onclick={cancel}>Huỷ</button></div>
   </form>
 {/if}
 

@@ -142,6 +142,7 @@ test('Ministry page: member table, Thêm người, Đổi vai trò, Rời ban, S
   await form.getByRole('button', { name: 'Lưu' }).click()
   await expect(form.getByRole('alert')).toHaveText('Lâm Văn Mười Hai đang ở trong ban này.')
   await form.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click() // typed text: asks first
 
   // Đổi vai trò: a date before the entry's start is refused; then the old entry is closed and a new one added.
   await memberRow(page, 'Lâm Văn Mười Lăm').getByRole('button', { name: 'Đổi vai trò' }).click()
