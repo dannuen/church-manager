@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, screen } from 'electron'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
@@ -18,6 +18,11 @@ import { encodeError } from '../shared/errors'
 // Windows scaling. A spec that passes its own --force-device-scale-factor keeps it.
 const pinScale = process.env['CM_E2E_SCALE']
 if (pinScale && !app.commandLine.hasSwitch('force-device-scale-factor')) app.commandLine.appendSwitch('force-device-scale-factor', pinScale)
+
+// End-to-end runs keep the window beyond the screen edge and never take the focus, so they do not get in the way of
+// the person at this PC (playwright.config.ts sets it). Chromium stops drawing a window it thinks is covered: not here.
+const offScreen = process.env['CM_E2E_OFFSCREEN'] === '1'
+if (offScreen) app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
 
 let win: BrowserWindow | null = null
 let settings: Settings = { hubDir: null, lastChurch: null }
@@ -148,6 +153,7 @@ function createWindow(): void {
     width: 1280,
     height: 800,
     title: 'Church Manager',
+    ...(offScreen && { show: false, x: -20_000, y: 0, focusable: false, skipTaskbar: true, frame: false, thickFrame: false, width: 1258, height: 718 }),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -156,6 +162,13 @@ function createWindow(): void {
     }
   })
   win.on('closed', () => { win = null })
+  if (offScreen) {
+    // No frame: Windows measures it wrongly out there. 1258 × 718 is the page inside a framed 1280 × 800 window.
+    // A real maximize would bring the window back onto the screen: take the same size where it is.
+    const w = win, area = screen.getPrimaryDisplay().workAreaSize
+    w.maximize = () => w.setContentSize(area.width, area.height - 52) // 52: title bar and menu
+    w.showInactive()
+  }
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   const file = join(__dirname, '../renderer/index.html')
   const start = !app.isPackaged && devUrl && isLocalUrl(devUrl) ? devUrl : pathToFileURL(file).href
