@@ -15,7 +15,8 @@
    each built their own 1,000-person fake church: about 1,600 files and 2 s of CPU each (`makeFakeChurch` 1.6-1.8 s wall,
    1.16 s user + 0.94 s system CPU, profiled alone). Run side by side they took 23-26 s each.
 2. While they ran, every other worker was starved: the seeded money test is pure sync CPU (130 ms alone) but took up to
-   35 times longer. Free memory stayed above 1.5 GB during a full run (sampled every second), so this is CPU, not paging.
+   35 times longer. Free memory stayed above 1.5 GB during a full run (sampled every second), but that does not rule out memory pressure:
+   Claude Code later killed check:part1 run 1 because the PC was critically low on memory. Why the worker is starved is NOT proven.
    Using 8 workers instead of 15 did not help (`exp-maxworkers-8.log`); excluding guard-t94 did not help (`exp-no-guard.log`).
 3. fake-church-lists also read its 1,000 files with one `await readFile` per file (about 2 s under load; one
    `Promise.all` read of the same files takes about 150 ms).
@@ -42,7 +43,8 @@
 | money-reading seeded (24 tests, 500 file parses each) | 33-58 ms each | max 1,341 ms | 5,000 ms |
 | fake-church-lists (shared church, parallel read) | 467 ms | 899 ms | 30,000 ms |
 
-Full unit run: 48.6 s before, 41.7 s after (`before-full-vitest-1.log`, `after-full-vitest-3.log`). check:part1 runs: `check-part1-run1.log`, `check-part1-run2.log`.
+Full unit run: 48.6 s before, 41.7 s after (`before-full-vitest-1.log`, `after-full-vitest-3.log`). check:part1 is NOT green: run 1 (`check-part1-run1.log`) passed 783 unit tests, then had 7 e2e failures and 24 not run, and was
+killed for low memory. Run 2 was not started. The in-suite numbers above are one run, taken before the last edits to speed.test.ts and watch.test.ts.
 
 ## Red mutations (T-250), shown again on the new layout
 

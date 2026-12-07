@@ -5,4 +5,7 @@ dist/
 .env
 test-results/
 playwright-report/
-cook/harness/vite.log
+
+# Team evidence stays on disk, out of git (files already tracked stay tracked)
+/evidence/
+cook/harness/*.log
