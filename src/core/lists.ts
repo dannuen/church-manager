@@ -37,6 +37,9 @@ export const GROUPS = Object.keys(DEFAULT_GROUPS) as StatusGroup[]
 
 export const GROUP_LABEL: Record<StatusGroup, string> = { ngoai: 'Ngoài', dang_den: 'Đang đến', trong: 'Trong', ket_thuc: 'Đã kết thúc' }
 
+/** The Tin Chúa button and the care list go by these two names, so the Lists page does not rename them. */
+export const FIXED_STATUS = ['Thân hữu', 'Tân tín hữu']
+
 export type ListKind = 'trang_thai' | 'chuc_vu' | 'vai_tro' | 'loai_tham'
 
 /** The 4 list files in `Danh sách/`; `label` is the word in the log line and on the page. */
@@ -95,7 +98,7 @@ function renamedPerson(kind: ListKind, data: Record<string, unknown>, from: stri
  */
 export function renameItem(kind: ListKind, listRec: NoteRec | undefined, people: NoteRec[], from: string, to: string): { items: Item[]; logText: string } {
   from = nfc(from.trim()); to = nfc(to.trim())
-  if (!to) throw new Error('bad_name')
+  if (!to || (kind === 'trang_thai' && to !== from && FIXED_STATUS.includes(from))) throw new Error('bad_name')
   const names = kind === 'trang_thai' ? GROUPS.flatMap(g => readStatusLists(listRec).groups[g]) : readList(listRec, LISTS[kind].defaults).items
   if (to !== from && names.includes(to)) throw new Error('exists')
   const items: Item[] = []

@@ -5,6 +5,7 @@
   import { go } from '../nav.svelte'
   import { tick } from 'svelte'
   import PersonName from '../components/PersonName.svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
   import { familyGroups, type Family } from '../../core/families'
   import { parsePerson } from '../../core/people'
@@ -28,6 +29,7 @@
 
   // Lập gia đình mới, empty or filled in for one person (docs/plans/plan-4.md decisions 4, 5).
   let start = $state<Record<string, unknown> | null>(null)
+  let formDirty = $state(false)
   let busy = $state(false)
   let error = $state<Plain | null>(null)
   let from: HTMLElement | null = null
@@ -49,6 +51,7 @@
   const loading = $derived(notes.loading && !notes.list.length)
 </script>
 
+<LeaveAsk dirty={!!start && formDirty} />
 <div class="families-bar">
   <input type="search" aria-label="Tìm gia đình" placeholder="Tìm theo tên gia đình, địa chỉ hoặc thành viên" bind:value={query} />
   {#if !start}<button class="primary" onclick={e => open({}, e)}>Lập gia đình mới</button>{/if}
@@ -59,7 +62,7 @@
   <section class="families-add" aria-label="Lập gia đình mới" onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); close() } }}>
     <h3>Lập gia đình mới</h3>
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
-    {#key start}<FamilyForm data={start} body="" isNew {busy} {error} onSave={add} onCancel={close} />{/key}
+    {#key start}<FamilyForm data={start} body="" isNew {busy} {error} onSave={add} onCancel={close} onDirty={d => (formDirty = d)} />{/key}
   </section>
 {/if}
 
@@ -103,7 +106,7 @@
       {#each alone as p (p.rec.rel)}
         <li>
           <PersonName name={p.rec.name} />
-          <button aria-label={`Lập gia đình một người cho ${p.rec.name}`} onclick={e => open(forOne(p.rec.name, str(p.rec.data, 'dia_chi')), e)}>Lập gia đình một người</button>
+          <button aria-label={`Lập gia đình một người cho ${p.rec.name}`} disabled={!!start && formDirty} onclick={e => open(forOne(p.rec.name, str(p.rec.data, 'dia_chi')), e)}>Lập gia đình một người</button>
         </li>
       {/each}
     </ul>

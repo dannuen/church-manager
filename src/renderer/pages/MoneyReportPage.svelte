@@ -6,7 +6,7 @@
   import { useNotes, saveNote } from '../data.svelte'
   import { clock } from '../clock.svelte'
   import { nfc } from '../../core/links'
-  import { parseYear, formatDong, totals, reportMarkdown, signed, percent, ledger, chainYears, yearEnds, filled, type MonthRow } from '../../core/money'
+  import { parseYear, formatDong, totals, reportMarkdown, unreadLines, signed, percent, ledger, chainYears, yearEnds, filled, type MonthRow } from '../../core/money'
   import { parseFund, mainMerges, fundLines } from '../../core/funds'
   import { plainError, MONEY_SHAPE, type Plain } from '../../shared/errors'
   import MoneyChart from '../components/MoneyChart.svelte'
@@ -48,6 +48,7 @@
     return [['Tổng thu', l.thu, sum.thu], ['Tổng chi', l.chi, sum.chi], ['Còn lại', l.balance, sum.balance]]
   })
   const text = $derived(reportMarkdown(year, rows, lastRows, { bal, funds: lines }))
+  const unread = $derived(unreadLines(year, rows, lastRows, lines))
   const ALL = { thu: true, chi: true, avgThu: true, avgChi: true }
   const cell = (v: number | null) => (v === null ? '' : formatDong(v))
 
@@ -71,6 +72,15 @@
 
 <svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = false } }} />
 
+{#snippet leftOut()}
+  {#if unread.length}
+    <div role="alert" class="alert report-unread">
+      <p>Các số này trong tệp không phải số đồng nguyên, nên báo cáo chưa tính. Hãy sửa ở trang Tài chính hoặc trong Obsidian.</p>
+      <ul>{#each unread as u}<li>{u}</li>{/each}</ul>
+    </div>
+  {/if}
+{/snippet}
+
 <section class="money report">
   {#if notes.loading && !notes.list.length}
     <p class="muted">Đang đọc…</p>
@@ -78,8 +88,10 @@
     <div role="alert" class="alert">{badText}</div>
   {:else if !rows.some(has)}
     <p>Năm {year} chưa có số liệu.</p>
+    {@render leftOut()}
   {:else}
     <h3 class="report-title">Báo cáo tài chính {year}</h3>
+    {@render leftOut()}
     <div class="report-actions">
       <button onclick={save} disabled={busy}>Lưu báo cáo</button>
       {#if status}<span role="status">{status}</span>{/if}

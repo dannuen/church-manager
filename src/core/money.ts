@@ -264,13 +264,21 @@ export const percent = (d: number, last: number) => {
 }
 
 /** A fund's line in the year report. */
-export type FundLine = { ten: string; thu: number; chi: number; left: number; state: string }
+export type FundLine = { ten: string; thu: number; chi: number; left: number; state: string; unread?: string[] }
+
+/** Where the report leaves out a hand-written amount the app cannot read: this year's months, last year's, then the funds. */
+export function unreadLines(year: number, rows: MonthRow[], lastYear: MonthRow[] | null, funds: FundLine[] = []): string[] {
+  const months = (rs: MonthRow[], y: number) => rs.flatMap(r => (r.warn === undefined ? [] : [`Tháng ${r.month}/${y}: ${r.warn}`]))
+  return [...months(rows, year), ...months(lastYear ?? [], year - 1), ...funds.flatMap(f => (f.unread ?? []).map(u => `Quỹ ${f.ten}, ${u}`))]
+    .map(s => s.replace(/\s+/g, ' '))
+}
 
 /**
  * The year report as markdown; the same input always gives the same text (no date in it). With `extra` (the year's `ledger`
  * months and its funds) it adds Đầu kỳ / Cuối kỳ, the Gộp quỹ column and the other funds.
  */
 export function reportMarkdown(year: number, rows: MonthRow[], lastYear: MonthRow[] | null, extra?: { bal: MonthBal[]; funds: FundLine[] }): string {
+  const unread = unreadLines(year, rows, lastYear, extra?.funds)
   const t = totals(rows), bal = extra?.bal, e = bal ? yearEnds(rows, bal) : null
   const monthTable = bal
     ? '## Từng tháng\n\n| Tháng | Đầu kỳ | Thu | Chi | Gộp quỹ | Cuối kỳ |\n| --- | ---: | ---: | ---: | ---: | ---: |\n' +
@@ -283,6 +291,7 @@ export function reportMarkdown(year: number, rows: MonthRow[], lastYear: MonthRo
   const parts = [
     `# Báo cáo tài chính ${year}\n`,
     `## Tổng kết\n\n${e ? `- Đầu kỳ: ${formatDong(e.dauKy)}\n` : ''}- Tổng thu: ${formatDong(t.thu)}\n- Tổng chi: ${formatDong(t.chi)}\n- Còn lại: ${formatDong(t.balance)}\n${e ? `- Cuối kỳ: ${formatDong(e.cuoiKy)}\n` : ''}`,
+    ...(unread.length ? [`## Số chưa được tính\n\nCác số này trong tệp không phải số đồng nguyên, nên báo cáo chưa tính:\n\n${unread.map(u => `- ${u}\n`).join('')}`] : []),
     monthTable,
     '## Ghi chú các tháng\n\n' +
       (rows.filter(r => r.note).map(r => `### Tháng ${r.month}\n\n${r.note}\n`).join('\n') || 'Không có ghi chú.\n'),

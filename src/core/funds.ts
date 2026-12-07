@@ -138,6 +138,8 @@ export function fundLines(year: number, funds: Fund[]): FundLine[] {
       chi: inYear(f).reduce((a, e) => a + (e.chi ?? 0), 0),
       left: balance(f, funds),
       state: f.dong ? (f.vao ? `Đã gộp vào ${fundName(f.vao)} ngày ${f.dong}` : `Đã đóng ngày ${f.dong}`) : 'Đang mở',
+      // Còn lại is the fund's whole money, so a line of any year that was left out is named.
+      ...(f.entries.some(e => e.warn) && { unread: f.entries.flatMap(e => (e.warn ? [`ngày ${e.ngay || '?'}: ${e.warn}`] : [])) }),
     }))
     .sort((a, b) => a.ten.localeCompare(b.ten, 'vi'))
 }

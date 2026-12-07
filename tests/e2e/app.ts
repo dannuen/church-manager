@@ -51,6 +51,8 @@ function watch(page: Page): void {
 
 async function launch(...args: Parameters<typeof electron.launch>): Promise<ElectronApplication> {
   const app = await electron.launch(...args)
+  // Closing the app with typed text asks in a real Windows box: a test closes without it, unless it sets its own answer.
+  await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1 })
   app.windows().forEach(watch)
   app.on('window', watch)
   return app

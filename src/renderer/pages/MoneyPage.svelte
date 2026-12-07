@@ -112,8 +112,13 @@
     return (Object.keys(d) as (keyof Draft)[]).some(k => d[k] !== s[k])
   }))
   let asking = $state<(() => void) | null>(null)
-  $effect(() => holdLeave(proceed => { if (!dirty) return false; asking = proceed; return true }))
-  const drop = () => { const go = asking; asking = null; drafts = {}; bases = {}; go?.() }
+  let fundDirty = $state(false), askFund = $state(false) // askFund: the question is for another fund, so the year drafts stay
+  $effect(() => holdLeave(() => dirty || fundDirty, proceed => { askFund = false; asking = proceed }))
+  const drop = () => { const go = asking; asking = null; fundDirty = false; if (!askFund) { drafts = {}; bases = {} } go?.() }
+  function pickFund(f: string) {
+    if (f === fund) return
+    if (fundDirty) { askFund = true; asking = () => { fund = f } } else fund = f
+  }
   const focus = (el: HTMLElement) => el.focus()
 
   async function save(r: MonthRow) {
@@ -134,10 +139,15 @@
     try { next = setMonth(from.data, from.body, r.month, thu, chi, note, { dauKy, cuoiKy }) }
     catch (e) { errors[id] = (e as Error).message === 'MONEY_NOTE' ? MONEY_NOTE : MONEY_SHAPE(y); return }
     let base = id in bases ? bases[id] : rec?.mtimeMs ?? null
+    const sent = { ...drafts[id] }
     busy[id] = true
     try {
       await saveNote(rec?.rel ?? `Tài chính/${y}.md`, next.data, next.body, `Sửa tài chính tháng ${r.month}/${y}`, base)
-      delete drafts[id]; delete bases[id]; delete errors[id]; saved[id] = true
+      // Only what was sent is saved: a box typed in while it saved keeps its text, on the new copy.
+      const rest = Object.fromEntries(Object.entries(drafts[id] ?? {}).filter(([k, t]) => t !== sent[k as keyof Draft])) as Partial<Draft>
+      delete errors[id]
+      if (Object.keys(rest).length) { drafts[id] = rest; bases[id] = yearRecs.get(y)?.mtimeMs ?? null; saved[id] = false }
+      else { delete drafts[id]; delete bases[id]; saved[id] = true }
       // The app's own write is not an outside edit: the year's other drafts typed on the copy this save started from now
       // stand on the new copy. A draft typed on an older copy keeps its base and is refused once (T-212 finding 1).
       for (const other of Object.keys(bases)) if (other.startsWith(`${y}-`) && bases[other] === base) bases[other] = yearRecs.get(y)?.mtimeMs ?? null
@@ -179,7 +189,7 @@
     if (funds.some(f => f.ten.toLowerCase() === n.toLowerCase())) { fundError = FUND.exists; return }
     const f = newFund(n, isoDay(clock.now))
     fundBusy = true
-    try { await createNote(`${FUND_DIR}/${n}.md`, f.data, f.body, `Thêm quỹ ${n}`); fund = n; fundOpen = false; fundText = ''; fundError = null }
+    try { await createNote(`${FUND_DIR}/${n}.md`, f.data, f.body, `Thêm quỹ ${n}`); pickFund(n); fundOpen = false; fundText = ''; fundError = null }
     catch (err) { fundError = /cm:exists/.test((err as Error).message) ? FUND.exists : plainError(err, 'group') }
     finally { fundBusy = false }
   }
@@ -199,9 +209,9 @@
 
 <section class="money">
   <div class="money-funds" role="group" aria-label="Quỹ">
-    <button aria-pressed={fund === MAIN} onclick={() => (fund = MAIN)}>{MAIN_NAME}</button>
+    <button aria-pressed={fund === MAIN} onclick={() => pickFund(MAIN)}>{MAIN_NAME}</button>
     {#each funds.filter(f => !f.dong || showClosed || f.ten === fund) as f (f.rel)}
-      <button aria-pressed={fund === f.ten} class:closed={!!f.dong} onclick={() => (fund = f.ten)}>{f.ten}{f.dong ? ' (đã gộp)' : ''}</button>
+      <button aria-pressed={fund === f.ten} class:closed={!!f.dong} onclick={() => pickFund(f.ten)}>{f.ten}{f.dong ? ' (đã gộp)' : ''}</button>
     {/each}
     <button class="money-add-fund" onclick={() => { fundOpen = !fundOpen; fundError = null }} aria-expanded={fundOpen}>Thêm quỹ</button>
     {#if funds.some(f => f.dong)}
@@ -218,7 +228,7 @@
   </div>
 
   {#if fund !== MAIN && fundNow && fundRec}
-    {#key fund}<MoneyFundView fund={fundNow} rec={fundRec} {funds} />{/key}
+    {#key fund}<MoneyFundView fund={fundNow} rec={fundRec} {funds} onDirty={d => (fundDirty = d)} />{/key}
   {:else}
   <div class="money-year">
     <label class="money-pick"><span>Năm</span>
@@ -314,7 +324,7 @@
   <div class="ask-scrim" aria-hidden="true"></div>
   <div class="ask" role="alertdialog" aria-labelledby="money-ask-title" aria-describedby="money-ask-text" tabindex="-1">
     <h2 id="money-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="money-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời trang này, chữ vừa gõ sẽ mất.</p>
+    <p id="money-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời {askFund ? 'quỹ' : 'trang'} này, chữ vừa gõ sẽ mất.</p>
     <div class="ask-actions">
       <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
       <button class="drop" onclick={drop}>Bỏ và rời đi</button>

@@ -9,9 +9,10 @@
   // shared notes and the Hub private note. Every change is one saveNote with the mtimeMs of the copy on screen; a rename
   // saves `ten`, then renameNote. History only grows: entries get `den`, nothing is deleted.
   import { useNotes, saveNote, renameNote, pendingRenames } from '../data.svelte'
-  import { go, replaceArg, holdLeave } from '../nav.svelte'
+  import { go, replaceArg } from '../nav.svelte'
   import PersonName from '../components/PersonName.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import PrivateNote from '../components/PrivateNote.svelte'
   import CareFlag from '../components/CareFlag.svelte'
   import VisitList from '../components/VisitList.svelte'
@@ -57,10 +58,9 @@
   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
   carry = null
   let privText = $state<string | null>(carried?.privText ?? null)
-  // An unsaved Ghi chú riêng: Quay lại, Alt+← and the rail ask before dropping it, as on the person page (T-179 finding 3).
-  let privDirty = $state(false), asking = $state<(() => void) | null>(null)
-  $effect(() => holdLeave(proceed => { if (!privDirty) return false; asking = proceed; return true }))
-  const drop = () => { const go = asking; asking = null; privDirty = false; go?.() }
+  // Unsaved text in Ghi chú riêng (T-179 finding 3) or in the open form: Quay lại, Alt+← and the rail ask before dropping it.
+  let privDirty = $state(false), formDirty = $state(false)
+  const dirty = $derived(privDirty || (mode === 'edit' ? formDirty : mode === 'rename' ? newName !== rec?.name : !!mode && !!(date.trim() || cp || (mode === 'add' && who.trim()))))
 
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-132).
   let base: number | null = null
@@ -206,7 +206,7 @@
         </form>
       {:else if mode === 'edit'}
         <section class="family-edit" aria-label="Sửa gia đình">
-          <FamilyForm data={rec.data} body={rec.body} {busy} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} />
+          <FamilyForm data={rec.data} body={rec.body} {busy} {error} onSave={(d, b) => write(d, b, `Sửa gia đình ${linkTo(rec.name)}`)} onCancel={close} onDirty={d => (formDirty = d)} />
         </section>
       {/if}
     </div>
@@ -222,7 +222,7 @@
             <td>{x.age ?? ''}</td>
             <td>{x.grade}</td>
             <td>{x.status}</td>
-            <td><button aria-label={`Rời gia đình: ${m.person}`} disabled={busy} onclick={() => open('leave', m.person)}>Rời gia đình</button></td>
+            <td><button aria-label={`Rời gia đình: ${m.person}`} disabled={busy || (mode === 'edit' && formDirty)} onclick={() => open('leave', m.person)}>Rời gia đình</button></td>
           </tr>
         {/each}
       </tbody>
@@ -247,16 +247,5 @@
     <PrivateNote rel={rec.rel} onDirty={d => (privDirty = d)} bind:text={privText} />
   </section>
 {/if}
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = null } }} />
-{#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="family-ask-title" aria-describedby="family-ask-text" tabindex="-1">
-    <h2 id="family-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="family-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời trang này, chữ vừa gõ sẽ mất.</p>
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
-      <button class="drop" onclick={drop}>Bỏ và rời đi</button>
-    </div>
-  </div>
-{/if}
+<LeaveAsk {dirty} />
 <button onclick={() => go('families')}>Xem tất cả gia đình</button>

@@ -325,3 +325,13 @@ test('a hand-typed dau_ky or cuoi_ky with thousands dots reads as typed, never 1
   expect(rows[1].cuoiKy).toBe(1500)
   expect(rows[2].dauKy).toBeUndefined(); expect(rows[2].warn).toBe('812.347') // a decimal stays refused with the notice
 })
+
+test('reportMarkdown names every amount it left out; a clean year has no such part', () => {
+  const r = rows({ 1: [100, 50] }); r[2] = { ...r[2], warn: '812.347' }
+  const last = rows({ 1: [100, 50] }); last[4] = { ...last[4], warn: 'abc\nd' }
+  const fund = { ten: 'Xây dựng', thu: 0, chi: 0, left: 0, state: 'Đang mở', unread: ['ngày 2026-02-01: 5,5'] }
+  const text = reportMarkdown(2026, r, last, { bal: ledger(new Map([[2026, r]])).get(2026)!, funds: [fund] })
+  expect(text).toContain('## Số chưa được tính\n')
+  expect(text).toContain('\n- Tháng 3/2026: 812.347\n- Tháng 5/2025: abc d\n- Quỹ Xây dựng, ngày 2026-02-01: 5,5\n')
+  expect(reportMarkdown(2026, rows({ 1: [100, 50] }), null)).not.toContain('Số chưa được tính')
+})

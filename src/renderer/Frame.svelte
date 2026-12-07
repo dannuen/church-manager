@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte'
   import { modules } from './modules/registry'
   import Icon from './Icon.svelte'
-  import { nav, go, back, leave } from './nav.svelte'
+  import { nav, go, back, leave, unsaved } from './nav.svelte'
 
   let { name, dirty = false, onLeave, children }: { name: string; dirty?: boolean; onLeave: () => void; children: Snippet } = $props()
 
@@ -18,7 +18,8 @@
 
 <!-- Escape = stay wherever the focus is, while the question is open. -->
 <!-- Alt+← = Quay lại, everywhere. -->
-<svelte:window onkeydown={e => {
+<!-- Closing the window or Ctrl+R with anything unsaved: main asks (will-prevent-unload). -->
+<svelte:window onbeforeunload={e => { if (dirty || unsaved()) e.preventDefault() }} onkeydown={e => {
   if (asking && e.key === 'Escape') { e.preventDefault(); stay() }
   else if (e.altKey && e.key === 'ArrowLeft' && nav.page !== 'home') { e.preventDefault(); back() }
 }} />

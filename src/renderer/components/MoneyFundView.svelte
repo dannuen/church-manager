@@ -8,7 +8,7 @@
   import { plainError, changed, FUND, MONEY_AMOUNT, type Plain } from '../../shared/errors'
   import type { NoteRec } from '../../shared/api'
 
-  let { fund, rec, funds }: { fund: Fund; rec: NoteRec; funds: Fund[] } = $props()
+  let { fund, rec, funds, onDirty }: { fund: Fund; rec: NoteRec; funds: Fund[]; onDirty(dirty: boolean): void } = $props()
 
   const left = $derived(balance(fund, funds))
   const merged = $derived(mergesInto(fund.ten, funds))
@@ -24,7 +24,7 @@
   let noteBase: number | null = null
   async function write(data: Record<string, unknown>, body: string, log: string, base: number | null = rec.mtimeMs): Promise<boolean> {
     busy = true; error = null; status = ''
-    try { await saveNote(rec.rel, data, body, log, base); status = 'Đã lưu.'; return true }
+    try { await saveNote(rec.rel, data, body, log, base); status = 'Đã lưu.'; if (noteBase === base) noteBase = rec.mtimeMs; return true } // own write: the typed note now stands on the new copy
     catch (e) {
       error = fail(e)
       if (changed(e)) base = noteBase = rec.mtimeMs // Lưu again writes the typed note over the new copy
@@ -42,7 +42,12 @@
     if ((t.n === null) === (c.n === null)) { error = FUND.FUND_EMPTY; return }
     let data
     try { data = addEntry(rec.data, { ngay, thu: t.n, chi: c.n, note: note.normalize('NFC') }) } catch (err) { error = fail(err); return }
-    if (await write(data, rec.body, `Thêm khoản quỹ ${fund.ten}`)) { thu = ''; chi = ''; note = '' }
+    const sent = { thu, chi, note }
+    if (!await write(data, rec.body, `Thêm khoản quỹ ${fund.ten}`)) return
+    // A box typed in while it saved keeps its text.
+    if (thu === sent.thu) thu = ''
+    if (chi === sent.chi) chi = ''
+    if (note === sent.note) note = ''
   }
 
   let delAt = $state<number | null>(null)
@@ -59,8 +64,12 @@
   const noteVal = $derived(body ?? rec.body.trim())
   async function saveNoteText() {
     if (body === null) return
-    if (await write(rec.data, body.normalize('NFC') + (body.trim() ? '\n' : ''), `Sửa ghi chú quỹ ${fund.ten}`, noteBase)) { body = null; noteBase = null }
+    const sent = body
+    if (await write(rec.data, body.normalize('NFC') + (body.trim() ? '\n' : ''), `Sửa ghi chú quỹ ${fund.ten}`, noteBase) && body === sent) { body = null; noteBase = null } // text typed while it saved stays, to be saved again
   }
+  // Typed and not saved: the money page asks before another fund or page drops it.
+  $effect(() => onDirty(!readOnly && (!!(thu.trim() || chi.trim() || note.trim()) || (body !== null && body !== rec.body.trim()))))
+  $effect(() => () => onDirty(false))
 
   // Gộp quỹ.
   const targets = $derived([MAIN, ...funds.filter(f => !f.dong && f.ten !== fund.ten).map(f => f.ten)])

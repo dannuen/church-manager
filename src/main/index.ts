@@ -7,7 +7,7 @@ import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSa
 import { openPackage, createPackage, type ChurchPackage } from './package'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
-import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath } from './writer'
+import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
 import { pickPhoto } from './photo'
 import { noteName } from '../core/links'
@@ -84,7 +84,7 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const pkg = await openPackage(entry.dir)
     const store = new VaultStore(pkg.vaultDir)
     await store.load()
-    current?.stop()
+    if (current) { current.stop(); await flushLog(current.store) }
     const stop = watchVault(store, diff => win?.webContents.send('church:vault-change', diff))
     current = { pkg, store, stop }
     await setSettings({ lastChurch: id })
@@ -162,6 +162,15 @@ function createWindow(): void {
     }
   })
   win.on('closed', () => { win = null })
+  // The page holds typed text or a layout not yet saved (Frame.svelte `beforeunload`): ask before X, Alt+F4 or Ctrl+R drops it.
+  win.webContents.on('will-prevent-unload', e => {
+    const pick = dialog.showMessageBoxSync(win!, {
+      type: 'question', title: 'Church Manager', message: 'Bỏ thay đổi chưa lưu?',
+      detail: 'Bạn có thay đổi chưa lưu. Nếu rời đi bây giờ, thay đổi đó sẽ mất.',
+      buttons: ['Ở lại', 'Bỏ và rời đi'], defaultId: 0, cancelId: 0, noLink: true
+    })
+    if (pick === 1) e.preventDefault() // prevents the page's "stay", so the window closes
+  })
   if (offScreen) {
     // No frame: Windows measures it wrongly out there. 1258 × 718 is the page inside a framed 1280 × 800 window.
     // A real maximize would bring the window back onto the screen: take the same size where it is.
@@ -183,4 +192,8 @@ app.whenReady().then(async () => {
   settings = await loadSettings(settingsFile())
   createWindow()
 })
-app.on('window-all-closed', () => { current?.stop(); app.quit() })
+app.on('window-all-closed', async () => {
+  current?.stop()
+  if (current) await flushLog(current.store)
+  app.quit()
+})

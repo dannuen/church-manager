@@ -80,12 +80,12 @@
   const dirty = $derived((mode === 'edit' && formDirty) || privDirty)
   let asking = $state<(() => void) | null>(null)
   let askClose = $state(false) // the question is for Huỷ or Escape in Sửa, not for leaving the page
-  $effect(() => holdLeave(proceed => { if (!dirty) return false; askClose = false; asking = proceed; return true }))
+  $effect(() => holdLeave(() => dirty, proceed => { askClose = false; asking = proceed }))
   // Huỷ and Escape in Sửa ask first when text was typed, as Quay lại does (T-84 findings 3, 4).
   const closeEdit = () => { mode = ''; formDirty = false; error = null }
   const cancelEdit = () => { if (formDirty) { askClose = true; asking = closeEdit } else closeEdit() }
   const stay = () => { asking = null }
-  const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; privDirty = false; go?.() }
+  const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; if (!askClose) privDirty = false; go?.() } // Huỷ in Sửa keeps the private note's text on screen
   const focus = (el: HTMLElement) => el.focus()
   // Sửa puts the keyboard in its first field, as Thêm người does, so Escape closes it at once (T-99 finding 4).
   const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }

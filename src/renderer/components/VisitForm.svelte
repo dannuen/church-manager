@@ -39,7 +39,7 @@
   // svelte-ignore state_referenced_locally (typed means changed from what the form opened with)
   const start = { who, date }
   const formDirty = $derived(!saved && !dropped && (who !== start.who || date !== start.date || !!withName.trim() || goers.length > 0 || !!note.trim() || keep))
-  $effect(() => holdLeave(proceed => { if (!privDirty && !formDirty) return false; askClose = false; asking = proceed; return true }))
+  $effect(() => holdLeave(() => privDirty || formDirty, proceed => { askClose = false; asking = proceed }))
   const done = () => { if (privDirty) asking = onDone; else onDone() }
   const cancel = () => { if (formDirty) { askClose = true; asking = onDone } else onDone() }
   const drop = () => { const go = asking; asking = null; privDirty = false; dropped = true; go?.() }

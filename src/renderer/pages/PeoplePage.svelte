@@ -9,7 +9,7 @@
   import { parsePartialDate } from '../../core/dates'
   import { arr, str } from '../../core/records'
   import { matches } from '../../core/text'
-  import { kept } from '../nav.svelte' // filter and search outlive this page (plan 6 decision 16b)
+  import { kept, holdLeave } from '../nav.svelte' // filter and search outlive this page (plan 6 decision 16b)
   import { plainError, PERSON_NAME, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Người')
@@ -38,14 +38,16 @@
   let addBtn = $state<HTMLButtonElement>()
   const open = () => { adding = true; askTag = false; tag = ''; error = null }
   // Keyboard (T-81 finding 5): the name box gets focus on open; Escape or Huỷ closes and gives focus back to Thêm người.
-  async function close() { adding = false; asking = false; formDirty = false; await tick(); addBtn?.focus() }
+  async function close() { adding = false; asking = null; formDirty = false; await tick(); addBtn?.focus() }
   const focusFirst = (el: HTMLElement) => { el.querySelector('input')?.focus() }
-  // Escape or Huỷ with typed text asks first, as Quay lại does on the person page (T-86 finding 6, T-92).
+  // Escape, Huỷ or leaving the page with typed text asks first, as on the person page (T-86 finding 6, T-92).
   let formDirty = $state(false)
-  let asking = $state(false)
+  let asking = $state<(() => void) | null>(null)
+  $effect(() => holdLeave(() => adding && formDirty, proceed => { asking = proceed }))
+  const drop = () => { const go = asking; asking = null; formDirty = false; go?.() }
   let addBox = $state<HTMLElement>()
-  const escape = () => { if (formDirty) asking = true; else close() }
-  async function stay() { asking = false; await tick(); addBox && focusFirst(addBox) }
+  const escape = () => { if (formDirty) asking = close; else close() }
+  async function stay() { asking = null; await tick(); addBox && focusFirst(addBox) }
 
   async function add(data: Record<string, unknown>, body: string) {
     const name = str(data, 'ho_ten')
@@ -118,7 +120,7 @@
     <p id="people-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu đóng ô Thêm người, chữ vừa gõ sẽ mất.</p>
     <div class="ask-actions">
       <button class="safe" use:focus onclick={stay}>Ở lại</button>
-      <button class="drop" onclick={close}>Bỏ chữ đã gõ</button>
+      <button class="drop" onclick={drop}>Bỏ chữ đã gõ</button>
     </div>
   </div>
 {/if}

@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, stat, readdir } from 'node:fs/
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
-import { writeNote, renameNote, markOutsideEdits } from '../../src/main/writer'
+import { writeNote, writeMany, flushLog, renameNote, markOutsideEdits } from '../../src/main/writer'
 
 const now = new Date(2026, 10, 27, 14, 5)
 let dir: string
@@ -127,4 +127,20 @@ test('a refused renameNote still logs the outside edit', async () => {
   await writeFile(join(dir, 'Gia đình', 'Nhà B.md'), '---\nvo: "[[Lê Thị B]]"\n---\nSửa trong Obsidian.\n')
   await expect(renameNote(store, 'Người/Lê Thị B.md', 'Người/Lê Thị Bình.md', now)).rejects.toThrow('note_changed')
   expect(await read('_log/2026-11.md')).toBe('- 2026-11-27 14:05 · Sửa ngoài ứng dụng: [[Nhà B]]\n')
+})
+
+// The note is on disk by the time the log is written, so a held log file must not turn the save into an error.
+test('a log file that cannot be written: the save succeeds, and its line goes in later, once and in order', async () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await mkdir(join(dir, '_log', '2026-11.md'), { recursive: true }) // a folder in its place: every read and write fails
+    const n = store.get('Người/Lê Thị B.md')!.note!
+    expect(await writeNote(store, 'Người/Lê Thị B.md', { ...n.data, ghi_chu: '1' }, n.body, 'Sửa một', now)).toBe('written')
+    expect(await writeMany(store, [{ rel: 'Người/Lê Thị B.md', data: { ...n.data, ghi_chu: '2' }, body: n.body }], 'Sửa hai', now)).toBe(1)
+    expect(await read('Người/Lê Thị B.md')).toContain('ghi_chu: "2"')
+    await rm(join(dir, '_log', '2026-11.md'), { recursive: true })
+    await flushLog(store)
+    await flushLog(store)
+    expect(await read('_log/2026-11.md')).toBe('- 2026-11-27 14:05 · Sửa một\n- 2026-11-27 14:05 · Sửa hai\n')
+  } finally { quiet.mockRestore() }
 })

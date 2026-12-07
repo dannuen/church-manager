@@ -32,6 +32,7 @@
   // Every change to the note is one saveNote with the mtimeMs of the copy on screen; a rename saves `ten`, then renameNote.
   import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
+  import LeaveAsk from '../components/LeaveAsk.svelte'
   import PersonName from '../components/PersonName.svelte'
   import { parseFamily, endsBefore, openSince } from '../../core/families'
   import { gatherChiPhai, setLeader } from '../../core/chiphai'
@@ -73,13 +74,14 @@
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
-  let who = $state(''), date = $state(''), body = $state(''), newName = $state('')
+  let who = $state(''), date = $state(''), body = $state(''), newName = $state(''), startBody = $state('')
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
 
   // The copy Sửa ghi chú's text came from: an outside edit after the form opened is refused, never written over (T-132).
   let base: number | null = null
-  function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
+  function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
   const close = () => { mode = ''; error = null }
+  const dirty = $derived(mode === 'notes' ? body !== startBody : mode === 'rename' ? newName !== g?.cp.name : mode === 'leader' && !!(who.trim() || date.trim()))
   const focus = (el: HTMLElement) => el.focus()
 
   async function write(data: Record<string, unknown>, text: string, logText: string): Promise<boolean> {
@@ -250,4 +252,5 @@
     {/if}
   </section>
 {/if}
+<LeaveAsk {dirty} />
 <button onclick={() => go('chiphai-list')}>Xem tất cả Chi phái</button>

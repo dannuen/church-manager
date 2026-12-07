@@ -18,8 +18,9 @@
     if (before === null) return
     busy = true; error = null; saved = false
     try {
-      await window.church.savePrivate(rel, text ?? '', before)
-      before = text; newer = null; saved = true
+      const sent = text ?? ''
+      await window.church.savePrivate(rel, sent, before)
+      before = sent; newer = null; saved = text === sent // letters typed while it saved are still unsaved
     } catch (e) {
       error = plainError(e, 'note')
       // Edited outside since it was read: keep the typed text, show the newer file, and a second Lưu writes over it knowingly.

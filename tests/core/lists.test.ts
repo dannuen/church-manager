@@ -141,3 +141,7 @@ test('renameItem refuses an empty or a taken new name by itself', () => {
   expect(() => renameItem('trang_thai', undefined, [], 'Tín hữu', 'Khách')).toThrow('exists')
   expect(() => renameItem('chuc_vu', undefined, [], 'Mục sư', 'Trưởng lão')).toThrow('exists')
 })
+
+test('renameItem refuses the two status names the Tin Chúa button and the care list use', () => {
+  for (const n of ['Thân hữu', 'Tân tín hữu']) expect(() => renameItem('trang_thai', undefined, [], n, 'Tên khác')).toThrow('bad_name')
+})

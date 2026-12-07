@@ -2,7 +2,7 @@
   // The 4 lists in Danh sách/ (plan 3 Task 4). Add, rename, hide/show; statuses also move up/down within their group.
   // A rename rewrites the list file and every person (and family, for Vai trò gia đình) who uses the old name in one saveMany (one log line).
   import { useNotes, saveNote, saveMany } from '../data.svelte'
-  import { GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList, statusData, listData, renameItem, type ListKind, type StatusGroup, type StatusLists, type List } from '../../core/lists'
+  import { FIXED_STATUS, GROUPS, GROUP_LABEL, LISTS, readStatusLists, readList, statusData, listData, renameItem, type ListKind, type StatusGroup, type StatusLists, type List } from '../../core/lists'
   import { plainError, plainManyError, type Plain } from '../../shared/errors'
 
   const notes = useNotes('Danh sách')
@@ -97,7 +97,7 @@
           <button aria-label="Lên {name}" disabled={!ready || extra.i === 0} onclick={() => move(extra.g, extra.i, -1)}>Lên</button>
           <button aria-label="Xuống {name}" disabled={!ready || extra.i === extra.n - 1} onclick={() => move(extra.g, extra.i, 1)}>Xuống</button>
         {/if}
-        <button aria-label="Đổi tên {name}" disabled={!ready} onclick={() => startRename(k, name)}>Đổi tên</button>
+        <button aria-label="Đổi tên {name}" disabled={!ready || (k === 'trang_thai' && FIXED_STATUS.includes(name))} onclick={() => startRename(k, name)}>Đổi tên</button>
         <button aria-label="{hidden ? 'Hiện' : 'Ẩn'} {name}" disabled={!ready || (extra && lastVisible(extra.g, name))} onclick={() => toggle(k, name)}>{hidden ? 'Hiện' : 'Ẩn'}</button>
       </span>
     {/if}
@@ -111,7 +111,7 @@
   </form>
 {/snippet}
 
-<p class="list-intro">Tên bị ẩn vẫn đúng trên hồ sơ cũ, nhưng không còn hiện để chọn. Đổi tên sẽ sửa luôn mọi hồ sơ đang dùng tên cũ.</p>
+<p class="list-intro">Tên bị ẩn vẫn đúng trên hồ sơ cũ, nhưng không còn hiện để chọn. Đổi tên sẽ sửa luôn mọi hồ sơ đang dùng tên cũ. Riêng {FIXED_STATUS.join(' và ')} không đổi tên được, vì nút Tin Chúa và danh sách thăm dùng hai tên này.</p>
 
 {#if error}
   <div role="alert" class="alert">

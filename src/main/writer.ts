@@ -23,17 +23,41 @@ const pad = (n: number) => String(n).padStart(2, '0')
 
 const logRel = (now: Date) => `_log/${now.getFullYear()}-${pad(now.getMonth() + 1)}.md`
 
+// Log lines whose file another program held. The note itself is saved by then, so the save must not be reported as failed:
+// the lines wait here and go in with the next log line, or when the church or the app closes (flushLog).
+// shortcut: kept in memory only, so a log file held until the app has closed loses them; keep them in the Hub if that happens.
+type LogLine = { rel: string; text: string }
+const waiting = new WeakMap<VaultStore, LogLine[]>()
+
 async function log(store: VaultStore, lines: string[], now: Date): Promise<void> {
   if (!lines.length) return
   const rel = logRel(now)
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
-  const abs = store.abs(rel)
-  await mkdir(dirname(abs), { recursive: true })
-  const old = await readFile(abs, 'utf8').catch((e: any) => { if (e.code === 'ENOENT') return ''; throw e })
-  const eol = old.includes('\r\n') ? '\r\n' : '\n' // keep the log file's own line ending
-  const add = lines.map(t => `- ${stamp} · ${t.replace(/\s*[\r\n]+\s*/g, ' ')}${eol}`).join('')
-  await appendFile(abs, add, 'utf8')
-  await store.put(rel, old + add)
+  waiting.set(store, [...(waiting.get(store) ?? []), ...lines.map(t => ({ rel, text: `- ${stamp} · ${t.replace(/\s*[\r\n]+\s*/g, ' ')}` }))])
+  await flushLog(store)
+}
+
+/** Writes the log lines still waiting; never throws. Lines that cannot be written yet keep waiting. */
+export async function flushLog(store: VaultStore): Promise<void> {
+  const todo = waiting.get(store) ?? []
+  waiting.delete(store) // taken now, so a call meanwhile cannot write them twice
+  for (const rel of new Set(todo.map(l => l.rel))) {
+    const mine = todo.filter(l => l.rel === rel), abs = store.abs(rel)
+    let text: string
+    try {
+      await mkdir(dirname(abs), { recursive: true })
+      const old = await readFile(abs, 'utf8').catch((e: any) => { if (e.code === 'ENOENT') return ''; throw e })
+      const eol = old.includes('\r\n') ? '\r\n' : '\n' // keep the log file's own line ending
+      const add = mine.map(l => l.text + eol).join('')
+      await appendFile(abs, add, 'utf8')
+      text = old + add
+    } catch (e) {
+      console.error('log line not written yet', rel, e)
+      waiting.set(store, [...mine, ...(waiting.get(store) ?? [])])
+      continue
+    }
+    await store.put(rel, text).catch(e => console.error('log not re-read', rel, e)) // written: the watcher reads it later
+  }
 }
 
 // Sync, like the other file calls on the save path: an awaited call costs the Electron main loop a round trip each (T-100).
@@ -204,7 +228,7 @@ export async function renameNote(store: VaultStore, oldRel: string, newRel: stri
   if (unfixed.length || broken.length || unsafe.length) mapOf(unfinished, store).set(oldRel, newRel); else mapOf(unfinished, store).delete(oldRel)
   const left = [...unfixed, ...broken]
   if (left.length || unsafe.length) {
-    await log(store, [`${text}: chưa sửa được liên kết trong ${[...left, ...unsafe].map(r => `[[${noteName(r)}]]`).join(', ')}`], now).catch(() => {}) // the error below still names them
+    await log(store, [`${text}: chưa sửa được liên kết trong ${[...left, ...unsafe].map(r => `[[${noteName(r)}]]`).join(', ')}`], now) // the error below still names them
     throw Object.assign(new Error('links_not_fixed'), { notes: left, unsafe })
   }
   return changed
@@ -291,7 +315,7 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
       // A file written earlier in this batch (the same note twice) has new text, so its own check builds it again.
       if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs, pre[i]) === 'written') n++
     } catch (e: any) {
-      if (n && !logged.has(key)) await log(store, [logText], now).then(() => { logged.set(key, true) }, () => {}) // the error below still names what is left
+      if (n && !logged.has(key)) { await log(store, [logText], now); logged.set(key, true) } // the error below still names what is left
       // Stopped by an outside edit after some files were written: name the notes left, so the screen says "saved in part".
       if (e?.message === 'note_changed' && n) throw Object.assign(e, { notes: todo.slice(i).map(t => t.rel) })
       if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e

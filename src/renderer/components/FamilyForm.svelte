@@ -10,9 +10,11 @@
   import { parsePartialDate } from '../../core/dates'
   import { GROUP, GROUP_NAME, type Plain } from '../../shared/errors'
 
-  let { data, body, onSave, onCancel, isNew = false, busy = false, error = null }: {
+  let { data, body, onSave, onCancel, onDirty, isNew = false, busy = false, error = null }: {
     data: Record<string, unknown>; body: string
     onSave(data: Record<string, unknown>, body: string): void; onCancel(): void
+    /** Told whether the form holds typed text not yet saved (the page asks before dropping it). */
+    onDirty?(dirty: boolean): void
     /** Lập gia đình mới (or một người, with `data` filled in). */
     isNew?: boolean
     /** A save is running: Lưu is off. */
@@ -39,6 +41,9 @@
   let note = $state(body)
   // Untouched boxes take the file as it is now (it may hold an outside edit), as PersonForm does (T-132).
   const startAddress = address, startNote = body
+  const typed = () => JSON.stringify([ten, address, cp, member, role, since, note])
+  const start = typed()
+  $effect(() => onDirty?.(typed() !== start))
   let own = $state<Plain | null>(null)
 
   const nfc = (s: string) => s.normalize('NFC').trim()

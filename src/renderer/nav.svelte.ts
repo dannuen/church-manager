@@ -10,18 +10,27 @@ export const kept = $state<{ peopleGroup: StatusGroup | 'all'; peopleQuery: stri
 const history: { page: string; arg?: string; y: number }[] = []
 const scrollY = () => document.querySelector('.page')?.scrollTop ?? 0
 
-// A page with unsaved typed text holds the way out: it gets the move and returns true when it asks first.
-let guard: ((proceed: () => void) => boolean) | null = null
+// Each part with typed text holds the way out while `dirty()`; `ask` shows its question and gets the move to run on a yes.
+type Guard = { dirty: () => boolean; ask: (proceed: () => void) => void }
+const guards = new Set<Guard>()
 
-/** Set by a page with unsaved edits; returns the remover (call it when the page goes away). */
-export function holdLeave(g: (proceed: () => void) => boolean): () => void {
-  guard = g
-  return () => { if (guard === g) guard = null }
+/** Set by a page (or a part of it) that can hold unsaved edits; returns the remover (call it when the page goes away). */
+export function holdLeave(dirty: Guard['dirty'], ask: Guard['ask']): () => void {
+  const g = { dirty, ask }
+  guards.add(g)
+  return () => { guards.delete(g) }
 }
+
+/** True while the open page holds typed text not yet saved (closing the window asks then). */
+export const unsaved = (): boolean => [...guards].some(g => g.dirty())
 
 /** Runs `fn` (a move away from the page) unless the page asks first; then the page runs it when the pastor agrees. */
 export function leave(fn: () => void): void {
-  if (!guard?.(fn)) fn()
+  const next = (left: Guard[]): void => {
+    const i = left.findIndex(g => g.dirty())
+    if (i < 0) fn(); else left[i].ask(() => next(left.slice(i + 1)))
+  }
+  next([...guards])
 }
 
 export function go(page: string, arg?: string): void {
@@ -53,7 +62,7 @@ export function replaceArg(arg: string): void {
 /** Leaving the church: the next one starts on its dashboard. */
 export function reset(): void {
   history.length = 0
-  guard = null
+  guards.clear()
   kept.peopleGroup = 'trong'
   kept.peopleQuery = ''
   nav.page = 'home'
