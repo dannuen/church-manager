@@ -1,4 +1,4 @@
-// Ministry rules: kind and age range, dated membership on the person (`ban_nganh`), suggestion and age alert (spec §6.5, plan 5).
+// Ministry rules: kind, age range and gender, dated membership on the person (`ban_nganh`), suggestion and age alert (spec §6.5, plan 5).
 // Pure core (CONSTITUTION rule 11).
 import { nfc } from './links'
 import { entries, linkTo, type NoteRec } from './records'
@@ -9,7 +9,11 @@ export const ROLES_AGE = ['Trưởng ban', 'Phó ban', 'Thư ký', 'Thủ quỹ'
 export const ROLES_FUNCTIONAL = ['Trưởng ban']
 export const DEFAULT_ROLE = 'Ban viên'
 
-export type Ministry = { rec: NoteRec; name: string; kind: 'tuoi' | 'chuc_nang'; from?: number; to?: number }
+/** The youngest age a gender ministry is suggested to when its note gives none (decision 23). */
+export const DEFAULT_MIN_AGE = 18
+
+/** An age ministry has both ages of its range. A gender ministry has its youngest age only, and `gender` (left out when unreadable). */
+export type Ministry = { rec: NoteRec; name: string; kind: 'tuoi' | 'gioi_tinh' | 'chuc_nang'; from?: number; to?: number; gender?: 'nam' | 'nữ' }
 export type MinistryMember = { person: Person; role: string; since?: string }
 
 type Data = Record<string, unknown>
@@ -17,11 +21,17 @@ type Entry = Record<string, unknown>
 
 const whole = (v: unknown): number | null => (/^\d+$/.test(txt(v)) ? Number(txt(v)) : null)
 
-/** `loai: tuoi` is an age ministry, anything else functional. A missing or bad range (decision 3) leaves the range out. */
+/** `loai: tuoi` is an age ministry, `gioi_tinh` a gender ministry (decision 23), anything else functional. A missing or bad range (decision 3) leaves the range out. */
 export function parseMinistry(rec: NoteRec): Ministry {
-  const m: Ministry = { rec, name: nfc(rec.name), kind: txt(rec.data.loai) === 'tuoi' ? 'tuoi' : 'chuc_nang' }
+  const loai = txt(rec.data.loai)
+  const m: Ministry = { rec, name: nfc(rec.name), kind: loai === 'tuoi' || loai === 'gioi_tinh' ? loai : 'chuc_nang' }
   const from = whole(rec.data.tuoi_tu), to = whole(rec.data.tuoi_den)
   if (m.kind === 'tuoi' && from !== null && to !== null && to <= 150 && from <= to) Object.assign(m, { from, to })
+  if (m.kind === 'gioi_tinh') {
+    m.from = from !== null && from <= 150 ? from : DEFAULT_MIN_AGE
+    const g = nfc(txt(rec.data.gioi_tinh))
+    if (g === 'nam' || g === 'nữ') m.gender = g
+  }
   return m
 }
 
@@ -50,13 +60,24 @@ export function membersOf(m: Ministry, people: Person[]): MinistryMember[] {
 export const suggest = (age: number | null, ministries: Ministry[]): Ministry[] =>
   age === null ? [] : ministries.filter(m => holds(m, age))
 
+/** Gender ministries for this gender whose youngest age is reached (decision 23); [] for an unknown gender or age. */
+export const suggestGender = (gender: Person['gender'], age: number | null, ministries: Ministry[]): Ministry[] =>
+  !gender || age === null ? [] : ministries.filter(m => m.kind === 'gioi_tinh' && !m.rec.error && m.gender === gender && m.from! <= age)
+
+/** In a ministry of this kind now, or in a broken ministry note (its kind cannot be read; T-150 F2). */
+function inKind(data: Data, kind: Ministry['kind'], ministries: Ministry[]): boolean {
+  const byName = new Map(ministries.map(m => [m.name, m]))
+  return currentMinistries(data).some(c => { const m = byName.get(c.ministry); return !!m && (m.kind === kind || !!m.rec.error) })
+}
+
 /** Decision 8: no suggestion while the person has a current entry in an age ministry (readable range or not) or in a
  *  broken ministry note (its kind cannot be read, so it may be an age ministry; T-150 F2). */
-export function ageSuggestion(data: Data, age: number | null, ministries: Ministry[]): Ministry[] {
-  const byName = new Map(ministries.map(m => [m.name, m]))
-  const blocks = currentMinistries(data).some(c => { const m = byName.get(c.ministry); return !!m && (m.kind === 'tuoi' || !!m.rec.error) })
-  return blocks ? [] : suggest(age, ministries)
-}
+export const ageSuggestion = (data: Data, age: number | null, ministries: Ministry[]): Ministry[] =>
+  inKind(data, 'tuoi', ministries) ? [] : suggest(age, ministries)
+
+/** The same rule for gender ministries (decision 23). */
+export const genderSuggestion = (data: Data, gender: Person['gender'], age: number | null, ministries: Ministry[]): Ministry[] =>
+  inKind(data, 'gioi_tinh', ministries) ? [] : suggestGender(gender, age, ministries)
 
 /** Current members of an age ministry whose age is known and outside its range. */
 export function outOfRange(m: Ministry, people: Person[], today: Date): Person[] {
@@ -66,6 +87,10 @@ export function outOfRange(m: Ministry, people: Person[], today: Date): Person[]
     return age !== null && !holds(m, age)
   })
 }
+
+/** Current members of a gender ministry whose gender is known and is not the ministry's (decision 23). */
+export const wrongGender = (m: Ministry, people: Person[]): Person[] =>
+  m.kind !== 'gioi_tinh' || !m.gender || m.rec.error ? [] : membersOf(m, people).map(x => x.person).filter(p => p.gender && p.gender !== m.gender)
 
 const entry = (ministry: string, role: string, since: string): Entry => {
   const vai = nfc(role.trim())

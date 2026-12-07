@@ -1,7 +1,7 @@
 // T-143: ministry rules (plan 5 Task 1; docs/plans/plan-5.md decisions 1-4, 6, 10). Fake data only.
 import {
   parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole, currentMinistries,
-  earlyEnd, ageSuggestion, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
+  earlyEnd, ageSuggestion, genderSuggestion, suggestGender, wrongGender, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
 } from '../../src/core/ministries'
 import { parsePerson } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
@@ -193,4 +193,49 @@ test('ageSuggestion: none when the person is in an age ministry, readable range 
   expect(ageSuggestion({ ban_nganh: [{ ten: '[[Ban Hát]]' }] }, 14, [ban('Ban Hát', { loai: 'chuc_nang' }), muoiMay])).toEqual([muoiMay])
   expect(ageSuggestion({ ban_nganh: [{ ten: '[[Thiếu niên]]', tu: '2018', den: '2020' }] }, 14, [broken, muoiMay])).toEqual([muoiMay])
   expect(ageSuggestion({}, null, all)).toEqual([])
+})
+
+// Decision 23: gender ministries.
+const gender = (name: string, g: unknown, from?: unknown, error?: string) => ban(name, { loai: 'gioi_tinh', gioi_tinh: g, ...(from === undefined ? {} : { tuoi_tu: from }) }, error)
+const phuNu = gender('Ban Phụ nữ', 'nữ'), namGioi = gender('Ban Nam giới', 'nam', 25)
+
+test('parseMinistry: a gender ministry reads its gender and youngest age (18 when missing or bad), never an upper age', () => {
+  expect(phuNu).toMatchObject({ kind: 'gioi_tinh', gender: 'nữ', from: 18 })
+  expect(namGioi).toMatchObject({ kind: 'gioi_tinh', gender: 'nam', from: 25 })
+  expect(gender('X', 'nữ'.normalize('NFD')).gender).toBe('nữ')
+  for (const bad of ['a', -1, 151, 12.5]) expect(gender('X', 'nam', bad).from).toBe(18)
+  for (const g of [undefined, 'khác', 3]) expect(gender('X', g).gender).toBeUndefined()
+  expect(phuNu.to).toBeUndefined()
+})
+
+test('suggestGender: the same gender from the youngest age up; nothing for an unknown gender or age, or an unreadable ministry', () => {
+  const list = [...all, phuNu, namGioi, gender('Không rõ', undefined), gender('Hỏng', 'nữ', 0, 'x')]
+  expect(suggestGender('nữ', 18, list)).toEqual([phuNu])
+  expect(suggestGender('nữ', 17, list)).toEqual([])
+  expect(suggestGender('nữ', 99, list)).toEqual([phuNu])
+  expect(suggestGender('nam', 24, list)).toEqual([])
+  expect(suggestGender('nam', 25, list)).toEqual([namGioi])
+  expect(suggestGender('', 30, list)).toEqual([])
+  expect(suggestGender('nữ', null, list)).toEqual([])
+  expect(suggest(30, list)).toEqual([thanhNien, trungNien]) // the age suggestion never looks at gender ministries
+})
+
+test('age and gender suggestions do not block each other; an open entry of the same kind or a broken note does', () => {
+  const list = [...all, phuNu, namGioi]
+  const inAge = { ban_nganh: [{ ten: '[[Thanh niên]]', tu: '2020' }] }, inGender = { ban_nganh: [{ ten: '[[Ban Phụ nữ]]', tu: '2020' }] }
+  expect(genderSuggestion(inAge, 'nữ', 20, list)).toEqual([phuNu])
+  expect(genderSuggestion(inGender, 'nữ', 20, list)).toEqual([])
+  expect(ageSuggestion(inGender, 20, list)).toEqual([thanhNien])
+  expect(genderSuggestion({ ban_nganh: [{ ten: '[[Ban Phụ nữ]]', tu: '2020', den: '2021' }] }, 'nữ', 20, list)).toEqual([phuNu])
+  expect(genderSuggestion({ ban_nganh: [{ ten: '[[Hỏng]]' }] }, 'nữ', 20, [...list, ban('Hỏng', {}, 'x')])).toEqual([])
+})
+
+test('wrongGender: current members of a known other gender; never an unknown gender, a past member or another kind', () => {
+  const entry = (ten: string, den?: string) => ({ ban_nganh: [{ ten: `[[${ten}]]`, tu: '2020', ...(den ? { den } : {}) }] })
+  const man = person('Ông A', { gioi_tinh: 'nam', ...entry('Ban Phụ nữ') })
+  const people = [man, person('Bà B', { gioi_tinh: 'nữ', ...entry('Ban Phụ nữ') }), person('C', entry('Ban Phụ nữ')), person('Ông D', { gioi_tinh: 'nam', ...entry('Ban Phụ nữ', '2021') })]
+  expect(wrongGender(phuNu, people)).toEqual([man])
+  expect(wrongGender(gender('Ban Phụ nữ', undefined), people)).toEqual([])
+  expect(wrongGender(ban('Ban Phụ nữ', { loai: 'chuc_nang' }), people)).toEqual([])
+  expect(outOfRange(phuNu, people, today)).toEqual([])
 })

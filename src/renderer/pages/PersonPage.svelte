@@ -21,7 +21,7 @@
   import { parsePartialDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
-  import { parseMinistry, ageSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
+  import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
   import { plainError, changed, plainRenameError, PERSON_NAME, type Plain } from '../../shared/errors'
 
@@ -37,12 +37,13 @@
   const fams = useNotes('Gia đình')
   const famOf = $derived(rec && !rec.error ? familiesOf(rec.name, fams.list.filter(r => !r.error).map(parseFamily)) : { current: [], past: [] })
   const current = $derived([...famOf.current].sort((a, b) => a.name.localeCompare(b.name, 'vi')))
-  // Ban ngành (plan 5 decision 8): current memberships from the person's ban_nganh, and the age suggestion.
+  // Ban ngành (plan 5 decision 8): current memberships from the person's ban_nganh, and the age and gender (decision 23) suggestions.
   const bans = useNotes('Ban ngành')
   const minis = $derived(bans.list.map(parseMinistry))
   const kindOf = (name: string) => minis.find(m => m.name === name)
   const curMin = $derived(rec && !rec.error ? currentMinistries(rec.data) : [])
   const sugg = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? ageSuggestion(rec.data, ag?.age ?? null, minis) : [])
+  const suggG = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? genderSuggestion(rec.data, p.gender, ag?.age ?? null, minis) : [])
   async function addTo(m: Ministry) {
     if (!rec) return
     const mo = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
@@ -339,6 +340,10 @@
             {#if sugg.length === 1}<button onclick={() => addTo(sugg[0])} disabled={busy}>Thêm vào ban</button>
             {:else}{#each sugg as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy}>{`Thêm vào ${m.name}`}</button>{/each}{/if}
           </div>
+        {/if}
+        {#if suggG.length}
+          <p class="person-suggest">{`Gợi ý: ${suggG.map(m => m.name).join(', ')}`}</p>
+          <div class="person-suggest-actions">{#each suggG as m (m.rec.rel)}<button onclick={() => addTo(m)} disabled={busy}>{`Thêm vào ${m.name}`}</button>{/each}</div>
         {/if}
       </section>
       <section><h4>Liên hệ</h4>{@render rows([['Điện thoại', phones], ['Email', arr<unknown>(rec.data, 'email').map(t).filter(Boolean)], ['Địa chỉ', current[0]?.address || str(rec.data, 'dia_chi')], ['Zalo', str(rec.data, 'zalo')], ['Facebook', str(rec.data, 'facebook')]])}</section>

@@ -1,20 +1,21 @@
 <script lang="ts">
   // One ministry (plan 5 Task 2, docs/plans/plan-5.md "Bridge and pages (plan 5)", decisions 4-10, 18): kind and range, Sửa độ tuổi,
   // the out-of-range alert with Chuyển, the member table with Đổi vai trò and Rời ban, Thêm người, notes (read only).
+  // A gender ministry (decision 23) has Sửa giới tính and the wrong-gender alert (Rời ban only) instead.
   // Membership lives on the person (ban_nganh): every member action is one saveNote of that person's file, built from the
   // copy on screen at Lưu with its mtimeMs. Sửa độ tuổi is an edit form: it sends the mtimeMs from when it opened (decision 18).
   import { tick } from 'svelte'
   import { useNotes, saveNote } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseMinistry, membersOf, outOfRange, suggest, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
+  import { parseMinistry, membersOf, outOfRange, wrongGender, suggest, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
   import { parsePerson, ageAndGrade, txt, type Person } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { endsBefore } from '../../core/families'
   import { linkTo } from '../../core/records'
   import { parsePartialDate } from '../../core/dates'
   import { nfc } from '../../core/links'
-  import { plainError, changed, EARLY_END, AGE_RANGE, GONE_FROM, type Plain } from '../../shared/errors'
-  import { ageRange } from '../age-range'
+  import { plainError, changed, EARLY_END, AGE_RANGE, MIN_AGE, NO_GENDER, GONE_FROM, type Plain } from '../../shared/errors'
+  import { ageRange, minAge, GENDER_LABEL } from '../age-range'
 
   let { arg = '' }: { arg?: string } = $props()
 
@@ -28,8 +29,9 @@
   const ageOf = (p: Person) => ageAndGrade(p, today).age
   const members = $derived(m ? membersOf(m, persons).sort((a, b) => a.person.rec.name.localeCompare(b.person.rec.name, 'vi')) : [])
   const out = $derived(m ? outOfRange(m, persons, today) : [])
+  const wrong = $derived(m ? wrongGender(m, persons) : [])
   const targets = (p: Person) => suggest(ageOf(p), ministries).filter(t => t.name !== m?.name)
-  const roles = $derived([DEFAULT_ROLE, ...(m?.kind === 'tuoi' ? ROLES_AGE : ROLES_FUNCTIONAL)])
+  const roles = $derived([DEFAULT_ROLE, ...(m?.kind === 'chuc_nang' ? ROLES_FUNCTIONAL : ROLES_AGE)])
   const canSave = $derived(!!rec && !rec.error)
 
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -37,11 +39,12 @@
   const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
   const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
-  type Mode = '' | 'range' | 'add' | 'role' | 'leave'
+  type Mode = '' | 'range' | 'gender' | 'add' | 'role' | 'leave'
   let mode = $state<Mode>(''), who = $state(''), role = $state(DEFAULT_ROLE), date = $state(''), from = $state(''), to = $state('')
+  let gender = $state<'' | 'nam' | 'nữ'>('')
   let choosing = $state('') // Chuyển with two or more fitting ministries: the person whose choice is open
   let error = $state<Plain | null>(null), busy = $state(false)
-  let base: number | null = null // Sửa độ tuổi: the copy the form opened on
+  let base: number | null = null // Sửa độ tuổi, Sửa giới tính: the copy the form opened on
   let opener: HTMLElement | null = null
   let actionsEl = $state<HTMLElement | null>(null), alertEl = $state<HTMLElement | null>(null)
   const focus = (el: HTMLElement) => el.focus()
@@ -63,7 +66,7 @@
   function open(e: MouseEvent, md: Mode, name = '', cur = DEFAULT_ROLE) {
     opener = e.currentTarget as HTMLElement
     mode = md; who = name; role = cur; date = ''; error = null; choosing = ''
-    from = txt(rec?.data.tuoi_tu); to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
+    from = m?.kind === 'gioi_tinh' ? String(m.from) : txt(rec?.data.tuoi_tu); gender = m?.gender ?? ''; to = txt(rec?.data.tuoi_den); base = rec?.mtimeMs ?? null
   }
   // T-160: the person left (or was renamed) outside the app while the form was open: close it, save nothing, say why.
   async function gone() { const p = who; await close(); error = GONE_FROM(p, 'ban này') }
@@ -135,13 +138,25 @@
 
   async function saveRange(e: SubmitEvent) {
     e.preventDefault()
-    const r = rec
-    if (!r || !m) return
     const range = ageRange(from, to)
     if (!range) { error = AGE_RANGE; return }
+    await saveBan({ tuoi_tu: range[0], tuoi_den: range[1] }, name => `Sửa độ tuổi ${linkTo(name)}: ${range[0]}–${range[1]}`)
+  }
+
+  async function saveGender(e: SubmitEvent) {
+    e.preventDefault()
+    const g = gender, min = minAge(from)
+    if (!g) { error = NO_GENDER; return }
+    if (min === null) { error = MIN_AGE; return }
+    await saveBan({ gioi_tinh: g, tuoi_tu: min }, name => `Sửa giới tính ${linkTo(name)}: ${GENDER_LABEL[g]}, từ ${min} tuổi`)
+  }
+
+  async function saveBan(change: Record<string, unknown>, log: (name: string) => string) {
+    const r = rec
+    if (!r || !m) return
     busy = true; error = null
     try {
-      await saveNote(r.rel, { ...r.data, tuoi_tu: range[0], tuoi_den: range[1] }, r.body, `Sửa độ tuổi ${linkTo(m.name)}: ${range[0]}–${range[1]}`, base)
+      await saveNote(r.rel, { ...r.data, ...change }, r.body, log(m.name), base)
       await close()
     } catch (e) { error = plainError(e, 'edit'); if (changed(e)) base = rec?.mtimeMs ?? null } // only after the outside-edit warning may the next Lưu save over the newer copy
     finally { busy = false }
@@ -165,13 +180,15 @@
       <!-- A broken note is read-only (decision 9): no form, no button that saves. -->
       <div role="alert" class="alert">Ghi chú có lỗi, hãy sửa trong Obsidian. Ứng dụng không ghi vào ghi chú này.</div>
     {:else}
-      <p class="ministry-kind">{m.kind === 'tuoi' ? `Ban theo tuổi · ${m.from !== undefined ? `${m.from}–${m.to} tuổi` : 'Chưa có độ tuổi'}` : 'Ban chức năng'}</p>
+      <p class="ministry-kind">{m.kind === 'tuoi' ? `Ban theo tuổi · ${m.from !== undefined ? `${m.from}–${m.to} tuổi` : 'Chưa có độ tuổi'}`
+        : m.kind === 'gioi_tinh' ? `Ban theo giới tính · ${m.gender ? `${GENDER_LABEL[m.gender]}, từ ${m.from} tuổi` : 'Chưa có giới tính'}` : 'Ban chức năng'}</p>
     {/if}
 
     {#if canSave && mode === ''}
       <div class="ministry-actions" bind:this={actionsEl}>
         <button class="primary" onclick={e => open(e, 'add')}>Thêm người</button>
         {#if m.kind === 'tuoi'}<button onclick={e => open(e, 'range')}>Sửa độ tuổi</button>{/if}
+        {#if m.kind === 'gioi_tinh'}<button onclick={e => open(e, 'gender')}>Sửa giới tính</button>{/if}
       </div>
       {#if error && !choosing}<div role="alert" class="alert">{error.text}</div>{/if}
     {/if}
@@ -183,6 +200,12 @@
         <form class="ministry-form" aria-label="Sửa độ tuổi" onsubmit={saveRange}>
           <label><span>Từ tuổi</span><input bind:value={from} use:focus inputmode="numeric" /></label>
           <label><span>Đến tuổi</span><input bind:value={to} inputmode="numeric" /></label>
+          {@render actions()}
+        </form>
+      {:else if mode === 'gender'}
+        <form class="ministry-form" aria-label="Sửa giới tính" onsubmit={saveGender}>
+          <label><span>Giới tính</span><select bind:value={gender} use:focus><option value="">Chọn…</option><option value="nam">Nam</option><option value="nữ">Nữ</option></select></label>
+          <label><span>Từ tuổi</span><input bind:value={from} inputmode="numeric" /></label>
           {@render actions()}
         </form>
       {:else if mode === 'add'}
@@ -236,6 +259,14 @@
           {/each}
         </ul>
         {#if error && choosing}<p class="alert">{error.text}</p>{/if}
+      </section>
+    {/if}
+
+    {#if wrong.length}
+      <!-- No Chuyển: a wrong gender is a typing mistake on the person or the ministry, not a yearly move (decision 23). -->
+      <section class="ministry-alert" aria-label="Không hợp giới tính">
+        <h4>{`${wrong.length} người không hợp giới tính`}</h4>
+        <ul>{#each wrong as p (p.rec.rel)}<li><PersonName name={p.rec.name} />{` · ${p.gender} `}<button onclick={e => open(e, 'leave', p.rec.name)}>Rời ban</button></li>{/each}</ul>
       </section>
     {/if}
 

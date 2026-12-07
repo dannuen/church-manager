@@ -65,6 +65,27 @@ async function fakeMinistries(vault: string, files: [string, Record<string, unkn
   for (const [data, list] of ban) data.ban_nganh = list // the last key (docs/plans/plan-5.md decision 2)
 }
 
+// Gender ministries (docs/plans/plan-5.md decision 23), from their own stream, after fakeMinistries: entries are only appended.
+async function fakeGenderMinistries(vault: string, files: [string, Record<string, unknown>][], today: Date): Promise<void> {
+  const BAN = { nam: 'Ban Nam giới', nữ: 'Ban Phụ nữ' }
+  for (const [gioi_tinh, ten] of Object.entries(BAN)) await writeFile(join(vault, 'Ban ngành', `${ten}.md`), serializeNote(null, { ten, loai: 'gioi_tinh', gioi_tinh, tuoi_tu: 18 }, ''), 'utf8')
+  const r = mulberry32(20261203)
+  const lists = readStatusLists(undefined)
+  const pool = files.flatMap(([name, data]) => {
+    const p = parsePerson({ rel: `Người/${name}.md`, name, data, body: '', mtimeMs: 0 }, lists)
+    return isInside(p) && p.gender && (ageAndGrade(p, today).age ?? 0) >= 18 ? [{ data, gender: p.gender }] : []
+  })
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]] }
+  const led = new Set<string>()
+  pool.slice(0, Math.round(0.4 * pool.length)).forEach(({ data, gender }, i) => {
+    const ten = BAN[i === 0 ? (gender === 'nam' ? 'nữ' : 'nam') : gender] // exactly one person in the wrong ministry
+    const lead = i > 0 && !led.has(ten)
+    if (lead) led.add(ten)
+    const e = { ten: `[[${ten}]]`, ...(lead ? { vai: 'Trưởng ban' } : {}), tu: String(today.getFullYear() - 1 - Math.floor(r() * 4)) }
+    data.ban_nganh = [...((data.ban_nganh as unknown[]) ?? []), e]
+  })
+}
+
 // Plan 5 deacon terms (docs/plans/plan-5.md decision 20): 3 terms anchored on today, from their own stream.
 async function fakeTerms(vault: string, files: [string, Record<string, unknown>][], today: Date): Promise<void> {
   const r = mulberry32(20261201)
@@ -225,6 +246,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
     if (k < 0.78 && r2() < 0.3) data.moc = [{ loai: 'Báp-têm', ngay: (data.trang_thai as { tu: string }[]).at(-1)!.tu.slice(0, 4) }]
   }
   await fakeMinistries(vault, files, today)
+  await fakeGenderMinistries(vault, files, today)
   await fakeTerms(vault, files, today)
 
   // Families and Chi phái (plan 4) from a third stream, so people and statuses stay the same as before.

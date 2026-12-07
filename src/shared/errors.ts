@@ -69,6 +69,8 @@ export const TERM_SWAPPED: Plain = { text: 'Trang vừa chuyển sang nhiệm k�
 export const GONE_FROM = (who: string, where: string): Plain => ({ text: `${who} không còn trong ${where} (đã được sửa bên ngoài ứng dụng). Chưa có gì được lưu.`, retry: false })
 
 /** Thêm ban and Sửa độ tuổi: not two whole numbers 0 to 150 in order (plan 5 decision 3). */
+export const MIN_AGE: Plain = { text: 'Tuổi chưa đúng. Hãy gõ một số nguyên từ 0 đến 150, ví dụ 18.', retry: false }
+export const NO_GENDER: Plain = { text: 'Hãy chọn Nam hoặc Nữ.', retry: false }
 export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
 
 /** Ghi lần thăm (plan 6 decision 4): the date is not a real YYYY-MM-DD day, or it is after today. */
