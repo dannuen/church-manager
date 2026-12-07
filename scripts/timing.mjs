@@ -4,6 +4,6 @@ import { spawnSync } from 'node:child_process'
 const env = { ...process.env, CM_TIMING: '1' }
 const run = (cmd, args) => spawnSync(cmd, args, { stdio: 'inherit', shell: true, env }).status ?? 1
 
-const unit = run('npx', ['vitest', 'run', 'tests/main/speed.test.ts'])
+const unit = run('npx', ['vitest', 'run', 'tests/main/speed.test.ts', 'tests/main/watch-fixes.test.ts'])
 const e2e = run('node', ['scripts/e2e-temp.mjs', 'tests/e2e/families.spec.ts', 'tests/e2e/people.spec.ts', 'tests/e2e/lists.spec.ts'])
 process.exit(unit || e2e)
