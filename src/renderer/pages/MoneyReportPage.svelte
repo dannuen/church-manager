@@ -10,6 +10,7 @@
   import { parseFund, mainMerges, fundLines } from '../../core/funds'
   import { plainError, MONEY_SHAPE, type Plain } from '../../shared/errors'
   import MoneyChart from '../components/MoneyChart.svelte'
+  import Ask from '../components/Ask.svelte'
   import type { NoteRec } from '../../shared/api'
 
   let { arg }: { arg?: string } = $props()
@@ -67,10 +68,8 @@
     else if (report.body === text) status = 'Báo cáo không có gì mới.' // the same report: nothing written, no log line
     else asking = true
   }
-  const focus = (el: HTMLElement) => el.focus()
 </script>
 
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = false } }} />
 
 {#snippet leftOut()}
   {#if unread.length}
@@ -167,13 +166,6 @@
 </section>
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="report-ask-title" aria-describedby="report-ask-text" tabindex="-1">
-    <h2 id="report-ask-title">Thay báo cáo?</h2>
-    <p id="report-ask-text">Đã có Báo cáo {year}.md khác với báo cáo này. Thay bằng báo cáo mới?</p>
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={() => (asking = false)}>Huỷ</button>
-      <button class="drop" onclick={write}>Thay báo cáo</button>
-    </div>
-  </div>
+  <Ask title="Thay báo cáo?" text="Đã có Báo cáo {year}.md khác với báo cáo này. Thay bằng báo cáo mới?"
+    safe="Huỷ" act="Thay báo cáo" onSafe={() => (asking = false)} onAct={write} />
 {/if}

@@ -213,7 +213,7 @@ test('Đổi Hội Thánh with unsaved layout edits asks first: stay keeps them,
   await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
 })
 
-test('the leave question follows the edit state: Xong and Hoàn tác close it, Escape works with focus outside, mouse Ở lại (T-57)', async () => {
+test('the leave question locks the page behind: Xong and Hoàn tác cannot be pressed under it, Escape works with focus outside, mouse Ở lại (T-57, T-264)', async () => {
   const app = await launch()
   const win = await app.firstWindow()
   await win.getByRole('button', { name: 'Tam Dân' }).click()
@@ -238,18 +238,20 @@ test('the leave question follows the edit state: Xong and Hoàn tác close it, E
   await expect(ask).toHaveCount(0)
   await expect(win.locator('.tile')).toHaveCount(4)
 
-  // Hoàn tác with the question open: nothing unsaved left, so it closes.
+  // T-264: the question is a modal <dialog>, so the page behind is locked. A forced click on Hoàn tác or Xong
+  // with the question open changes nothing: the question and the edit stay (before T-264 the click went through).
   await leave.click()
   await expect(ask).toBeVisible()
-  await win.getByRole('button', { name: 'Hoàn tác' }).click()
+  await win.getByRole('button', { name: 'Hoàn tác' }).click({ force: true })
+  await win.getByRole('button', { name: 'Xong' }).click({ force: true })
+  await expect(ask).toBeVisible()
+  await expect(win.locator('.tile')).toHaveCount(4)
+  await win.keyboard.press('Escape')
   await expect(ask).toHaveCount(0)
+  await expect(leave).toBeFocused()
 
-  // Xong with the question open: saved, so it closes and leaving is direct.
-  await win.getByRole('button', { name: 'Bỏ ô Thăm tuần này' }).click()
-  await leave.click()
-  await expect(ask).toBeVisible()
+  // Xong after the question: saved, so leaving is direct.
   await win.getByRole('button', { name: 'Xong' }).click()
-  await expect(ask).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Sửa bố cục' })).toBeVisible()
   await leave.click()
   await expect(win.getByRole('button', { name: 'Tạo Hội Thánh mới' })).toBeVisible()

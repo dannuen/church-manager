@@ -15,6 +15,7 @@
   import MoneyFundView from '../components/MoneyFundView.svelte'
   import type { NoteRec } from '../../shared/api'
   import MoneyChart from '../components/MoneyChart.svelte'
+  import Ask from '../components/Ask.svelte'
 
   let { arg }: { arg?: string } = $props()
 
@@ -205,7 +206,6 @@
   }
 </script>
 
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = null } }} />
 
 <section class="money">
   <div class="money-funds" role="group" aria-label="Quỹ">
@@ -321,13 +321,6 @@
 </section>
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="money-ask-title" aria-describedby="money-ask-text" tabindex="-1">
-    <h2 id="money-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="money-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời {askFund ? 'quỹ' : 'trang'} này, chữ vừa gõ sẽ mất.</p>
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
-      <button class="drop" onclick={drop}>Bỏ và rời đi</button>
-    </div>
-  </div>
+  <Ask title="Bỏ chữ chưa lưu?" text="Bạn đã gõ nhưng chưa bấm Lưu. Nếu rời {askFund ? 'quỹ' : 'trang'} này, chữ vừa gõ sẽ mất."
+    safe="Ở lại" act="Bỏ và rời đi" onSafe={() => (asking = null)} onAct={drop} />
 {/if}

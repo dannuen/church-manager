@@ -1,0 +1,32 @@
+<script lang="ts">
+  // The one question box (keyboard asks Goal, PLAN "Asks, form focus and the date check"). Open while the caller draws it.
+  // showModal() keeps Tab inside and locks the page behind; Escape is the safe choice and goes no further.
+  import { onMount, type Snippet } from 'svelte'
+
+  let { title, text, safe, act, onSafe, onAct, busy = false, children }: {
+    title: string; text: string; safe: string; act: string
+    onSafe: () => void; onAct: () => void; busy?: boolean; children?: Snippet
+  } = $props()
+  const id = $props.id()
+  let box: HTMLDialogElement, safeBtn: HTMLButtonElement
+  let from: HTMLElement | null = null
+  onMount(() => {
+    from = document.activeElement as HTMLElement | null
+    box.showModal(); safeBtn.focus()
+    return () => { if (box.open) box.close() }
+  })
+  // close() first: while the modal is open the page behind is inert and cannot take the focus.
+  function pickSafe() { box.close(); onSafe(); if (from?.isConnected) from.focus() }
+</script>
+
+<dialog class="ask" role="alertdialog" aria-labelledby="{id}-title" aria-describedby="{id}-text" bind:this={box}
+  onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pickSafe() } }}
+  oncancel={e => { e.preventDefault(); pickSafe() }}>
+  <h2 id="{id}-title">{title}</h2>
+  <p id="{id}-text">{text}</p>
+  {@render children?.()}
+  <div class="ask-actions">
+    <button class="safe" bind:this={safeBtn} onclick={pickSafe}>{safe}</button>
+    <button class="drop" onclick={onAct} disabled={busy}>{act}</button>
+  </div>
+</dialog>

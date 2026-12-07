@@ -15,6 +15,7 @@
   import { nfc } from '../../core/links'
   import { plainManyError, VISIT_DATE, VISIT_FUTURE, type Plain } from '../../shared/errors'
   import type { NoteItem } from '../../shared/api'
+  import Ask from './Ask.svelte'
 
   let { target = '', onDone }: { target?: string; onDone(): void } = $props()
 
@@ -105,7 +106,6 @@
   }
 </script>
 
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = null } }} />
 
 {#if saved}
   <section class="people-add visit-done" aria-label="Đã ghi lần thăm">
@@ -145,17 +145,7 @@
 {/if}
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="visit-ask-title" aria-describedby="visit-ask-text" tabindex="-1">
-    <h2 id="visit-ask-title">Bỏ chữ chưa lưu?</h2>
-    {#if saved}
-      <p id="visit-ask-text">Bạn đã gõ Ghi chú riêng nhưng chưa bấm Lưu ghi chú riêng. Nếu đóng, chữ vừa gõ sẽ mất.</p>
-    {:else}
-      <p id="visit-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? 'Nếu đóng ô Ghi lần thăm, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
-    {/if}
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={() => (asking = null)}>Ở lại</button>
-      <button class="drop" onclick={drop}>{saved || askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'}</button>
-    </div>
-  </div>
+  <Ask title="Bỏ chữ chưa lưu?" text={saved ? 'Bạn đã gõ Ghi chú riêng nhưng chưa bấm Lưu ghi chú riêng. Nếu đóng, chữ vừa gõ sẽ mất.'
+    : `Bạn đã gõ nhưng chưa bấm Lưu. ${askClose ? 'Nếu đóng ô Ghi lần thăm, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}`}
+    safe="Ở lại" act={saved || askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'} onSafe={() => (asking = null)} onAct={drop} />
 {/if}

@@ -12,6 +12,7 @@
   import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
   import PersonForm from '../components/PersonForm.svelte'
+  import Ask from '../components/Ask.svelte'
   import PersonName from '../components/PersonName.svelte'
   import Timeline from '../components/Timeline.svelte'
   import PrivateNote from '../components/PrivateNote.svelte'
@@ -232,7 +233,6 @@
   const believed = $derived(rec ? arr<unknown>(rec.data, 'moc').some(m => !!m && typeof m === 'object' && nfc(String((m as Record<string, unknown>).loai ?? '')).trim() === 'Tin Chúa') : false)
 </script>
 
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); stay() } }} />
 
 {#snippet rows(items: [string, string | string[]][])}
   <dl class="person-facts">
@@ -397,13 +397,6 @@
 {/if}
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="person-ask-title" aria-describedby="person-ask-text" tabindex="-1">
-    <h2 id="person-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="person-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? mode !== 'edit' ? 'Nếu đóng ô này, chữ vừa gõ sẽ mất.' : 'Nếu đóng ô Sửa, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}</p>
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={stay}>Ở lại</button>
-      <button class="drop" onclick={drop}>{askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'}</button>
-    </div>
-  </div>
+  <Ask title="Bỏ chữ chưa lưu?" text="Bạn đã gõ nhưng chưa bấm Lưu. {askClose ? mode !== 'edit' ? 'Nếu đóng ô này, chữ vừa gõ sẽ mất.' : 'Nếu đóng ô Sửa, chữ vừa gõ sẽ mất.' : 'Nếu rời trang này, chữ vừa gõ sẽ mất.'}"
+    safe="Ở lại" act={askClose ? 'Bỏ chữ đã gõ' : 'Bỏ và rời đi'} onSafe={stay} onAct={drop} />
 {/if}

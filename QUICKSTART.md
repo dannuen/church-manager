@@ -403,7 +403,7 @@ A new church (and the fake church) starts with 4 list files in its `Danh sách\`
 The next time you start the app, the last church opens straight away.
 
 To go back to the start screen (to open another church or make a new one), click `Đổi Hội Thánh` at the top right of the dashboard (or Tab to it and press Enter).
-- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once. If you press `Xong` (or undo back) while the question is open, the question closes by itself.
+- You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once. While the question is open the page behind it cannot be clicked, `Tab` stays inside the question, and after `Ở lại` the cursor is back on `Đổi Hội Thánh`.
 
 To make a new church instead:
 1. On the start screen (click `Đổi Hội Thánh` first if a church is open) pick a Hub folder first (`Chọn thư mục Hub`).

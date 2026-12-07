@@ -7,6 +7,7 @@
   import { balance, mergesInto, fundProblem, addEntry, removeEntry, mergeFund, fundName, mergeLine, MAIN, DAY, type Fund } from '../../core/funds'
   import { plainError, changed, FUND, MONEY_AMOUNT, type Plain } from '../../shared/errors'
   import type { NoteRec } from '../../shared/api'
+  import Ask from './Ask.svelte'
 
   let { fund, rec, funds, onDirty }: { fund: Fund; rec: NoteRec; funds: Fund[]; onDirty(dirty: boolean): void } = $props()
 
@@ -81,10 +82,8 @@
     try { data = mergeFund(rec.data, fund, funds, mDay, target === '' ? null : target) } catch (err) { error = fail(err); return }
     if (await write(data, rec.body, target ? `Gộp quỹ ${fund.ten} vào ${fundName(target)}` : `Đóng quỹ ${fund.ten}`)) asking = false
   }
-  const focus = (el: HTMLElement) => el.focus()
 </script>
 
-<svelte:window onkeydown={e => { if (asking && e.key === 'Escape') { e.preventDefault(); asking = false } }} />
 
 <section class="money-fund" aria-label={`Quỹ ${fund.ten}`}>
   <dl class="money-sum">
@@ -146,21 +145,15 @@
 </section>
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <div class="ask" role="alertdialog" aria-labelledby="fund-ask-title" aria-describedby="fund-ask-text" tabindex="-1">
-    <h2 id="fund-ask-title">Gộp quỹ {fund.ten}?</h2>
-    <p id="fund-ask-text">Số còn lại {formatDong(left)} sẽ chuyển sang quỹ được chọn. Sau đó quỹ {fund.ten} chỉ còn để xem.</p>
+  <Ask title="Gộp quỹ {fund.ten}?" text="Số còn lại {formatDong(left)} sẽ chuyển sang quỹ được chọn. Sau đó quỹ {fund.ten} chỉ còn để xem."
+    safe="Huỷ" act="Gộp quỹ" onSafe={() => (asking = false)} onAct={merge} {busy}>
     <label><span>Gộp vào</span>
-      <select bind:value={target} use:focus>
+      <select bind:value={target}>
         {#each targets as t (t)}<option value={t}>{fundName(t)}</option>{/each}
         {#if left === 0}<option value="">Không gộp (chỉ đóng quỹ)</option>{/if}
       </select>
     </label>
     <label><span>Ngày</span><input type="date" bind:value={mDay} /></label>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
-    <div class="ask-actions">
-      <button class="safe" onclick={() => (asking = false)}>Huỷ</button>
-      <button class="drop" onclick={merge} disabled={busy}>Gộp quỹ</button>
-    </div>
-  </div>
+  </Ask>
 {/if}

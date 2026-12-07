@@ -12,6 +12,7 @@
   import { matches } from '../../core/text'
   import { kept, holdLeave } from '../nav.svelte' // filter and search outlive this page (plan 6 decision 16b)
   import { plainError, PERSON_NAME, type Plain } from '../../shared/errors'
+  import Ask from '../components/Ask.svelte'
 
   const notes = useNotes('Người')
   const lists = useNotes('Danh sách')
@@ -113,17 +114,8 @@
 {/if}
 
 {#if asking}
-  <div class="ask-scrim" aria-hidden="true"></div>
-  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape in the question means Ở lại) -->
-  <div class="ask" role="alertdialog" aria-labelledby="people-ask-title" aria-describedby="people-ask-text" tabindex="-1"
-    onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); stay() } }}>
-    <h2 id="people-ask-title">Bỏ chữ chưa lưu?</h2>
-    <p id="people-ask-text">Bạn đã gõ nhưng chưa bấm Lưu. Nếu đóng ô Thêm người, chữ vừa gõ sẽ mất.</p>
-    <div class="ask-actions">
-      <button class="safe" use:focus onclick={stay}>Ở lại</button>
-      <button class="drop" onclick={drop}>Bỏ chữ đã gõ</button>
-    </div>
-  </div>
+  <Ask title="Bỏ chữ chưa lưu?" text="Bạn đã gõ nhưng chưa bấm Lưu. Nếu đóng ô Thêm người, chữ vừa gõ sẽ mất."
+    safe="Ở lại" act="Bỏ chữ đã gõ" onSafe={stay} onAct={drop} />
 {/if}
 
 <p class="people-count" aria-live="polite">{notes.loading && !notes.list.length ? 'Đang đọc…' : `${shown.length} người`}</p>
