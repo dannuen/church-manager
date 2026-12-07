@@ -47,9 +47,9 @@
   let asking = $state<(() => void) | null>(null)
   $effect(() => holdLeave(() => adding && formDirty, proceed => { asking = proceed }))
   const drop = () => { const go = asking; asking = null; formDirty = false; go?.() }
-  let addBox = $state<HTMLElement>()
   const escape = () => { if (formDirty) asking = close; else close() }
-  async function stay() { asking = null; await tick(); addBox && focusFirst(addBox) }
+  // Ask gives the cursor back to where it was (T-273, T-272 finding 1); moving it here sent it to Họ tên.
+  const stay = () => { asking = null }
 
   async function add(data: Record<string, unknown>, body: string) {
     const name = str(data, 'ho_ten')
@@ -98,7 +98,7 @@
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-  <section class="people-add" aria-label="Thêm người" bind:this={addBox} use:focusFirst onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); escape() } }}>
+  <section class="people-add" aria-label="Thêm người" use:focusFirst onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); escape() } }}>
     <h3>Thêm người</h3>
     {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}

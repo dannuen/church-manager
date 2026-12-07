@@ -106,6 +106,20 @@ test('PeoplePage: Thêm người', async () => {
   await expect(box).toHaveValue('Người Mới')
 })
 
+// T-273 (T-272 finding 1): opened from Huỷ, the safe choice puts the cursor back on Huỷ, not on Họ tên.
+test('PeoplePage: Thêm người, box opened from Huỷ', async () => {
+  const win = await start()
+  await rail(win, 'Người').click()
+  await win.getByRole('button', { name: 'Thêm người' }).click()
+  const box = win.getByRole('textbox', { name: 'Họ tên', exact: true })
+  await box.fill('Người Mới')
+  const huy = win.getByRole('region', { name: 'Thêm người' }).getByRole('button', { name: 'Huỷ', exact: true })
+  await huy.focus()
+  await win.keyboard.press('Enter')
+  await roundTrip(win, 'Bỏ chữ chưa lưu?', 'Ở lại', 'Bỏ chữ đã gõ', huy)
+  await expect(box).toHaveValue('Người Mới')
+})
+
 test('PersonPage: Sửa', async () => {
   const win = await start()
   await rail(win, 'Người').click()
