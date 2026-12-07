@@ -14,6 +14,9 @@ import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
 
+// The program that started the app may be gone, so nobody reads its log lines: that is no reason for an error box (T-275).
+for (const s of [process.stdout, process.stderr]) s.on('error', (e: NodeJS.ErrnoException) => { if (e.code !== 'EPIPE') throw e })
+
 // End-to-end runs pin the display scale (playwright.config.ts sets it), so layout tests do not depend on this PC's
 // Windows scaling. A spec that passes its own --force-device-scale-factor keeps it.
 const pinScale = process.env['CM_E2E_SCALE']

@@ -344,7 +344,7 @@ The fake church has 5 age ministries (`Thiếu nhi` 6–11, `Thiếu niên` 12�
 - You should see: a second file `Người\Lê Thị Mai (1990).md`; the first one is not touched.
 6. Add `Lê Thị Mai`, born `1990`, a third time.
 - You should see: a yellow box `Đã có người tên “Lê Thị Mai”. Hãy thêm một chữ ngắn để phân biệt.` and a box `Chữ ngắn để phân biệt`. Nothing is saved yet. Type `Q7` and click `Lưu`: the file `Người\Lê Thị Mai (Q7).md` is made. `Huỷ` closes the form without saving (if you typed something, it first asks `Bỏ chữ chưa lưu?`, as Escape does).
-   By keyboard: Tab to `Thêm người` and press Enter; the cursor is in `Họ tên` at once. Escape closes the form and the focus goes back to `Thêm người`; if you typed something, it first asks `Bỏ chữ chưa lưu?`: `Ở lại` (or Escape) keeps your text, `Bỏ chữ đã gõ` closes the form.
+   By keyboard: Tab to `Thêm người` and press Enter; the cursor is in `Họ tên` at once. Escape closes the form and the focus goes back to `Thêm người`; if you typed something, it first asks `Bỏ chữ chưa lưu?`: `Ở lại` (or Escape) keeps your text and puts the cursor back where it was (for example on `Huỷ`), `Bỏ chữ đã gõ` closes the form.
 7. Add a person named `../Lê Thị Mai` (or with a `\` in the name).
 - You should see: the box `Họ tên và chữ phân biệt không được có dấu / hoặc \. Hãy sửa rồi bấm Lưu lại.` and nothing is saved anywhere.
 8. Add a person named `a:b`, `.`, `..`, `CON` (or `PRN`, `NUL`, `COM1`, `LPT1`), or `Lê Thị Mai.` (a dot at the end).

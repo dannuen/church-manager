@@ -24,6 +24,8 @@ test.beforeEach(async () => {
   await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
 })
 test.afterEach(async () => {
+  // A test that failed while its stub answers Ở lại would keep the app open: answer "leave" again before closing.
+  await app?.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1 }).catch(() => {})
   await app?.close().catch(() => {}); app = null
   await rm(root, { recursive: true, force: true })
 })
