@@ -4,6 +4,7 @@
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
   import { tick } from 'svelte'
+  import { refocus } from '../refocus'
   import PersonName from '../components/PersonName.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
   import FamilyForm from '../components/FamilyForm.svelte'
@@ -32,9 +33,9 @@
   let formDirty = $state(false)
   let busy = $state(false)
   let error = $state<Plain | null>(null)
-  let from: HTMLElement | null = null
+  let from: HTMLElement | null = null, bar: HTMLElement
   function open(data: Record<string, unknown>, e: MouseEvent) { from = e.currentTarget as HTMLElement; error = null; start = data }
-  async function close() { start = null; await tick(); from?.focus() }
+  async function close() { start = null; await tick(); refocus(from, bar) }
   let leaveAsk: LeaveAsk
   const cancel = () => leaveAsk.closing(close)
   const forOne = (name: string, address: string) => ({ ten: `Gia đình ${name}`, dia_chi: address, thanh_vien: [{ nguoi: linkTo(name), vai: 'Chủ hộ' }] })
@@ -54,7 +55,7 @@
 </script>
 
 <LeaveAsk dirty={!!start && formDirty} bind:this={leaveAsk} />
-<div class="families-bar">
+<div class="families-bar" bind:this={bar}>
   <input type="search" aria-label="Tìm gia đình" placeholder="Tìm theo tên gia đình, địa chỉ hoặc thành viên" bind:value={query} />
   {#if !start}<button class="primary" onclick={e => open({}, e)}>Lập gia đình mới</button>{/if}
 </div>

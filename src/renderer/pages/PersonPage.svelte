@@ -6,11 +6,12 @@
 <script lang="ts">
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { useNotes, heldNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
+  import { refocus } from '../refocus'
   import PersonForm from '../components/PersonForm.svelte'
   import Ask from '../components/Ask.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -74,7 +75,8 @@
   let busy = $state(false)
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-136, as T-132).
   let base: number | null = null
-  const open = (m: Mode) => { newStatus = since = mLoai = mNgay = mTu = mDen = mNoi = mBoi = ''; bDate = isoToday; mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
+  let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
+  const open = (e: MouseEvent, m: Mode) => { opener = e.currentTarget as HTMLElement; newStatus = since = mLoai = mNgay = mTu = mDen = mNoi = mBoi = ''; bDate = isoToday; mode = m; error = null; askTag = false; tag = ''; base = rec?.mtimeMs ?? null }
 
   // Cần thăm on the same page saved this note: not an outside edit, unless one came before it.
   const ownSave = (before: number) => { if (base === before) base = rec?.mtimeMs ?? null }
@@ -94,8 +96,9 @@
   let askClose = $state(false) // the question is for Huỷ or Escape in a form, not for leaving the page
   $effect(() => holdLeave(() => dirty, proceed => { askClose = false; asking = proceed }))
   // Huỷ and Escape in Sửa ask first when text was typed, as Quay lại does (T-84 findings 3, 4).
-  const closeEdit = () => { mode = ''; formDirty = false; error = null }
+  async function closeEdit() { mode = ''; formDirty = false; error = null; await tick(); refocus(opener, actionsEl) }
   const cancelEdit = () => { if (typed) { askClose = true; asking = closeEdit } else closeEdit() }
+  const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelEdit() } }
   const stay = () => { asking = null }
   const drop = () => { const go = asking; asking = null; mode = ''; formDirty = false; if (!askClose) privDirty = false; go?.() } // Huỷ in Sửa keeps the private note's text on screen
   const focus = (el: HTMLElement) => el.focus()
@@ -143,7 +146,7 @@
     if (!await write(data, body, `Sửa người ${r.name}`)) return
     if (file !== r.name) { await rename(r.rel, `Người/${file}.md`); return }
     if (pend && nfc(pend.from) === nfc(r.rel)) delete pendingRenames[nfc(r.rel)] // the name went back to the file's name
-    mode = ''; formDirty = false
+    closeEdit()
   }
 
   // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
@@ -162,9 +165,12 @@
       pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e) } // ho_ten is saved either way
     } finally { busy = false }
     if (!moved) return // the form stays open; Lưu or Thử lại tries again
-    mode = ''; formDirty = false
+    closeEdit()
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg) && replaceArg('person', arg, noteName(from), name)) carry = { arg: name, privText: privDirty ? privText : null }
+    if (nfc(name) === nfc(arg) || !replaceArg('person', arg, noteName(from), name)) return
+    carry = { arg: name, privText: privDirty ? privText : null }
+    await tick()
+    refocus(opener, document.querySelector('.person-actions')) // the page drawn again under the new name
   }
   const retry = () => { if (pend) rename(pend.from, pend.to) }
 
@@ -176,7 +182,7 @@
     if (!rec) return
     if (!newStatus) { error = { text: 'Hãy chọn một trạng thái.', retry: false }; return }
     if (since.trim() && !realDate(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
-    if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) { mode = ''; newStatus = ''; since = '' }
+    if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) closeEdit()
   }
 
   // Thêm mốc. Kỷ luật has only from/to dates; its reason goes in the private note.
@@ -197,9 +203,7 @@
     const m: Record<string, string> = { loai }
     const put = (k: string, v: string) => { if (v.trim()) m[k] = v.normalize('NFC').trim() }
     if (discipline) { put('tu', mTu); put('den', mDen) } else { put('ngay', mNgay); put('noi', mNoi); put('boi', mBoi) }
-    if (await write({ ...rec.data, moc: [...arr(rec.data, 'moc'), m] }, rec.body, `Thêm mốc ${loai}: ${rec.name}`)) {
-      mode = ''; mLoai = ''; mNgay = ''; mTu = ''; mDen = ''; mNoi = ''; mBoi = ''
-    }
+    if (await write({ ...rec.data, moc: [...arr(rec.data, 'moc'), m] }, rec.body, `Thêm mốc ${loai}: ${rec.name}`)) closeEdit()
   }
 
   // Tin Chúa: only offered for a Thân hữu; core refuses anyone else too.
@@ -210,7 +214,7 @@
     if (!realDate(bDate.trim())) { error = { text: 'Hãy chọn ngày tin Chúa.', retry: false }; return }
     const next = believe(rec.data, bDate, new Date())
     if (next === rec.data) { error = { text: 'Không có gì thay đổi: người này đã có mốc Tin Chúa hoặc không còn là Thân hữu.', retry: false }; return }
-    if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) mode = ''
+    if (await write(next, rec.body, `Tin Chúa: ${rec.name}`)) closeEdit()
   }
 
   // Liên kết đến đây: every note that links to this person; read again whenever the people list changes.
@@ -265,11 +269,11 @@
     </header>
 
     {#if mode === ''}
-      <div class="person-actions">
-        <button onclick={() => open('edit')}>Sửa</button>
-        <button onclick={() => open('status')}>Đổi trạng thái</button>
-        <button onclick={() => open('moc')}>Thêm mốc</button>
-        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={() => open('believe')}>Tin Chúa</button>{/if}
+      <div class="person-actions" bind:this={actionsEl}>
+        <button onclick={e => open(e, 'edit')}>Sửa</button>
+        <button onclick={e => open(e, 'status')}>Đổi trạng thái</button>
+        <button onclick={e => open(e, 'moc')}>Thêm mốc</button>
+        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={e => open(e, 'believe')}>Tin Chúa</button>{/if}
       </div>
     {/if}
     <!-- In Sửa the form shows its own error next to Lưu (T-138); a stopped rename's sentence stays here. -->
@@ -280,7 +284,7 @@
 
     {#if mode === 'edit'}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
-      <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={e => { if (e.key === 'Escape' && !asking) { e.preventDefault(); e.stopPropagation(); cancelEdit() } }}>
+      <section class="people-add" aria-label="Sửa thông tin" use:focusFirst onkeydown={escape}>
         <PersonForm data={rec.data} body={rec.body} busy={busy || broken} family={current[0]} onSave={saveEdit} onCancel={cancelEdit} onDirty={d => (formDirty = d)} {error}>
           {#if askTag}
             <label class="wide">
@@ -292,7 +296,8 @@
         </PersonForm>
       </section>
     {:else if mode === 'status'}
-      <form class="person-form people-add" onsubmit={changeStatus} aria-label="Đổi trạng thái">
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
+      <form class="person-form people-add" onkeydown={escape} onsubmit={changeStatus} aria-label="Đổi trạng thái">
         <label><span>Trạng thái mới</span>
           <select bind:value={newStatus} use:focus>
             <option value="">Chọn trạng thái</option>
@@ -307,7 +312,8 @@
         <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>
       </form>
     {:else if mode === 'moc'}
-      <form class="person-form people-add" onsubmit={addMilestone} aria-label="Thêm mốc">
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
+      <form class="person-form people-add" onkeydown={escape} onsubmit={addMilestone} aria-label="Thêm mốc">
         <label><span>Loại mốc</span><input bind:value={mLoai} list="person-milestones" use:focus placeholder="Chọn hoặc gõ" /></label>
         <datalist id="person-milestones">{#each MILESTONES as m (m)}<option value={m}></option>{/each}</datalist>
         {#if mLoai.trim() === 'Kỷ luật'}
@@ -322,7 +328,8 @@
         <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>
       </form>
     {:else if mode === 'believe'}
-      <form class="person-form people-add" onsubmit={doBelieve} aria-label="Tin Chúa">
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
+      <form class="person-form people-add" onkeydown={escape} onsubmit={doBelieve} aria-label="Tin Chúa">
         <label><span>Ngày tin Chúa</span><input type="date" bind:value={bDate} use:focus /></label>
         <p class="wide muted">Trạng thái sẽ thành Tân tín hữu{#if p.responsible}, và {p.responsible} (người phụ trách) sẽ là người chăm sóc{/if}.</p>
         <div class="form-actions"><button class="primary" type="submit" disabled={busy || broken}>Lưu</button><button type="button" onclick={cancelEdit}>Huỷ</button></div>

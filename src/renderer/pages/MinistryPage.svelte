@@ -5,6 +5,7 @@
   // Membership lives on the person (ban_nganh): every member action is one saveNote of that person's file, built from the
   // copy on screen at Lưu with its mtimeMs. Sửa độ tuổi is an edit form: it sends the mtimeMs from when it opened (decision 18).
   import { tick } from 'svelte'
+  import { refocus } from '../refocus'
   import { clock, isoDay } from '../clock.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
   import { useNotes, saveNote } from '../data.svelte'
@@ -50,13 +51,6 @@
   let actionsEl = $state<HTMLElement | null>(null), alertEl = $state<HTMLElement | null>(null)
   const focus = (el: HTMLElement) => el.focus()
   const first = (el: HTMLElement, i: number) => { if (i === 0) el.focus() } // the Chuyển sang … choice opens with focus in it
-  // WCAG 2.4.3 (T-150): Thêm người and Sửa độ tuổi are drawn again when a form closes, so find the new button by its text;
-  // a row that is gone (Rời ban) falls back to Thêm người.
-  function refocus() {
-    if (opener?.isConnected) return opener.focus()
-    const bs = [...(actionsEl?.querySelectorAll('button') ?? [])]
-    ;(bs.find(b => b.textContent === opener?.textContent) ?? bs[0])?.focus()
-  }
   // After Chuyển or its Huỷ: that person's Chuyển if still listed, else the next Chuyển in the alert, else Thêm người.
   async function focusMove(rel: string) {
     await tick()
@@ -82,7 +76,7 @@
   }
   // T-160: the person left (or was renamed) outside the app while the form was open: close it, save nothing, say why.
   async function gone() { const p = who; await close(); error = GONE_FROM(p, 'ban này') }
-  async function close() { mode = ''; error = null; choosing = ''; await tick(); refocus() }
+  async function close() { mode = ''; error = null; choosing = ''; await tick(); refocus(opener, actionsEl) }
 
   // The person's copy now on screen (decision 5): a later Obsidian edit is in it, or main refuses with note_changed.
   const personRec = (name: string) => people.list.find(r => !r.error && nfc(r.name) === nfc(name))

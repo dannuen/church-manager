@@ -17,10 +17,10 @@
   const loading = $derived((cps.loading || fams.loading) && !groups.length)
 
   let adding = $state(false), name = $state(''), busy = $state(false), error = $state<Plain | null>(null)
-  let from: HTMLElement | null = null
+  let addBtn = $state<HTMLElement | null>(null) // drawn again when the form closes (WCAG 2.4.3), so focus the new one
   const focus = (el: HTMLElement) => el.focus()
-  function open(e: MouseEvent) { from = e.currentTarget as HTMLElement; name = ''; error = null; adding = true }
-  async function close() { adding = false; error = null; await tick(); from?.focus() }
+  function open() { name = ''; error = null; adding = true }
+  async function close() { adding = false; error = null; await tick(); addBtn?.focus() }
 
   let leaveAsk: LeaveAsk
   const cancel = () => leaveAsk.closing(close)
@@ -43,7 +43,7 @@
 
 <LeaveAsk dirty={adding && !!name.trim()} bind:this={leaveAsk} />
 <div class="chiphai-bar">
-  {#if !adding}<button class="primary" onclick={open}>Thêm Chi phái</button>{/if}
+  {#if !adding}<button class="primary" onclick={open} bind:this={addBtn}>Thêm Chi phái</button>{/if}
 </div>
 
 {#if adding}

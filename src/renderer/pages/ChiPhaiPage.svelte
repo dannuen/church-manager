@@ -30,7 +30,7 @@
   // One Chi phái (plan 4 Task 4, docs/plans/plan-4.md "Bridge and pages (plan 4)", decisions 6, 7, 10): Trưởng and Các Trưởng trước,
   // Theo gia đình and Theo người, Đổi Trưởng Chi phái, Sửa ghi chú, Đổi tên (only with a note), Tạo ghi chú (only without).
   // Every change to the note is one saveNote with the mtimeMs of the copy on screen; a rename saves `ten`, then renameNote.
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
@@ -45,6 +45,7 @@
   import { nfc, noteName } from '../../core/links'
   import { plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
+  import { refocus } from '../refocus'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
   // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
@@ -82,16 +83,18 @@
 
   // The copy Sửa ghi chú's text came from: an outside edit after the form opened is refused, never written over (T-132).
   let base: number | null = null
-  function open(m: Mode) { mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
+  let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
+  function open(e: MouseEvent, m: Mode) { opener = e.currentTarget as HTMLElement; mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
   let leaveAsk: LeaveAsk
-  const close = () => leaveAsk.closing(() => { mode = ''; error = null })
+  async function shut() { mode = ''; error = null; await tick(); refocus(opener, actionsEl) }
+  const close = () => leaveAsk.closing(shut)
   const dirty = $derived(mode === 'notes' ? body !== startBody : mode === 'rename' ? newName !== g?.cp.name : mode === 'leader' && !!(who.trim() || date.trim()))
   const focus = (el: HTMLElement) => el.focus()
 
   async function write(data: Record<string, unknown>, text: string, logText: string): Promise<boolean> {
     if (!rec) return false
     busy = true; error = null
-    try { await saveNote(rec.rel, data, text, logText, mode === 'notes' ? base : rec.mtimeMs); mode = ''; return true }
+    try { await saveNote(rec.rel, data, text, logText, mode === 'notes' ? base : rec.mtimeMs); shut(); return true }
     catch (e) { error = plainError(e, mode === 'notes' ? 'edit' : 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
     finally { busy = false }
   }
@@ -126,11 +129,13 @@
 
   // Đổi tên (docs/plans/plan-4.md decision 7), shared with FamilyPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
-  function done(from: string, to?: string) {
+  async function done(from: string, to?: string) {
     if (!to) return
-    mode = ''
+    shut()
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg)) replaceArg('chiphai', arg, noteName(from), name)
+    if (nfc(name) === nfc(arg) || !replaceArg('chiphai', arg, noteName(from), name)) return
+    await tick()
+    refocus(opener, document.querySelector('.chiphai-actions')) // the page drawn again under the new name
   }
   async function rename(e: SubmitEvent) {
     e.preventDefault()
@@ -167,11 +172,11 @@
       {#if !rec}<p class="muted chiphai-nonote">Chi phái này chưa có ghi chú, chỉ có trong liên kết của các gia đình.</p>{/if}
 
       {#if mode === ''}
-        <div class="chiphai-actions">
+        <div class="chiphai-actions" bind:this={actionsEl}>
           {#if rec}
-            <button onclick={() => open('leader')}>Đổi Trưởng Chi phái</button>
-            <button onclick={() => open('notes')}>Sửa ghi chú</button>
-            <button onclick={() => open('rename')}>Đổi tên</button>
+            <button onclick={e => open(e, 'leader')}>Đổi Trưởng Chi phái</button>
+            <button onclick={e => open(e, 'notes')}>Sửa ghi chú</button>
+            <button onclick={e => open(e, 'rename')}>Đổi tên</button>
           {:else}
             <button class="primary" disabled={busy} onclick={makeNote}>Tạo ghi chú</button>
           {/if}

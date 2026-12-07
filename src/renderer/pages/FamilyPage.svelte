@@ -8,7 +8,7 @@
   // Tuổi, Lớp, Trạng thái, Chưa tin Chúa, Thành viên cũ, Thêm thành viên, Rời gia đình, Đổi Chi phái, Sửa, Đổi tên,
   // shared notes and the Hub private note. Every change is one saveNote with the mtimeMs of the copy on screen; a rename
   // saves `ten`, then renameNote. History only grows: entries get `den`, nothing is deleted.
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { useNotes, heldNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
@@ -27,6 +27,7 @@
   import { nfc, noteName } from '../../core/links'
   import { plainError, changed, EARLY_END, UNREADABLE_NOW, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
+  import { refocus } from '../refocus'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
   // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
@@ -74,12 +75,19 @@
   let base: number | null = null
   // Cần thăm on the same page saved this note: not an outside edit, unless one came before it.
   const ownSave = (before: number) => { if (base === before) base = rec?.mtimeMs ?? null }
-  const open = (m: Mode, person = '') => leaveAsk.closing(() => {
+  let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
+  function open(e: MouseEvent, m: Mode, person = '') {
+    const by = e.currentTarget as HTMLElement
+    leaveAsk.closing(() => openNow(by, m, person), typed)
+  }
+  function openNow(by: HTMLElement, m: Mode, person: string) {
+    opener = by
     mode = m; error = null; who = person; date = ''; cp = ''; role = roles.includes('Con') ? 'Con' : roles[0] ?? ''
     base = rec?.mtimeMs ?? null
     newName = m === 'rename' ? rec?.name ?? '' : ''
-  }, typed)
-  const close = () => leaveAsk.closing(() => { mode = ''; error = null }, typed)
+  }
+  async function shut() { mode = ''; error = null; await tick(); refocus(opener, actionsEl) }
+  const close = () => leaveAsk.closing(shut, typed)
   const focus = (el: HTMLElement) => el.focus()
 
   /** A typed date, or this month when blank (a blank date never reaches the core, T-111); null after showing the error. */
@@ -92,7 +100,7 @@
   async function write(data: Record<string, unknown>, body: string, logText: string): Promise<boolean> {
     if (!rec) return false
     busy = true; error = null
-    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); mode = ''; return true }
+    try { await saveNote(rec.rel, data, body, logText, mode === 'edit' ? base : rec.mtimeMs); shut(); return true }
     catch (e) { error = plainError(e, mode === 'edit' ? 'edit' : 'note'); if (changed(e)) base = rec?.mtimeMs ?? null; return false } // only after the outside-edit warning does the next Lưu save over the copy now read (T-136)
     finally { busy = false }
   }
@@ -126,11 +134,14 @@
 
   // Đổi tên (docs/plans/plan-4.md decision 7), shared with ChiPhaiPage in rename-group.ts (T-125): checked as main checks, then `ten`, then the file.
   const api = { notes: (f: string) => window.church.notes(f), saveNote, renameNote }
-  function done(from: string, to?: string) {
+  async function done(from: string, to?: string) {
     if (!to) return
-    mode = ''
+    shut()
     const name = noteName(to)
-    if (nfc(name) !== nfc(arg) && replaceArg('family', arg, noteName(from), name)) carry = { arg: name, privText }
+    if (nfc(name) === nfc(arg) || !replaceArg('family', arg, noteName(from), name)) return
+    carry = { arg: name, privText }
+    await tick()
+    refocus(opener, document.querySelector('.family-actions')) // the page drawn again under the new name
   }
   async function rename(e: SubmitEvent) {
     e.preventDefault()
@@ -167,11 +178,11 @@
     <p class="family-address">{`Địa chỉ: ${f.address || 'chưa có'}`}</p>
 
     {#if mode === ''}
-      <div class="family-actions">
-        <button onclick={() => open('add')}>Thêm thành viên</button>
-        <button onclick={() => open('move')}>Đổi Chi phái</button>
-        <button onclick={() => open('edit')}>Sửa</button>
-        <button onclick={() => open('rename')}>Đổi tên</button>
+      <div class="family-actions" bind:this={actionsEl}>
+        <button onclick={e => open(e, 'add')}>Thêm thành viên</button>
+        <button onclick={e => open(e, 'move')}>Đổi Chi phái</button>
+        <button onclick={e => open(e, 'edit')}>Sửa</button>
+        <button onclick={e => open(e, 'rename')}>Đổi tên</button>
       </div>
       {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {/if}
@@ -233,7 +244,7 @@
             <td>{x.age ?? ''}</td>
             <td>{x.grade}</td>
             <td>{x.status}</td>
-            <td><button aria-label={`Rời gia đình: ${m.person}`} disabled={busy || (mode === 'edit' && formDirty)} onclick={() => open('leave', m.person)}>Rời gia đình</button></td>
+            <td><button aria-label={`Rời gia đình: ${m.person}`} disabled={busy || (mode === 'edit' && formDirty)} onclick={e => open(e, 'leave', m.person)}>Rời gia đình</button></td>
           </tr>
         {/each}
       </tbody>
