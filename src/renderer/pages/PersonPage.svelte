@@ -73,6 +73,8 @@
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
+  // A rename draws the page again under the new name, which drops any form: none opens while one runs (T-281).
+  let renaming = $state(false)
   // The copy Sửa's form text came from: an outside edit after the form opened is refused, never written over (T-136, as T-132).
   let base: number | null = null
   let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
@@ -144,7 +146,8 @@
         return
       }
     }
-    if (!await write(data, body, `Sửa người ${r.name}`)) return
+    renaming = file !== r.name
+    if (!await write(data, body, `Sửa người ${r.name}`)) { renaming = false; return }
     if (file !== r.name) { await rename(r.rel, `Người/${file}.md`, at); return }
     if (pend && nfc(pend.from) === nfc(r.rel)) delete pendingRenames[nfc(r.rel)] // the name went back to the file's name
     closeEdit(at)
@@ -153,7 +156,7 @@
   // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
   async function rename(from: string, to: string, at = opened) {
     const cur = rec ? nfc(rec.rel) : nfc(from)
-    busy = true; error = null
+    busy = renaming = true; error = null
     let moved = true
     try {
       await renameNote(from, to)
@@ -164,7 +167,7 @@
       const was = pendingRenames[cur], there = !moved && cur === nfc(to) && was
       delete pendingRenames[cur]
       pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e) } // ho_ten is saved either way
-    } finally { busy = false }
+    } finally { busy = renaming = false }
     if (!moved) return // the form stays open; Lưu or Thử lại tries again
     closeEdit(at)
     const name = noteName(to)
@@ -274,10 +277,10 @@
 
     {#if mode === ''}
       <div class="person-actions" bind:this={actionsEl}>
-        <button onclick={e => open(e, 'edit')}>Sửa</button>
-        <button onclick={e => open(e, 'status')}>Đổi trạng thái</button>
-        <button onclick={e => open(e, 'moc')}>Thêm mốc</button>
-        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={e => open(e, 'believe')}>Tin Chúa</button>{/if}
+        <button onclick={e => open(e, 'edit')} disabled={renaming}>Sửa</button>
+        <button onclick={e => open(e, 'status')} disabled={renaming}>Đổi trạng thái</button>
+        <button onclick={e => open(e, 'moc')} disabled={renaming}>Thêm mốc</button>
+        {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={e => open(e, 'believe')} disabled={renaming}>Tin Chúa</button>{/if}
       </div>
     {/if}
     <!-- In Sửa the form shows its own error next to Lưu (T-138); a stopped rename's sentence stays here. -->
@@ -388,7 +391,7 @@
         {:else}<p class="muted">Chưa có.</p>{/if}
       </section>
       <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the person or a current family, newest first. -->
-      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken} bind:open={flagOpen} onSaved={ownSave} /></section>
+      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} onSaved={ownSave} /></section>
       <section class="wide person-visits" aria-label="Các lần thăm">
         <h4>Các lần thăm</h4>
         <div class="form-actions"><button onclick={() => go('care', rec.name)}>Ghi lần thăm</button></div>

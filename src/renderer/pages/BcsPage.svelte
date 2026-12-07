@@ -37,6 +37,8 @@
 
   let adding = $state(false), from = $state(''), to = $state(''), copy = $state(true)
   let busy = $state(false), error = $state<Plain | null>(null)
+  // A rename draws the page again under the new name, which drops any form: none opens while one runs (T-281).
+  let renaming = $state(false)
   let newBtn = $state<HTMLElement | null>(null), head = $state<HTMLElement | null>(null)
   const focus = (el: HTMLElement) => el.focus()
   $effect(() => { if (focusHead && head) { focusHead = false; head.focus() } })
@@ -132,7 +134,7 @@
     if (bad) { error = bad === 'month' ? TERM_MONTH : TERM_END(f); return }
     const next = renamedTerm(r.name, txt(r.data.ten), txt(r.data.tu), txt(r.data.den), f, t)
     const move = next !== null && next !== nfc(r.name), at = opened // equal: the file already has this name (a stuck rename undone)
-    busy = true; error = null
+    busy = true; renaming = move; error = null
     try {
       if (move) {
         const low = next.toLowerCase() // the same rule as main renameNote: any note in the vault, letter case ignored
@@ -144,7 +146,7 @@
       if (!move) { if (next) delete pendingRenames[nfc(r.rel)]; return await stop(at) }
       const err = await moveTerm(r.rel, r.rel, `${r.rel.slice(0, r.rel.lastIndexOf('/') + 1)}${next}.md`)
       if (err && /cm:(exists|bad_name|bad_path)(\||$)/.test(err instanceof Error ? err.message : '')) await undoDates(r, err)
-    } finally { busy = false }
+    } finally { busy = renaming = false }
   }
   // Main refused the new name (a note made since the page's check): nothing moved, so the old `ten`, `tu`, `den` go back
   // and the form stays open with the exists (term) sentence (as rename-group.ts does for a family).
@@ -169,8 +171,8 @@
     if (focusHead && head?.isConnected) { focusHead = false; head.focus() }
   }
   async function retry(fromRel: string, toRel: string) {
-    busy = true
-    try { await moveTerm(shown ? shown.rec.rel : fromRel, fromRel, toRel) } finally { busy = false }
+    busy = renaming = true
+    try { await moveTerm(shown ? shown.rec.rel : fromRel, fromRel, toRel) } finally { busy = renaming = false }
   }
 
   const open = () => leaveAsk.closing(openNew)
@@ -211,7 +213,7 @@
 
 <LeaveAsk {dirty} bind:this={leaveAsk} />
 <div class="bcs-bar">
-  {#if !adding}<button class:primary={!terms.length} onclick={open} bind:this={newBtn}>Nhiệm kỳ mới</button>{/if}
+  {#if !adding}<button class:primary={!terms.length} onclick={open} disabled={renaming} bind:this={newBtn}>Nhiệm kỳ mới</button>{/if}
   <button onclick={() => go('bcs-history')}>Các đời Chấp sự</button>
 </div>
 
@@ -253,8 +255,8 @@
 
       {#if canEdit && mode === ''}
         <div class="bcs-actions" bind:this={actionsEl}>
-          <button class="primary" onclick={e => edit(e, 'add')}>Thêm Chấp sự</button>
-          <button onclick={e => edit(e, 'dates')}>Sửa ngày</button>
+          <button class="primary" onclick={e => edit(e, 'add')} disabled={renaming}>Thêm Chấp sự</button>
+          <button onclick={e => edit(e, 'dates')} disabled={renaming}>Sửa ngày</button>
         </div>
         {#if error && !adding}<div role="alert" class="alert">{error.text}</div>{/if}
       {/if}
@@ -306,8 +308,8 @@
               <td><PersonName name={x.person} /></td><td class="bcs-position">{x.position}</td>
               {#if canEdit}
                 <td class="row-actions">
-                  <button data-who={x.person} onclick={e => edit(e, 'pos', x.person, x.position)}>Đổi vị trí</button>
-                  <button data-who={x.person} onclick={e => edit(e, 'remove', x.person)}>Bỏ khỏi nhiệm kỳ</button>
+                  <button data-who={x.person} onclick={e => edit(e, 'pos', x.person, x.position)} disabled={renaming}>Đổi vị trí</button>
+                  <button data-who={x.person} onclick={e => edit(e, 'remove', x.person)} disabled={renaming}>Bỏ khỏi nhiệm kỳ</button>
                 </td>
               {/if}
             </tr>

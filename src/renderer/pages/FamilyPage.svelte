@@ -59,6 +59,8 @@
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
+  // A rename draws the page again under the new name, which drops any form: none opens while one runs (T-281).
+  let renaming = $state(false)
   let who = $state(''), role = $state('Con'), date = $state(''), cp = $state(''), newName = $state('')
   // A rename that stopped after `ten` was saved: its sentence and Thử lại stay until it is done (shared with PersonPage).
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
@@ -149,14 +151,14 @@
     e.preventDefault()
     const r = rec, at = opened
     if (!r || busy) return
-    busy = true; error = null
+    busy = renaming = true; error = null
     try { const res = await renameGroup(api, pendingRenames, r, newName, `Sửa gia đình ${linkTo(r.name)}`, cpNames); error = res.error ?? null; done(r.rel, res.to, at) }
-    finally { busy = false }
+    finally { busy = renaming = false }
   }
   async function retry(from: string, to: string) {
-    busy = true; error = null
+    busy = renaming = true; error = null
     try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(from, to) }
-    finally { busy = false }
+    finally { busy = renaming = false }
   }
 </script>
 
@@ -181,10 +183,10 @@
 
     {#if mode === ''}
       <div class="family-actions" bind:this={actionsEl}>
-        <button onclick={e => open(e, 'add')}>Thêm thành viên</button>
-        <button onclick={e => open(e, 'move')}>Đổi Chi phái</button>
-        <button onclick={e => open(e, 'edit')}>Sửa</button>
-        <button onclick={e => open(e, 'rename')}>Đổi tên</button>
+        <button onclick={e => open(e, 'add')} disabled={renaming}>Thêm thành viên</button>
+        <button onclick={e => open(e, 'move')} disabled={renaming}>Đổi Chi phái</button>
+        <button onclick={e => open(e, 'edit')} disabled={renaming}>Sửa</button>
+        <button onclick={e => open(e, 'rename')} disabled={renaming}>Đổi tên</button>
       </div>
       {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {/if}
@@ -254,7 +256,7 @@
     {#if unbelievers.length}<p class="family-unbelievers">{'Chưa tin Chúa: '}{#each unbelievers as n, i (`${n}|${i}`)}{i ? ', ' : ''}<PersonName name={n} />{/each}</p>{/if}
 
     <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the family or a current member, newest first. -->
-    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken} bind:open={flagOpen} onSaved={ownSave} /></section>
+    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} onSaved={ownSave} /></section>
     <section class="family-visits" aria-label="Các lần thăm">
       <h4>Các lần thăm</h4>
       <div class="form-actions"><button onclick={() => go('care', f.name)}>Ghi lần thăm</button></div>

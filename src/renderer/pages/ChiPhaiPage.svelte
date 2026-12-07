@@ -78,6 +78,8 @@
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
+  // A rename draws the page again under the new name, which drops any form: none opens while one runs (T-281).
+  let renaming = $state(false)
   let who = $state(''), date = $state(''), body = $state(''), newName = $state(''), startBody = $state('')
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
 
@@ -143,16 +145,16 @@
     e.preventDefault()
     const r = rec, at = opened
     if (!r || !g || busy) return
-    busy = true; error = null
+    busy = renaming = true; error = null
     try {
       const res = await renameGroup(api, pendingRenames, r, newName, `Sửa Chi phái ${linkTo(r.name)}`, groups.filter(x => !x.cp.rec).map(x => x.cp.name))
       error = res.error ?? null; done(r.rel, res.to, at)
-    } finally { busy = false }
+    } finally { busy = renaming = false }
   }
   async function retry(from: string, to: string) {
-    busy = true; error = null
+    busy = renaming = true; error = null
     try { if (!await moveGroupFile(api, pendingRenames, rec ? rec.rel : from, from, to)) done(from, to) }
-    finally { busy = false }
+    finally { busy = renaming = false }
   }
 </script>
 
@@ -176,9 +178,9 @@
       {#if mode === ''}
         <div class="chiphai-actions" bind:this={actionsEl}>
           {#if rec}
-            <button onclick={e => open(e, 'leader')}>Đổi Trưởng Chi phái</button>
-            <button onclick={e => open(e, 'notes')}>Sửa ghi chú</button>
-            <button onclick={e => open(e, 'rename')}>Đổi tên</button>
+            <button onclick={e => open(e, 'leader')} disabled={renaming}>Đổi Trưởng Chi phái</button>
+            <button onclick={e => open(e, 'notes')} disabled={renaming}>Sửa ghi chú</button>
+            <button onclick={e => open(e, 'rename')} disabled={renaming}>Đổi tên</button>
           {:else}
             <button class="primary" disabled={busy} onclick={makeNote}>Tạo ghi chú</button>
           {/if}
