@@ -6,10 +6,9 @@
   import { useNotes, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
   import { parseMinistry, membersOf, DEFAULT_MIN_AGE, type Ministry } from '../../core/ministries'
-  import { parsePerson, personNameError } from '../../core/people'
+  import { parsePerson, personNameError, nameTaken } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { linkTo } from '../../core/records'
-  import { nfc } from '../../core/links'
   import { plainError, GROUP_NAME, AGE_RANGE, MIN_AGE, NO_GENDER, type Plain } from '../../shared/errors'
   import { ageRange, minAge, GENDER_LABEL } from '../age-range'
 
@@ -45,7 +44,7 @@
     e.preventDefault()
     const n = name.normalize('NFC').trim()
     if (!n) { error = { text: 'Hãy gõ tên ban.', retry: false }; return }
-    const bad = /[/\\]/.test(n) ? 'bad_name' : personNameError(n)
+    const bad = personNameError(n)
     if (bad) { error = GROUP_NAME[bad]; return }
     const range = kind === 'tuoi' ? ageRange(from, to) : null
     if (kind === 'tuoi' && !range) { error = AGE_RANGE; return }
@@ -53,8 +52,7 @@
     if (kind === 'gioi_tinh' && !gender) { error = NO_GENDER; return }
     if (kind === 'gioi_tinh' && youngest === null) { error = MIN_AGE; return }
     // The page's own check (decision 11); main checks every note in the vault too.
-    const low = nfc(n).toLowerCase()
-    if ([...bans.list, ...people.list].some(r => nfc(r.name).toLowerCase() === low)) { error = plainError(new Error('cm:exists'), 'ministry'); return }
+    if (nameTaken(n, [...bans.list, ...people.list].map(r => r.name))) { error = plainError(new Error('cm:exists'), 'ministry'); return }
     const at = opened
     busy = true; error = null
     try {

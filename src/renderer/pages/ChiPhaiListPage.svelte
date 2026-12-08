@@ -30,7 +30,7 @@
     e.preventDefault()
     const n = name.normalize('NFC').trim()
     if (!n) { error = { text: 'Hãy gõ tên.', retry: false }; return } // not the forbidden-letters sentence (T-127 finding 5)
-    const bad = /[/\\]/.test(n) ? 'bad_name' : personNameError(n)
+    const bad = personNameError(n)
     if (bad) { error = GROUP_NAME[bad]; return }
     const at = opened
     busy = true; error = null

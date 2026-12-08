@@ -125,6 +125,9 @@ export function personNameError(name: string): 'bad_name' | 'too_long' | null {
   return [...name].length > NAME_MAX ? 'too_long' : null
 }
 
+/** The page check for a new name: some name in `names` is the same, letter case and Unicode form ignored (main checks it too). */
+export const nameTaken = (name: string, names: string[]) => names.some(n => nfc(n).toLowerCase() === nfc(name).toLowerCase())
+
 /** `Họ tên`, else `Họ tên (YYYY)`, else null (the caller asks for a short tag). Never a taken name (NFC, any letter case). */
 export function personFileName(fullName: string, birth: PartialDate, taken: Set<string>): string | null {
   const used = new Set([...taken].map(t => nfc(t).toLowerCase()))

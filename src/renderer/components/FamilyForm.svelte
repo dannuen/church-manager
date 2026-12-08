@@ -3,7 +3,7 @@
   // Sửa: address and shared notes, plus the Chi phái picker for a hand-written family with none. Keys the form does not show stay as they are.
   import { useNotes } from '../data.svelte'
   import { str } from '../../core/records'
-  import { personNameError, isObj } from '../../core/people'
+  import { personNameError, nameTaken, isObj } from '../../core/people'
   import { parseFamily, personOf, addMember, moveChiPhai, entriesOf } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { LISTS, readList } from '../../core/lists'
@@ -83,8 +83,7 @@
       const bad = personNameError(name)
       if (bad) { own = GROUP_NAME[bad]; return }
       // A name another note (or a Chi phái link) already uses would be moved by a later rename (T-117 finding 2); main checks it too.
-      const low = name.toLowerCase()
-      if ([...fams.list, ...cps.list, ...people.list].some(r => r.name.toLowerCase() === low) || cpNames.some(n => n.toLowerCase() === low)) { own = GROUP.exists; return }
+      if (nameTaken(name, [...fams.list, ...cps.list, ...people.list].map(r => r.name).concat(cpNames))) { own = GROUP.exists; return }
       const who = nfc(member)
       if (!people.list.some(r => !r.error && r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
       const d = nfc(since)

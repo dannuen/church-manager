@@ -1,4 +1,4 @@
-import { parsePerson, isInside, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../src/core/people'
+import { parsePerson, isInside, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, nameTaken, MILESTONES } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
 import type { NoteRec } from '../../src/core/records'
 
@@ -124,6 +124,20 @@ test('personNameError: forbidden characters, dot names, Windows names, a dot or 
   expect(personNameError('a'.repeat(121))).toBe('too_long')
   for (const n of ['Nguyễn Văn An', 'Lê Thị Mai (Q7)', 'Cô Ba', 'Conan', 'Lê Văn A.B', 'ạ'.repeat(120)])
     expect(personNameError(n), n).toBeNull()
+})
+
+test('personNameError: a backslash is a bad name too (so the pages need no slash check of their own, T-269)', () => {
+  expect(personNameError('a\\b')).toBe('bad_name')
+})
+
+test('nameTaken: any letter case and either Unicode form count as the same name; another name does not', () => {
+  const taken = ['Gia đình Trần', 'Chi phái 9']
+  expect(nameTaken('gia đình trần', taken)).toBe(true)
+  expect(nameTaken('CHI PHÁI 9', taken)).toBe(true)
+  expect(nameTaken('Gia đình Trần'.normalize('NFD'), taken)).toBe(true)
+  expect(nameTaken('Gia đình Trần', ['Gia đình Trần'.normalize('NFD')])).toBe(true)
+  expect(nameTaken('Gia đình Trần Văn', taken)).toBe(false)
+  expect(nameTaken('x', [])).toBe(false)
 })
 
 test('personFileName throws the personNameError code', () => {

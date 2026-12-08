@@ -3,7 +3,7 @@
 // then rename the file. A refusal from main after `ten` was saved puts the old `ten` back. Typing the file's own name
 // repairs a `ten` that differs from it. The bridge calls come in as `api`, so a test can run this on the real main writer.
 import type { NoteRec } from '../core/records'
-import { personNameError } from '../core/people'
+import { personNameError, nameTaken } from '../core/people'
 import { nfc } from '../core/links'
 import { plainError, plainRenameError, GROUP_NAME, type Plain } from '../shared/errors'
 
@@ -22,12 +22,11 @@ const folderOf = (rel: string) => rel.slice(0, rel.lastIndexOf('/') + 1)
 /** The page check before anything is saved: empty, the name rules, then every note in the vault and `linkOnly` (Chi phái known only from links). */
 export async function groupNameError(api: RenameApi, rel: string, name: string, linkOnly: string[]): Promise<Plain | null> {
   if (!name) return GROUP_NAME.bad_name // a blank name would save `ten: ""` (T-121 finding 2)
-  const bad = /[/\\]/.test(name) ? 'bad_name' : personNameError(name)
+  const bad = personNameError(name) // it refuses `/` and `\` too
   if (bad) return GROUP_NAME[bad]
-  const low = name.toLowerCase()
   // Main renameNote refuses a name used by any note (T-120); asking for the whole vault here gives the same answer (T-121 finding 1).
   const all = (await api.notes('')).filter(x => nfc(x.rel) !== nfc(rel)).map(x => x.name)
-  if ([...all, ...linkOnly].some(n => nfc(n).toLowerCase() === low)) return plainError(new Error('cm:exists'), 'note')
+  if (nameTaken(name, [...all, ...linkOnly])) return plainError(new Error('cm:exists'), 'note')
   return null
 }
 
