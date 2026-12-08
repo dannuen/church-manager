@@ -2,6 +2,7 @@
   "name": "church-manager",
   "productName": "Church Manager",
   "version": "0.1.0",
+  "description": "Church Manager",
   "private": true,
   "main": "./out/main/index.js",
   "scripts": {
@@ -26,7 +27,29 @@
     "check:part9": "playwright test --shard=8/8",
     "e2e:temp": "node scripts/e2e-temp.mjs",
     "test:timing": "node scripts/timing.mjs",
-    "prepare": "git config core.hooksPath .githooks || exit 0"
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+  },
+  "build": {
+    "appId": "io.github.dannuen.church-manager",
+    "files": [
+      "out/**",
+      "package.json",
+      "!node_modules/**"
+    ],
+    "electronLanguages": [
+      "vi",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "Church-Manager-Setup-${version}.${ext}",
+      "installerLanguages": [
+        "vi_VN"
+      ]
+    }
   },
   "devDependencies": {
     "@fontsource-variable/newsreader": "^5.3.0",
@@ -35,6 +58,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@types/node": "^26.6.11",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "svelte": "^5.59.2",
     "tsx": "^4.23.15",

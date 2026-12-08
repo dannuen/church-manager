@@ -33,6 +33,9 @@ let settings: Settings = { hubDir: null, lastChurch: null }
 let current: { pkg: ChurchPackage; store: VaultStore; stop: () => void } | null = null
 let creating: Promise<HubChurch | null> | null = null
 
+// Where a first church goes without asking for any folder: the user's own folder, because Documents is often inside OneDrive.
+// End-to-end runs set their own (CONSTITUTION 13).
+const homeHub = () => join(process.env['CM_E2E_HOME'] ?? app.getPath('home'), 'Church Manager')
 const settingsFile = () => join(app.getPath('userData'), 'settings.json')
 const setSettings = async (s: Partial<Settings>) => { settings = { ...settings, ...s }; await saveSettings(settingsFile(), settings) }
 
@@ -45,8 +48,8 @@ function needChurch() {
   return current
 }
 
-async function listChurches(): Promise<HubChurch[]> {
-  try { return await hubChurches(needHub()) } catch (e: any) {
+async function listChurches(hub = needHub()): Promise<HubChurch[]> {
+  try { return await hubChurches(hub) } catch (e: any) {
     if (e instanceof SyntaxError) throw new Error('bad_list') // broken JSON is a broken list too (PLAN error table)
     throw e
   }
@@ -63,22 +66,23 @@ async function churchDefault(pkg: ChurchPackage): Promise<Layout> {
 }
 
 const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
-  settings: async () => settings,
+  settings: async () => ({ ...settings, homeHub: homeHub() }),
   pickHub: async () => {
     const dir = await pickFolder('Chọn thư mục Hub')
     if (dir) await setSettings({ hubDir: dir })
     return dir
   },
-  listChurches,
+  listChurches: () => listChurches(),
   // One create at a time: a double click must not make two churches.
   createChurch: (name: string) => (creating ??= (async () => {
-    const hub = needHub()
-    const parent = await pickFolder('Chọn nơi đặt Hội Thánh mới')
+    const hub = settings.hubDir ?? homeHub()
+    const parent = hub === homeHub() ? hub : await pickFolder('Chọn nơi đặt Hội Thánh mới')
     if (!parent) return null
-    await listChurches() // a broken Hub list stops here, before any folder is made
+    await listChurches(hub) // a broken Hub list stops here, before any folder is made
     const pkg = await openPackage(await createPackage(parent, String(name)))
     const entry: HubChurch = { id: pkg.info.id, name: pkg.info.name, dir: pkg.dir, archived: false }
     await hubAddChurch(hub, entry)
+    if (!settings.hubDir) await setSettings({ hubDir: hub })
     return entry
   })().finally(() => { creating = null })),
   openChurch: async (id: string) => {
@@ -193,6 +197,8 @@ function createWindow(): void {
 
 app.whenReady().then(async () => {
   settings = await loadSettings(settingsFile())
+  // Lost settings must not look like lost churches: find the ones already in the usual place.
+  if (!settings.hubDir && (await hubChurches(homeHub()).catch(() => [])).length) settings.hubDir = homeHub()
   createWindow()
 })
 app.on('window-all-closed', async () => {

@@ -96,6 +96,36 @@ test('create church: a double click makes one church; a raw error shows a plain 
   await expect(win2.getByRole('alert')).not.toContainText('JSON')
 })
 
+test('first start: only a name is asked, no folder dialog; the church is found again when the settings are lost', async () => {
+  const home = join(root, 'home')
+  process.env.CM_E2E_HOME = home // the launched app gets it; never the real user folder
+  try {
+    await rm(join(userData, 'settings.json'))
+    let app = await launch()
+    await app.evaluate(({ dialog }) => { dialog.showOpenDialog = (async () => { throw new Error('a folder dialog opened') }) as any })
+    let win = await app.firstWindow()
+    await expect(win.getByText(join(home, 'Church Manager'))).toBeVisible()
+    await expect(win.getByRole('button', { name: 'Chọn thư mục Hub' })).toBeHidden()
+    await win.screenshot({ path: 'test-results/first-start.png' })
+    await win.getByLabel('Tên Hội Thánh mới').fill('Đầu Tiên')
+    await win.keyboard.press('Enter')
+    await expect(win.locator('.band')).toContainText('Hội Thánh Đầu Tiên')
+    expect((await readdir(join(home, 'Church Manager'))).sort()).toEqual(['Hội Thánh Đầu Tiên', '_app', 'private'].sort())
+    await app.close()
+
+    app = await launch() // reopens it straight away
+    win = await app.firstWindow()
+    await expect(win.locator('.band')).toContainText('Hội Thánh Đầu Tiên')
+    await app.close()
+
+    await rm(join(userData, 'settings.json'))
+    app = await launch()
+    win = await app.firstWindow()
+    await win.getByRole('button', { name: 'Đầu Tiên' }).click()
+    await expect(win.locator('.band')).toContainText('Hội Thánh Đầu Tiên')
+  } finally { delete process.env.CM_E2E_HOME }
+})
+
 test('the window stays on the app page and opens no other window (T-46)', async () => {
   const other = join(root, 'other.html')
   await writeFile(other, '<!doctype html><title>other</title><body>other page</body>')

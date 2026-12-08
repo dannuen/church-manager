@@ -396,7 +396,7 @@ A new church (and the fake church) starts with 4 list files in its `Danh sách\`
 
 ### Plan 1, US1: Open a church on the dashboard
 1. Start the app.
-2. Click `Chọn thư mục Hub` and pick `$env:TEMP\cm-fake`.
+2. Open `Tôi đã có sẵn thư mục Hội Thánh`, click `Chọn thư mục Hub` and pick `$env:TEMP\cm-fake`.
 3. Click the fake church in the list.
 - You should see: the church name in the band at the top, a grid of 3 × 2 cells, and the `Người` tile showing the number of people in the `Trong` status group (`Tân tín hữu` and `Tín hữu`; about 750 of the 1,000 fake people).
 
@@ -405,7 +405,9 @@ The next time you start the app, the last church opens straight away.
 To go back to the start screen (to open another church or make a new one), click `Đổi Hội Thánh` at the top right of the dashboard (or Tab to it and press Enter).
 - You should see: the start screen with the church list. Nothing is deleted or changed: the church folder and the Hub list stay as they are, and you can open the same church again. If you are in `Sửa bố cục` with a change not yet saved with `Xong`, the app first asks `Bỏ thay đổi bố cục?`: `Ở lại` (or Escape) keeps your edit, `Bỏ và rời đi` drops it and goes to the start screen. With no unsaved change it leaves at once. While the question is open the page behind it cannot be clicked, `Tab` stays inside the question, and after `Ở lại` the cursor is back on `Đổi Hội Thánh`.
 
-To make a new church instead:
+On a first start with no Hub picked, only a name is needed: the church and its Hub go in `C:\Users\<you>\Church Manager` and no folder is asked for.
+
+To make a new church in a Hub you picked yourself:
 1. On the start screen (click `Đổi Hội Thánh` first if a church is open) pick a Hub folder first (`Chọn thư mục Hub`).
 2. Type a name in `Tên Hội Thánh mới` (for example `Thử Nghiệm`), click `Tạo Hội Thánh mới`, and pick a folder outside OneDrive.
 - You should see: a new folder `Hội Thánh Thử Nghiệm\` with a notes folder and `Ảnh & Video\` inside, and the new church opens with `Người` showing `0`. A double click still makes only one church.
@@ -435,5 +437,5 @@ To make a new church instead:
 ## Where your data is kept
 
 - The church folder `Hội Thánh <tên>\` (its notes folder and `Ảnh & Video\`). Back it up by copying the whole folder, or with git in the notes folder.
-- The Hub folder you picked: the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`. From plan 7 the same file keeps the Tài chính graph switches (`money`, built); the money numbers, notes and saved reports are in the church folder under `Tài chính\`.
+- The Hub folder you picked (`C:\Users\<you>\Church Manager` if you picked none): the church list and your own dashboard layouts (`_app\`), and private notes (`private\`). Back it up by copying it. From plan 6 it also keeps each church's settings (`Cài đặt`, built) and "Để tuần sau" choices (built) in `_app\settings\<church id>.json`, and visits' private notes under `private\<church id>\Thăm viếng\`. From plan 7 the same file keeps the Tài chính graph switches (`money`, built); the money numbers, notes and saved reports are in the church folder under `Tài chính\`.
 - App settings (which Hub, last church): `%APPDATA%\<app name>\settings.json`. Nothing to back up; the app makes it again.

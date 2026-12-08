@@ -499,7 +499,10 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #a79
   .rail-label { white-space: nowrap; font-size: 12.5px; }
 }
 /* Start: the hub button is an outlined secondary, so the waiting create pill reads as waiting. */
-.start-panel section:first-child button { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #cfc2b1; }
+.start details { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-soft); }
+.start summary { cursor: pointer; }
+.start summary + p { margin-top: 12px; }
+.start-panel .hub button { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #cfc2b1; }
 .start form button:disabled { background: #f1ebe2; color: #a39a8e; }
 /* Tall week list: seven equal steps, content centred in each, date level with the title. */
 .tile[data-module='roster-week'][data-h='2'] .pv-days li, .tile[data-module='roster-week'][data-h='2'] .pv-days li.free { flex: 1 1 0; min-height: 0; padding: 0 !important; flex-wrap: wrap; align-content: center; align-items: flex-start; }

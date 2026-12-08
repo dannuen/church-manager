@@ -1,5 +1,10 @@
 # Church Manager: các bản cập nhật
 
+## Bộ cài Windows (0.1.0)
+
+- Có tệp cài đặt cho Windows: nhấp đúp là cài, có biểu tượng trên Desktop.
+- Lần mở đầu tiên chỉ hỏi tên Hội Thánh. App tự tạo thư mục `Church Manager` trong thư mục người dùng. Ai đã chọn thư mục Hub riêng thì không có gì đổi.
+
 ## 8/12/2026
 
 Đợt này giúp app giữ chữ đang gõ chắc chắn hơn và dễ dùng bằng bàn phím hơn. Không có tính năng mới, và định dạng tệp dữ liệu không đổi.

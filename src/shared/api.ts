@@ -11,10 +11,11 @@ export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec }
 export type NoteItem = { rel: string; data: Record<string, unknown>; body: string; mtimeMs: number | null }
 
 export interface ChurchApi {
-  settings(): Promise<Settings>
+  /** `homeHub`: the Hub used when none was picked; churches made there need no folder dialog. */
+  settings(): Promise<Settings & { homeHub: string }>
   pickHub(): Promise<string | null>
   listChurches(): Promise<HubChurch[]>
-  /** Asks for the parent folder; null when the pastor closes that dialog. */
+  /** In `homeHub` (or with no Hub yet) it asks nothing. Else it asks for the parent folder; null when the pastor closes that dialog. */
   createChurch(name: string): Promise<HubChurch | null>
   openChurch(id: string): Promise<{ info: ChurchInfo }>
   /** The Hub layout, else Vault/_app/layout.json, else DEFAULT_LAYOUT. A broken file is skipped. */
