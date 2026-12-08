@@ -1,4 +1,5 @@
-import { parsePartialDate, formatPartialDate, ageOn, schoolGrade, gradeLabel } from '../../src/core/dates'
+import { parsePartialDate, formatPartialDate, ageOn, schoolGrade, gradeLabel, realDate } from '../../src/core/dates'
+import { badDate } from '../../src/shared/errors'
 
 const today = new Date(2026, 10, 27)
 
@@ -47,4 +48,21 @@ test('schoolGrade and gradeLabel', () => {
   expect(gradeLabel(schoolGrade(2014, today, { stopped: 7 })!)).toBe('Nghỉ học (lớp 7)')
   expect(gradeLabel(schoolGrade(2014, today, { text: 'Học trường chuyên' })!)).toBe('Học trường chuyên')
   expect(schoolGrade(2000, today)).toBeNull()
+})
+
+test('realDate takes year, year-month and year-month-day that are real days (T-266)', () => {
+  expect(realDate('2026')).toBe(true)
+  expect(realDate('2026-11')).toBe(true)
+  expect(realDate('2026-11-28')).toBe(true)
+  expect(realDate('2026-13')).toBe(false) // month 13
+  expect(realDate('2026-11-45')).toBe(false) // day 45
+  expect(realDate('')).toBe(false) // empty
+  expect(realDate('?')).toBe(false) // unknown is not a date the timeline sorts
+  expect(realDate('28/11/2026')).toBe(false) // only the form the timeline sorts
+  expect(realDate('2026-1')).toBe(false)
+})
+
+test('badDate keeps each box its own example (T-266)', () => {
+  expect(badDate()).toEqual({ text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false })
+  expect(badDate('2026-11-28').text).toBe('Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11-28.')
 })

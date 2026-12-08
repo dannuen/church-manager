@@ -24,9 +24,9 @@
   import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readList, readStatusLists } from '../../core/lists'
   import { linkTo } from '../../core/records'
-  import { parsePartialDate } from '../../core/dates'
+  import { realDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, changed, EARLY_END, UNREADABLE_NOW, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, EARLY_END, UNREADABLE_NOW, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
   import { refocus } from '../refocus'
 
@@ -53,8 +53,6 @@
   const row = (m: Member) => { const p = persons.get(m.person); const ag = p ? ageAndGrade(p, today) : null; return { age: ag?.age ?? null, grade: ag?.grade ?? '', status: p?.status ?? '' } }
 
   const month = $derived(isoDay(today).slice(0, 7))
-  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
-  const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
   type Mode = '' | 'add' | 'leave' | 'move' | 'edit' | 'rename'
   let mode = $state<Mode>('')
@@ -99,7 +97,7 @@
   /** A typed date, or this month when blank (a blank date never reaches the core, T-111); null after showing the error. */
   function since(): string | null {
     const d = date.normalize('NFC').trim()
-    if (d && !realDate(d)) { error = BAD_DATE; return null }
+    if (d && !realDate(d)) { error = badDate(); return null }
     return d || month
   }
 

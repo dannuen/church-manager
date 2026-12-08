@@ -7,8 +7,8 @@
   import { parseFamily, personOf, addMember, moveChiPhai, entriesOf } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { LISTS, readList } from '../../core/lists'
-  import { parsePartialDate } from '../../core/dates'
-  import { GROUP, GROUP_NAME, type Plain } from '../../shared/errors'
+  import { realDate } from '../../core/dates'
+  import { badDate, GROUP, GROUP_NAME, type Plain } from '../../shared/errors'
 
   let { data, body, onSave, onCancel, onDirty, isNew = false, busy = false, error = null }: {
     data: Record<string, unknown>; body: string
@@ -72,7 +72,6 @@
   const pad = (n: number) => String(n).padStart(2, '0')
   const now = new Date(), month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
   // YYYY, YYYY-MM or YYYY-MM-DD that is a real date (the plan 3 rule on the person page).
-  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
 
   function save(e: SubmitEvent) {
     e.preventDefault()
@@ -89,7 +88,7 @@
       const who = nfc(member)
       if (!people.list.some(r => !r.error && r.name === who)) { own = { text: 'Hãy chọn một người có trong danh sách Người cho ô Thành viên đầu tiên.', retry: false }; return }
       const d = nfc(since)
-      if (d && !realDate(d)) { own = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
+      if (d && !realDate(d)) { own = badDate(); return }
       // A blank date never reaches the core: it means this month (PLAN: dates typed in plan 4 forms).
       onSave(addMember(moveChiPhai(out, cp, d || month), who, role, d || month), note)
       return

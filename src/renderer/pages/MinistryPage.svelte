@@ -15,9 +15,9 @@
   import { LISTS, readStatusLists } from '../../core/lists'
   import { endsBefore } from '../../core/families'
   import { linkTo } from '../../core/records'
-  import { parsePartialDate } from '../../core/dates'
+  import { realDate } from '../../core/dates'
   import { nfc } from '../../core/links'
-  import { plainError, changed, EARLY_END, AGE_RANGE, MIN_AGE, NO_GENDER, GONE_FROM, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, EARLY_END, AGE_RANGE, MIN_AGE, NO_GENDER, GONE_FROM, type Plain } from '../../shared/errors'
   import { ageRange, minAge, GENDER_LABEL } from '../age-range'
 
   let { arg = '' }: { arg?: string } = $props()
@@ -38,8 +38,6 @@
   const canSave = $derived(!!rec && !rec.error)
 
   const month = $derived(isoDay(today).slice(0, 7))
-  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
-  const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
   type Mode = '' | 'range' | 'gender' | 'add' | 'role' | 'leave'
   let mode = $state<Mode>(''), who = $state(''), role = $state(DEFAULT_ROLE), date = $state(''), from = $state(''), to = $state('')
@@ -94,7 +92,7 @@
   // A blank date is this month; a typed one must be a real date and not before the open entry's start.
   function dateFor(since?: string): string | null {
     const d = date.normalize('NFC').trim()
-    if (d && !realDate(d)) { error = BAD_DATE; return null }
+    if (d && !realDate(d)) { error = badDate(); return null }
     if (since && endsBefore(d || month, since)) { error = EARLY_END(since); return null }
     return d || month
   }

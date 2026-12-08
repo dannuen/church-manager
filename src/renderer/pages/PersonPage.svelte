@@ -23,12 +23,12 @@
   import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
   import { arr, str, linkName } from '../../core/records'
-  import { parsePartialDate } from '../../core/dates'
+  import { parsePartialDate, realDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
   import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
-  import { plainError, changed, plainRenameError, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, plainRenameError, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
   // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
@@ -66,9 +66,6 @@
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
 
   const isoToday = $derived(isoDay(clock.today))
-  const DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/ // what the timeline sorts correctly
-  // YYYY, YYYY-MM or YYYY-MM-DD that is a real date: no month 13, no 45 February (T-83 finding 9).
-  const realDate = (s: string) => { const d = parsePartialDate(s); return DATE.test(s) && typeof d === 'object' && !('error' in d) }
 
   type Mode = '' | 'edit' | 'status' | 'moc' | 'believe'
   let mode = $state<Mode>('')
@@ -188,7 +185,7 @@
     e.preventDefault()
     if (!rec) return
     if (!newStatus) { error = { text: 'Hãy chọn một trạng thái.', retry: false }; return }
-    if (since.trim() && !realDate(since.trim())) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }; return }
+    if (since.trim() && !realDate(since.trim())) { error = badDate(); return }
     const at = opened
     if (await write(setStatus(rec.data, newStatus, since, new Date()), rec.body, `Đổi trạng thái ${rec.name}: ${newStatus}`)) closeEdit(at)
   }
@@ -207,7 +204,7 @@
     if (!loai) { error = { text: 'Hãy chọn hoặc gõ loại mốc.', retry: false }; return }
     const discipline = loai === 'Kỷ luật'
     const dates = discipline ? [mTu, mDen] : [mNgay]
-    if (dates.some(d => d.trim() && !realDate(d.trim()))) { error = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11-28.', retry: false }; return }
+    if (dates.some(d => d.trim() && !realDate(d.trim()))) { error = badDate('2026-11-28'); return }
     const m: Record<string, string> = { loai }
     const put = (k: string, v: string) => { if (v.trim()) m[k] = v.normalize('NFC').trim() }
     if (discipline) { put('tu', mTu); put('den', mDen) } else { put('ngay', mNgay); put('noi', mNoi); put('boi', mBoi) }

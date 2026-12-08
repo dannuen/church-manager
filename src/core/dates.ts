@@ -29,6 +29,12 @@ export function parsePartialDate(s: string | null | undefined): PartialDate | { 
   return d !== undefined ? { y, m, d } : m !== undefined ? { y, m } : { y }
 }
 
+/** A date the timeline sorts correctly: YYYY, YYYY-MM or YYYY-MM-DD, and a real day: no month 13, no 45 February (T-83 finding 9). Empty and `?` are not. */
+export function realDate(s: string): boolean {
+  const d = parsePartialDate(s)
+  return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d)
+}
+
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function formatPartialDate(p: PartialDate): string {

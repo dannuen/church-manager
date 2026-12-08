@@ -73,6 +73,8 @@ export const MIN_AGE: Plain = { text: 'Tuổi chưa đúng. Hãy gõ một số 
 export const NO_GENDER: Plain = { text: 'Hãy chọn Nam hoặc Nữ.', retry: false }
 export const AGE_RANGE: Plain = { text: 'Độ tuổi chưa đúng. Hãy gõ hai số nguyên từ 0 đến 150, số đầu không lớn hơn số sau, ví dụ 12 và 17.', retry: false }
 
+/** A date box that takes a partial date (core `realDate`); each box keeps its own example. */
+export const badDate = (example = '2026-11'): Plain => ({ text: `Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ ${example}.`, retry: false })
 /** Ghi lần thăm (plan 6 decision 4): the date is not a real YYYY-MM-DD day, or it is after today. */
 export const VISIT_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm-tháng-ngày, ví dụ 2026-12-03.', retry: false }
 export const VISIT_FUTURE: Plain = { text: 'Ngày này chưa tới. Chỉ ghi lần thăm đã đi; hãy gõ hôm nay hoặc một ngày trước đó.', retry: false }

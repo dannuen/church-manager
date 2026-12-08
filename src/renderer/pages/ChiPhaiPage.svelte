@@ -41,9 +41,9 @@
   import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { linkTo, str } from '../../core/records'
-  import { parsePartialDate } from '../../core/dates'
+  import { realDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
   import { refocus } from '../refocus'
 
@@ -71,8 +71,6 @@
   function sortBy(c: Col) { if (col === c) up = !up; else { col = c; up = true } }
 
   const month = $derived(isoDay(today).slice(0, 7))
-  const realDate = (s: string) => { const d = parsePartialDate(s); return /^\d{4}(-\d{2}(-\d{2})?)?$/.test(s) && typeof d === 'object' && !('error' in d) }
-  const BAD_DATE: Plain = { text: 'Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.', retry: false }
 
   type Mode = '' | 'leader' | 'notes' | 'rename'
   let mode = $state<Mode>('')
@@ -110,7 +108,7 @@
     if (!persons.has(p)) { error = { text: 'Hãy chọn một người có trong danh sách Người.', retry: false }; return }
     if (p === g.cp.leader) { error = { text: `${p} đang là Trưởng Chi phái này. Hãy chọn người khác.`, retry: false }; return }
     const d = date.normalize('NFC').trim()
-    if (d && !realDate(d)) { error = BAD_DATE; return }
+    if (d && !realDate(d)) { error = badDate(); return }
     const from = openSince(rec.data, 'truong')
     if (endsBefore(d || month, from)) { error = EARLY_END(from); return }
     // A blank date never reaches the core: this month (T-111).
