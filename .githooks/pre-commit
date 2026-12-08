@@ -1,3 +1,11 @@
 #!/bin/sh
-# Blocks a commit that fails typecheck or unit tests (npm run check). Wired by: git config core.hooksPath .githooks
+# Blocks a commit that adds a screenshot (a picture .gitignore ignores, added with `git add -f`),
+# or that fails typecheck or unit tests (npm run check). Wired by: git config core.hooksPath .githooks
+shots=$(git diff --cached --name-only --no-renames --diff-filter=A | git check-ignore --no-index --stdin |
+  grep -iE '\.(png|jpe?g|webp|gif|bmp|avif|heic|tiff?|mp4|mov|webm)"?$')
+if [ -n "$shots" ]; then
+  echo "Screenshots do not go into git. Take these out with git restore --staged (an app picture needs a ! line in .gitignore):" >&2
+  echo "$shots" >&2
+  exit 1
+fi
 exec npm run check

@@ -9,3 +9,24 @@ playwright-report/
 # Team evidence stays on disk, out of git (files already tracked stay tracked)
 /evidence/
 cook/harness/*.log
+
+# No screenshots in git: every picture and video is ignored, except the app's own and the design sources below
+*.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[wW][eE][bB][pP]
+*.[gG][iI][fF]
+*.[bB][mM][pP]
+*.[aA][vV][iI][fF]
+*.[hH][eE][iI][cC]
+*.[tT][iI][fF]
+*.[tT][iI][fF][fF]
+*.[mM][pP]4
+*.[mM][oO][vV]
+*.[wW][eE][bB][mM]
+!/build/icon.png
+!/design/references/*
+!/design/mockups/assets/**
+!/design/glass-card/reference.jpg
+!/design/members-card/members-card*.png
+!/cook-archive/*/refs/*

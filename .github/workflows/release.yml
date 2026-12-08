@@ -48,7 +48,6 @@ jobs:
           path: |
             dist/*.exe
             dist/*.dmg
-            test-results/package-*.png
   publish:
     if: github.ref_type == 'tag'
     needs: build
@@ -65,4 +64,4 @@ jobs:
         run: |
           test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
           { cat docs/huong-dan-cai-dat-windows.md; echo; cat docs/huong-dan-cai-dat-mac.md; } > notes.md
-          gh release create "$GITHUB_REF_NAME" files/dist/*.exe files/dist/*.dmg --verify-tag --prerelease --title "Church Manager ${GITHUB_REF_NAME#v} (bản thử)" --notes-file notes.md
+          gh release create "$GITHUB_REF_NAME" files/*.exe files/*.dmg --verify-tag --prerelease --title "Church Manager ${GITHUB_REF_NAME#v} (bản thử)" --notes-file notes.md

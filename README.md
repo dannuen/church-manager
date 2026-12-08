@@ -12,7 +12,7 @@ You need Node 26.
 - Tests: `npm test` (unit), `npm run build; npm run e2e` (click-through of the real window, `tests/e2e/*.spec.ts`: smoke, nav, lists, people, person, families, chiphai, ministries, bcs, care, settings, money, money-tile, money-report, fullscreen and more; fake church in a temp folder)
 - Whole check: `npm run check:full` (typecheck, unit tests, the `.md` control-character check, build, every e2e spec). It takes about 10 minutes, so it is also split into parts under 3 minutes each: `npm run check:part1` (check and build), then `check:part2` to `check:part9` (the e2e tests in eight shards, using the build from part 1). All green is a green full check. When a part nears 3 minutes, add a shard.
 - E2e windows stay off the screen and never take the focus. To watch a run in PowerShell: `$env:CM_E2E_OFFSCREEN='0'; npm run e2e`.
-- E2e screenshots go to `test-results/` (git-ignored), never to `evidence/`.
+- E2e screenshots go to `test-results/` (git-ignored), never to `evidence/`. Screenshots never go into git: `.gitignore` ignores every picture except the listed app and design files, and the pre-commit hook stops a forced add.
 - Developer mode with live reload: `npm run dev` (its reload server listens on `127.0.0.1` only)
 
 See `QUICKSTART.md` for how to use it, and `PLAN.md` for the design.
