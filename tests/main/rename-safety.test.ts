@@ -118,14 +118,15 @@ async function lock(abs: string, share: 'Read' | 'None'): Promise<() => Promise<
   await new Promise<void>((ok, bad) => { ps.stdout.on('data', d => { if (String(d).includes('locked')) ok() }); ps.on('exit', () => bad(new Error('lock failed'))) })
   return () => new Promise<void>(ok => { ps.on('exit', () => ok()); ps.stdin.write('\n'); ps.stdin.end() })
 }
-test('N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job', async () => {
+// Windows only: there a held or read-only file cannot be replaced; a Mac replaces it, so the case does not exist.
+test.skipIf(process.platform !== 'win32')('N8a real lock (read allowed, replace refused) on one backlink note: no dead links, or a second try finishes the job', async () => {
   await three()
   const release = await lock(p('Gia đình/Nhà 2.md'), 'Read')
   const r = await renameTwice(release)
   console.log('N8a', r)
   expect(r).toEqual({ ...r, afterRetry: 0 })
 })
-test('N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links', async () => {
+test.skipIf(process.platform !== 'win32')('N8b real full lock on one backlink note: the rename is refused, and a second try right after the lock is gone leaves no dead links', async () => {
   await three()
   const release = await lock(p('Gia đình/Nhà 2.md'), 'None')
   const first = await renameNote(store, OLD, NEW, now).then(() => 'ok', (e: any) => e.code ?? e.message)
@@ -136,7 +137,7 @@ test('N8b real full lock on one backlink note: the rename is refused, and a seco
   console.log('N8b', r)
   expect(r).toEqual({ ...r, movedAfterFirst: false, dead: 0 })
 })
-test('N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note', async () => {
+test.skipIf(process.platform !== 'win32')('N8c real full lock while the store loads: the load works, and a rename then leaves no dead link in the locked note', async () => {
   for (const n of HOUSES) await writeFile(p(`Gia đình/${n}.md`), 'Có [[Lê Thị B]].\n')
   const release = await lock(p('Gia đình/Nhà 2.md'), 'None')
   const loaded = await store.load().then(() => 'ok', (e: any) => e.code ?? e.message)

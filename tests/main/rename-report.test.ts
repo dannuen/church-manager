@@ -44,7 +44,8 @@ afterEach(async () => {
   await rm(top, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 })
 
-test('W7 a rename that fails at the move (renamed note held) does not hide later outside edits to the new name', async () => {
+// Windows only: there a held or read-only file cannot be replaced; a Mac replaces it, so the case does not exist.
+test.skipIf(process.platform !== 'win32')('W7 a rename that fails at the move (renamed note held) does not hide later outside edits to the new name', async () => {
   await three()
   const diffs: VaultDiff[] = []
   watchIt(diffs)

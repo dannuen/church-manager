@@ -47,7 +47,7 @@ export class VaultStore {
     const key = nfc(rel)
     const p = resolve(this.vaultDir, this.disk.get(key) ?? key)
     const r = relative(this.vaultDir, p)
-    if (rel.includes('\\') || rel.split('/').some(s => s === '.' || s === '..') || !r || r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new Error('bad_path')
+    if (rel.includes('\\') || /^[a-z]:/i.test(rel) || rel.split('/').some(s => s === '.' || s === '..') || !r || r === '..' || r.startsWith('..' + sep) || isAbsolute(r)) throw new Error('bad_path')
     return p
   }
 

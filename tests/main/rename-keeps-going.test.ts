@@ -60,7 +60,8 @@ afterEach(async () => {
   await rm(top, { recursive: true, force: true })
 })
 
-test('R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job', async () => {
+// Windows only: there a held or read-only file cannot be replaced; a Mac replaces it, so the case does not exist.
+test.skipIf(process.platform !== 'win32')('R2b a backlink note held with share ReadWrite (write allowed, replace refused): no dead links, or a retry finishes the job', async () => {
   await three()
   const release = await lock(p('Gia đình/Nhà 2.md'), 'ReadWrite')
   const first = await run()
@@ -90,7 +91,7 @@ test('R6a a note becomes read-only between the check and the writes: no dead lin
   console.log('R6a', r)
   expect(r).toEqual({ ...r, afterRetry: 0 })
 })
-test('the unfixed notes are named in the error and in the log', async () => {
+test.skipIf(process.platform !== 'win32')('the unfixed notes are named in the error and in the log', async () => {
   await three()
   const release = await lock(p('Gia đình/Nhà 2.md'), 'ReadWrite')
   const err: any = await renameNote(store, OLD, NEW, now).catch(e => e)

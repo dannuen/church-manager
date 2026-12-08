@@ -162,7 +162,8 @@ describe('writeMany', () => {
     expect(await read(rels[0])).toContain('ho_ten: x')
   })
 
-  test('a locked file part-way: note_locked names the notes left, one log line, and the same call again finishes', async () => {
+  // Windows only: there a held or read-only file cannot be replaced; a Mac replaces it, so the case does not exist.
+  test.skipIf(process.platform !== 'win32')('a locked file part-way: note_locked names the notes left, one log line, and the same call again finishes', async () => {
     const four = rels.slice(0, 4), items = four.map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))
     await chmod(join(dir, four[2]), 0o444) // read-only: the rename fails with EPERM on Windows
     try {
@@ -180,7 +181,7 @@ describe('writeMany', () => {
 
   // T-179 finding 2: every visit to one person has the same log text. A part-way stop, then a DIFFERENT batch with the
   // same text (another visit, its own new file last) is not "the same batch again" and logs its own line.
-  test('after a part-way stop, a different batch with the same log text still writes its line (T-181)', async () => {
+  test.skipIf(process.platform !== 'win32')('after a part-way stop, a different batch with the same log text still writes its line (T-181)', async () => {
     const items = [rels[0], rels[1]].map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' }))
     await chmod(join(dir, rels[1]), 0o444)
     try { expect((await writeMany(store, items, 'Ghi lần thăm [[An]]', now).catch(e => e)).message).toBe('note_locked') }
