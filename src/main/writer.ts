@@ -140,8 +140,8 @@ function mark(store: VaultStore, rel: string) {
 export function checkName(rel: string): string {
   const name = noteName(rel)
   const parts = rel.split('/')
-  // Windows refuses these in any file or folder name: refuse first, so no raw error and no empty folder (T-70).
-  if (/[<>"?*|\x00-\x1f]/.test(rel)) throw new Error('bad_name')
+  // Windows refuses these in any file or folder name (a Mac takes them, but the church may move to a Windows PC): refuse first, so no raw error and no empty folder (T-70).
+  if (/[<>:"?*|\x00-\x1f]/.test(rel)) throw new Error('bad_name')
   // Windows ignores letter case and drops a trailing dot or space, so `.GIT/` and `.git./` are `.git/`.
   if (parts[0].toLowerCase() === '_app' || parts.slice(0, -1).some(s => SKIP.has(s.toLowerCase()) || /[. ]$/.test(s))) throw new Error('bad_path')
   if (!/\.md$/i.test(rel) || rel.includes('\\') || !name.trim() || /[\[\]#|^]/.test(name)) throw new Error('bad_name')
