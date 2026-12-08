@@ -1,7 +1,12 @@
+<script module lang="ts">
+  /** An open form's choice and text: a page drawn again under a new name (a rename) opens it again as it was. */
+  export type CareDraft = { choice: string; other: string; start0: string }
+</script>
+
 <script lang="ts">
   // The Cần thăm flag on a person or family note (plan 6 decision 7): `can_tham: { ly_do, tu }`, the last key of a file
   // that had none. One saveNote with the on-screen mtimeMs and one log line per action; a broken note shows no button.
-  import { tick } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import LeaveAsk from './LeaveAsk.svelte'
   import type { NoteRec } from '../../shared/api'
   import { saveNote } from '../data.svelte'
@@ -10,11 +15,13 @@
   import { linkTo } from '../../core/records'
   import { plainError, FLAG_REASON, type Plain } from '../../shared/errors'
 
-  let { rec, off = false, open = $bindable(false), onSaved }: {
+  let { rec, off = false, open = $bindable(false), draft = $bindable(null), onSaved }: {
     rec: NoteRec
     /** The note cannot be read right now: nothing saves. */
     off?: boolean
     open?: boolean
+    /** The open form's state, null when closed; given at start, the form opens with it (FamilyPage, T-283). */
+    draft?: CareDraft | null
     /** After this part's own save, with the mtimeMs it was made from: an open Sửa form moves its base on. */
     onSaved?(before: number): void
   } = $props()
@@ -23,8 +30,11 @@
   const flag = $derived(rec.error ? null : flagOf(rec.data))
   let busy = $state(false)
   let error = $state<Plain | null>(null)
-  let choice = $state('Bệnh'), other = $state('')
-  let start0 = $state('')
+  const kept = untrack(() => draft)
+  let choice = $state(kept?.choice ?? 'Bệnh'), other = $state(kept?.other ?? '')
+  let start0 = $state(kept?.start0 ?? '')
+  if (kept) open = true
+  $effect(() => { draft = open ? { choice, other, start0 } : null })
   const dirty = $derived(open && `${choice}|${other}` !== start0)
   let leaveAsk: LeaveAsk
   let opener = $state<HTMLButtonElement>()

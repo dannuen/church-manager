@@ -1,6 +1,7 @@
 <script module lang="ts">
+  import type { CareDraft } from '../components/CareFlag.svelte'
   // Typed private text carried to the page drawn again after a rename (Page.svelte redraws on a new arg), as on PersonPage.
-  let carry: { arg: string; privText: string | null } | null = null
+  let carry: { arg: string; privText: string | null; care: CareDraft | null } | null = null
 </script>
 
 <script lang="ts">
@@ -60,6 +61,7 @@
   let error = $state<Plain | null>(null)
   let busy = $state(false)
   // A rename draws the page again under the new name, which drops any form: none opens while one runs (T-281).
+  // Đổi tên waits while Cần thăm is open; Thử lại asks first when a form holds typed text (T-283).
   let renaming = $state(false)
   let who = $state(''), role = $state('Con'), date = $state(''), cp = $state(''), newName = $state('')
   // A rename that stopped after `ten` was saved: its sentence and Thử lại stay until it is done (shared with PersonPage).
@@ -67,6 +69,7 @@
   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
   carry = null
   let privText = $state<string | null>(carried?.privText ?? null)
+  let care = $state<CareDraft | null>(carried?.care ?? null) // an open Cần thăm form is carried too (T-282 finding 1)
   // Unsaved text in Ghi chú riêng (T-179 finding 3) or in the open form: Quay lại, Alt+← and the rail ask before dropping it.
   let privDirty = $state(false), formDirty = $state(false)
   const typed = $derived(mode === 'edit' ? formDirty : mode === 'rename' ? newName !== rec?.name : !!mode && !!(date.trim() || cp || (mode === 'add' && who.trim())))
@@ -143,7 +146,7 @@
     shut(at)
     const name = noteName(to)
     if (nfc(name) === nfc(arg) || !replaceArg('family', arg, noteName(from), name)) return
-    carry = { arg: name, privText }
+    carry = { arg: name, privText, care }
     await tick()
     refocus(opener, document.querySelector('.family-actions')) // the page drawn again under the new name
   }
@@ -186,13 +189,13 @@
         <button onclick={e => open(e, 'add')} disabled={renaming}>Thêm thành viên</button>
         <button onclick={e => open(e, 'move')} disabled={renaming}>Đổi Chi phái</button>
         <button onclick={e => open(e, 'edit')} disabled={renaming}>Sửa</button>
-        <button onclick={e => open(e, 'rename')} disabled={renaming}>Đổi tên</button>
+        <button onclick={e => open(e, 'rename')} disabled={renaming || flagOpen}>Đổi tên</button>
       </div>
       {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
     {/if}
     {#if pend && !error}
       <div role="alert" class="alert">{pend.error.text}</div>
-      {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && retry(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
+      {#if pend.error.retry}<div class="form-actions"><button onclick={() => { const p = pend; if (p) leaveAsk.closing(() => retry(p.from, p.to), typed) }} disabled={busy}>Thử lại</button></div>{/if}
     {/if}
     {#if broken}<div role="alert" class="alert">{UNREADABLE_NOW.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
@@ -256,7 +259,7 @@
     {#if unbelievers.length}<p class="family-unbelievers">{'Chưa tin Chúa: '}{#each unbelievers as n, i (`${n}|${i}`)}{i ? ', ' : ''}<PersonName name={n} />{/each}</p>{/if}
 
     <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the family or a current member, newest first. -->
-    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} onSaved={ownSave} /></section>
+    <section class="family-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} bind:draft={care} onSaved={ownSave} /></section>
     <section class="family-visits" aria-label="Các lần thăm">
       <h4>Các lần thăm</h4>
       <div class="form-actions"><button onclick={() => go('care', f.name)}>Ghi lần thăm</button></div>

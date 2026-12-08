@@ -1,6 +1,7 @@
 <script module lang="ts">
+  import type { CareDraft } from '../components/CareFlag.svelte'
   // Typed private text carried to the page drawn again after a rename (Page.svelte redraws on a new arg; T-83 finding 3).
-  let carry: { arg: string; privText: string | null } | null = null
+  let carry: { arg: string; privText: string | null; care: CareDraft | null } | null = null
 </script>
 
 <script lang="ts">
@@ -90,6 +91,7 @@
   const carried = carry && nfc(carry.arg) === nfc(arg) ? carry : null
   carry = null
   let privText = $state<string | null>(carried?.privText ?? null)
+  let care = $state<CareDraft | null>(carried?.care ?? null) // an open Cần thăm form is carried too (T-283)
   // A name change whose file rename is not finished: its sentence and Thử lại stay until it is done (T-83 findings 1, 2).
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
   const typed = $derived(mode === 'edit' ? formDirty : mode === 'status' ? !!(newStatus || since.trim())
@@ -172,11 +174,12 @@
     closeEdit(at)
     const name = noteName(to)
     if (nfc(name) === nfc(arg) || !replaceArg('person', arg, noteName(from), name)) return
-    carry = { arg: name, privText: privDirty ? privText : null }
+    carry = { arg: name, privText: privDirty ? privText : null, care }
     await tick()
     refocus(opener, document.querySelector('.person-actions')) // the page drawn again under the new name
   }
-  const retry = () => { if (pend) rename(pend.from, pend.to) }
+  // Thử lại draws the page again: typed text in an open form asks first (T-282 finding 1). Sửa waits while Cần thăm is open.
+  const retry = () => { const p = pend; if (!p) return; const go = () => rename(p.from, p.to); if (typed) { askClose = true; asking = go } else go() }
 
   // Đổi trạng thái: the old entry gets an end date, nothing is deleted.
   let newStatus = $state('')
@@ -277,7 +280,7 @@
 
     {#if mode === ''}
       <div class="person-actions" bind:this={actionsEl}>
-        <button onclick={e => open(e, 'edit')} disabled={renaming}>Sửa</button>
+        <button onclick={e => open(e, 'edit')} disabled={renaming || flagOpen}>Sửa</button>
         <button onclick={e => open(e, 'status')} disabled={renaming}>Đổi trạng thái</button>
         <button onclick={e => open(e, 'moc')} disabled={renaming}>Thêm mốc</button>
         {#if p.status === 'Thân hữu' && !believed}<button class="primary" onclick={e => open(e, 'believe')} disabled={renaming}>Tin Chúa</button>{/if}
@@ -391,7 +394,7 @@
         {:else}<p class="muted">Chưa có.</p>{/if}
       </section>
       <!-- Thăm viếng (plan 6 decision 8): the flag, and visits to the person or a current family, newest first. -->
-      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} onSaved={ownSave} /></section>
+      <section class="person-care" aria-label="Cần thăm"><h4>Cần thăm</h4><CareFlag {rec} off={broken || renaming} bind:open={flagOpen} bind:draft={care} onSaved={ownSave} /></section>
       <section class="wide person-visits" aria-label="Các lần thăm">
         <h4>Các lần thăm</h4>
         <div class="form-actions"><button onclick={() => go('care', rec.name)}>Ghi lần thăm</button></div>

@@ -262,7 +262,7 @@
       {/if}
       {#if pend && mode === ''}
         <div role="alert" class="alert">{pend.error.text}</div>
-        {#if pend.error.retry}<div class="form-actions"><button onclick={() => pend && retry(pend.from, pend.to)} disabled={busy}>Thử lại</button></div>{/if}
+        {#if pend.error.retry}<div class="form-actions"><button onclick={() => { const p = pend; if (p) leaveAsk.closing(() => retry(p.from, p.to)) }} disabled={busy}>Thử lại</button></div>{/if}
       {/if}
 
       <!-- svelte-ignore a11y_no_static_element_interactions (Escape bubbles up from the boxes and buttons inside) -->
