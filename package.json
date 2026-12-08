@@ -1,7 +1,7 @@
 {
   "name": "church-manager",
   "productName": "Church Manager",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Church Manager",
   "private": true,
   "main": "./out/main/index.js",
@@ -28,7 +28,9 @@
     "e2e:temp": "node scripts/e2e-temp.mjs",
     "test:timing": "node scripts/timing.mjs",
     "prepare": "git config core.hooksPath .githooks || exit 0",
-    "dist:win": "npm run build && electron-builder --win --x64 --publish never"
+    "dist:win": "npm run build && electron-builder --win --x64 --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --universal --publish never",
+    "dist:try": "node scripts/try-package.mjs"
   },
   "build": {
     "appId": "io.github.dannuen.church-manager",
@@ -43,6 +45,13 @@
     ],
     "win": {
       "target": "nsis"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Church-Manager-Mac-${version}.${ext}"
     },
     "nsis": {
       "artifactName": "Church-Manager-Setup-${version}.${ext}",

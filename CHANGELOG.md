@@ -1,7 +1,9 @@
 # Church Manager: các bản cập nhật
 
-## Bộ cài Windows (0.1.0)
+## Bộ cài Windows và Mac (0.1.1, bản thử)
 
+- Có tệp cài đặt cho máy Mac (cả chip Apple và chip Intel).
+- Thoát app bằng Cmd+Q hoặc menu File > Exit cũng ghi nốt các dòng nhật ký còn chờ, như khi bấm X.
 - Có tệp cài đặt cho Windows: nhấp đúp là cài, có biểu tượng trên Desktop.
 - Lần mở đầu tiên chỉ hỏi tên Hội Thánh. App tự tạo thư mục `Church Manager` trong thư mục người dùng. Ai đã chọn thư mục Hub riêng thì không có gì đổi.
 

@@ -201,8 +201,13 @@ app.whenReady().then(async () => {
   if (!settings.hubDir && (await hubChurches(homeHub()).catch(() => [])).length) settings.hubDir = homeHub()
   createWindow()
 })
-app.on('window-all-closed', async () => {
-  current?.stop()
-  if (current) await flushLog(current.store)
-  app.quit()
+app.on('window-all-closed', () => app.quit())
+// Not in window-all-closed: Cmd+Q on a Mac (and File > Exit) quits without that event.
+app.on('will-quit', e => {
+  if (!current) return
+  e.preventDefault()
+  const { store, stop } = current
+  current = null
+  stop()
+  flushLog(store).finally(() => setImmediate(() => app.quit())) // a quit() called before this event is over is ignored
 })

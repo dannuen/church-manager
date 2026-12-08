@@ -1,0 +1,68 @@
+# Builds the Windows and Mac installers and tries each one. A pushed tag `v<version>` also publishes them as a pre-release.
+name: Installers
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: win }
+          - { os: macos-latest, name: mac }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm run dist:${{ matrix.name }}
+      - name: Try the Windows installer
+        if: matrix.name == 'win'
+        shell: pwsh
+        run: |
+          Start-Process (Get-Item dist/*.exe).FullName -ArgumentList '/S' -Wait
+          npm run dist:try -- "$env:LOCALAPPDATA\Programs\church-manager\Church Manager.exe"
+      - name: Try the Mac installer
+        if: matrix.name == 'mac'
+        run: |
+          hdiutil attach dist/*.dmg -mountpoint /tmp/cm-dmg -nobrowse
+          ls -la /tmp/cm-dmg
+          cp -R "/tmp/cm-dmg/Church Manager.app" /Applications/
+          hdiutil detach /tmp/cm-dmg
+          APP="/Applications/Church Manager.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo -archs "$APP/Contents/MacOS/Church Manager"
+          plutil -extract LSMinimumSystemVersion raw "$APP/Contents/Info.plist"
+          npm run dist:try -- "$APP/Contents/MacOS/Church Manager"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            test-results/package-*.png
+  publish:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: files, merge-multiple: true }
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
+          { cat docs/huong-dan-cai-dat-windows.md; echo; cat docs/huong-dan-cai-dat-mac.md; } > notes.md
+          gh release create "$GITHUB_REF_NAME" files/dist/*.exe files/dist/*.dmg --verify-tag --prerelease --title "Church Manager ${GITHUB_REF_NAME#v} (bản thử)" --notes-file notes.md
