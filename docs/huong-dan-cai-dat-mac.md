@@ -1,5 +1,7 @@
 # Cài Church Manager trên máy Mac
 
+Cần macOS 13 (Ventura) trở lên. Dùng được cho cả chip Apple và chip Intel.
+
 1. Tải tệp `Church-Manager-Mac` (đuôi `.dmg`) về máy, rồi nhấp đúp vào tệp đó.
 2. Trong cửa sổ hiện ra, kéo biểu tượng **Church Manager** thả vào thư mục **Applications** (Ứng dụng).
 3. Mở thư mục **Applications**, nhấp đúp vào **Church Manager**. Lần đầu máy Mac sẽ chặn, vì app chưa có chữ ký trả phí của Apple. Bấm **Done** (Xong), đừng bấm **Move to Trash** (Chuyển vào Thùng rác).
