@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
 import { saveNote, listNotes, renameNote } from '../../src/main/writer'
 import { encodeError } from '../../src/shared/errors'
-import { renameGroup, type RenameApi, type Pending } from '../../src/renderer/rename-group'
+import { renameGroup, moveGroupFile, type RenameApi, type Pending } from '../../src/renderer/rename-group'
 
 const now = new Date(2026, 10, 29, 9, 30)
 let dir: string
@@ -100,4 +100,18 @@ test('main renameNote refuses an empty or space-only name with bad_name and chan
   }
   expect(await read(F)).toBe(FAM)
   expect(await read(C)).toBe(CP)
+})
+
+// T-268 (GOAL 4b): PersonPage moves its file with moveGroupFile too. It passes only renameNote and the label `Họ tên`.
+test('moveGroupFile for a person: a stop keeps the Họ tên sentence under the old name, Thử lại finishes it', async () => {
+  const P = 'Người/An.md', P2 = 'Người/An Mới.md'
+  await writeFile(join(dir, P), '---\nho_ten: An Mới\n---\n')
+  await store.load()
+  const locked = { renameNote: async () => { throw new Error('cm:note_locked|Người/An.md') } }
+  expect(await moveGroupFile(locked, pending, P, P, P2, 'Họ tên')).toBeInstanceOf(Error)
+  expect(pending[P].error.text).toMatch(/^Đã lưu một phần\. Họ tên mới đã được lưu/)
+  expect(pending[P].error.retry).toBe(true)
+  expect(await moveGroupFile({ renameNote: api.renameNote }, pending, P, P, P2, 'Họ tên')).toBeNull()
+  expect(pending).toEqual({})
+  expect(await read(P2)).toBe('---\nho_ten: An Mới\n---\n')
 })

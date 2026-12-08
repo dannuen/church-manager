@@ -13,6 +13,7 @@
   import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
   import { refocus } from '../refocus'
+  import { moveGroupFile } from '../rename-group'
   import PersonForm from '../components/PersonForm.svelte'
   import Ask from '../components/Ask.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -28,7 +29,7 @@
   import { nfc, noteName } from '../../core/links'
   import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
-  import { badDate, plainError, changed, plainRenameError, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
   // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
@@ -153,21 +154,11 @@
   }
 
   // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
+  // The same move as a family or Chi phái (rename-group.ts, T-268); ho_ten is saved either way, so the sentence says `Họ tên`.
   async function rename(from: string, to: string, at = opened) {
-    const cur = rec ? nfc(rec.rel) : nfc(from)
     busy = renaming = true; error = null
-    let moved = true
-    try {
-      await renameNote(from, to)
-      delete pendingRenames[cur]; delete pendingRenames[nfc(to)]
-    } catch (e) {
-      moved = /cm:links_not_fixed/.test(e instanceof Error ? e.message : '')
-      // A refused Thử lại after "links not fixed": the file already has the new name, so the entry and its sentence stay there (T-86 finding 3).
-      const was = pendingRenames[cur], there = !moved && cur === nfc(to) && was
-      delete pendingRenames[cur]
-      pendingRenames[moved || there ? nfc(to) : cur] = { from, to, error: there ? was.error : plainRenameError(e) } // ho_ten is saved either way
-    } finally { busy = renaming = false }
-    if (!moved) return // the form stays open; Lưu or Thử lại tries again
+    const err = await moveGroupFile({ renameNote }, pendingRenames, rec ? rec.rel : from, from, to, 'Họ tên').finally(() => { busy = renaming = false })
+    if (err) return // the form stays open; Lưu or Thử lại tries again
     closeEdit(at)
     const name = noteName(to)
     if (nfc(name) === nfc(arg) || !replaceArg('person', arg, noteName(from), name)) return
