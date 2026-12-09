@@ -102,14 +102,14 @@ Task ids continue from the earlier Goals (last was T-262).
 
 ### T-271 Xem lần cuối
 - Role: reviewer
-- Status: in progress
+- Status: done
 - Blocked by: T-270
 - Done checks served: 8
 - Tags: final-pass
 - Fix of: -
 - Problem: -
 - What to do: Final pass over git diff 4a1f02a..HEAD against GOAL.md and CONSTITUTION.md, with converge check. Watch in particular: typed text lost, and edits made in Obsidian being overwritten. Also check that no test was dropped or loosened without a written reason.
-- Handback: -
+- Handback: handbacks/T-271.md (pass; converged; no must-fix)
 
 ### T-272 Test hộp hỏi bằng bàn phím
 - Role: tester
