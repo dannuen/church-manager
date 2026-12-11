@@ -33,6 +33,8 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen. Commit `5ebfdbd` then added Đầu kỳ / Cuối kỳ and other funds; the current Goal checks that work (steps in "Đầu kỳ, Cuối kỳ and funds" below), and the plan 7 steps below are updated to what the screens show now.
 
+Plan 8 (Tài liệu + Biên bản) is planned (T-272, `docs/plans/plan-8.md`) and not built yet: there is no `Tài liệu` item in the left bar, and the fake church still has an empty `Tài liệu\Biên bản` folder. Each plan 8 build Task adds its own steps here, saying only what its tests check on screen.
+
 The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
 
 ### Đầu kỳ, Cuối kỳ and funds (commit `5ebfdbd`, checked in this Goal)
