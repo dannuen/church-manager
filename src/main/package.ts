@@ -41,12 +41,13 @@ async function refuseOneDrive(path: string): Promise<void> {
 }
 
 /** The media folder may only be inside the `Hội Thánh <tên>` folder, by its text and by its real path (docs/plans/plan-8.md decision 3),
- *  and may not be the vault or hold it: church-file://media would then serve vault files outside Tài liệu/ (review T-294). */
+ *  and may not be the vault, hold it or be inside it: church-file://media would then serve vault files outside Tài liệu/
+ *  (reviews T-294, T-297). */
 export async function mediaInside(pkg: ChurchPackage): Promise<boolean> {
   const inside = (root: string, p: string) => { const r = relative(root, p); return !!r && !r.startsWith('..') && !isAbsolute(r) }
   const holds = (m: string, v: string) => m === v || inside(m, v)
   const [dir, media, vault] = await Promise.all([realNearest(pkg.dir), realNearest(pkg.mediaDir), realNearest(pkg.vaultDir)])
-  return inside(pkg.dir, pkg.mediaDir) && inside(dir, media) && !holds(pkg.mediaDir, pkg.vaultDir) && !holds(media, vault)
+  return inside(pkg.dir, pkg.mediaDir) && inside(dir, media) && !holds(pkg.mediaDir, pkg.vaultDir) && !holds(media, vault) && !inside(pkg.vaultDir, pkg.mediaDir) && !inside(vault, media)
 }
 
 export async function createPackage(parentDir: string, name: string): Promise<string> {

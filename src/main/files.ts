@@ -2,7 +2,7 @@
 import { realpath } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
-import { join, relative, isAbsolute, extname } from 'node:path'
+import { join, relative, isAbsolute, extname, sep } from 'node:path'
 
 export type FileRoots = { vault: string; media: string | null; cache: string | null }
 
@@ -35,21 +35,23 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
   }
   const name = parts.at(-1)
   if (!name || name.endsWith('.tmp') || !TYPES[extname(name).slice(1).toLowerCase()]) return null
-  // `bound` is the folder whose real path the real file must stay in: the vault itself for Tài liệu/, so a Tài liệu
-  // that is a junction to elsewhere is refused (review T-294).
-  let root: string | null, bound: string | null
+  let root: string | null
   if (u.host === 'vault') {
     if (parts[0] !== DOCS || parts.length < 2) return null // only Tài liệu/ in this Goal
-    root = join(roots.vault, DOCS); bound = roots.vault; parts.shift()
-  } else if (u.host === 'media') root = bound = roots.media
-  else if (u.host === 'cache') root = bound = parts.length === 1 && /^[0-9a-f]{40}\.png$/.test(name) ? roots.cache : null
+    root = join(roots.vault, DOCS); parts.shift()
+  } else if (u.host === 'media') root = roots.media
+  else if (u.host === 'cache') root = parts.length === 1 && /^[0-9a-f]{40}\.png$/.test(name) ? roots.cache : null
   else return null
-  if (!root || !bound) return null
+  if (!root) return null
   const p = join(root, ...parts)
   if (!within(root, p) || p === root) return null
   try {
-    const [realRoot, real] = await Promise.all([realpath(bound), realpath(p)])
-    return within(realRoot, real) && real !== realRoot ? p : null // a junction or symlink pointing out is refused
+    // For Tài liệu/ the bound is Tài liệu under the REAL vault, so a Tài liệu that is itself a junction (to outside, or to
+    // another vault folder) is refused, and so is a junction inside it to another vault folder (reviews T-294, T-297).
+    const [realRoot, real] = await Promise.all([u.host === 'vault' ? realpath(roots.vault).then(v => join(v, DOCS)) : realpath(root), realpath(p)])
+    if (!within(realRoot, real) || real === realRoot) return null // a junction or symlink pointing out is refused
+    // The real path names hidden folders reached under another name: a short name (GIT~1) or a junction (review T-297).
+    return relative(realRoot, real).split(sep).some(s => SKIP.has(s.toLowerCase())) ? null : p
   } catch { return null }
 }
 
