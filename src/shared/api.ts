@@ -58,7 +58,9 @@ export interface ChurchApi {
   thumb(rel: string): Promise<string | null>
   /** Opens a file under Tài liệu in its usual program; open_refused for types that would run (.exe, .bat…). */
   openFile(rel: string): Promise<void>
-  /** Copies dropped files into Tài liệu/<group>/ ('' = Tài liệu/); a taken name becomes `tên (2)`; drop_folder for a folder. Returns the new rels. */
+  /** Thêm tệp…: the Windows file dialog (several files); only the paths it returned, [] on cancel. */
+  pickDocuments(): Promise<string[]>
+  /** Copies dropped or picked files into Tài liệu/<group>/ ('' = Tài liệu/); a taken name becomes `tên (2)`; drop_folder for a folder. Returns the new rels. */
   copyIn(paths: string[], group: string): Promise<string[]>
   /** Xoá: one ordinary file to the Windows Recycle Bin, one log line; bb_protected for a biên bản file; trash_failed. */
   trashDocument(rel: string): Promise<void>

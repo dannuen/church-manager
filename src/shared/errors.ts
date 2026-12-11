@@ -25,6 +25,11 @@ const CHURCH: Record<string, Plain> = {
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
+// The Tài liệu page: a missing document is a file, not a ghi chú (review T-301 finding 2).
+const DOC: Record<string, Plain> = {
+  not_found: { text: 'Không tìm thấy tệp này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false }
+}
+
 const NOTE: Record<string, Plain> = {
   exists: { text: 'Đã có ghi chú tên này. Hãy chọn tên khác. Không có gì thay đổi.', retry: false },
   bad_name: { text: 'Tên ghi chú không được trống và không có các ký tự [ ] # | ^ < > " ? * \\, dấu Tab hay ký tự ẩn khác. Hãy sửa tên rồi thử lại.', retry: false }
@@ -158,7 +163,7 @@ export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof
 const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
 
 /** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' | 'doc' = 'church'): Plain {
   if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
@@ -167,7 +172,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind !== 'church' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind !== 'church' && kind !== 'doc' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (docs/plans/plan-3.md decision 6).

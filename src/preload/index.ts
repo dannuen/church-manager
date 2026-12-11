@@ -29,6 +29,7 @@ const api: ChurchApi = {
   files: call('files') as ChurchApi['files'],
   thumb: call('thumb') as ChurchApi['thumb'],
   openFile: call('openFile') as ChurchApi['openFile'],
+  pickDocuments: call('pickDocuments') as ChurchApi['pickDocuments'],
   copyIn: call('copyIn') as ChurchApi['copyIn'],
   trashDocument: call('trashDocument') as ChurchApi['trashDocument'],
   // Not an IPC call: the path of a dropped file is only known here (docs/plans/plan-8.md, Bridge and pages).

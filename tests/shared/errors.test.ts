@@ -115,3 +115,12 @@ test('media_outside says where the photo folder must be; the Tài liệu codes h
   expect(plainError(fromMain(new Error('bb_protected'))).text).toMatch(/^Biên bản không xoá ở đây/)
   expect(plainError(fromMain(new Error('trash_failed'))).retry).toBe(true)
 })
+
+// T-304 (review T-301 finding 2): a missing document is a file, not a ghi chú.
+test("not_found on the Tài liệu page says 'tệp', never 'ghi chú'; elsewhere unchanged", () => {
+  const doc = plainError(fromMain(new Error('not_found')), 'doc').text
+  expect(doc).toMatch(/tệp/)
+  expect(doc).not.toMatch(/ghi chú/)
+  expect(plainError(fromMain(new Error('bb_protected')), 'doc').text).toMatch(/^Biên bản không xoá ở đây/)
+  expect(plainError(fromMain(new Error('not_found'))).text).toMatch(/ghi chú/)
+})

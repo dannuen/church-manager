@@ -162,6 +162,53 @@ test('check 4: dropping a.pdf twice gives a (2).pdf into the chosen group, the o
   expect((await log()).match(/a \(2\)\.pdf/g)).toHaveLength(1)
 })
 
+// Thêm tệp… (plan-8 decision 8, T-303): the keyboard way in. The Windows dialog is replaced in main (the real one is the
+// pastor's look); what it returns goes through copyIn with the same rules as a drag.
+test('check 4: Thêm tệp… by keyboard copies exactly the picked files into the chosen group; Cancel copies nothing', async () => {
+  const win = await launch()
+  await app!.evaluate(({ dialog }, files) => {
+    const g = globalThis as any
+    g.asked = []; g.answers = [{ canceled: false, filePaths: files }, { canceled: false, filePaths: [files[0]] }, { canceled: true, filePaths: [] }]
+    dialog.showOpenDialog = (async (_w: unknown, o: unknown) => { g.asked.push(o); return g.answers.shift() }) as any
+  }, [join(outside, 'a.pdf'), join(outside, 'b.docx')])
+  await writeFile(join(outside, 'b.docx'), 'docx mới')
+  await win.getByRole('group', { name: 'Nhóm' }).getByRole('button', { name: 'Thư gửi' }).click()
+  await win.getByRole('searchbox', { name: 'Tìm tài liệu' }).focus()
+  const add = win.getByRole('button', { name: 'Thêm tệp…' })
+  for (let i = 0; i < 3 && !(await add.evaluate(b => b === document.activeElement)); i++) await win.keyboard.press('Tab')
+  await expect(add).toBeFocused()
+  expect(await add.evaluate(b => getComputedStyle(b).outlineStyle)).not.toBe('none') // the focus ring shows
+  await win.keyboard.press('Enter')
+  await expect(win.locator('.docs-status')).toHaveText('Đã chép 2 tệp vào Thư gửi: a.pdf, b.docx.')
+  await expect(add).toBeFocused()
+  await win.keyboard.press('Space')
+  await expect(win.locator('.docs-status')).toHaveText('Đã chép 1 tệp vào Thư gửi: a (2).pdf.')
+  await win.keyboard.press('Enter') // Cancel
+  await expect.poll(() => app!.evaluate(() => (globalThis as any).asked.length)).toBe(3)
+  await expect(add).toBeFocused()
+  expect(await app!.evaluate(() => (globalThis as any).asked[0])).toEqual({ title: 'Thêm tệp vào Tài liệu', properties: ['openFile', 'multiSelections'] })
+  expect((await readdir(join(vault, D, 'Thư gửi'))).filter(f => /^(a|b)[ .]/.test(f)).sort()).toEqual(['a (2).pdf', 'a.pdf', 'b.docx'])
+  expect(await readFile(join(vault, D, 'Thư gửi', 'b.docx'), 'utf8')).toBe('docx mới')
+  await expect(card(win, 'a (2).pdf')).toHaveCount(1)
+  const text = await log()
+  expect(text.match(/Thêm tài liệu: /g)).toHaveLength(3)
+  for (const n of ['a.pdf', 'b.docx', 'a (2).pdf']) expect(text).toContain(`Thêm tài liệu: ${n}`)
+})
+
+test('check 5: a biên bản card says where it is deleted; Xoá stands apart from Mở and is not filled', async () => {
+  const win = await launch()
+  const bb = card(win, '2025-03 Biên bản họp BCS.pdf')
+  await bb.scrollIntoViewIfNeeded()
+  await expect(bb.locator('.doc-bb-hint')).toHaveText('Xoá ở trang Biên bản')
+  const c = card(win, 'Thư cảm ơn ân nhân.pdf')
+  const [mo, xoa] = [c.getByRole('button', { name: /^Mở/ }), c.getByRole('button', { name: /^Xoá/ })]
+  const gap = (await xoa.boundingBox())!.x - ((await mo.boundingBox())!.x + (await mo.boundingBox())!.width)
+  expect(gap).toBeGreaterThan(24)
+  const bg = (l: typeof mo) => l.evaluate(b => getComputedStyle(b).backgroundColor)
+  expect(await bg(xoa)).toBe('rgba(0, 0, 0, 0)')
+  expect(await bg(mo)).not.toBe('rgba(0, 0, 0, 0)')
+})
+
 test('check 5: Xoá asks with the file name; Huỷ keeps it; Xoá moves it to the bin, it leaves the page, one log line', async () => {
   const win = await launch()
   await app!.evaluate(({ shell }, bin) => {

@@ -9,7 +9,10 @@ export function bbMonth(name: string): string | null {
 }
 
 /** A biên bản file: directly in `Tài liệu/Biên bản/` with a biên bản name. Other files there are ordinary documents. */
-export function isBienBanFile(rel: string): boolean {
-  const r = rel.normalize('NFC')
-  return r.startsWith(BB_DIR + '/') && !r.slice(BB_DIR.length + 1).includes('/') && bbMonth(r.slice(BB_DIR.length + 1)) !== null
+/** `anyCase`: letter case ignored for the folder and the name, as Windows does (trashDocument's real-path guard, T-304). */
+export function isBienBanFile(rel: string, anyCase = false): boolean {
+  const low = (s: string) => anyCase ? s.toLowerCase() : s
+  const r = low(rel.normalize('NFC')), dir = low(BB_DIR) + '/'
+  return r.startsWith(dir) && !r.slice(dir.length).includes('/') && (anyCase ? BB_ANY.test(r.slice(dir.length)) : bbMonth(r.slice(dir.length)) !== null)
 }
+const BB_ANY = /^\d{4}-(0[1-9]|1[0-2]) biên bản họp bcs\.(pdf|md)$/

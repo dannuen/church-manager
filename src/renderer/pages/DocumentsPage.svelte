@@ -1,6 +1,6 @@
 <script lang="ts">
   // Tài liệu (docs/plans/plan-8.md decisions 6 to 11): every file under Tài liệu/ as cards or a table, accent-free search,
-  // one chip per group, open in its usual program, drag files in, Xoá to the Windows Recycle Bin after a question.
+  // one chip per group, open in its usual program, drag files in or Thêm tệp…, Xoá to the Windows Recycle Bin after a question.
   import { onDestroy } from 'svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { matches } from '../../core/text'
@@ -59,26 +59,27 @@
   const thumbs: Record<string, string | null> = $state({})
   const key = (f: DocFile) => `${f.rel}|${f.mtimeMs}|${f.size}`
   const queue: DocFile[] = []
+  const asked = new Set<string>() // queued or on its way: a re-read list gives new objects for the same file (review T-301 finding 5)
   let running = 0
   function pump() {
     while (running < 4 && queue.length) {
       const f = queue.shift()!, k = key(f)
       running++
-      window.church.thumb(f.rel).then(u => { thumbs[k] = u }, () => { thumbs[k] = null }).finally(() => { running--; pump() })
+      window.church.thumb(f.rel).then(u => { thumbs[k] = u }, () => { thumbs[k] = null }).finally(() => { asked.delete(k); running--; pump() })
     }
   }
   function seen(el: HTMLElement, f: DocFile) {
     let file = f
     const io = new IntersectionObserver(es => {
-      if (es.some(e => e.isIntersecting) && !(key(file) in thumbs) && !queue.includes(file)) { queue.push(file); pump() }
+      if (es.some(e => e.isIntersecting) && !(key(file) in thumbs) && !asked.has(key(file))) { asked.add(key(file)); queue.push(file); pump() }
     }, { rootMargin: '200px' })
     io.observe(el)
-    return { update(n: DocFile) { file = n; io.unobserve(el); io.observe(el) }, destroy() { io.disconnect(); const i = queue.indexOf(file); if (i >= 0) queue.splice(i, 1) } }
+    return { update(n: DocFile) { file = n; io.unobserve(el); io.observe(el) }, destroy() { io.disconnect(); const i = queue.indexOf(file); if (i >= 0) { queue.splice(i, 1); asked.delete(key(file)) } } }
   }
 
   async function open(f: DocFile) {
     error = null; notice = ''
-    try { await window.church.openFile(f.rel) } catch (e) { error = plainError(e) }
+    try { await window.church.openFile(f.rel) } catch (e) { error = plainError(e, 'doc'); void load() } // not_found says the list was re-read
   }
 
   // Xoá: one ordinary file, after the question (decision 9). Biên bản files have no Xoá here.
@@ -91,22 +92,35 @@
     try {
       await window.church.trashDocument(f.rel)
       notice = `Đã chuyển ${f.name} vào Thùng rác.`
-    } catch (e) { error = plainError(e) } finally { busy = false; asking = null; void load() }
+    } catch (e) { error = plainError(e, 'doc') } finally { busy = false; asking = null; void load() }
   }
 
-  // Drag in (decision 8): the whole page takes files; they go into the group that is on (Tất cả: Tài liệu itself).
-  let dragging = $state(false)
-  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')
-  async function drop(e: DragEvent) {
-    if (!hasFiles(e)) return
-    e.preventDefault(); dragging = false
-    const paths = [...(e.dataTransfer?.files ?? [])].map(f => window.church.pathForFile(f)).filter(Boolean)
+  // Two ways in (decision 8), both through copyIn into the group that is on (Tất cả: Tài liệu itself).
+  async function add(paths: string[]) {
     if (!paths.length) return
     error = null; notice = ''
     try {
       const added = await window.church.copyIn(paths, group ?? '')
       notice = `Đã chép ${added.length} tệp vào ${group ?? DOCS}: ${added.map(r => r.split('/').at(-1)).join(', ')}.`
-    } catch (e) { error = plainError(e) } finally { void load() }
+    } catch (e) { error = plainError(e, 'doc') } finally { void load() }
+  }
+
+  // Thêm tệp…: the keyboard way to add (CONSTITUTION 5); the Windows dialog, then exactly the paths it gave. Focus comes back.
+  let addBtn = $state<HTMLButtonElement>()
+  let picking = false // not `disabled`: a disabled button drops the focus, and it must come back here
+  async function pick() {
+    if (picking) return
+    picking = true
+    try { await add(await window.church.pickDocuments()) } catch (e) { error = plainError(e, 'doc') } finally { picking = false; addBtn?.focus() }
+  }
+
+  // Drag in: the whole page takes files.
+  let dragging = $state(false)
+  const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files')
+  async function drop(e: DragEvent) {
+    if (!hasFiles(e)) return
+    e.preventDefault(); dragging = false
+    await add([...(e.dataTransfer?.files ?? [])].map(f => window.church.pathForFile(f)).filter(Boolean))
   }
 </script>
 
@@ -122,6 +136,7 @@
       <button aria-pressed={view === 'the'} onclick={() => setView('the')}>Dạng thẻ</button>
       <button aria-pressed={view === 'bang'} onclick={() => setView('bang')}>Dạng bảng</button>
     </div>
+    <button class="primary" bind:this={addBtn} onclick={pick}>Thêm tệp…</button>
   </div>
   {#if groups.length}
     <div class="people-filters docs-groups" role="group" aria-label="Nhóm">
@@ -132,7 +147,7 @@
 
   {#if error}<div role="alert" class="alert">{error.text}</div>{/if}
   <p class="docs-status" aria-live="polite">
-    {#if notice}{notice}{:else if loading}Đang đọc…{:else}{shown.length} tệp · Kéo tệp từ máy tính vào trang này để chép vào {group ?? DOCS}.{/if}
+    {#if notice}{notice}{:else if loading}Đang đọc…{:else}{shown.length} tệp · Bấm Thêm tệp… hoặc kéo tệp vào trang này để chép vào {group ?? DOCS}.{/if}
   </p>
 
   {#if !loading && !files.length}
@@ -154,7 +169,7 @@
           </div>
           <div class="doc-actions">
             <button onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
-            {#if !isBienBanFile(f.rel)}<button onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{/if}
+            {#if !isBienBanFile(f.rel)}<button class="doc-trash" onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{:else}<span class="doc-bb-hint">Xoá ở trang Biên bản</span>{/if}
           </div>
         </li>
       {/each}
@@ -177,7 +192,7 @@
             <td>{day(f.mtimeMs)}</td>
             <td class="doc-actions">
               <button onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
-              {#if !isBienBanFile(f.rel)}<button onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{/if}
+              {#if !isBienBanFile(f.rel)}<button class="doc-trash" onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{:else}<span class="doc-bb-hint">Xoá ở trang Biên bản</span>{/if}
             </td>
           </tr>
         {/each}

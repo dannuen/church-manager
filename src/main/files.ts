@@ -120,12 +120,15 @@ export async function openDoc(store: VaultStore, rel: unknown, open: (abs: strin
 }
 
 /** Xoá (decision 9): `trash` is shell.trashItem. Biên bản files have their own strong delete. */
+// Decided from the REAL path (review T-301 finding 1): Windows ignores letter case and a dot or space at the end of a name,
+// and a junction in Tài liệu can point to Biên bản, so the text the page sent proves nothing.
 export async function trashDocument(store: VaultStore, rel: unknown, trash: (abs: string) => Promise<void>, now = new Date()): Promise<void> {
   const abs = await docPath(store, rel), r = (rel as string).normalize('NFC')
-  if (isBienBanFile(r)) throw new Error('bb_protected')
+  const real = `${DOCS}/${relative(await realDocs(store), await realpath(abs)).split(sep).join('/')}`.normalize('NFC')
+  if (isBienBanFile(r) || isBienBanFile(real, true)) throw new Error('bb_protected')
   try { await trash(abs) } catch { throw new Error('trash_failed') }
-  store.drop(r)
-  await log(store, [`Xoá tài liệu: ${r.slice(DOCS.length + 1)}`], now)
+  store.drop(r); store.drop(real)
+  await log(store, [`Xoá tài liệu: ${real.slice(DOCS.length + 1)}`], now)
 }
 
 /** Drag in (decision 8): copies files into Tài liệu/<group>/ ('' = Tài liệu/), never over a file; returns the new rels. */
@@ -138,6 +141,8 @@ export async function copyIn(store: VaultStore, paths: unknown, group: unknown, 
   if (!group) await mkdir(dir, { recursive: true })
   const realDir = await realpath(dir).catch(() => { throw badPath() }), bound = await realDocs(store)
   if (realDir !== bound && !inBound(bound, realDir)) throw badPath()
+  // The group is the folder's real name: not another letter case, not a junction to another group (review T-301 finding 3).
+  if (group && basename(realDir).normalize('NFC') !== group.normalize('NFC')) throw badPath()
   const taken = new Set((await readdir(dir)).map(n => n.normalize('NFC').toLowerCase())) // Windows ignores letter case
   const out: string[] = [], lines: string[] = []
   try {
@@ -148,10 +153,11 @@ export async function copyIn(store: VaultStore, paths: unknown, group: unknown, 
         if (taken.has(cand.toLowerCase())) continue
         taken.add(cand.toLowerCase())
         try { await copyFile(src, join(dir, cand), constants.COPYFILE_EXCL) } catch (e: any) { if (e.code === 'EEXIST') continue; throw e }
+        lines.push(`Thêm tài liệu: ${cand}`) // right after the copy: a file on disk always has its line (CONSTITUTION 12)
         const rel = `${dirRel}/${cand}`
         await store.put(rel, /\.md$/i.test(cand) ? await readFile(join(dir, cand), 'utf8').catch(() => '') : '')
         mark(store, rel) // the watcher must not log our own copy as an outside edit
-        out.push(rel); lines.push(`Thêm tài liệu: ${cand}`)
+        out.push(rel)
         break
       }
     }

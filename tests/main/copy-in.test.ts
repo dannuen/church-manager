@@ -132,3 +132,43 @@ test('thumb: made once into the Hub cache, an empty result is remembered and nev
   expect((await stat(join(vault, D, 'Thư gửi'))).isDirectory()).toBe(true)
   expect((await readdir(join(vault, D, 'Thư gửi'))).sort()).toEqual(['Thư mời.pdf', 'a.pdf'])
 })
+
+// T-304 (review T-301 finding 1): the guard decides from the real path, letter case ignored; these names all reach the
+// real biên bản file on Windows and must never reach shell.trashItem.
+test('trashDocument: a biên bản reached by another letter case or a junction is still bb_protected', async () => {
+  const BB = '2025-03 Biên bản họp BCS'
+  await symlink(join(vault, D, 'Biên bản'), join(vault, D, 'bb-link'), 'junction')
+  await store.load()
+  const binned: string[] = []
+  for (const rel of [`${D}/biên bản/${BB}.pdf`, `${D}/BIÊN BẢN/${BB}.md`, `${D}/bb-link/${BB}.pdf`, `${D}/Biên bản/${BB}.PDF`, `${D}/Biên bản/${BB.toLowerCase()}.pdf`])
+    expect([rel, await code(trashDocument(store, rel, async p => { binned.push(p) }))]).toEqual([rel, 'bb_protected'])
+  // Windows drops a dot or space at the end of a name: these reach the same file and are refused too.
+  for (const rel of [`${D}/Biên bản./${BB}.pdf`, `${D}/Biên bản/${BB}.pdf.`, `${D}/Biên bản/${BB}.pdf `])
+    expect(await code(trashDocument(store, rel, async p => { binned.push(p) }))).not.toBe('ok')
+  expect(binned).toEqual([])
+  expect(await logText()).not.toContain('Xoá tài liệu')
+})
+
+test('trashDocument: an ordinary file named in another letter case drops and logs its real name', async () => {
+  const binned: string[] = []
+  await trashDocument(store, `${D}/thư gửi/THƯ MỜI.pdf`, async p => { binned.push(p) })
+  expect(binned).toHaveLength(1)
+  expect(store.get(`${D}/Thư gửi/Thư mời.pdf`)).toBeUndefined()
+  expect(await logText()).toContain('Xoá tài liệu: Thư gửi/Thư mời.pdf\n')
+})
+
+// Finding 3: the group must be the folder's real name, so the returned rel and the log name the real place.
+test('copyIn: a group in another letter case or a junction to another group is bad_path; nothing copied', async () => {
+  await symlink(join(vault, D, 'Biên bản'), join(vault, D, 'bb-link'), 'junction')
+  for (const g of ['thư gửi', 'THƯ GỬI', 'bb-link']) expect([g, await code(copyIn(store, [join(outside, 'a.pdf')], g))]).toEqual([g, 'bad_path'])
+  expect((await readdir(join(vault, D, 'Biên bản'))).sort()).toEqual(['2025-03 Biên bản họp BCS.md', '2025-03 Biên bản họp BCS.pdf', 'ghi chú.pdf'])
+  expect(await logText()).not.toContain('Thêm tài liệu')
+})
+
+// Finding 4: a file copied in always gets its log line (CONSTITUTION 12), even when the store cannot take it.
+test('copyIn: the log line is written even when the store fails after the copy', async () => {
+  vi.spyOn(store, 'put').mockRejectedValueOnce(new Error('store'))
+  expect(await code(copyIn(store, [join(outside, 'không đuôi')], 'Thư gửi'))).toBe('store')
+  expect(await readFile(join(vault, D, 'Thư gửi', 'không đuôi'), 'utf8')).toBe('x')
+  expect(await logText()).toContain('Thêm tài liệu: không đuôi\n')
+})

@@ -160,6 +160,13 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     return img.isEmpty() ? null : img.toPNG()
   }),
   openFile: (rel: string) => openDoc(needChurch().store, rel, p => shell.openPath(p)),
+  // Thêm tệp… (decision 8, T-303): only the paths the dialog returned, [] on cancel; the page passes them to copyIn, whose
+  // rules hold for both ways in. Called as dialog.showOpenDialog so the e2e test can replace it.
+  pickDocuments: async () => {
+    needChurch()
+    const r = await dialog.showOpenDialog(win!, { title: 'Thêm tệp vào Tài liệu', properties: ['openFile', 'multiSelections'] })
+    return r.canceled ? [] : r.filePaths
+  },
   copyIn: (paths: string[], group: string) => copyIn(needChurch().store, paths, group),
   trashDocument: (rel: string) => trashDocument(needChurch().store, rel, p => shell.trashItem(p))
 }
