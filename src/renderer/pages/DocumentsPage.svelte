@@ -8,6 +8,7 @@
   import { plainError, type Plain } from '../../shared/errors'
   import type { DocFile } from '../../shared/api'
   import Ask from '../components/Ask.svelte'
+  import { go } from '../nav.svelte'
 
   const DOCS = 'Tài liệu'
   let files = $state<DocFile[]>([])
@@ -137,6 +138,7 @@
       <button aria-pressed={view === 'bang'} onclick={() => setView('bang')}>Dạng bảng</button>
     </div>
     <button class="primary" bind:this={addBtn} onclick={pick}>Thêm tệp…</button>
+    <button onclick={() => go('bienban')}>Biên bản</button>
   </div>
   {#if groups.length}
     <div class="people-filters docs-groups" role="group" aria-label="Nhóm">

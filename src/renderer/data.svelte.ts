@@ -63,6 +63,8 @@ export const pendingRenames: Record<string, { from: string; to: string; error: P
 
 // Awaited by the save helpers: the next save must send the mtimeMs of the app's own write, or main refuses it as note_changed.
 const refresh = (rels: string[]) => Promise.all([...cache].filter(([folder]) => rels.some(r => under(r, folder))).map(([, e]) => e.load()))
+/** Re-reads the cached folders that hold these rels: for a change main made outside the save helpers (Xoá biên bản, Thêm biên bản). */
+export { refresh as refreshNotes }
 
 /** `mtimeMs`: of the cached copy the change was made from (`NoteRec.mtimeMs`), null for no file. */
 export async function saveNote(rel: string, data: Record<string, unknown>, body: string, logText: string, mtimeMs: number | null): Promise<'written' | 'unchanged'> {

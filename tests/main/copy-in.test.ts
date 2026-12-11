@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
 import { flushLog } from '../../src/main/writer'
-import { docFiles, docPath, copyIn, trashDocument, openDoc, thumb, makeBienBan } from '../../src/main/files'
+import { docFiles, docPath, copyIn, trashDocument, openDoc, thumb, makeBienBan, trashBienBan } from '../../src/main/files'
 
 let root: string, vault: string, outside: string, store: VaultStore
 const D = 'Tài liệu'
@@ -246,4 +246,56 @@ test('makeBienBan: a toPdf error (bad_photo) writes no note and no log line', as
   expect(await code(makeBienBan(store, '2026-12', [photo], new Set([photo]), async () => { throw new Error('bad_photo') }))).toBe('bad_photo')
   expect(await readdir(join(vault, D, 'Biên bản'))).toHaveLength(3)
   expect(await logText()).not.toContain('Thêm biên bản')
+})
+
+// Xoá biên bản, the strong delete (plan-8 decision 15). `trash` stands in for shell.trashItem.
+test('trashBienBan: both files to the bin, leave the store, ONE log line', async () => {
+  const binned: string[] = []
+  await trashBienBan(store, '2025-03', '2025-03', async p => { binned.push(p) })
+  const B = join(vault, D, 'Biên bản', '2025-03 Biên bản họp BCS')
+  expect(binned.sort()).toEqual([`${B}.md`, `${B}.pdf`])
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.pdf`)).toBeUndefined()
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.md`)).toBeUndefined()
+  expect((await logText()).match(/Xoá biên bản 2025-03\n/g)).toHaveLength(1)
+})
+
+test('trashBienBan refuses a confirm that is not the month, a bad month, a month with no files; nothing moves', async () => {
+  const binned: string[] = [], t = async (p: string) => { binned.push(p) }
+  for (const [m, c] of [['2025-03', '2025-3'], ['2025-03', ' 2025-03'], ['2025-03', ''], ['2025-13', '2025-13'], [42, 42], ['2025-03', undefined]])
+    expect(await code(trashBienBan(store, m, c, t))).toBe('bad_month')
+  expect(await code(trashBienBan(store, '2024-01', '2024-01', t))).toBe('not_found')
+  expect(binned).toEqual([])
+  expect(await logText()).not.toContain('Xoá biên bản')
+})
+
+test('trashBienBan: a month with only the PDF bins the PDF; a failed bin move is trash_failed with no line', async () => {
+  await rm(join(vault, D, 'Biên bản', '2025-03 Biên bản họp BCS.md'))
+  store = new VaultStore(vault); await store.load()
+  expect(await code(trashBienBan(store, '2025-03', '2025-03', async () => { throw new Error('busy') }))).toBe('trash_failed')
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.pdf`)).toBeDefined()
+  expect(await logText()).not.toContain('Xoá biên bản')
+  const binned: string[] = []
+  await trashBienBan(store, '2025-03', '2025-03', async p => { binned.push(p) })
+  expect(binned).toHaveLength(1)
+  expect((await logText()).match(/Xoá biên bản 2025-03\n/g)).toHaveLength(1)
+})
+
+test('trashBienBan: the PDF went and the note failed: trash_failed, the line is still written, the note stays listed', async () => {
+  await trashBienBan(store, '2025-03', '2025-03', async p => { if (p.endsWith('.md')) throw new Error('busy') }).catch((e: Error) => expect(e.message).toBe('trash_failed'))
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.pdf`)).toBeUndefined()
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.md`)).toBeDefined()
+  expect((await logText()).match(/Xoá biên bản 2025-03\n/g)).toHaveLength(1)
+})
+
+test('Biên bản made a junction (to a folder outside or another group): makeBienBan and trashBienBan refuse, nothing moves', async () => {
+  const other = join(vault, D, 'Lưu')
+  await mkdir(other); await writeFile(join(other, '2025-04 Biên bản họp BCS.pdf'), '%PDF lưu')
+  await rm(join(vault, D, 'Biên bản'), { recursive: true })
+  await symlink(other, join(vault, D, 'Biên bản'), 'junction')
+  store = new VaultStore(vault); await store.load()
+  const photo = join(outside, 'a.pdf'), binned: string[] = []
+  expect(await code(makeBienBan(store, '2026-12', [photo], new Set([photo]), async () => { throw new Error('must not run') }))).toBe('bad_path')
+  expect(await code(trashBienBan(store, '2025-04', '2025-04', async p => { binned.push(p) }))).toBe('bad_path')
+  expect(binned).toEqual([])
+  expect(await readdir(other)).toEqual(['2025-04 Biên bản họp BCS.pdf'])
 })

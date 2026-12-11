@@ -116,6 +116,12 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       // The first cards are now the fake biên bản (no Xoá, T-291): take the first card that has one.
       await win.locator('.doc-card .doc-trash').first().click(); await expect(win.getByRole('alertdialog')).toBeVisible()
     }],
+    // Biên bản (T-292): the PDF beside the note, and the strong-delete question with its month box.
+    ['Biên bản', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await win.locator('.docs-bar').getByRole('button', { name: 'Biên bản' }).click(); await expect(win.locator('.bb-pdf iframe')).toBeVisible(); await expect(win.locator('#bb-summary')).toBeVisible() }],
+    ['Câu hỏi xoá biên bản', async () => {
+      await win.getByRole('button', { name: 'Khác' }).click(); await win.getByRole('button', { name: 'Xoá biên bản' }).click()
+      await expect(win.getByRole('alertdialog').getByRole('textbox', { name: 'Gõ tháng để xác nhận' })).toBeVisible()
+    }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]

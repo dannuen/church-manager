@@ -21,6 +21,7 @@ import MoneyPage from '../pages/MoneyPage.svelte'
 import MoneyReportPage from '../pages/MoneyReportPage.svelte'
 import MoneyTile from './MoneyTile.svelte'
 import DocumentsPage from '../pages/DocumentsPage.svelte'
+import BienBanPage from '../pages/BienBanPage.svelte'
 
 export type Module = {
   id: string
@@ -78,3 +79,5 @@ registerPage('ministry', 'Ban ngành', 'ministries', MinistryPage, false)
 registerPage('bcs-history', 'Các đời Chấp sự', 'bcs', BcsHistoryPage, false)
 // Báo cáo năm (plan 7 decision 7): arg = the year; the rail marks Tài chính.
 registerPage('money-report', 'Báo cáo năm', 'money', MoneyReportPage, false)
+// arg: YYYY-MM; none: the newest month that has a biên bản (plan-8 Bridge and pages).
+registerPage('bienban', 'Biên bản', 'documents', BienBanPage, false)

@@ -1356,3 +1356,40 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* The files rows open with Mở or a double click, not a row click: no row chevron. */
 .docs-table tbody td:last-child::before { content: none; }
 .docs-table td:last-child { padding-right: 24px; }
+
+/* Biên bản (plan 8, T-292): the month between ◀ ▶ in the serif, the year track, then the PDF and the note side by side.
+   One terracotta fill (Thêm biên bản, or Tạo biên bản while the form is open); Khác is a sand pill with a small menu. */
+.bb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-4); }
+.bb-month { display: flex; align-items: center; gap: var(--sp-2); }
+.bb-month h3 { margin: 0; min-width: 7.5em; text-align: center; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); }
+.bb-step, .bb-photos button { font-variant-emoji: text; min-width: 40px; padding: 0 12px; }
+.bb-actions { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.bb-more { position: relative; }
+.bb-menu { position: absolute; right: 0; top: calc(100% + var(--sp-2)); z-index: 5; display: flex; flex-direction: column; min-width: 12em;
+  padding: var(--sp-2); border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow); }
+.bb-menu button { justify-content: flex-start; background: transparent; color: var(--ink-soft); border-radius: var(--r-sm); }
+.bb-menu button:hover:not(:disabled) { background: var(--sand); color: var(--ink); }
+.bb-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--gap); align-items: start; }
+.bb-pdf, .bb-note { border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.bb-pdf { overflow: hidden; height: max(480px, calc(100vh - 400px)); }
+.bb-pdf iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--sand); }
+.bb-note { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); }
+.bb-section h4 { margin: 0 0 var(--sp-3); font-size: var(--fs-xs); letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-soft); }
+.bb-section h4::after { content: ''; display: block; width: 24px; height: 2px; margin-top: 6px; background: var(--accent); }
+.bb-section textarea { width: 100%; min-height: 5.5em; field-sizing: content; max-height: 22em; font-family: var(--serif); font-size: var(--fs-md); line-height: 1.5; resize: vertical; }
+.bb-note .form-actions { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); }
+.bb-missing { display: grid; place-content: center; justify-items: center; gap: var(--sp-3); height: 100%; min-height: 12em; padding: var(--sp-5); text-align: center; }
+.bb-missing p { margin: 0; font-family: var(--serif); font-size: var(--fs-md); color: var(--ink-soft); }
+.bb-none { display: grid; justify-items: center; gap: var(--sp-3); }
+.bb-none p { margin: 0; }
+.bb-form { max-width: 48em; }
+.bb-form-row { display: flex; align-items: flex-end; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.bb-form-row label, .bb-confirm { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--ink-soft); }
+.bb-form-row input { width: 9em; }
+.bb-photos { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: grid; gap: var(--sp-1); }
+.bb-photos li { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); }
+.bb-photos li:hover { background: var(--row-hover); }
+.bb-photo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.bb-photos button { height: 32px; font-size: var(--fs-sm); }
+.bb-form .form-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); }
+.bb-confirm { margin: 0 0 var(--sp-4); }

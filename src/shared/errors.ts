@@ -30,6 +30,7 @@ const CHURCH: Record<string, Plain> = {
 
 // Thêm biên bản: the month's PDF is already there (plan 8 decision 12).
 const BIENBAN: Record<string, Plain> = {
+  not_found: { text: 'Không tìm thấy biên bản của tháng này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
   exists: { text: 'Tháng này đã có biên bản. Hãy mở biên bản đó, hoặc gõ tháng khác. Không có gì bị ghi đè.', retry: false }
 }
 /** A biên bản note section with a `# ` or `## ` line (core setBBSection). */

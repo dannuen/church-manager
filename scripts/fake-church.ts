@@ -274,6 +274,7 @@ async function fakeBienBan(vault: string): Promise<void> {
     body = setBBSection(body, 'decisions', some(BB_DECISIONS).map(d => `- ${d}`).join('\n'))
     body = setBBSection(body, 'todo', some(BB_TODOS).map(d => `- [${r() < 0.5 ? 'x' : ' '}] ${d}`).join('\n'))
     await writeFile(`${base}.md`, serializeNote(null, n.data, body))
+    await utimes(`${base}.md`, t, t) // the note dates from its month, like the PDF (T-307 minor)
   }
 }
 

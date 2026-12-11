@@ -69,6 +69,9 @@ export interface ChurchApi {
   /** The photos joined into `Tài liệu/Biên bản/<month> Biên bản họp BCS.pdf` (one A4 page each) and the empty note when there is none;
    *  one log line. bad_month, no_photo, bad_photo, exists (the month's PDF is there; nothing written). */
   makeBienBan(month: string, photos: string[]): Promise<void>
+  /** Xoá biên bản: only when `confirm` is the month typed exactly (bad_month otherwise); the PDF and the note that exist go to the
+   *  Windows Recycle Bin, one log line `Xoá biên bản <YYYY-MM>`; not_found when neither is there; trash_failed. */
+  trashBienBan(month: string, confirm: string): Promise<void>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }

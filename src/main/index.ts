@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { isLocalUrl, isAppPage } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, mediaInside, type ChurchPackage } from './package'
-import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument, makeBienBan } from './files'
+import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument, makeBienBan, trashBienBan } from './files'
 import { photosToPdf } from './pdf'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
@@ -180,7 +180,9 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     for (const p of r.filePaths) pickedPhotos.add(p)
     return r.filePaths
   },
-  makeBienBan: (month: string, photos: string[]) => makeBienBan(needChurch().store, month, photos, pickedPhotos, photosToPdf)
+  makeBienBan: (month: string, photos: string[]) => makeBienBan(needChurch().store, month, photos, pickedPhotos, photosToPdf),
+  // Xoá biên bản (decision 15): shell.trashItem looked up at call time, so the e2e test can replace it.
+  trashBienBan: (month: string, confirm: string) => trashBienBan(needChurch().store, month, confirm, p => shell.trashItem(p))
 }
 
 for (const [name, fn] of Object.entries(handlers))

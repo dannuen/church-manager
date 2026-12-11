@@ -1,0 +1,189 @@
+// The Biên bản page (docs/plans/plan-8.md decisions 14 and 15; GOAL checks 8, 9, 10, 12). Run `npm run build` first.
+// The photo dialog and shell.trashItem are replaced in main (as person.spec.ts and documents.spec.ts do), so no Windows dialog
+// opens and the pastor's Recycle Bin stays as it is. Fake church in a temp folder (CONSTITUTION 13); app.close() always (15).
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+const BB = join('Tài liệu', 'Biên bản')
+const file = (m: string, ext: string) => join(vault, BB, `${m} Biên bản họp BCS.${ext}`)
+let root: string, vault: string, userData: string, outside: string, bin: string, app: ElectronApplication | null = null
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  const hub = join(root, 'Hub'); userData = join(root, 'userData'); outside = join(root, 'ảnh'); bin = join(root, 'thùng rác')
+  for (const d of [join(hub, '_app'), userData, outside, bin]) await mkdir(d, { recursive: true })
+  const pkg = await makeFakeChurch(hub, { people: 20, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  const id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+async function open(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tài liệu' }).click()
+  await win.locator('.docs-bar').getByRole('button', { name: 'Biên bản' }).click()
+  await expect(win.locator('.bb-month h3')).toBeVisible()
+  return win
+}
+const log = async () => (await Promise.all((await readdir(join(vault, '_log'))).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')
+const month = (win: Page) => win.locator('.bb-month h3')
+
+test('check 9: newest month first, the PDF beside the note; ◀ ▶, ← → and the year strip move; Alt+← comes back', async () => {
+  const win = await open()
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await expect(win.getByRole('button', { name: 'Tháng sau' })).toBeDisabled()
+  const frame = win.locator('.bb-pdf iframe')
+  await expect(frame).toHaveAttribute('title', 'Biên bản tháng 11/2026')
+  expect(await frame.getAttribute('src')).toMatch(/^church-file:\/\/vault\//)
+  await expect(win.locator('#bb-summary')).not.toHaveValue('')
+  await win.getByRole('button', { name: 'Tháng trước' }).click()
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  await win.locator('body').click({ position: { x: 5, y: 5 } }) // focus out of any button
+  await win.keyboard.press('ArrowLeft')
+  await expect(month(win)).toHaveText('Tháng 9/2026')
+  await win.keyboard.press('ArrowRight')
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  const years = win.getByRole('group', { name: 'Năm' })
+  await expect(years.getByRole('button')).toHaveText(['2024', '2025', '2026'])
+  await years.getByRole('button', { name: '2024' }).click()
+  await expect(month(win)).toHaveText('Tháng 12/2024')
+  await expect(years.getByRole('button', { name: '2024' })).toHaveAttribute('aria-pressed', 'true')
+  await win.locator('#bb-summary').focus()
+  await win.keyboard.press('ArrowLeft') // inside a text box the arrow moves the caret, not the month
+  await expect(month(win)).toHaveText('Tháng 12/2024')
+  await win.locator('#bb-summary').blur()
+  await win.keyboard.press('Alt+ArrowLeft')
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+})
+
+test('check 9: Lưu ghi chú changes only the edited section, byte for byte elsewhere, one log line', async () => {
+  const win = await open()
+  const before = await readFile(file('2026-11', 'md'), 'utf8')
+  await win.locator('#bb-summary').fill('Họp đủ 7 Chấp sự; cầu nguyện cho Tết.')
+  await win.getByRole('button', { name: 'Lưu ghi chú' }).click()
+  await expect(win.getByRole('status').filter({ hasText: 'Đã lưu.' })).toBeVisible()
+  const after = await readFile(file('2026-11', 'md'), 'utf8')
+  const tail = (s: string) => s.slice(s.indexOf('## Quyết định'))
+  expect(tail(after)).toBe(tail(before))
+  expect(after).toContain('## Tóm tắt\nHọp đủ 7 Chấp sự; cầu nguyện cho Tết.\n\n## Quyết định')
+  await expect.poll(async () => (await log()).match(/Sửa ghi chú biên bản 2026-11/g)?.length ?? 0).toBe(1)
+  await expect(win.getByRole('button', { name: 'Lưu ghi chú' })).toBeDisabled()
+})
+
+test('check 10: a PDF without its note and a note without its PDF say so; Thêm ghi chú and Thêm bản PDF fill the half', async () => {
+  const win = await open()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2025' }).click()
+  for (let i = 0; i < 6; i++) { await win.getByRole('button', { name: 'Tháng trước' }).click() } // 12 → 6 (2025-08 exists)
+  await expect(month(win)).toHaveText('Tháng 6/2025')
+  await expect(win.locator('.bb-note')).toContainText('Chưa có ghi chú')
+  await win.getByRole('button', { name: 'Thêm ghi chú' }).click()
+  await expect(win.locator('#bb-summary')).toBeVisible()
+  expect(await readFile(file('2025-06', 'md'), 'utf8')).toBe('---\nthang: 2025-06\n---\n## Tóm tắt\n\n## Quyết định\n\n## Việc cần làm\n')
+  await expect.poll(async () => (await log()).match(/Thêm ghi chú biên bản 2025-06/g)?.length ?? 0).toBe(1)
+
+  for (let i = 0; i < 3; i++) await win.getByRole('button', { name: 'Tháng sau' }).click()
+  await expect(month(win)).toHaveText('Tháng 9/2025')
+  await expect(win.locator('.bb-pdf')).toContainText('Chưa có bản PDF')
+  await win.getByRole('button', { name: 'Thêm bản PDF' }).click()
+  const form = win.getByRole('form', { name: 'Thêm biên bản' })
+  await expect(form.getByRole('textbox', { name: 'Tháng' })).toHaveValue('2025-09')
+  await expect(form.getByRole('textbox', { name: 'Tháng' })).toHaveAttribute('readonly', '')
+})
+
+test('check 8: Thêm biên bản from photos in the order chosen; ▲ ▼ Bỏ; the new month shows; a month that exists keeps the form', async () => {
+  const win = await open()
+  const png = await app!.evaluate(({ nativeImage }) => {
+    const px = Buffer.alloc(40 * 60 * 4, 200)
+    return nativeImage.createFromBitmap(px, { width: 40, height: 60 }).toPNG().toString('base64')
+  })
+  const paths = ['trang 1.png', 'trang 2.png', 'trang 3.png'].map(n => join(outside, n))
+  for (const p of paths) await writeFile(p, Buffer.from(png, 'base64'))
+  await app!.evaluate(({ dialog }, a) => {
+    const g = globalThis as any; g.answers = a
+    dialog.showOpenDialog = (async () => g.answers.shift()) as any
+  }, [{ canceled: false, filePaths: paths }, { canceled: true, filePaths: [] }])
+  await win.evaluate(() => window.__setToday!('2026-12-12')) // the form's default month comes from the clock
+  await win.getByRole('button', { name: 'Thêm biên bản' }).click()
+  const form = win.getByRole('form', { name: 'Thêm biên bản' })
+  await expect(form.getByRole('textbox', { name: 'Tháng' })).toHaveValue('2026-12') // this month (the fake church has none yet)
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+  await expect(form.getByRole('alert')).toContainText('Chọn ảnh…')
+  await form.getByRole('button', { name: 'Chọn ảnh…' }).click()
+  const rows = form.locator('.bb-photo-name')
+  await expect(rows).toHaveText(['1. trang 1.png', '2. trang 2.png', '3. trang 3.png'])
+  await form.getByRole('button', { name: 'Đưa trang 1.png xuống' }).focus()
+  await win.keyboard.press('Enter')
+  await form.getByRole('button', { name: 'Bỏ trang 3.png' }).click()
+  await expect(rows).toHaveText(['1. trang 2.png', '2. trang 1.png'])
+  await form.getByRole('button', { name: 'Chọn ảnh…' }).click() // cancel adds nothing
+  await expect(rows).toHaveCount(2)
+  await form.getByRole('textbox', { name: 'Tháng' }).fill('2026-11') // exists: the sentence, the form stays
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+  await expect(form.getByRole('alert')).toContainText('Tháng này đã có biên bản')
+  await form.getByRole('textbox', { name: 'Tháng' }).fill('2026-13')
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+  await expect(form.getByRole('alert')).toContainText('ví dụ 2025-01')
+  await form.getByRole('textbox', { name: 'Tháng' }).fill('2026-12')
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+  await expect(month(win)).toHaveText('Tháng 12/2026', { timeout: 20000 })
+  await expect(form).toHaveCount(0)
+  await expect(win.locator('.bb-pdf iframe')).toHaveAttribute('title', 'Biên bản tháng 12/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('') // the empty note made with it shows at once
+  const pdf = await readFile(file('2026-12', 'pdf'))
+  expect(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(2)
+  await expect.poll(async () => (await log()).match(/Thêm biên bản 2026-12/g)?.length ?? 0).toBe(1)
+})
+
+test('check 12: no Xoá on the page; Khác ▸ Xoá biên bản asks to type the month; both files to the bin, one log line', async () => {
+  const win = await open()
+  await app!.evaluate(({ shell }, bin) => {
+    const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs'), path = process.getBuiltinModule('node:path') as typeof import('node:path')
+    ;(globalThis as any).binned = []
+    shell.trashItem = (async (p: string) => { (globalThis as any).binned.push(p); fs.renameSync(p, path.join(bin, path.basename(p))) }) as any
+  }, bin)
+  await expect(win.locator('.bb').getByRole('button', { name: /^Xoá/ })).toHaveCount(0)
+  const more = win.getByRole('button', { name: 'Khác' })
+  await more.focus(); await win.keyboard.press('Enter')
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  await win.keyboard.press('Tab')
+  await expect(win.getByRole('button', { name: 'Xoá biên bản' })).toBeFocused()
+  await win.keyboard.press('Escape') // closes the menu, the focus back on Khác
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await expect(more).toBeFocused()
+  await more.click()
+  await win.getByRole('button', { name: 'Xoá biên bản' }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask).toContainText('Xoá biên bản tháng 11/2026?')
+  await expect(ask).toContainText('Cả bản PDF và ghi chú của tháng này sẽ được chuyển vào Thùng rác của Windows. Gõ 2026-11 để xác nhận.')
+  await expect(ask.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+  const act = ask.getByRole('button', { name: 'Xoá biên bản' }), box = ask.getByRole('textbox', { name: 'Gõ tháng để xác nhận' })
+  await expect(act).toBeDisabled()
+  await win.keyboard.press('Shift+Tab') // the box is reachable by keyboard
+  await expect(box).toBeFocused()
+  await win.keyboard.type('2026-1')
+  await expect(act).toBeDisabled()
+  await win.keyboard.press('Escape') // Huỷ: nothing moves
+  await expect(ask).toHaveCount(0)
+  expect(await app!.evaluate(() => (globalThis as any).binned)).toEqual([])
+  await more.click(); await win.getByRole('button', { name: 'Xoá biên bản' }).click()
+  await box.fill('2026-11')
+  await expect(act).toBeEnabled()
+  await act.click()
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  await expect(win.getByRole('status').filter({ hasText: 'Đã chuyển biên bản tháng 11/2026 vào Thùng rác.' })).toBeVisible()
+  expect((await app!.evaluate(() => (globalThis as any).binned as string[])).sort()).toEqual([file('2026-11', 'md'), file('2026-11', 'pdf')])
+  expect((await readdir(bin)).sort()).toEqual(['2026-11 Biên bản họp BCS.md', '2026-11 Biên bản họp BCS.pdf'])
+  await expect.poll(async () => (await log()).match(/Xoá biên bản 2026-11/g)?.length ?? 0).toBe(1)
+  await expect(win.getByRole('group', { name: 'Năm' }).getByRole('button')).toHaveText(['2024', '2025', '2026'])
+})

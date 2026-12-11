@@ -219,3 +219,25 @@ export async function makeBienBan(store: VaultStore, month: unknown, photos: unk
   }
   await log(store, [line], now) // the note is there already: it is not touched
 }
+
+/** Xoá biên bản, the strong delete (decision 15): only when `confirm` is the month typed exactly. Both files that exist go
+ *  to the Recycle Bin (`trash` is shell.trashItem), one at a time; ONE log line for what went. Neither there: not_found. */
+export async function trashBienBan(store: VaultStore, month: unknown, confirm: unknown, trash: (abs: string) => Promise<void>, now = new Date()): Promise<void> {
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || confirm !== month) throw new Error('bad_month')
+  const dir = store.abs(BB_DIR)
+  // The real-path rule: Biên bản must be the real folder under Tài liệu, not a junction to another group or outside.
+  if (await realpath(dir).catch(() => '') !== join(await realDocs(store), 'Biên bản')) throw badPath()
+  const rels: string[] = []
+  for (const ext of ['pdf', 'md']) {
+    const rel = `${BB_DIR}/${bbBase(month)}.${ext}`
+    if (store.get(rel) || await stat(store.abs(rel)).then(s => s.isFile(), () => false)) rels.push(rel)
+  }
+  if (!rels.length) throw new Error('not_found')
+  let gone = 0
+  try {
+    for (const rel of rels) {
+      try { await trash(store.abs(rel)) } catch { throw new Error('trash_failed') }
+      store.drop(rel); gone++
+    }
+  } finally { if (gone) await log(store, [`Xoá biên bản ${month}`], now) } // the PDF went and the note failed: still logged
+}
