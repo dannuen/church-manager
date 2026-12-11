@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir, stat, realpath } from 'node:fs/promises'
-import { join, resolve, dirname, basename } from 'node:path'
+import { join, resolve, dirname, basename, relative, isAbsolute } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { writeJson } from './settings'
 import { serializeNote } from '../core/note'
@@ -22,18 +22,28 @@ export async function openPackage(dir: string): Promise<ChurchPackage> {
   return { dir, vaultDir, mediaDir: resolve(vaultDir, media), info: { id: info.id, name: info.name, media } }
 }
 
-// Checks the text of the path and the real path of its nearest existing folder, so a junction into OneDrive is refused too
-// (same check as scripts/fake-church.ts refuseOneDrive).
-async function refuseOneDrive(path: string): Promise<void> {
+// The real path of `path`, or of its nearest existing folder with the rest added back.
+async function realNearest(path: string): Promise<string> {
   let p = resolve(path), rest = ''
   for (;;) {
-    try { p = join(await realpath(p), rest); break } catch {
+    try { return join(await realpath(p), rest) } catch {
       const up = dirname(p)
-      if (up === p) break
+      if (up === p) return join(p, rest)
       rest = join(basename(p), rest); p = up
     }
   }
-  if (/onedrive/i.test(resolve(path)) || /onedrive/i.test(p)) throw new Error('onedrive')
+}
+
+// Checks the text of the path and the real path of its nearest existing folder, so a junction into OneDrive is refused too
+// (same check as scripts/fake-church.ts refuseOneDrive).
+async function refuseOneDrive(path: string): Promise<void> {
+  if (/onedrive/i.test(resolve(path)) || /onedrive/i.test(await realNearest(path))) throw new Error('onedrive')
+}
+
+/** The media folder may only be inside the `Hội Thánh <tên>` folder, by its text and by its real path (docs/plans/plan-8.md decision 3). */
+export async function mediaInside(pkg: ChurchPackage): Promise<boolean> {
+  const inside = (root: string, p: string) => { const r = relative(root, p); return !!r && !r.startsWith('..') && !isAbsolute(r) }
+  return inside(pkg.dir, pkg.mediaDir) && inside(await realNearest(pkg.dir), await realNearest(pkg.mediaDir))
 }
 
 export async function createPackage(parentDir: string, name: string): Promise<string> {

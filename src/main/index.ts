@@ -1,10 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, screen } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, screen, protocol, session } from 'electron'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { isLocalUrl, isAppPage } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
-import { openPackage, createPackage, type ChurchPackage } from './package'
+import { openPackage, createPackage, mediaInside, type ChurchPackage } from './package'
+import { serveChurchFile } from './files'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
@@ -29,8 +30,9 @@ if (offScreen) app.commandLine.appendSwitch('disable-features', 'CalculateNative
 
 let win: BrowserWindow | null = null
 let settings: Settings = { hubDir: null, lastChurch: null }
-// The open church. Its church.json `media` path is not used anywhere (it can point outside the package).
-let current: { pkg: ChurchPackage; store: VaultStore; stop: () => void } | null = null
+// The open church. `media` is its photo folder, or null when church.json `media` points outside the church folder
+// (docs/plans/plan-8.md decision 3): then nothing there is shown or picked.
+let current: { pkg: ChurchPackage; store: VaultStore; stop: () => void; media: string | null } | null = null
 let creating: Promise<HubChurch | null> | null = null
 
 // Where a first church goes without asking for any folder: the user's own folder, because Documents is often inside OneDrive.
@@ -89,11 +91,12 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const entry = (await listChurches()).find(c => c.id === id)
     if (!entry) throw new Error('not_a_package')
     const pkg = await openPackage(entry.dir)
+    const media = await mediaInside(pkg) ? pkg.mediaDir : null
     const store = new VaultStore(pkg.vaultDir)
     await store.load()
     if (current) { current.stop(); await flushLog(current.store) }
     const stop = watchVault(store, diff => win?.webContents.send('church:vault-change', diff))
-    current = { pkg, store, stop }
+    current = { pkg, store, stop, media }
     await setSettings({ lastChurch: id })
     return { info: pkg.info }
   },
@@ -143,8 +146,12 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   backlinks: async (name: string) => needChurch().store.backlinks(String(name)),
   readPrivate: async (rel: string) => readPrivate(needHub(), needChurch().pkg.info.id, rel),
   savePrivate: async (rel: string, text: string, before: string) => savePrivate(needHub(), needChurch().pkg.info.id, rel, String(text), new Date(), String(before ?? '')),
-  mediaDir: async () => needChurch().pkg.mediaDir,
-  pickPhoto: () => pickPhoto(needChurch().pkg.mediaDir, o => dialog.showOpenDialog(win!, o))
+  mediaDir: async () => needChurch().media,
+  pickPhoto: async () => {
+    const { media } = needChurch()
+    if (!media) throw new Error('media_outside') // before any dialog opens
+    return pickPhoto(media, o => dialog.showOpenDialog(win!, o))
+  }
 }
 
 for (const [name, fn] of Object.entries(handlers))
@@ -191,11 +198,32 @@ function createWindow(): void {
   // Any other page would get window.church (T-44 finding 1): stay on the app page, open no extra windows.
   win.webContents.on('will-navigate', e => { if (!isAppPage(e.url, start)) e.preventDefault() })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  // A frame (a PDF, which can hold links) may only show church files; Chromium's own PDF viewer draws itself in a
+  // frame of its built-in extension (seen in T-273's probe). The network is closed below either way.
+  win.webContents.on('will-frame-navigate', e => {
+    if (!e.isMainFrame && !e.url.startsWith('church-file:') && !e.url.startsWith(PDF_VIEWER)) e.preventDefault()
+  })
   if (start === devUrl) win.loadURL(devUrl)
   else win.loadFile(file)
 }
 
+// Before ready (docs/plans/plan-8.md decision 1).
+protocol.registerSchemesAsPrivileged([{ scheme: 'church-file', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+const PDF_VIEWER = 'chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/'
+
+// The roots church-file:// may serve from: Tài liệu/ in the vault, the media folder when inside, the Hub thumbnails.
+function fileRoots() {
+  if (!current) return null
+  const id = current.pkg.info.id
+  const cache = settings.hubDir && /^[\w-]+$/.test(id) ? join(settings.hubDir, 'cache', id, 'thumbs') : null
+  return { vault: current.pkg.vaultDir, media: current.media, cache }
+}
+
 app.whenReady().then(async () => {
+  protocol.handle('church-file', req => serveChurchFile(fileRoots(), req))
+  // No page, frame or PDF opens a network connection (decision 4); only the dev reload server, when not packaged.
+  session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (d, done) =>
+    done({ cancel: !(!app.isPackaged && isLocalUrl(d.url.replace(/^ws/, 'http'))) }))
   settings = await loadSettings(settingsFile())
   // Lost settings must not look like lost churches: find the ones already in the usual place.
   if (!settings.hubDir && (await hubChurches(homeHub()).catch(() => [])).length) settings.hubDir = homeHub()

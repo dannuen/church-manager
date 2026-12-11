@@ -46,9 +46,10 @@ export interface ChurchApi {
   readPrivate(rel: string): Promise<string>
   /** `before`: the text readPrivate gave ('' for none); note_changed when the file was changed outside since. */
   savePrivate(rel: string, text: string, before: string): Promise<void>
-  /** The open church's media folder. */
-  mediaDir(): Promise<string>
-  /** Chọn ảnh…: the picked photo's path from the media folder (`/`, NFC); null on cancel; photo_outside when outside it. */
+  /** The open church's media folder; null when church.json `media` points outside the church folder (plan 8 decision 3). */
+  mediaDir(): Promise<string | null>
+  /** Chọn ảnh…: the picked photo's path from the media folder (`/`, NFC); null on cancel; photo_outside when outside it;
+   *  media_outside (before any dialog) when the media folder is outside the church folder. */
   pickPhoto(): Promise<string | null>
 }
 

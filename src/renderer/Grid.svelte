@@ -27,6 +27,9 @@
   }
 
   guard(async () => { layout = saved = await window.church.layout() })
+  // The church photo folder points outside the church folder: say so above the grid (docs/plans/plan-8.md decision 3).
+  let mediaOutside = $state(false)
+  window.church.mediaDir().then(d => { mediaOutside = d === null }, () => {})
 
   // Compared by value: undo back to the start, or Mặc định on a default layout, is not a change.
   $effect(() => onDirty?.(editing && JSON.stringify(layout) !== JSON.stringify(saved)))
@@ -71,6 +74,8 @@
       {#if error.retry}<button onclick={() => retry?.()}>Thử lại</button>{/if}
     </div>
   {/if}
+
+  {#if mediaOutside}<div role="alert" class="alert media-outside">{plainError(new Error('cm:media_outside')).text}</div>{/if}
 
   <div class="grid">
     {#each Array.from({ length: 6 }) as _, i}

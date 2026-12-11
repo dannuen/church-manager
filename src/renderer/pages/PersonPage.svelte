@@ -29,6 +29,7 @@
   import { nfc, noteName } from '../../core/links'
   import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
+  import { fileUrl } from '../../shared/file-url'
   import { badDate, plainError, changed, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
@@ -65,6 +66,13 @@
   const isDeacon = $derived(!!rec && dc.current.has(nfc(rec.name)))
   const wasDeacon = $derived(!!rec && !isDeacon && dc.former.has(nfc(rec.name)))
   const initials = $derived((p?.name ?? arg).split(/\s+/).filter(Boolean).slice(-2).map(w => w[0]).join('').toUpperCase())
+  // The photo (docs/plans/plan-8.md decision 5): `anh` from the media folder; the initials when there is none, when the
+  // media folder is outside the church folder, or when the picture does not load (once, no retry).
+  let mediaOk = $state(false)
+  window.church.mediaDir().then(d => { mediaOk = d !== null }, () => {})
+  const anh = $derived(rec && !rec.error ? str(rec.data, 'anh').trim() : '')
+  let failed = $state('')
+  const photo = $derived(mediaOk && anh && failed !== anh ? fileUrl('media', anh) : null)
 
   const isoToday = $derived(isoDay(clock.today))
 
@@ -255,7 +263,7 @@
 {:else if p}
   <section class="person" aria-label={p.name}>
     <header class="person-head">
-      <div class="person-initials" aria-hidden="true">{initials}</div>
+      {#if photo}<img class="person-initials person-photo" src={photo} alt="" onerror={() => (failed = anh)} />{:else}<div class="person-initials" aria-hidden="true">{initials}</div>{/if}
       <div>
         <h3>{p.prefix ? `${p.prefix} ` : ''}{p.name}</h3>
         <p class="person-sub">
