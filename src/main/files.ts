@@ -1,8 +1,14 @@
-// Files the screens may show through church-file:// (docs/plans/plan-8.md decisions 1 and 3). Read only: nothing here writes.
-import { realpath } from 'node:fs/promises'
+// Files the screens may show through church-file:// (docs/plans/plan-8.md decisions 1 and 3), and the Tài liệu page's own
+// file actions (decisions 6 to 9): list, thumbnails (written only in the Hub), open, drag in, Xoá.
+import { realpath, stat, readdir, copyFile, mkdir, writeFile, rename, rm, readFile, constants } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
-import { join, relative, isAbsolute, extname, sep } from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import { join, relative, isAbsolute, extname, basename, sep } from 'node:path'
+import type { VaultStore } from './vault'
+import { log, mark } from './writer'
+import { isBienBanFile } from '../core/bienban'
+import { fileUrl } from '../shared/file-url'
 
 export type FileRoots = { vault: string; media: string | null; cache: string | null }
 
@@ -49,11 +55,14 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
     // For Tài liệu/ the bound is Tài liệu under the REAL vault, so a Tài liệu that is itself a junction (to outside, or to
     // another vault folder) is refused, and so is a junction inside it to another vault folder (reviews T-294, T-297).
     const [realRoot, real] = await Promise.all([u.host === 'vault' ? realpath(roots.vault).then(v => join(v, DOCS)) : realpath(root), realpath(p)])
-    if (!within(realRoot, real) || real === realRoot) return null // a junction or symlink pointing out is refused
-    // The real path names hidden folders reached under another name: a short name (GIT~1) or a junction (review T-297).
-    return relative(realRoot, real).split(sep).some(s => SKIP.has(s.toLowerCase())) ? null : p
+    return inBound(realRoot, real) ? p : null
   } catch { return null }
 }
+
+// The real path is inside the real bound (a junction or symlink pointing out is refused), and names no hidden folder reached
+// under another name: a short name (GIT~1) or a junction (review T-297).
+const inBound = (realBound: string, real: string) =>
+  within(realBound, real) && real !== realBound && !relative(realBound, real).split(sep).some(s => SKIP.has(s.toLowerCase()))
 
 /** The church-file:// answer: GET only; a refused or missing file is 404 with an empty body. Never touches the network. */
 export async function serveChurchFile(roots: FileRoots | null, req: Request): Promise<Response> {
@@ -63,4 +72,112 @@ export async function serveChurchFile(roots: FileRoots | null, req: Request): Pr
   return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
     headers: { 'Content-Type': TYPES[extname(file).slice(1).toLowerCase()]!, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }
   })
+}
+
+// ---- The Tài liệu page (docs/plans/plan-8.md decisions 6 to 9) ----
+
+export type DocFile = { rel: string; name: string; ext: string; group: string; size: number; mtimeMs: number }
+
+const badPath = () => new Error('bad_path')
+const okPart = (s: string) => !!s && s !== '.' && s !== '..' && !/[\\/:\x00-\x1f\x7f]/.test(s) && !SKIP.has(s.toLowerCase())
+
+// `Tài liệu` or a path under it, by its text (NFC). `file`: it must name something inside, not Tài liệu itself.
+function docsRel(rel: unknown, file: boolean): string {
+  if (typeof rel !== 'string') throw badPath()
+  const r = rel.normalize('NFC'), parts = r.split('/')
+  if (parts[0] !== DOCS || !parts.every(okPart) || (file && (parts.length < 2 || r.endsWith('.tmp')))) throw badPath()
+  return r
+}
+
+const realDocs = (store: VaultStore) => realpath(store.vaultDir).then(v => join(v, DOCS))
+
+/** Every readable file under `folder` (Tài liệu or a folder in it). `group`: the first folder under Tài liệu, '' for none. */
+export function docFiles(store: VaultStore, folder: unknown): DocFile[] {
+  return store.list(docsRel(folder, false)).filter(f => f.mtimeMs >= 0).map(f => {
+    const parts = f.rel.split('/'), name = parts.at(-1)!
+    return { rel: f.rel, name, ext: extname(name).slice(1).toLowerCase(), group: parts.length > 2 ? parts[1]! : '', size: f.size, mtimeMs: f.mtimeMs }
+  })
+}
+
+/** The path of an ordinary file under Tài liệu: the decision 1 rules by text and by real path. Missing: not_found. */
+export async function docPath(store: VaultStore, rel: unknown): Promise<string> {
+  const r = docsRel(rel, true)
+  let abs: string
+  try { abs = store.abs(r) } catch { throw badPath() }
+  const real = await realpath(abs).catch((e: NodeJS.ErrnoException) => { throw e.code === 'ENOENT' ? new Error('not_found') : e })
+  if (!inBound(await realDocs(store), real) || !(await stat(real)).isFile()) throw badPath() // never a folder: Xoá would bin a whole group
+  return abs
+}
+
+// Types that open in their usual program; anything else (.exe, .bat, .lnk, .js, .html…) would run (decision 7).
+const OPEN = new Set(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'odt', 'ods', 'odp', 'rtf', 'txt', 'md', 'csv', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'tif', 'tiff', 'mp3', 'm4a', 'wav', 'mp4', 'mov', 'zip'])
+
+/** Mở: `open` is shell.openPath (a non-empty answer is its error). */
+export async function openDoc(store: VaultStore, rel: unknown, open: (abs: string) => Promise<string>): Promise<void> {
+  const abs = await docPath(store, rel)
+  if (!OPEN.has(extname(abs).slice(1).toLowerCase())) throw new Error('open_refused')
+  if (await open(abs)) throw new Error('open_failed') // not a known code: the screen shows the any-other sentence
+}
+
+/** Xoá (decision 9): `trash` is shell.trashItem. Biên bản files have their own strong delete. */
+export async function trashDocument(store: VaultStore, rel: unknown, trash: (abs: string) => Promise<void>, now = new Date()): Promise<void> {
+  const abs = await docPath(store, rel), r = (rel as string).normalize('NFC')
+  if (isBienBanFile(r)) throw new Error('bb_protected')
+  try { await trash(abs) } catch { throw new Error('trash_failed') }
+  store.drop(r)
+  await log(store, [`Xoá tài liệu: ${r.slice(DOCS.length + 1)}`], now)
+}
+
+/** Drag in (decision 8): copies files into Tài liệu/<group>/ ('' = Tài liệu/), never over a file; returns the new rels. */
+export async function copyIn(store: VaultStore, paths: unknown, group: unknown, now = new Date()): Promise<string[]> {
+  if (!Array.isArray(paths) || !paths.every(p => typeof p === 'string' && isAbsolute(p)) || typeof group !== 'string') throw badPath()
+  const dirRel = group ? docsRel(`${DOCS}/${group}`, false) : DOCS
+  if (dirRel.split('/').length > 2) throw badPath() // a group is one folder
+  for (const p of paths) if (!(await stat(p).catch(() => null))?.isFile()) throw new Error('drop_folder') // before any copy
+  const dir = store.abs(dirRel)
+  if (!group) await mkdir(dir, { recursive: true })
+  const realDir = await realpath(dir).catch(() => { throw badPath() }), bound = await realDocs(store)
+  if (realDir !== bound && !inBound(bound, realDir)) throw badPath()
+  const taken = new Set((await readdir(dir)).map(n => n.normalize('NFC').toLowerCase())) // Windows ignores letter case
+  const out: string[] = [], lines: string[] = []
+  try {
+    for (const src of paths as string[]) {
+      const name = basename(src).normalize('NFC'), ext = extname(name), stem = ext ? name.slice(0, -ext.length) : name
+      for (let n = 1; ; n++) {
+        const cand = n === 1 ? name : `${stem} (${n})${ext}`
+        if (taken.has(cand.toLowerCase())) continue
+        taken.add(cand.toLowerCase())
+        try { await copyFile(src, join(dir, cand), constants.COPYFILE_EXCL) } catch (e: any) { if (e.code === 'EEXIST') continue; throw e }
+        const rel = `${dirRel}/${cand}`
+        await store.put(rel, /\.md$/i.test(cand) ? await readFile(join(dir, cand), 'utf8').catch(() => '') : '')
+        mark(store, rel) // the watcher must not log our own copy as an outside edit
+        out.push(rel); lines.push(`Thêm tài liệu: ${cand}`)
+        break
+      }
+    }
+  } finally { await log(store, lines, now) }
+  return out
+}
+
+// Files that gave no thumbnail, by cache path: never tried again this session (decision 6, review focus 3).
+const noThumb = new Set<string>()
+
+/** A church-file://cache address of the file's thumbnail, made once into the Hub cache; null when there is none.
+ *  `make`: nativeImage.createThumbnailFromPath as PNG bytes (null for an empty image).
+ *  shortcut: old thumbnails are never cleaned up; add a sweep when the Hub cache grows too large. */
+export async function thumb(store: VaultStore, rel: unknown, cacheDir: string | null, make: (abs: string) => Promise<Uint8Array | null>): Promise<string | null> {
+  if (!cacheDir) return null
+  const abs = await docPath(store, rel), f = store.get(rel as string)
+  if (!f || f.mtimeMs < 0) return null
+  const name = createHash('sha1').update(`${f.rel}\0${f.mtimeMs}\0${f.size}`).digest('hex') + '.png'
+  const out = join(cacheDir, name)
+  if (noThumb.has(out)) return null
+  if (!(await stat(out).then(s => s.isFile(), () => false))) {
+    const png = await make(abs).catch(() => null)
+    if (!png?.length) { noThumb.add(out); return null }
+    await mkdir(cacheDir, { recursive: true })
+    const tmp = `${out}.${randomUUID()}.tmp`
+    try { await writeFile(tmp, png, { flag: 'wx' }); await rename(tmp, out) } catch (e) { await rm(tmp, { force: true }); throw e }
+  }
+  return fileUrl('cache', name)
 }

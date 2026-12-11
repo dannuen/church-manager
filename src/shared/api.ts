@@ -4,8 +4,9 @@ import type { Settings, HubChurch } from '../main/settings'
 import type { ChurchInfo } from '../main/package'
 import type { VaultDiff } from '../main/watch'
 import type { NoteRec } from '../core/records'
+import type { DocFile } from '../main/files'
 
-export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec }
+export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec, DocFile }
 
 /** `mtimeMs`: of the copy the screen holds (`NoteRec.mtimeMs`), null when it saw no file. A newer file is refused with note_changed. */
 export type NoteItem = { rel: string; data: Record<string, unknown>; body: string; mtimeMs: number | null }
@@ -51,6 +52,18 @@ export interface ChurchApi {
   /** Chọn ảnh…: the picked photo's path from the media folder (`/`, NFC); null on cancel; photo_outside when outside it;
    *  media_outside (before any dialog) when the media folder is outside the church folder. */
   pickPhoto(): Promise<string | null>
+  /** Every file under `folder` (`Tài liệu` or a folder in it); bad_path for any other folder (plan 8, Bridge and pages). */
+  files(folder: string): Promise<DocFile[]>
+  /** A church-file://cache address of the file's thumbnail (made once in the Hub), or null: show the type instead. */
+  thumb(rel: string): Promise<string | null>
+  /** Opens a file under Tài liệu in its usual program; open_refused for types that would run (.exe, .bat…). */
+  openFile(rel: string): Promise<void>
+  /** Copies dropped files into Tài liệu/<group>/ ('' = Tài liệu/); a taken name becomes `tên (2)`; drop_folder for a folder. Returns the new rels. */
+  copyIn(paths: string[], group: string): Promise<string[]>
+  /** Xoá: one ordinary file to the Windows Recycle Bin, one log line; bb_protected for a biên bản file; trash_failed. */
+  trashDocument(rel: string): Promise<void>
+  /** The path of a dropped file (preload only, not an IPC call). */
+  pathForFile(f: File): string
 }
 
 declare global {

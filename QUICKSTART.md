@@ -33,9 +33,23 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen. Commit `5ebfdbd` then added Đầu kỳ / Cuối kỳ and other funds; the current Goal checks that work (steps in "Đầu kỳ, Cuối kỳ and funds" below), and the plan 7 steps below are updated to what the screens show now.
 
-Plan 8 (Tài liệu + Biên bản) is being built (`docs/plans/plan-8.md`). T-273 built the base: the person page shows the person's photo, and a church whose photo folder is outside the church folder gets a sentence on the dashboard (steps 2c and 2d under the person page below). There is no `Tài liệu` item in the left bar yet, and the fake church still has an empty `Tài liệu\Biên bản` folder. Each plan 8 build Task adds its own steps here, saying only what its tests check on screen.
+Plan 8 (Tài liệu + Biên bản) is being built (`docs/plans/plan-8.md`). T-273 built the base: the person page shows the person's photo, and a church whose photo folder is outside the church folder gets a sentence on the dashboard (steps 2c and 2d under the person page below). T-290 built the Tài liệu page (steps in "Plan 8, US1/US2: Tài liệu" below); the fake church now has 27 files in `Tài liệu` and an empty `Tài liệu\Biên bản` folder. Each plan 8 build Task adds its own steps here, saying only what its tests check on screen.
 
 The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
+
+### Plan 8, US1/US2: Tài liệu (built, T-290)
+
+What `tests/e2e/documents.spec.ts` checks on screen, on a fake church:
+
+1. Click `Tài liệu` in the left bar (after `Tài chính`). The page shows the files as cards: a small picture of the file (pictures, and on this PC the first page of a PDF), its name, and the date changed. `Đơn xin Báp-têm.docx` shows `DOCX` instead of a picture. The pictures are kept in the Hub folder (`<Hub>\cache\<id>\thumbs`), never in the church folder.
+2. Click `Dạng bảng`. The table has `Tên`, `Loại`, `Nhóm`, `Dung lượng`, `Ngày sửa`. Click a heading to sort; click it again to reverse. Sizes read like `1,2 KB`. A file directly in `Tài liệu` shows `—` under `Nhóm`.
+3. Type `bien ban` in the search box: only `2025-03 Biên bản họp BCS.pdf` stays (no accents needed). A word that matches nothing shows `Không có tệp nào khớp.`
+4. Click a group chip (`Thư gửi`): only its 8 files show. `Tất cả` shows all again.
+5. Close the app and open it again: the page opens in the view you left (`Dạng bảng`).
+6. Double-click a card or a row, or press Enter on `Mở`: Windows opens the file in its usual program (the test replaces the real opening and checks the exact path). A `.exe` is not opened: the page says `Ứng dụng không mở loại tệp này để giữ an toàn cho máy tính. Nếu bạn tin tệp này, hãy mở nó trong File Explorer.`
+7. Drag a file from File Explorer onto the page: it is copied into the group that is chosen (with `Tất cả`, into `Tài liệu` itself). Dropping `a.pdf` again makes `a (2).pdf`; the first file is not changed. Each copy writes one line `Thêm tài liệu: <tên>` in `_log`. A folder is refused and nothing is copied.
+8. Click `Xoá` on a card: the question `Xoá tài liệu?` says the file goes to the Windows Recycle Bin. `Huỷ` (or Esc) keeps it. `Xoá` moves it to the Recycle Bin (the test replaces the real bin with a temp folder), the card leaves the page, and `_log` gets one line `Xoá tài liệu: <nhóm>/<tên>`. Biên bản files (`Tài liệu\Biên bản\YYYY-MM Biên bản họp BCS.pdf`) have no `Xoá` button.
+9. An empty `Tài liệu` folder shows `Chưa có tài liệu nào. Hãy kéo tệp vào đây.`
 
 ### Đầu kỳ, Cuối kỳ and funds (commit `5ebfdbd`, checked in this Goal)
 The fake church has a typed Đầu kỳ `120.000.000` in tháng 1/2025, the fund `Giáng Sinh 2025` (Thu 8.500.000, Chi 6.200.000, merged into Quỹ Tự trị on 2025-12-28) and the open fund `Lễ Cảm Tạ 2026` (Thu 4.000.000, Chi 1.500.000). Steps marked "(from the code)" are not yet seen on screen or asserted by a test; the Tester checks them.

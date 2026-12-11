@@ -57,6 +57,15 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.getByRole('button', { name: 'Quay lại' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 
+  // Tài liệu (T-290) has its own rail item, after Tài chính and before Danh sách, and is marked while its page is open.
+  const names = await rail.getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label') ?? b.textContent!.trim()))
+  expect(names.indexOf('Tài liệu')).toBe(names.indexOf('Tài chính') + 1)
+  expect(names.indexOf('Danh sách')).toBe(names.indexOf('Tài liệu') + 1)
+  await rail.getByRole('button', { name: 'Tài liệu' }).click()
+  await expect(rail.getByRole('button', { name: 'Tài liệu' })).toHaveAttribute('aria-current', 'page')
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(win.locator('.grid')).toBeVisible()
+
   // Tab reaches every rail item, each with a visible focus ring.
   const items = rail.getByRole('button')
   const n = await items.count()

@@ -86,7 +86,10 @@ test.each([
   ['../Ảnh & Video/..', false], ['../Ảnh & Video', true], ['../ảnh & video', true], ['C:\\', false],
   ['\\\\127.0.0.1\\nope\\x', false], ['../../ngoài', false], ['../Ảnh & Video/../../ngoài', false],
   // inside the vault: church-file://media would serve vault folders that are closed (review T-297)
-  ['Tài liệu', false], ['_app', false], ['Người', false], ['.git', false], ['Tài liệu/Biên bản', false]
+  ['Tài liệu', false], ['_app', false], ['Người', false], ['.git', false], ['Tài liệu/Biên bản', false],
+  // review T-300: a hidden folder as the media folder, and a part ending in a dot or a space (Windows drops them, Node does not)
+  ['../.git', false], ['../.GIT', false], ['../Ảnh & Video/.obsidian', false], ['../Ảnh & Video/.Trash/x', false],
+  ['../Vault./_app', false], ['../Vault /_app', false], ['../Ảnh & Video./x', false], ['../Ảnh & Video/x ', false]
 ])('mediaInside media=%j -> %j', async (m, want) => {
   await writeFile(join(vault, '_app', 'church.json'), JSON.stringify({ id: 'id', name: 'Tam Dân', media: m }))
   expect(await mediaInside(await openPackage(church))).toBe(want)

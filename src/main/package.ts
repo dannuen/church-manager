@@ -1,5 +1,6 @@
 import { readFile, writeFile, mkdir, stat, realpath } from 'node:fs/promises'
-import { join, resolve, dirname, basename, relative, isAbsolute } from 'node:path'
+import { join, resolve, dirname, basename, relative, isAbsolute, sep } from 'node:path'
+import { SKIP } from './vault'
 import { randomUUID } from 'node:crypto'
 import { writeJson } from './settings'
 import { serializeNote } from '../core/note'
@@ -47,7 +48,10 @@ export async function mediaInside(pkg: ChurchPackage): Promise<boolean> {
   const inside = (root: string, p: string) => { const r = relative(root, p); return !!r && !r.startsWith('..') && !isAbsolute(r) }
   const holds = (m: string, v: string) => m === v || inside(m, v)
   const [dir, media, vault] = await Promise.all([realNearest(pkg.dir), realNearest(pkg.mediaDir), realNearest(pkg.vaultDir)])
-  return inside(pkg.dir, pkg.mediaDir) && inside(dir, media) && !holds(pkg.mediaDir, pkg.vaultDir) && !holds(media, vault) && !inside(pkg.vaultDir, pkg.mediaDir) && !inside(vault, media)
+  // A hidden folder (.git, .obsidian, .trash, any letter case) or a part ending in a dot or a space, which Windows drops
+  // but Node does not, so `Vault.` would pass for another folder than the vault (review T-300).
+  const odd = (root: string, p: string) => relative(root, p).split(sep).some(s => /[. ]$/.test(s) || SKIP.has(s.toLowerCase()))
+  return !odd(pkg.dir, pkg.mediaDir) && !odd(dir, media) && inside(pkg.dir, pkg.mediaDir) && inside(dir, media) && !holds(pkg.mediaDir, pkg.vaultDir) && !holds(media, vault) && !inside(pkg.vaultDir, pkg.mediaDir) && !inside(vault, media)
 }
 
 export async function createPackage(parentDir: string, name: string): Promise<string> {

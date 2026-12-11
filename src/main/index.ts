@@ -1,11 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, screen, protocol, session } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, screen, protocol, session, shell, nativeImage } from 'electron'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import { isLocalUrl, isAppPage } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, mediaInside, type ChurchPackage } from './package'
-import { serveChurchFile } from './files'
+import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument } from './files'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
@@ -151,7 +151,17 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const { media } = needChurch()
     if (!media) throw new Error('media_outside') // before any dialog opens
     return pickPhoto(media, o => dialog.showOpenDialog(win!, o))
-  }
+  },
+  // Tài liệu (docs/plans/plan-8.md decisions 6 to 9). `shell.openPath` and `shell.trashItem` are looked up at call time,
+  // so the e2e tests can replace them and nothing opens and no Recycle Bin fills during tests.
+  files: async (folder: string) => docFiles(needChurch().store, folder),
+  thumb: (rel: string) => thumb(needChurch().store, rel, fileRoots()?.cache ?? null, async abs => {
+    const img = await nativeImage.createThumbnailFromPath(abs, { width: 320, height: 420 })
+    return img.isEmpty() ? null : img.toPNG()
+  }),
+  openFile: (rel: string) => openDoc(needChurch().store, rel, p => shell.openPath(p)),
+  copyIn: (paths: string[], group: string) => copyIn(needChurch().store, paths, group),
+  trashDocument: (rel: string) => trashDocument(needChurch().store, rel, p => shell.trashItem(p))
 }
 
 for (const [name, fn] of Object.entries(handlers))

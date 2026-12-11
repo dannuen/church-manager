@@ -104,3 +104,14 @@ test('T-138: an outside-edit refusal on an edit form also says what a second Lư
   expect(plainError(fromMain(new Error('exists')), 'edit')).toEqual(plainError(fromMain(new Error('exists')), 'note'))
   expect(plainError(fromMain(new Error('boom')), 'edit').text).toMatch(/^Không làm được việc này/)
 })
+
+// Plan 8: the media folder sentence is true for a folder outside the church and one inside Vault (T-290); the Tài liệu codes.
+test('media_outside says where the photo folder must be; the Tài liệu codes have their sentences', () => {
+  const media = plainError(fromMain(new Error('media_outside'))).text
+  expect(media).toMatch(/phải nằm trong thư mục Hội Thánh nhưng không nằm trong thư mục Vault/)
+  expect(media).not.toMatch(/nằm ngoài thư mục Hội Thánh, nên/)
+  expect(plainError(fromMain(new Error('drop_folder'))).text).toMatch(/^Chỉ kéo được tệp vào đây/)
+  expect(plainError(fromMain(new Error('open_refused'))).text).toMatch(/^Ứng dụng không mở loại tệp này/)
+  expect(plainError(fromMain(new Error('bb_protected'))).text).toMatch(/^Biên bản không xoá ở đây/)
+  expect(plainError(fromMain(new Error('trash_failed'))).retry).toBe(true)
+})

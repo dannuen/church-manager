@@ -29,7 +29,7 @@ const logRel = (now: Date) => `_log/${now.getFullYear()}-${pad(now.getMonth() + 
 type LogLine = { rel: string; text: string }
 const waiting = new WeakMap<VaultStore, LogLine[]>()
 
-async function log(store: VaultStore, lines: string[], now: Date): Promise<void> {
+export async function log(store: VaultStore, lines: string[], now: Date): Promise<void> {
   if (!lines.length) return
   const rel = logRel(now)
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`
@@ -131,7 +131,7 @@ function named<T>(rel: string, f: () => T): T {
   try { return f() } catch (e: any) { throw e?.message === 'note_unsafe' ? Object.assign(e, { notes: [rel] }) : e }
 }
 
-function mark(store: VaultStore, rel: string) {
+export function mark(store: VaultStore, rel: string) {
   const f = store.get(rel)
   mapOf(ourWrites, store).set(nfc(rel), f ? { mtimeMs: f.mtimeMs, size: f.size } : null)
 }

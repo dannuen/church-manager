@@ -16,7 +16,12 @@ const CHURCH: Record<string, Plain> = {
   note_has_error: { text: 'Ghi chú này đang bị lỗi nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy mở và sửa nó trong Obsidian, rồi thử lại.', retry: true },
   note_changed: { text: 'Ghi chú vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới và chưa thay đổi gì. Hãy xem lại rồi thử lại.', retry: true },
   not_found: { text: 'Không tìm thấy ghi chú này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
-  media_outside: { text: 'Thư mục ảnh của Hội Thánh này (dòng media trong tệp Vault\\_app\\church.json) nằm ngoài thư mục Hội Thánh, nên ứng dụng không mở và không hiện tệp nào trong đó. Hãy chuyển thư mục ảnh vào trong thư mục Hội Thánh, sửa dòng media cho đúng, rồi mở lại Hội Thánh. Không có gì bị thay đổi.', retry: false },
+  media_outside: { text: 'Thư mục ảnh của Hội Thánh này (dòng media trong tệp Vault\\_app\\church.json) không ở chỗ được phép, nên ứng dụng không mở và không hiện tệp nào trong đó. Thư mục ảnh phải nằm trong thư mục Hội Thánh nhưng không nằm trong thư mục Vault, ví dụ thư mục Ảnh & Video. Hãy sửa dòng media cho đúng, rồi mở lại Hội Thánh. Không có gì bị thay đổi.', retry: false },
+  // Tài liệu (plan 8 decisions 7 to 9; docs/plans/error-codes.md).
+  drop_folder: { text: 'Chỉ kéo được tệp vào đây, không kéo được thư mục. Hãy mở thư mục đó rồi kéo các tệp bên trong vào. Chưa có tệp nào được chép.', retry: false },
+  open_refused: { text: 'Ứng dụng không mở loại tệp này để giữ an toàn cho máy tính. Nếu bạn tin tệp này, hãy mở nó trong File Explorer.', retry: false },
+  bb_protected: { text: 'Biên bản không xoá ở đây. Hãy mở trang Biên bản, bấm Khác rồi chọn Xoá biên bản. Không có gì bị xoá.', retry: false },
+  trash_failed: { text: 'Không chuyển được tệp vào Thùng rác của Windows, nên tệp vẫn còn nguyên. Hãy đóng chương trình đang mở tệp rồi thử lại.', retry: true },
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 

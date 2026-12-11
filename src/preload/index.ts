@@ -1,5 +1,5 @@
 // The bridge: the screens reach the main process only through window.church.
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type { ChurchApi, VaultDiff } from '../shared/api'
 
 const call = (name: string) => (...args: unknown[]) => ipcRenderer.invoke(`church:${name}`, ...args)
@@ -26,6 +26,13 @@ const api: ChurchApi = {
   savePrivate: call('savePrivate') as ChurchApi['savePrivate'],
   mediaDir: call('mediaDir') as ChurchApi['mediaDir'],
   pickPhoto: call('pickPhoto') as ChurchApi['pickPhoto'],
+  files: call('files') as ChurchApi['files'],
+  thumb: call('thumb') as ChurchApi['thumb'],
+  openFile: call('openFile') as ChurchApi['openFile'],
+  copyIn: call('copyIn') as ChurchApi['copyIn'],
+  trashDocument: call('trashDocument') as ChurchApi['trashDocument'],
+  // Not an IPC call: the path of a dropped file is only known here (docs/plans/plan-8.md, Bridge and pages).
+  pathForFile: (f: File) => webUtils.getPathForFile(f),
   onVaultChange(cb) {
     const listener = (_e: unknown, diff: VaultDiff) => cb(diff)
     ipcRenderer.on('church:vault-change', listener)

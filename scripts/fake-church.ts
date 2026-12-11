@@ -1,5 +1,6 @@
 // Makes a fake church package for tests and demos. Never point it at real church folders.
-import { mkdir, writeFile, readFile, stat, realpath } from 'node:fs/promises'
+import { mkdir, writeFile, readFile, stat, realpath, utimes } from 'node:fs/promises'
+import { deflateSync, crc32 } from 'node:zlib'
 import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { serializeNote, parseNote } from '../src/core/note'
@@ -183,6 +184,71 @@ async function fakeMoney(vault: string): Promise<void> {
   }
 }
 
+// Plan 8 Tài liệu (docs/plans/plan-8.md decision 17), from its own stream so everything made before stays the same:
+// 25 files in three groups and 2 directly in Tài liệu/: one-page PDFs, small PNG pictures and one .docx (no preview).
+const DOCS: Record<string, string[]> = {
+  'Thư gửi': ['Thư mời họp Ban Chấp sự', 'Thư cảm ơn ân nhân', 'Thư gửi Tổng hội', 'Thư chúc mừng Giáng Sinh', 'Thư thăm hỏi gia đình', 'Thư giới thiệu tín hữu', 'Thư mời dự lễ Cảm Tạ', 'Thư báo tin Báp-têm'],
+  'Giấy tờ': ['Giấy phép sinh hoạt tôn giáo', 'Biên nhận dâng hiến', 'Hợp đồng thuê âm thanh', 'Giấy chứng nhận Báp-têm mẫu', 'Danh sách Ban Chấp sự 2026', 'Sơ đồ nhà thờ', 'Ảnh mặt tiền nhà thờ', 'Quy chế Hội Thánh', 'Lịch thăm viếng quý 4'],
+  'Mẫu đơn': ['Đơn xin Báp-têm', 'Đơn xin chuyển sinh hoạt', 'Đơn đăng ký trại thanh niên', 'Mẫu thư xin nghỉ', 'Phiếu đăng ký lớp Kinh Thánh', 'Mẫu báo cáo ban ngành', 'Phiếu góp ý', 'Đơn xin dâng con'],
+}
+const ROOT_DOCS = ['Lịch sinh hoạt năm 2026.pdf', 'Hình nhà thờ.png']
+
+// Helvetica has no Vietnamese letters: the PDF title keeps the case but drops the marks.
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\x20-\x7e]|[()\\]/g, '')
+
+// A real one-page A4 PDF (so Windows can draw its first page): a title and a few grey lines. Offsets are worked out here.
+function fakePdf(title: string, lines: number): Buffer {
+  const rows = Array.from({ length: lines }, (_, i) => `0.75 0.73 0.7 rg 72 ${660 - i * 26} ${300 + ((i * 97) % 151)} 8 re f\n`).join('')
+  const text = `0.71 0.33 0.2 rg 72 712 451 3 re f\nBT /F1 24 Tf 0.09 0.17 0.23 rg 72 730 Td (${plain(title)}) Tj ET\n${rows}`
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', `<< /Length ${text.length} >>\nstream\n${text}endstream`]
+  let out = '%PDF-1.4\n'
+  const at: number[] = []
+  objs.forEach((o, i) => { at.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n` })
+  const xref = out.length
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${at.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(out, 'latin1')
+}
+
+// A small PNG picture (sky, sun, hill) in the given colours, made with zlib.
+function fakePng(sky: [number, number, number], hill: [number, number, number]): Buffer {
+  const w = 160, h = 120, raw = Buffer.alloc((w * 3 + 1) * h)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ground = y > 80 + 14 * Math.sin(x / 25), sun = (x - 118) ** 2 + (y - 34) ** 2 < 180
+    const c = ground ? hill : sun ? [245, 214, 150] : sky.map(v => Math.min(255, v + y))
+    c.forEach((v, k) => { raw[y * (w * 3 + 1) + 1 + x * 3 + k] = v })
+  }
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length)
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type), data])))
+    return Buffer.concat([len, Buffer.from(type), data, crc])
+  }
+  const head = Buffer.alloc(13); head.writeUInt32BE(w, 0); head.writeUInt32BE(h, 4); head[8] = 8; head[9] = 2
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])
+}
+
+async function fakeDocuments(vault: string): Promise<void> {
+  const r = mulberry32(20261212)
+  const SKIES: [number, number, number][] = [[110, 150, 190], [190, 140, 110], [90, 120, 150], [170, 160, 140]]
+  const HILLS: [number, number, number][] = [[60, 90, 70], [120, 80, 60], [42, 66, 86]]
+  const make = (name: string) => name.endsWith('.png') ? fakePng(SKIES[Math.floor(r() * 4)]!, HILLS[Math.floor(r() * 3)]!)
+    : name.endsWith('.docx') ? Buffer.from('PK fake docx: not a real Word file, so it has no preview') : fakePdf(basename(name, '.pdf'), 4 + Math.floor(r() * 18))
+  const files: string[] = ROOT_DOCS.map(n => `Tài liệu/${n}`)
+  for (const [group, names] of Object.entries(DOCS)) for (const n of names) {
+    const ext = n === 'Đơn xin Báp-têm' ? 'docx' : n.startsWith('Ảnh') || n.startsWith('Sơ đồ') || r() < 0.2 ? 'png' : 'pdf'
+    files.push(`Tài liệu/${group}/${n}.${ext}`)
+  }
+  for (const rel of files) {
+    const abs = join(vault, rel)
+    await mkdir(dirname(abs), { recursive: true })
+    await writeFile(abs, make(rel))
+    const t = new Date(2024, Math.floor(r() * 35), 1 + Math.floor(r() * 28), 8 + Math.floor(r() * 10)) // a spread of dates changed
+    await utimes(abs, t, t)
+  }
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -285,6 +351,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   })
   await fakeCare(vault, files, fams, today)
   await fakeMoney(vault)
+  await fakeDocuments(vault)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {

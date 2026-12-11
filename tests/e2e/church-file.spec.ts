@@ -9,7 +9,7 @@ import { makeFakeChurch } from '../../scripts/fake-church'
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 const PDF = '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n'
-const MEDIA_OUTSIDE = 'Thư mục ảnh của Hội Thánh này (dòng media trong tệp Vault\\_app\\church.json) nằm ngoài thư mục Hội Thánh, nên ứng dụng không mở và không hiện tệp nào trong đó. Hãy chuyển thư mục ảnh vào trong thư mục Hội Thánh, sửa dòng media cho đúng, rồi mở lại Hội Thánh. Không có gì bị thay đổi.'
+const MEDIA_OUTSIDE = 'Thư mục ảnh của Hội Thánh này (dòng media trong tệp Vault\\_app\\church.json) không ở chỗ được phép, nên ứng dụng không mở và không hiện tệp nào trong đó. Thư mục ảnh phải nằm trong thư mục Hội Thánh nhưng không nằm trong thư mục Vault, ví dụ thư mục Ảnh & Video. Hãy sửa dòng media cho đúng, rồi mở lại Hội Thánh. Không có gì bị thay đổi.'
 
 let root: string, hub: string, pkg: string, userData: string, vault: string, app: ElectronApplication | null = null
 const churchJson = () => join(vault, '_app', 'church.json')

@@ -108,6 +108,13 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       await win.getByRole('group', { name: 'Quỹ' }).getByRole('button', { name: 'Lễ Cảm Tạ 2026' }).click()
       await win.getByRole('button', { name: 'Gộp quỹ' }).click(); await expect(win.getByRole('alertdialog')).toBeVisible()
     }],
+    // Tài liệu (T-290): cards, the table, and the Xoá question over a card.
+    ['Tài liệu', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Tài liệu' }).click(); await expect(win.locator('.doc-card').first()).toBeVisible() }],
+    ['Tài liệu bảng', async () => { await win.getByRole('button', { name: 'Dạng bảng' }).click(); await expect(win.locator('.docs-table')).toBeVisible() }],
+    ['Câu hỏi xoá tài liệu', async () => {
+      await win.getByRole('button', { name: 'Dạng thẻ' }).click()
+      await win.locator('.doc-card').first().getByRole('button', { name: /^Xoá/ }).click(); await expect(win.getByRole('alertdialog')).toBeVisible()
+    }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
