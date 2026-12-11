@@ -31,7 +31,8 @@ const CHURCH: Record<string, Plain> = {
 // Thêm biên bản: the month's PDF is already there (plan 8 decision 12).
 const BIENBAN: Record<string, Plain> = {
   not_found: { text: 'Không tìm thấy biên bản của tháng này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
-  exists: { text: 'Tháng này đã có biên bản. Hãy mở biên bản đó, hoặc gõ tháng khác. Không có gì bị ghi đè.', retry: false }
+  exists: { text: 'Tháng này đã có biên bản. Hãy mở biên bản đó, hoặc gõ tháng khác. Không có gì bị ghi đè.', retry: false },
+  trash_half: { text: 'Bản PDF đã được chuyển vào Thùng rác của Windows, nhưng ghi chú của tháng này chưa chuyển được nên vẫn còn nguyên. Hãy đóng chương trình đang mở ghi chú (ví dụ Obsidian), rồi bấm Khác và chọn Xoá biên bản lần nữa.', retry: true }
 }
 /** A biên bản note section with a `# ` or `## ` line (core setBBSection). */
 export const BB_NOTE: Plain = { text: 'Mục ghi chú không được có dòng bắt đầu bằng # hoặc ##, vì đó là tiêu đề mục. Hãy dùng ### hoặc bỏ dấu # rồi bấm Lưu ghi chú.', retry: false }
@@ -155,7 +156,7 @@ function linksNotFixed(list: string[]): Plain {
   return { text: `${WITH_NOTES.links_not_fixed(left.join(', ')).text} Ngoài ra, ${UNSAFE_LINKS(unsafe.join(', '))}`, retry: true }
 }
 
-const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(CREATE), ...Object.keys(WITH_NOTES)])
+const CODES = new Set([...Object.keys(CHURCH), ...Object.keys(NOTE), ...Object.keys(CREATE), ...Object.keys(BIENBAN), ...Object.keys(WITH_NOTES)])
 
 /** Main process: an Error whose message carries only a known code (and note paths), never raw text. */
 export function encodeError(e: unknown): Error {

@@ -187,3 +187,67 @@ test('check 12: no Xoá on the page; Khác ▸ Xoá biên bản asks to type the
   await expect.poll(async () => (await log()).match(/Xoá biên bản 2026-11/g)?.length ?? 0).toBe(1)
   await expect(win.getByRole('group', { name: 'Năm' }).getByRole('button')).toHaveText(['2024', '2025', '2026'])
 })
+
+const stubBin = () => app!.evaluate(({ shell, dialog }, bin) => {
+  const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs'), path = process.getBuiltinModule('node:path') as typeof import('node:path')
+  shell.trashItem = (async (p: string) => { fs.renameSync(p, path.join(bin, path.basename(p))) }) as any
+  dialog.showMessageBoxSync = (() => 1) as any // never hang app.close() on the "Bỏ thay đổi chưa lưu?" box if text is left typed
+}, bin)
+
+test('check 9 (T-308 finding 1): text typed for a month and not saved never shows in, or is saved into, the month shown after a delete', async () => {
+  const win = await open()
+  await stubBin()
+  const oct = await readFile(file('2026-10', 'md'), 'utf8')
+  await win.locator('#bb-summary').fill('CHỮ GÕ CHO THÁNG 11, CHƯA LƯU')
+  await win.getByRole('button', { name: 'Khác' }).click()
+  await win.getByRole('button', { name: 'Xoá biên bản' }).click()
+  const ask = win.getByRole('alertdialog')
+  await ask.getByRole('textbox', { name: 'Gõ tháng để xác nhận' }).fill('2026-11')
+  await ask.getByRole('button', { name: 'Xoá biên bản' }).click()
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  const summary = oct.slice(oct.indexOf('## Tóm tắt\n') + 11, oct.indexOf('\n\n## Quyết định'))
+  await expect(win.locator('#bb-summary')).toHaveValue(summary)
+  await expect(win.getByRole('button', { name: 'Lưu ghi chú' })).toBeDisabled()
+  await win.waitForTimeout(500)
+  expect(await readFile(file('2026-10', 'md'), 'utf8')).toBe(oct)
+  expect(await log()).not.toContain('Sửa ghi chú biên bản 2026-10')
+})
+
+test('keyboard (T-308 findings 2, 3): Escape closes Khác from Khác, Tab out closes it; the focus stays on a control', async () => {
+  const win = await open()
+  const more = win.getByRole('button', { name: 'Khác' })
+  await more.focus(); await win.keyboard.press('Enter')
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  await win.keyboard.press('Escape') // the focus still on Khác
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await expect(more).toBeFocused()
+  await win.keyboard.press('Enter')
+  await win.keyboard.press('Tab') // to Xoá biên bản
+  await win.keyboard.press('Tab') // out of the menu
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+
+  await win.getByRole('button', { name: 'Tháng trước' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  await expect(win.getByRole('button', { name: 'Tháng trước' })).toBeFocused()
+  await win.getByRole('button', { name: 'Tháng sau' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await expect(win.getByRole('button', { name: 'Tháng trước' })).toBeFocused() // Tháng sau is off at the newest month
+
+  await more.click(); await win.getByRole('button', { name: 'Xoá biên bản' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('alertdialog')).toBeVisible()
+  await win.keyboard.press('Enter') // Huỷ has the focus
+  await expect(win.getByRole('alertdialog')).toHaveCount(0)
+  await expect(more).toBeFocused()
+
+  await win.getByRole('button', { name: 'Thêm biên bản' }).focus()
+  await win.keyboard.press('Enter')
+  const form = win.getByRole('form', { name: 'Thêm biên bản' })
+  await expect(form.getByRole('textbox', { name: 'Tháng' })).toBeFocused()
+  await win.locator('body').click({ position: { x: 5, y: 5 } }) // the focus out of the form: Escape still closes it
+  await win.keyboard.press('Escape')
+  await expect(form).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Thêm biên bản' })).toBeFocused()
+})

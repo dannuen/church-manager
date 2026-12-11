@@ -116,6 +116,15 @@ test('media_outside says where the photo folder must be; the Tài liệu codes h
   expect(plainError(fromMain(new Error('trash_failed'))).retry).toBe(true)
 })
 
+// T-310 (review T-308 finding 5): the PDF went to the bin and the note did not; the sentence says just that.
+test('trash_half on the Biên bản page says the PDF is in the Recycle Bin and the note is still there', () => {
+  const half = plainError(fromMain(new Error('trash_half')), 'bienban')
+  expect(half.text).toMatch(/^Bản PDF đã được chuyển vào Thùng rác của Windows/)
+  expect(half.text).toMatch(/ghi chú .*vẫn còn nguyên/)
+  expect(half.text).not.toMatch(/nên tệp vẫn còn nguyên/)
+  expect(half.retry).toBe(true)
+})
+
 // T-304 (review T-301 finding 2): a missing document is a file, not a ghi chú.
 test("not_found on the Tài liệu page says 'tệp', never 'ghi chú'; elsewhere unchanged", () => {
   const doc = plainError(fromMain(new Error('not_found')), 'doc').text

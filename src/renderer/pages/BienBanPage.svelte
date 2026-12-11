@@ -1,8 +1,13 @@
+<script lang="ts" module>
+  // ◀ ▶ by Enter re-make the page (Page.svelte {#key nav.arg}); the new page puts the focus back on the step button (T-308 finding 3).
+  let refocus: { month: string; prev: boolean } | null = null
+</script>
+
 <script lang="ts">
   // Biên bản (docs/plans/plan-8.md decisions 14 and 15): one month at a time, the PDF and its note side by side, ◀ ▶ (and ← →),
   // a year strip, the note's three sections edited in place, a missing half added from here, Thêm biên bản from photos,
   // and the strong delete behind Khác (type the month; both files to the Windows Recycle Bin).
-  import { onDestroy } from 'svelte'
+  import { onDestroy, tick } from 'svelte'
   import { useNotes, saveNote, createNote, refreshNotes } from '../data.svelte'
   import { go } from '../nav.svelte'
   import { clock } from '../clock.svelte'
@@ -41,9 +46,18 @@
   const years = $derived([...new Set(items.map(x => x.month.slice(0, 4)))])
   const label = (m: string) => `Tháng ${Number(m.slice(5))}/${m.slice(0, 4)}`
   const show = (m: string | undefined) => { if (m) go('bienban', m) }
+  const step = (prev: boolean) => { const m = items[at + (prev ? -1 : 1)]?.month; if (m) { refocus = { month: m, prev }; show(m) } }
+  let prevBtn = $state<HTMLButtonElement>(), nextBtn = $state<HTMLButtonElement>()
+  $effect(() => {
+    if (!refocus || !prevBtn || !nextBtn || refocus.month !== item?.month) return
+    const b = [refocus.prev ? prevBtn : nextBtn, prevBtn, nextBtn].find(x => !x.disabled) // at the end the other one
+    refocus = null; b?.focus()
+  })
 
   // ← → do what ◀ ▶ do, unless the focus is in a field or a question is open; Alt+← stays Quay lại.
   function keys(e: KeyboardEvent) {
+    // Escape closes the add form wherever the focus is (T-308 finding 3), unless a question is open over it.
+    if (e.key === 'Escape' && adding && !asking && !document.querySelector('dialog[open]')) { e.preventDefault(); closeForm(); return }
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || adding || menu || asking) return
     const t = e.target as HTMLElement
     if (t.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return
@@ -61,6 +75,10 @@
   // The copy the typing started from (outside-edit guard, T-136): an Obsidian edit made meanwhile is refused as note_changed,
   // and only after that warning does the next Lưu save over the copy now read.
   let base: number | null = null
+  // Text typed for one month never shows in, or is saved into, another (T-308 finding 1): when the month shown changes
+  // without the page being re-made (after Xoá biên bản, or a newer month appearing from outside), the typing is dropped.
+  const shownMonth = $derived(item?.month)
+  $effect.pre(() => { void shownMonth; typed = {}; base = null; saved = false })
   function type(k: BBKey, v: string) {
     if (!edited.length && typed[k] === undefined) base = item?.note?.mtimeMs ?? null
     typed[k] = v; saved = false
@@ -92,10 +110,12 @@
   let making = $state(false)
   let formError = $state<Plain | null>(null)
   let addBtn = $state<HTMLButtonElement>()
+  let monthBox = $state<HTMLInputElement>(), pickBtn = $state<HTMLButtonElement>()
   const pad = (n: number) => String(n).padStart(2, '0')
   function openForm(m?: string) {
     month = m ?? `${clock.today.getFullYear()}-${pad(clock.today.getMonth() + 1)}`
     locked = !!m; photos = []; formError = null; adding = true; notice = ''
+    void tick().then(() => (locked ? pickBtn : monthBox)?.focus()) // the focus into the form (PLAN "Asks, form focus")
   }
   const fileName = (p: string) => p.split(/[\\/]/).at(-1) ?? p
   async function pick() {
@@ -120,7 +140,7 @@
     } catch (e) { formError = plainError(e, 'bienban') } finally { making = false }
   }
   let leave = $state<LeaveAsk>()
-  const closeForm = () => leave?.closing(() => { adding = false; photos = []; addBtn?.focus() }, photos.length > 0)
+  const closeForm = () => leave?.closing(async () => { adding = false; photos = []; await tick(); addBtn?.focus() }, photos.length > 0)
 
   // ---- Khác ▸ Xoá biên bản: type the month (decision 15, check 12) ----
   let menu = $state(false)
@@ -136,7 +156,11 @@
     try {
       await window.church.trashBienBan(m, confirm.trim())
       notice = `Đã chuyển biên bản ${label(m).toLowerCase()} vào Thùng rác.`
-    } catch (e) { error = plainError(e, 'bienban') } finally { trashing = false; asking = false; confirm = ''; await Promise.all([load(), refreshNotes([`${BB_DIR}/${bbBase(m)}.md`])]) }
+    } catch (e) { error = plainError(e, 'bienban') } finally {
+      trashing = false; asking = false; confirm = ''
+      await Promise.all([load(), refreshNotes([`${BB_DIR}/${bbBase(m)}.md`])])
+      await tick(); (moreBtn?.isConnected ? moreBtn : addBtn)?.focus() // the question is gone: the focus back on the page
+    }
   }
 </script>
 
@@ -148,9 +172,9 @@
   <div class="bb-bar">
     {#if item}
       <div class="bb-month">
-        <button class="bb-step" aria-label="Tháng trước" disabled={at <= 0} onclick={() => show(items[at - 1]?.month)}>◀</button>
+        <button class="bb-step" aria-label="Tháng trước" bind:this={prevBtn} disabled={at <= 0} onclick={() => step(true)}>◀</button>
         <h3 aria-live="polite">{label(item.month)}</h3>
-        <button class="bb-step" aria-label="Tháng sau" disabled={at >= items.length - 1} onclick={() => show(items[at + 1]?.month)}>▶</button>
+        <button class="bb-step" aria-label="Tháng sau" bind:this={nextBtn} disabled={at >= items.length - 1} onclick={() => step(false)}>▶</button>
       </div>
       <div class="people-filters bb-years" role="group" aria-label="Năm">
         {#each years as y (y)}
@@ -161,11 +185,13 @@
     <div class="bb-actions">
       {#if !adding}<button class="primary" bind:this={addBtn} onclick={() => openForm()}>Thêm biên bản</button>{/if}
       {#if item}
-        <div class="bb-more">
+        <!-- Escape closes the menu from Khác or its item; the focus leaving both closes it (plan-8 decision 15, T-308 finding 2). -->
+        <!-- svelte-ignore a11y_no_static_element_interactions (the buttons inside are the controls) -->
+        <div class="bb-more" onkeydown={e => { if (e.key === 'Escape' && menu) { e.stopPropagation(); closeMenu() } }}
+          onfocusout={e => { if (!(e.currentTarget as Element).contains(e.relatedTarget as Node | null)) menu = false }}>
           <button bind:this={moreBtn} aria-expanded={menu} aria-haspopup="true" onclick={() => (menu = !menu)}>Khác</button>
           {#if menu}
-            <!-- svelte-ignore a11y_no_static_element_interactions (Escape closes the menu; its item is a real button) -->
-            <div class="bb-menu" onkeydown={e => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu() } }}>
+            <div class="bb-menu">
               <button onclick={() => { menu = false; confirm = ''; asking = true }}>Xoá biên bản</button>
             </div>
           {/if}
@@ -178,13 +204,11 @@
   {#if notice}<p class="docs-status" role="status">{notice}</p>{/if}
 
   {#if adding}
-    <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape is the keyboard way to Huỷ) -->
-    <form class="people-add bb-form" aria-label="Thêm biên bản" onsubmit={e => { e.preventDefault(); void make() }}
-      onkeydown={e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { e.preventDefault(); closeForm() } }}>
+    <form class="people-add bb-form" aria-label="Thêm biên bản" onsubmit={e => { e.preventDefault(); void make() }}>
       <h3>{locked ? `Thêm bản PDF cho ${label(month).toLowerCase()}` : 'Thêm biên bản'}</h3>
       <div class="bb-form-row">
-        <label>Tháng<input bind:value={month} readonly={locked} placeholder="2025-01" inputmode="numeric" /></label>
-        <button type="button" onclick={pick}>Chọn ảnh…</button>
+        <label>Tháng<input bind:this={monthBox} bind:value={month} readonly={locked} placeholder="2025-01" inputmode="numeric" /></label>
+        <button type="button" bind:this={pickBtn} onclick={pick}>Chọn ảnh…</button>
       </div>
       {#if photos.length}
         <ol class="bb-photos" aria-label="Ảnh các trang, theo thứ tự">
@@ -258,7 +282,7 @@
   <Ask title="Xoá biên bản {label(item.month).toLowerCase()}?"
     text="Cả bản PDF và ghi chú của tháng này sẽ được chuyển vào Thùng rác của Windows. Gõ {item.month} để xác nhận."
     safe="Huỷ" act="Xoá biên bản" busy={confirm.trim() !== item.month || trashing}
-    onSafe={() => { asking = false; confirm = '' }} onAct={trash}>
+    onSafe={() => { asking = false; confirm = ''; moreBtn?.focus() }} onAct={trash}>
     <label class="bb-confirm">Gõ tháng để xác nhận<input bind:value={confirm} autocomplete="off" /></label>
   </Ask>
 {/if}

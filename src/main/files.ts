@@ -236,7 +236,8 @@ export async function trashBienBan(store: VaultStore, month: unknown, confirm: u
   let gone = 0
   try {
     for (const rel of rels) {
-      try { await trash(store.abs(rel)) } catch { throw new Error('trash_failed') }
+      // The PDF went and the note did not: trash_half, its own sentence (review T-308 finding 5; no rollback from the bin).
+      try { await trash(store.abs(rel)) } catch { throw new Error(gone ? 'trash_half' : 'trash_failed') }
       store.drop(rel); gone++
     }
   } finally { if (gone) await log(store, [`Xoá biên bản ${month}`], now) } // the PDF went and the note failed: still logged
