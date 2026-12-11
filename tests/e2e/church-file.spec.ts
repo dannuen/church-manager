@@ -81,16 +81,51 @@ test('no page or frame reaches the network: an https image does not load, and a 
     (globalThis as any).netErrors = []
     session.defaultSession.webRequest.onErrorOccurred(d => { (globalThis as any).netErrors.push(`${d.url} ${d.error}`) })
   })
-  const loaded = await win.evaluate(() => new Promise<boolean>(done => {
+  // The page rule (img-src) stops it before any request: a failed load alone would prove nothing (the host does not
+  // exist), so the test waits for the page rule's own report naming this address (review T-294 finding 5).
+  const seen = await win.evaluate(() => new Promise<string>(done => {
+    const url = 'https://example.invalid/net.png'
+    let failed = false, violated = ''
+    const end = () => { if (failed && violated) done(`failed, ${violated}`) }
+    document.addEventListener('securitypolicyviolation', e => { if (e.blockedURI === url) { violated = e.effectiveDirective; end() } })
     const img = new Image()
-    img.onload = () => done(true); img.onerror = () => done(false)
-    img.src = 'https://example.invalid/net.png'
+    img.onload = () => done('loaded'); img.onerror = () => { failed = true; end() }
+    img.src = url
     document.body.append(img)
+    setTimeout(() => done(`timeout failed=${failed} violated=${violated}`), 5000)
   }))
-  expect(loaded).toBe(false) // the page rule (img-src) stops it before any request
+  expect(seen).toBe('failed, img-src')
+  expect(await app!.evaluate(() => (globalThis as any).netErrors as string[])).not.toContainEqual(expect.stringContaining('net.png')) // never sent
   // The guard under it: a request the page rule does not see is cancelled by main.
   expect(await get(win, 'https://example.invalid/guard.png')).toMatch(/^failed .*ERR_BLOCKED_BY_CLIENT/)
   await expect.poll(() => app!.evaluate(() => (globalThis as any).netErrors as string[])).toContain('https://example.invalid/guard.png net::ERR_BLOCKED_BY_CLIENT')
+})
+
+test('a frame may not go anywhere but church files and the PDF viewer: the frame guard stops it', async () => {
+  const win = await launch()
+  const PDF_URL = 'church-file://vault/T%C3%A0i%20li%E1%BB%87u/Th%C6%B0%20g%E1%BB%ADi/Th%C6%B0%20m%E1%BB%9Di%20h%E1%BB%8Dp%202026.pdf'
+  // Listens after the app's own handler, so it sees whether the app refused the jump.
+  await app!.evaluate(({ BrowserWindow }) => {
+    const g = globalThis as any; g.navs = []
+    BrowserWindow.getAllWindows()[0].webContents.on('will-frame-navigate', e => { if (!e.isMainFrame) g.navs.push(`${e.url} prevented=${e.defaultPrevented}`) })
+  })
+  await win.evaluate(u => {
+    const f = document.createElement('iframe'); f.src = u
+    f.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9'
+    document.body.append(f)
+  }, PDF_URL)
+  const frames = () => app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.mainFrame.framesInSubtree.map(f => f.url))
+  await expect.poll(async () => (await frames()).some(u => u.startsWith('chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/'))).toBe(true)
+  // The PDF viewer's own frame (a PDF link would do the same) tries to leave for another address.
+  await app!.evaluate(({ BrowserWindow }) => {
+    const f = BrowserWindow.getAllWindows()[0].webContents.mainFrame.framesInSubtree.find(f => f.url.startsWith('chrome-extension:'))!
+    f.executeJavaScript('location.href = "https://example.invalid/frame"; 1').catch(() => {})
+  })
+  await expect.poll(() => app!.evaluate(() => (globalThis as any).navs as string[])).toContain('https://example.invalid/frame prevented=true')
+  // The allowed ones were let through.
+  const navs: string[] = await app!.evaluate(() => (globalThis as any).navs)
+  expect(navs).toContain(`${PDF_URL} prevented=false`)
+  expect(await frames()).not.toContain('https://example.invalid/frame')
 })
 
 test('the person page shows the anh photo, and the initials when the file is missing', async () => {

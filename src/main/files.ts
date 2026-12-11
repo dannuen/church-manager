@@ -30,23 +30,25 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
     try { p = decodeURIComponent(raw) } catch { return null }
     if (!p || p === '.' || p === '..' || /[\\/:\x00-\x1f\x7f]/.test(p)) return null
     p = p.normalize('NFC')
-    if (SKIP.has(p)) return null
+    if (SKIP.has(p.toLowerCase())) return null // Windows folder names ignore letter case: .GIT is .git
     parts.push(p)
   }
   const name = parts.at(-1)
   if (!name || name.endsWith('.tmp') || !TYPES[extname(name).slice(1).toLowerCase()]) return null
-  let root: string | null
+  // `bound` is the folder whose real path the real file must stay in: the vault itself for Tài liệu/, so a Tài liệu
+  // that is a junction to elsewhere is refused (review T-294).
+  let root: string | null, bound: string | null
   if (u.host === 'vault') {
     if (parts[0] !== DOCS || parts.length < 2) return null // only Tài liệu/ in this Goal
-    root = join(roots.vault, DOCS); parts.shift()
-  } else if (u.host === 'media') root = roots.media
-  else if (u.host === 'cache') root = parts.length === 1 && /^[0-9a-f]{40}\.png$/.test(name) ? roots.cache : null
+    root = join(roots.vault, DOCS); bound = roots.vault; parts.shift()
+  } else if (u.host === 'media') root = bound = roots.media
+  else if (u.host === 'cache') root = bound = parts.length === 1 && /^[0-9a-f]{40}\.png$/.test(name) ? roots.cache : null
   else return null
-  if (!root) return null
+  if (!root || !bound) return null
   const p = join(root, ...parts)
   if (!within(root, p) || p === root) return null
   try {
-    const [realRoot, real] = await Promise.all([realpath(root), realpath(p)])
+    const [realRoot, real] = await Promise.all([realpath(bound), realpath(p)])
     return within(realRoot, real) && real !== realRoot ? p : null // a junction or symlink pointing out is refused
   } catch { return null }
 }
