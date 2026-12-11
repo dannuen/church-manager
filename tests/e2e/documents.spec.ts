@@ -20,6 +20,8 @@ test.beforeEach(async () => {
   const id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
   await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
   await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+  // This spec counts the Tài liệu files: it keeps one biên bản of its own, not the fake church's 33 months (T-291).
+  await rm(join(vault, D, 'Biên bản'), { recursive: true }); await mkdir(join(vault, D, 'Biên bản'))
   await writeFile(join(vault, D, 'Biên bản', '2025-03 Biên bản họp BCS.pdf'), await readFile(join(vault, D, 'Lịch sinh hoạt năm 2026.pdf')))
   await writeFile(join(vault, D, 'chạy thử.exe'), 'MZ')
   await writeFile(join(outside, 'a.pdf'), '%PDF-1.4 mới')

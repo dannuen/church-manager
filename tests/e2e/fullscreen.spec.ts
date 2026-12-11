@@ -113,7 +113,8 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Tài liệu bảng', async () => { await win.getByRole('button', { name: 'Dạng bảng' }).click(); await expect(win.locator('.docs-table')).toBeVisible() }],
     ['Câu hỏi xoá tài liệu', async () => {
       await win.getByRole('button', { name: 'Dạng thẻ' }).click()
-      await win.locator('.doc-card').first().getByRole('button', { name: /^Xoá/ }).click(); await expect(win.getByRole('alertdialog')).toBeVisible()
+      // The first cards are now the fake biên bản (no Xoá, T-291): take the first card that has one.
+      await win.locator('.doc-card .doc-trash').first().click(); await expect(win.getByRole('alertdialog')).toBeVisible()
     }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],

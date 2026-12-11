@@ -12,6 +12,7 @@ import { pool } from '../src/core/care'
 import { newYear, setMonth } from '../src/core/money'
 import { newFund, addEntry, MAIN, FUND_DIR } from '../src/core/funds'
 import type { NoteRec } from '../src/core/records'
+import { BB_DIR, bbBase, newBBNote, setBBSection } from '../src/core/bienban'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -249,6 +250,33 @@ async function fakeDocuments(vault: string): Promise<void> {
   }
 }
 
+// Plan 8 biên bản (docs/plans/plan-8.md decision 17), its own stream: 2024-01 to 2026-11 without 2024-08 and 2025-02
+// (33 months); 2025-06 only the PDF and 2025-09 only the note (GOAL check 10); each note a summary, 1 to 3 decisions, 1 to 3 todos.
+const BB_SUMMARY = ['Họp thường kỳ, có mặt đủ Ban Chấp sự.', 'Họp thường kỳ, vắng một người có phép.', 'Họp bàn chương trình tháng tới.', 'Họp sau Lễ Tiệc Thánh, cầu nguyện cho các gia đình.']
+const BB_DECISIONS = ['Sửa mái tôn nhà thờ trước mùa mưa', 'Mua thêm 50 ghế nhựa', 'Tổ chức trại thiếu nhi vào tháng 7', 'Lập quỹ giúp đỡ tín hữu khó khăn', 'Mời Mục sư Quản nhiệm giảng Lễ Giáng Sinh', 'Thay hệ thống âm thanh', 'Dâng hiến cho công tác truyền giáo vùng cao', 'Mở lớp Kinh Thánh buổi tối thứ Tư']
+const BB_TODOS = ['Gọi thợ xem mái nhà', 'Báo cáo tài chính quý', 'Gửi thư mời các Hội Thánh bạn', 'Lên danh sách thăm viếng', 'Chuẩn bị Tiệc Thánh', 'Liên hệ nhà in thiệp mời']
+export const FAKE_BB_MISSING = ['2024-08', '2025-02'], FAKE_BB_PDF_ONLY = '2025-06', FAKE_BB_NOTE_ONLY = '2025-09'
+
+async function fakeBienBan(vault: string): Promise<void> {
+  const r = mulberry32(20261213)
+  const pick = <T>(a: T[]) => a[Math.floor(r() * a.length)]!
+  const some = (a: string[]) => [...a].sort(() => r() - 0.5).slice(0, 1 + Math.floor(r() * 3))
+  await mkdir(join(vault, BB_DIR), { recursive: true })
+  for (let y = 2024; y <= 2026; y++) for (let m = 1; m <= 12; m++) {
+    const month = `${y}-${String(m).padStart(2, '0')}`
+    if ((y === 2026 && m === 12) || FAKE_BB_MISSING.includes(month)) continue
+    const base = join(vault, BB_DIR, bbBase(month))
+    const t = new Date(y, m - 1, 10 + Math.floor(r() * 15), 20)
+    if (month !== FAKE_BB_NOTE_ONLY) { await writeFile(`${base}.pdf`, fakePdf(`Bien ban hop BCS ${month}`, 6 + Math.floor(r() * 12))); await utimes(`${base}.pdf`, t, t) }
+    if (month === FAKE_BB_PDF_ONLY) continue
+    const n = newBBNote(month)
+    let body = setBBSection(n.body, 'summary', pick(BB_SUMMARY))
+    body = setBBSection(body, 'decisions', some(BB_DECISIONS).map(d => `- ${d}`).join('\n'))
+    body = setBBSection(body, 'todo', some(BB_TODOS).map(d => `- [${r() < 0.5 ? 'x' : ' '}] ${d}`).join('\n'))
+    await writeFile(`${base}.md`, serializeNote(null, n.data, body))
+  }
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -352,6 +380,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   await fakeCare(vault, files, fams, today)
   await fakeMoney(vault)
   await fakeDocuments(vault)
+  await fakeBienBan(vault)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {

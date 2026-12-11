@@ -22,8 +22,18 @@ const CHURCH: Record<string, Plain> = {
   open_refused: { text: 'Ứng dụng không mở loại tệp này để giữ an toàn cho máy tính. Nếu bạn tin tệp này, hãy mở nó trong File Explorer.', retry: false },
   bb_protected: { text: 'Biên bản không xoá ở đây. Hãy mở trang Biên bản, bấm Khác rồi chọn Xoá biên bản. Không có gì bị xoá.', retry: false },
   trash_failed: { text: 'Không chuyển được tệp vào Thùng rác của Windows, nên tệp vẫn còn nguyên. Hãy đóng chương trình đang mở tệp rồi thử lại.', retry: true },
+  // Biên bản from photos (plan 8 decision 12; docs/plans/error-codes.md).
+  bad_month: { text: 'Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.', retry: false },
+  no_photo: { text: 'Hãy bấm Chọn ảnh… để chọn ít nhất một ảnh rồi bấm Tạo biên bản.', retry: false },
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
+
+// Thêm biên bản: the month's PDF is already there (plan 8 decision 12).
+const BIENBAN: Record<string, Plain> = {
+  exists: { text: 'Tháng này đã có biên bản. Hãy mở biên bản đó, hoặc gõ tháng khác. Không có gì bị ghi đè.', retry: false }
+}
+/** A biên bản note section with a `# ` or `## ` line (core setBBSection). */
+export const BB_NOTE: Plain = { text: 'Mục ghi chú không được có dòng bắt đầu bằng # hoặc ##, vì đó là tiêu đề mục. Hãy dùng ### hoặc bỏ dấu # rồi bấm Lưu ghi chú.', retry: false }
 
 // The Tài liệu page: a missing document is a file, not a ghi chú (review T-301 finding 2).
 const DOC: Record<string, Plain> = {
@@ -125,6 +135,7 @@ export const FUND: Record<string, Plain> = {
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {
+  bad_photo: n => ({ text: `Ứng dụng không đọc được ảnh ${n ?? ''}. Hãy bỏ ảnh đó hoặc chọn một ảnh JPG hoặc PNG khác. Chưa có gì được ghi.`, retry: false }),
   note_locked: n => ({ text: `Chưa có gì thay đổi. Một chương trình khác đang mở ${n ?? 'một ghi chú trong Hội Thánh'}. Hãy đóng chương trình đó rồi thử lại.`, retry: true }),
   // The rename DID happen; only some links are left (never say it failed).
   // T-96: the guard refused; the note is fine. `n` is the first note refused, `k` how many.
@@ -163,7 +174,7 @@ export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof
 const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
 
 /** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' | 'doc' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' | 'doc' | 'bienban' = 'church'): Plain {
   if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
@@ -172,7 +183,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind !== 'church' && kind !== 'doc' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind === 'bienban' && BIENBAN[code]) || (kind !== 'church' && kind !== 'doc' && kind !== 'bienban' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (docs/plans/plan-3.md decision 6).

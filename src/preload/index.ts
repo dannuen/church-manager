@@ -32,6 +32,8 @@ const api: ChurchApi = {
   pickDocuments: call('pickDocuments') as ChurchApi['pickDocuments'],
   copyIn: call('copyIn') as ChurchApi['copyIn'],
   trashDocument: call('trashDocument') as ChurchApi['trashDocument'],
+  pickPhotos: call('pickPhotos') as ChurchApi['pickPhotos'],
+  makeBienBan: call('makeBienBan') as ChurchApi['makeBienBan'],
   // Not an IPC call: the path of a dropped file is only known here (docs/plans/plan-8.md, Bridge and pages).
   pathForFile: (f: File) => webUtils.getPathForFile(f),
   onVaultChange(cb) {

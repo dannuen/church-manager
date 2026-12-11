@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises'
 import { isLocalUrl, isAppPage } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, mediaInside, type ChurchPackage } from './package'
-import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument } from './files'
+import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument, makeBienBan } from './files'
+import { photosToPdf } from './pdf'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
@@ -67,6 +68,7 @@ async function churchDefault(pkg: ChurchPackage): Promise<Layout> {
   try { return validLayout(JSON.parse(await readFile(join(pkg.vaultDir, '_app', 'layout.json'), 'utf8'))) ?? DEFAULT_LAYOUT } catch { return DEFAULT_LAYOUT }
 }
 
+const pickedPhotos = new Set<string>() // paths pickPhotos returned (decision 12)
 const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   settings: async () => ({ ...settings, homeHub: homeHub() }),
   pickHub: async () => {
@@ -168,7 +170,17 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     return r.canceled ? [] : r.filePaths
   },
   copyIn: (paths: string[], group: string) => copyIn(needChurch().store, paths, group),
-  trashDocument: (rel: string) => trashDocument(needChurch().store, rel, p => shell.trashItem(p))
+  trashDocument: (rel: string) => trashDocument(needChurch().store, rel, p => shell.trashItem(p)),
+  // Thêm biên bản (decision 12): main remembers the photos the dialog returned; makeBienBan reads no other file.
+  pickPhotos: async () => {
+    needChurch()
+    const r = await dialog.showOpenDialog(win!, { title: 'Chọn ảnh các trang biên bản', properties: ['openFile', 'multiSelections'],
+      filters: [{ name: 'Ảnh', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] }] })
+    if (r.canceled) return []
+    for (const p of r.filePaths) pickedPhotos.add(p)
+    return r.filePaths
+  },
+  makeBienBan: (month: string, photos: string[]) => makeBienBan(needChurch().store, month, photos, pickedPhotos, photosToPdf)
 }
 
 for (const [name, fn] of Object.entries(handlers))

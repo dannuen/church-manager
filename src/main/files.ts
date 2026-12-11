@@ -6,8 +6,8 @@ import { Readable } from 'node:stream'
 import { createHash, randomUUID } from 'node:crypto'
 import { join, relative, isAbsolute, extname, basename, sep } from 'node:path'
 import type { VaultStore } from './vault'
-import { log, mark } from './writer'
-import { isBienBanFile } from '../core/bienban'
+import { log, mark, createNote } from './writer'
+import { isBienBanFile, BB_DIR, bbBase, newBBNote } from '../core/bienban'
 import { fileUrl } from '../shared/file-url'
 
 export type FileRoots = { vault: string; media: string | null; cache: string | null }
@@ -125,7 +125,7 @@ export async function openDoc(store: VaultStore, rel: unknown, open: (abs: strin
 export async function trashDocument(store: VaultStore, rel: unknown, trash: (abs: string) => Promise<void>, now = new Date()): Promise<void> {
   const abs = await docPath(store, rel), r = (rel as string).normalize('NFC')
   const real = `${DOCS}/${relative(await realDocs(store), await realpath(abs)).split(sep).join('/')}`.normalize('NFC')
-  if (isBienBanFile(r) || isBienBanFile(real, true)) throw new Error('bb_protected')
+  if (isBienBanFile(r, true) || isBienBanFile(real, true)) throw new Error('bb_protected') // any case: Biên bản may be a junction (T-305 finding 1)
   try { await trash(abs) } catch { throw new Error('trash_failed') }
   store.drop(r); store.drop(real)
   await log(store, [`Xoá tài liệu: ${real.slice(DOCS.length + 1)}`], now)
@@ -137,6 +137,8 @@ export async function copyIn(store: VaultStore, paths: unknown, group: unknown, 
   const dirRel = group ? docsRel(`${DOCS}/${group}`, false) : DOCS
   if (dirRel.split('/').length > 2) throw badPath() // a group is one folder
   for (const p of paths) if (!(await stat(p).catch(() => null))?.isFile()) throw new Error('drop_folder') // before any copy
+  // A name the store never lists (.git, .tmp…) could never be opened or deleted in the app (T-305 finding 2).
+  for (const p of paths) { const n = basename(p).normalize('NFC'); if (!okPart(n) || n.toLowerCase().endsWith('.tmp')) throw badPath() }
   const dir = store.abs(dirRel)
   if (!group) await mkdir(dir, { recursive: true })
   const realDir = await realpath(dir).catch(() => { throw badPath() }), bound = await realDocs(store)
@@ -150,7 +152,8 @@ export async function copyIn(store: VaultStore, paths: unknown, group: unknown, 
       const name = basename(src).normalize('NFC'), ext = extname(name), stem = ext ? name.slice(0, -ext.length) : name
       for (let n = 1; ; n++) {
         const cand = n === 1 ? name : `${stem} (${n})${ext}`
-        if (taken.has(cand.toLowerCase())) continue
+        // A biên bản is made only from photos (makeBienBan); a plain copy with that name becomes an ordinary "(2)" file (T-305 finding 3).
+        if (taken.has(cand.toLowerCase()) || isBienBanFile(`${dirRel}/${cand}`, true)) continue
         taken.add(cand.toLowerCase())
         try { await copyFile(src, join(dir, cand), constants.COPYFILE_EXCL) } catch (e: any) { if (e.code === 'EEXIST') continue; throw e }
         lines.push(`Thêm tài liệu: ${cand}`) // right after the copy: a file on disk always has its line (CONSTITUTION 12)
@@ -186,4 +189,33 @@ export async function thumb(store: VaultStore, rel: unknown, cacheDir: string | 
     try { await writeFile(tmp, png, { flag: 'wx' }); await rename(tmp, out) } catch (e) { await rm(tmp, { force: true }); throw e }
   }
   return fileUrl('cache', name)
+}
+
+// ---- Biên bản from photos (docs/plans/plan-8.md decision 12) ----
+
+/** Thêm biên bản: the photos (only paths pickPhotos returned: `picked`) joined into `<month> Biên bản họp BCS.pdf` by `toPdf`
+ *  (photosToPdf), the empty note when the month has none, ONE log line. An existing PDF is never written over (`exists`). */
+export async function makeBienBan(store: VaultStore, month: unknown, photos: unknown, picked: Set<string>,
+  toPdf: (photos: string[], outAbs: string) => Promise<void>, now = new Date()): Promise<void> {
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error('bad_month')
+  if (!Array.isArray(photos)) throw badPath()
+  if (!photos.length) throw new Error('no_photo')
+  if (!photos.every(p => typeof p === 'string' && picked.has(p))) throw badPath() // the screens cannot make main read any other file
+  const rel = `${BB_DIR}/${bbBase(month)}.pdf`, noteRel = `${BB_DIR}/${bbBase(month)}.md`
+  const dir = store.abs(BB_DIR)
+  await mkdir(dir, { recursive: true })
+  // Biên bản must be the real folder under Tài liệu, not a junction to somewhere else.
+  if (await realpath(dir).catch(() => '') !== join(await realDocs(store), 'Biên bản')) throw badPath()
+  const abs = store.abs(rel)
+  if (store.get(rel) || await stat(abs).then(() => true, () => false)) throw new Error('exists')
+  await toPdf(photos as string[], abs)
+  await store.put(rel, '')
+  mark(store, rel) // the watcher must not log our own PDF as an outside edit
+  const line = `Thêm biên bản ${month}`
+  if (!store.get(noteRel)) {
+    const n = newBBNote(month)
+    try { return await createNote(store, noteRel, n.data, n.body, line, now) } // its log line is the one line
+    catch (e: any) { if (e?.message !== 'exists') { await log(store, [line], now); throw e } }
+  }
+  await log(store, [line], now) // the note is there already: it is not touched
 }

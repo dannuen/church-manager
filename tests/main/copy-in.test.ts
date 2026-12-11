@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { VaultStore } from '../../src/main/vault'
 import { flushLog } from '../../src/main/writer'
-import { docFiles, docPath, copyIn, trashDocument, openDoc, thumb } from '../../src/main/files'
+import { docFiles, docPath, copyIn, trashDocument, openDoc, thumb, makeBienBan } from '../../src/main/files'
 
 let root: string, vault: string, outside: string, store: VaultStore
 const D = 'Tài liệu'
@@ -171,4 +171,79 @@ test('copyIn: the log line is written even when the store fails after the copy',
   expect(await code(copyIn(store, [join(outside, 'không đuôi')], 'Thư gửi'))).toBe('store')
   expect(await readFile(join(vault, D, 'Thư gửi', 'không đuôi'), 'utf8')).toBe('x')
   expect(await logText()).toContain('Thêm tài liệu: không đuôi\n')
+})
+
+// T-291, carry-over from the T-305 review (handbacks/T-305.md optional findings 1 to 3).
+test('trashDocument: Biên bản made a junction to another group still refuses a biên bản name in another letter case', async () => {
+  await rm(join(vault, D, 'Biên bản'), { recursive: true })
+  await mkdir(join(vault, D, 'Lưu'))
+  await writeFile(join(vault, D, 'Lưu', '2025-03 Biên bản họp BCS.pdf'), '%PDF bb')
+  await symlink(join(vault, D, 'Lưu'), join(vault, D, 'Biên bản'), 'junction')
+  store = new VaultStore(vault); await store.load()
+  const binned: string[] = []
+  for (const r of [`${D}/biên bản/2025-03 Biên bản họp BCS.pdf`, `${D}/Biên bản/2025-03 biên bản họp bcs.PDF`])
+    expect(await code(trashDocument(store, r, async p => { binned.push(p) }))).toBe('bb_protected')
+  expect(binned).toEqual([])
+})
+
+test('copyIn: a source named .git, .obsidian, .trash or *.tmp is refused before any copy or log line', async () => {
+  for (const n of ['.git', '.Obsidian', '.trash', 'nháp.tmp']) await writeFile(join(outside, n), 'x')
+  for (const n of ['.git', '.Obsidian', '.trash', 'nháp.tmp'])
+    expect(await code(copyIn(store, [join(outside, 'a.pdf'), join(outside, n)], 'Thư gửi'))).toBe('bad_path')
+  expect((await readdir(join(vault, D, 'Thư gửi'))).sort()).toEqual(['Thư mời.pdf', 'a.pdf'])
+  expect(await logText()).not.toContain('Thêm tài liệu')
+})
+
+test('copyIn: a biên bản name copied into Biên bản becomes an ordinary file "(2)" (never an un-deletable biên bản)', async () => {
+  await writeFile(join(outside, '2031-01 Biên bản họp BCS.pdf'), '%PDF lạ')
+  await writeFile(join(outside, '2031-01 biên bản họp bcs.MD'), '# lạ')
+  const out = await copyIn(store, [join(outside, '2031-01 Biên bản họp BCS.pdf'), join(outside, '2031-01 biên bản họp bcs.MD')], 'Biên bản')
+  expect(out).toEqual([`${D}/Biên bản/2031-01 Biên bản họp BCS (2).pdf`, `${D}/Biên bản/2031-01 biên bản họp bcs (2).MD`])
+  await trashDocument(store, out[0]!, async () => {}) // ordinary: Xoá works
+  // In another group the name is only a name: kept as it is.
+  expect(await copyIn(store, [join(outside, '2031-01 Biên bản họp BCS.pdf')], 'Thư gửi')).toEqual([`${D}/Thư gửi/2031-01 Biên bản họp BCS.pdf`])
+})
+
+// Thêm biên bản (plan-8 decision 12). `toPdf` stands in for photosToPdf (it needs a BrowserWindow: bienban-pdf.spec.ts covers it).
+test('makeBienBan: the PDF and the empty note, one log line; a second time for the month is exists and changes nothing', async () => {
+  const photo = join(outside, 'a.pdf'), picked = new Set([photo]), made: string[][] = []
+  const toPdf = async (ph: string[], out: string) => { made.push(ph); await writeFile(out, '%PDF mới', { flag: 'wx' }) }
+  await makeBienBan(store, '2026-12', [photo], picked, toPdf)
+  const B = `${D}/Biên bản/2026-12 Biên bản họp BCS`
+  expect(await readFile(join(vault, `${B}.pdf`), 'utf8')).toBe('%PDF mới')
+  expect(await readFile(join(vault, `${B}.md`), 'utf8')).toBe('---\nthang: 2026-12\n---\n## Tóm tắt\n\n## Quyết định\n\n## Việc cần làm\n')
+  expect(store.get(`${B}.pdf`)).toBeDefined()
+  expect(await code(makeBienBan(store, '2026-12', [photo], picked, toPdf))).toBe('exists')
+  expect(made).toHaveLength(1)
+  expect(await readFile(join(vault, `${B}.pdf`), 'utf8')).toBe('%PDF mới')
+  expect((await logText()).match(/Thêm biên bản 2026-12\n/g)).toHaveLength(1)
+  expect(await logText()).not.toContain('Thêm ghi chú')
+})
+
+test('makeBienBan: a month with a note but no PDF gets only the PDF; the note is not touched', async () => {
+  await rm(join(vault, D, 'Biên bản', '2025-03 Biên bản họp BCS.pdf'))
+  store = new VaultStore(vault); await store.load()
+  const photo = join(outside, 'a.pdf')
+  await makeBienBan(store, '2025-03', [photo], new Set([photo]), async (_p, out) => writeFile(out, '%PDF'))
+  expect(await readFile(join(vault, D, 'Biên bản', '2025-03 Biên bản họp BCS.md'), 'utf8')).toBe('## Tóm tắt\n')
+  expect((await logText()).match(/Thêm biên bản 2025-03\n/g)).toHaveLength(1)
+})
+
+test('makeBienBan refuses a bad month, no photo, a photo pickPhotos did not return, before anything is made', async () => {
+  const photo = join(outside, 'a.pdf'), picked = new Set([photo])
+  const toPdf = async () => { throw new Error('must not run') }
+  for (const m of ['2026-13', '2026-1', '26-01', '', 42]) expect(await code(makeBienBan(store, m, [photo], picked, toPdf))).toBe('bad_month')
+  expect(await code(makeBienBan(store, '2026-12', [], picked, toPdf))).toBe('no_photo')
+  for (const ph of [[join(outside, 'A.PDF.txt')], [photo, join(vault, 'Người', 'An.md')], 'x', [42]])
+    expect(await code(makeBienBan(store, '2026-12', ph, picked, toPdf))).toBe('bad_path')
+  expect(await code(makeBienBan(store, '2025-03', [photo], picked, toPdf))).toBe('exists')
+  expect(await readdir(join(vault, D, 'Biên bản'))).toHaveLength(3)
+  expect(await logText()).not.toContain('Thêm biên bản')
+})
+
+test('makeBienBan: a toPdf error (bad_photo) writes no note and no log line', async () => {
+  const photo = join(outside, 'a.pdf')
+  expect(await code(makeBienBan(store, '2026-12', [photo], new Set([photo]), async () => { throw new Error('bad_photo') }))).toBe('bad_photo')
+  expect(await readdir(join(vault, D, 'Biên bản'))).toHaveLength(3)
+  expect(await logText()).not.toContain('Thêm biên bản')
 })

@@ -64,6 +64,11 @@ export interface ChurchApi {
   copyIn(paths: string[], group: string): Promise<string[]>
   /** Xoá: one ordinary file to the Windows Recycle Bin, one log line; bb_protected for a biên bản file; trash_failed. */
   trashDocument(rel: string): Promise<void>
+  /** Thêm biên bản: the Windows photo dialog (several images); [] on cancel. Only these paths may go to makeBienBan. */
+  pickPhotos(): Promise<string[]>
+  /** The photos joined into `Tài liệu/Biên bản/<month> Biên bản họp BCS.pdf` (one A4 page each) and the empty note when there is none;
+   *  one log line. bad_month, no_photo, bad_photo, exists (the month's PDF is there; nothing written). */
+  makeBienBan(month: string, photos: string[]): Promise<void>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }
