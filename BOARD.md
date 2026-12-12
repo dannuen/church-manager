@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 15 of cap 60 | fix Tasks 2 | blocked 0 | teammates spawned 14
+Counts: Tasks created 15 of cap 60 | fix Tasks 2 | blocked 0 | teammates spawned 15
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -159,19 +159,19 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-343 Test: lô lưu dở rồi lưu lại, Sửa gia đình
 - Role: tester
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 4, 6, 8
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 4, 6 and 8, docs/plans/gop-y-1.md decision 7, handbacks/T-335.md (finding 1 and 2) and handbacks/T-342.md (commit 8cdc53a). Build the app from the latest commit before testing. Re-run ONLY the affected checks on a fake church in a temp folder, like a person: (a) check 6: lock the second of three family files, Lưu (saved in part), unlock, Lưu again: one log line, no family twice; (b) the Reviewer's sequence through the screen: Thêm gia đình with A and B, B locked so it stops, Huỷ, Bỏ khỏi Chi phái on A, Thêm gia đình again A and B and Lưu: the log must now have a new line for that save and match the files; the same with Thêm tất cả on a ministry (stop, Huỷ, Rời or undo one, Thêm tất cả again); (c) check 4 and 8 still give ONE log line for a normal save; (d) family page Sửa for a family whose Chi phái history holds a date after this month: Sửa points to Đổi Chi phái (no ask for a date without a box). Also run lists.spec and care.spec. Never edit code. Write handbacks/T-343.md, evidence in evidence/T-343/, a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-343.md (pass; evidence/T-343/)
 
 ### T-344 Final pass 2 and full check
 - Role: reviewer
-- Status: todo
-- Blocked by: T-343
+- Status: in progress
+- Blocked by: -
 - Done checks served: 11
 - Tags: final-pass
 - Fix of: -
