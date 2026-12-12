@@ -975,7 +975,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .chiphai-pick .chiphai-pick-row > .chiphai-pick-cp { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
 .chiphai-pick-form > .chiphai-pick-count { font-weight: 600; color: var(--ink); }
 /* The count and the refusal are running text: kept under about 100 letters a line even though the list spans the card. */
-.chiphai-pick-form > :is(.chiphai-pick-count, .alert) { max-width: 72ch; }
+.chiphai-pick-form > :is(.chiphai-pick-count, .chiphai-pick-gone, .alert) { max-width: 72ch; }
 /* The visits placeholder in a wide tile: the sketch sits beside the painting, as the list will. */
 @container (min-width: 620px) {
   .tile[data-module='care-week'] .ghost { margin-left: calc(38% + 26px); padding-top: 26px; }

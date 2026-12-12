@@ -583,3 +583,46 @@ test('Thêm gia đình, check 6: an outside edit is named and never written over
   }
   await expect.poll(addLines).toHaveLength(2) // one line for the stopped-then-finished Lưu
 })
+
+// T-340 (T-338 findings 1 and 3): Enter in Tìm gia đình must not save; a ticked family that cannot be read any more is named by count, not dropped silently.
+test('T-340: Enter in Tìm gia đình saves nothing and keeps the picker open with its ticks; Enter in Từ ngày still saves', async () => {
+  await morePeople()
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  await page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+  const picker = pickerOf(win)
+  for (const n of ['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng']) await picker.getByRole('checkbox', { name: n, exact: true }).check()
+  const names = ['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng']
+  const files0 = await Promise.all(names.map(n => readFile(join(vault, 'Gia đình', `${n}.md`), 'utf8'))), log0 = await logText()
+  await picker.getByLabel('Tìm gia đình').fill('vu thi')
+  await picker.getByLabel('Tìm gia đình').press('Enter')
+  await win.waitForTimeout(600)
+  await expect(picker).toBeVisible()
+  await expect(picker.getByLabel('Tìm gia đình')).toHaveValue('vu thi')
+  await expect(picker.locator('.chiphai-pick-count')).toHaveText('Sẽ thêm 2 gia đình vào Chi phái Tô, trong đó 1 gia đình chuyển từ Chi phái khác.')
+  expect(await Promise.all(names.map(n => readFile(join(vault, 'Gia đình', `${n}.md`), 'utf8')))).toEqual(files0)
+  expect(await logText()).toBe(log0)
+  // Enter in Từ ngày still saves (the form's own submit).
+  await picker.getByLabel('Từ ngày').press('Enter')
+  await expect(picker).toHaveCount(0)
+  await expect.poll(addLines).toEqual([expect.stringContaining('Thêm 2 gia đình vào [[Chi phái Tô]]: [[Gia đình Khổng Văn Hùng]], [[Gia đình Tô Xa]]')])
+})
+
+test('T-340: ticked families deleted or broken outside are counted in a plain sentence; Lưu saves only the readable one', async () => {
+  await morePeople()
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  await page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+  const picker = pickerOf(win)
+  for (const n of ['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng', 'Gia đình Vũ Thị Năm']) await picker.getByRole('checkbox', { name: n, exact: true }).check()
+  await expect(picker.locator('.chiphai-pick-gone')).toHaveCount(0)
+  await rm(join(vault, 'Gia đình', 'Gia đình Tô Xa.md'))
+  await expect(picker.locator('.chiphai-pick-gone')).toHaveText('1 gia đình đã chọn không còn đọc được (bị xoá, đổi tên hoặc ghi chú có lỗi) nên sẽ không được thêm.')
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Vũ Thị Năm.md'), '---\nten: "Gia đình Vũ Thị Năm\nchi_phai: []\n---\n')
+  await expect(picker.locator('.chiphai-pick-gone')).toHaveText('2 gia đình đã chọn không còn đọc được (bị xoá, đổi tên hoặc ghi chú có lỗi) nên sẽ không được thêm.')
+  await expect(picker.locator('.chiphai-pick-count')).toHaveText('Sẽ thêm 1 gia đình vào Chi phái Tô.')
+  await picker.getByRole('button', { name: 'Lưu' }).click()
+  await expect(picker).toHaveCount(0)
+  await expect.poll(addLines).toEqual([expect.stringContaining('Thêm 1 gia đình vào [[Chi phái Tô]]: [[Gia đình Khổng Văn Hùng]]')])
+  expect(await readFile(join(vault, 'Gia đình', 'Gia đình Vũ Thị Năm.md'), 'utf8')).toBe('---\nten: "Gia đình Vũ Thị Năm\nchi_phai: []\n---\n')
+})

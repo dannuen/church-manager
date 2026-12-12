@@ -137,6 +137,7 @@
   const cpText = (f: Family) => f.chiPhai === g?.cp.name ? 'Đã ở Chi phái này' : f.chiPhai ? (/^chi phái(\s|$)/i.test(f.chiPhai) ? f.chiPhai : `Chi phái ${f.chiPhai}`) : 'Chưa có Chi phái'
   // The batch: every ticked family, in 'vi' name order; the same ticks give the same batch, so a resend logs no second line (decision 7).
   const batch = $derived(Object.keys(picked).map(rel => live.get(rel)).filter((f): f is Family => !!f).sort((a, b) => a.name.localeCompare(b.name, 'vi')))
+  const gone = $derived(Object.keys(picked).length - batch.length) // ticked but no longer readable (deleted, renamed or broken outside): said, not dropped silently (T-340)
   const adding = $derived(batch.filter(f => f.chiPhai !== g?.cp.name))
   const moving = $derived(adding.filter(f => f.chiPhai).length)
   function tickFam(f: Family, on: boolean) { if (on) picked[f.rec.rel] = f.rec.mtimeMs; else delete picked[f.rec.rel] }
@@ -293,7 +294,7 @@
               <div class="form-actions"><button type="button" use:focus onclick={close}>Huỷ</button></div>
             {:else}
               <form class="chiphai-form chiphai-pick-form" aria-label="Chọn gia đình" onsubmit={addFams}>
-                <label class="span-2"><span>Tìm gia đình</span><input type="search" bind:value={query} use:focus placeholder="Tên gia đình, địa chỉ hoặc tên người" /></label>
+                <label class="span-2"><span>Tìm gia đình</span><input type="search" bind:value={query} use:focus onkeydown={e => { if (e.key === 'Enter' && !e.isComposing) e.preventDefault() }} placeholder="Tên gia đình, địa chỉ hoặc tên người" /></label>
                 <div class="wide chiphai-pick-list">
                   {#if shownFams.length}
                     <ul aria-label="Các gia đình">
@@ -310,6 +311,7 @@
                 </div>
                 <label class="span-2"><span>Từ ngày</span><input bind:value={pickDate} placeholder={`Để trống là tháng này (${month})`} /></label>
                 <p class="chiphai-pick-count" aria-live="polite">{batch.length ? `Sẽ thêm ${adding.length} gia đình vào ${g.cp.name}${moving ? `, trong đó ${moving} gia đình chuyển từ Chi phái khác` : ''}.` : 'Hãy chọn ít nhất một gia đình.'}</p>
+                {#if gone}<p class="chiphai-pick-gone" aria-live="polite">{`${gone} gia đình đã chọn không còn đọc được (bị xoá, đổi tên hoặc ghi chú có lỗi) nên sẽ không được thêm.`}</p>{/if}
                 {#if pickError}<div role="alert" class="alert">{pickError.text}</div>{/if}
                 <div class="form-actions"><button class="primary" type="submit" disabled={pickBusy || !batch.length}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
               </form>
