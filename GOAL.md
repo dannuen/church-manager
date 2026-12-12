@@ -74,7 +74,7 @@ Lời của Mục sư:
    - How to check: bấm `Bỏ khỏi Chi phái` ở một gia đình, thử `Huỷ`, rồi làm lại và `Lưu`; thêm lại chính gia đình đó vào Chi phái này.
    - Who checks: team
    - You will see: `Huỷ` không đổi gì; lưu xong gia đình rời danh sách, trang gia đình ghi "Chưa có Chi phái"; tệp gia đình chỉ thêm ngày kết thúc, không mất dòng nào; nhật ký có một dòng; thêm lại được.
-   - Status: not checked
+   - Status: not checked (Bỏ khỏi Chi phái pass T-337; thêm lại bằng Thêm gia đình chờ T-333)
    - Date:
    - Evidence:
 

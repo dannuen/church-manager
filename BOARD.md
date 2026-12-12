@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 8 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 5
+Counts: Tasks created 8 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 6
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -46,15 +46,15 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-333 Thêm gia đình vào Chi phái (chọn nhiều)
 - Role: coder
-- Status: todo
-- Blocked by: T-337
+- Status: in progress
+- Blocked by: -
 - Done checks served: 4, 6, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US2b: the Thêm gia đình picker (inline section, search without accents, current Chi phái text on each row, count line, Từ ngày, Lưu, Huỷ, empty and broken-file cases), EARLY_MOVE refused before any write, writeMany first-pass naming of the changed note (src/main/writer.ts; tests/main/bridge.test.ts), plainManyError and the reworded part-way note_locked sentence (tests/shared/errors.test.ts), the resend rule (decision 7); e2e for check 6 (outside edit, locked 2nd of 3 file, too-early date) and run lists.spec.ts and care.spec.ts too because the part-way sentence changes; fullscreen screen 'Chọn gia đình'. Decisions 6-8, 14. Checks 4, 6 and the keyboard part of 10.
 - Handback: -
-- Note: From T-332: also close two early-date gaps: FamilyPage 'Đổi Chi phái' and FamilyForm Sửa must refuse a date before lastChiPhaiDate(rec.data) with EARLY_MOVE (decision 14) after a family has left a Chi phái. Add them to tests. Also show the Chi phái form open at 3840 in fullscreen if cheap.
+- Note: From T-332 and T-337: also close two early-date gaps: FamilyPage 'Đổi Chi phái' and FamilyForm Sửa must refuse a date before lastChiPhaiDate(rec.data) with EARLY_MOVE (decision 14) after a family has left a Chi phái; add tests. Also fix the outside-edit sentence shown by the Bỏ khỏi Chi phái form (T-337 finding: it speaks of typed text this form has not; read handbacks/T-337.md). Check 5 'thêm lại được' through Thêm gia đình is yours.
 
 ### T-334 Gợi ý người chưa vào ban trên trang ban
 - Role: coder
@@ -91,14 +91,14 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-337 Test: Bỏ khỏi Chi phái
 - Role: tester
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 5, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md check 5 and the keyboard part of 10, docs/plans/gop-y-1.md decisions 4, 5, 9, handbacks/T-332.md (commit d0c3229). Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md 'Góp ý đợt 1, US2: Bỏ khỏi Chi phái'. Do every 'How to check' and compare every 'You will see' of check 5 (Huỷ changes nothing; Lưu: family leaves list, family page says Chưa có Chi phái, the family file only gains an end date and loses no line, ONE log line; adding the family back through 'Đổi Chi phái' works; Thêm gia đình is a later Task so skip it). Also: an end date earlier than the stay's start, a bad date, Escape, keyboard only, widths 1280 to 3840 with the form open (audit plus screenshots), a Chi phái with one family, the Families page and Sửa form for a family with no Chi phái (it can now save address and notes), a family with two open entries if you can build one. Never edit code. Write handbacks/T-337.md, evidence in evidence/T-337/, a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-337.md (pass; evidence/T-337/)
 
 ## Problems log
 
@@ -106,3 +106,4 @@ Task ids continue from the earlier Goals (last was T-329).
 - Goal này ghi Task cap 25 (GOAL.md); config.json cho 60. Em giữ trần 25 của Goal. Bản nháp ở goals/2026-12-12-gop-y-dot-1/ của phiên khác, em không đụng.
 - T-330: kế hoạch đổi câu 'lưu một phần' dùng chung (Danh sách, Thăm viếng cũng hiện) và bỏ luật 'gia đình luôn có Chi phái'; cả hai Goal đòi hoặc là sửa lỗi, Reviewer của T-333 xem lại.
 - T-336: 4 lỗi nhỏ về hình (rìa phải hàng nút ngắn hơn bảng 12 px; dòng ghi chú lỗi lệch 4 px; lọc về ban đầu khi tải lại cửa sổ, đúng kế hoạch; tên Chi phái 120 chữ thành một nút rộng). Chưa sửa, đưa vào REPORT. Tệp docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md bị đổi tiêu đề thành chữ HOA bởi nguồn không phải của team; em không commit.
+- T-337: 2 lỗi nhỏ (câu 'sửa từ ngoài' nhắc chữ đang gõ mà form không có; tiêu đề thẻ 2 dòng bị canh giữa). Chưa sửa; câu đó thuộc T-333 vì dùng chung câu lỗi.
