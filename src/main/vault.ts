@@ -75,11 +75,16 @@ export class VaultStore {
   }
 
   async refresh(): Promise<{ added: string[]; changed: string[]; removed: string[] }> {
-    const found = await this.walk('')
+    const found = (await this.walk('')).sort()
     const added: string[] = [], changed: string[] = []
     const seen = new Set<string>()
+    // Two files whose names differ only in NFC/NFD are one note: the first in sort order wins every pass, so the note
+    // does not flip between them and report "changed" each refresh, which looped the watcher (T-324). Claimed before the await.
+    const claimed = new Set<string>()
     await pool(found, 32, async diskRel => {
       const rel = nfc(diskRel)
+      if (claimed.has(rel)) return
+      claimed.add(rel)
       const old = this.files.get(rel)
       const f = await this.readOne(diskRel, old)
       if (!f) return // deleted while we walked (e.g. a git pull)

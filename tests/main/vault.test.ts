@@ -130,3 +130,20 @@ test('T-322: a note renamed outside from NFD to NFC (same letters) stays one not
   expect(s.abs('Người/Lê Thị D.md')).toBe(join(dir, 'Người', 'Lê Thị D.md'.normalize('NFC')))
   expect((await readdir(join(dir, 'Người'))).length).toBe(3)
 })
+
+test('T-324: two files whose names differ only in NFC/NFD are one note, and refresh with no change reports nothing', async () => {
+  // A Mac sync or Unikey can leave both spellings in one folder; NTFS keeps them apart, the store keys both under one NFC name.
+  // Before T-324 each refresh read "the other one" and reported it changed, so the watcher logged and looped without end.
+  const nfdName = 'Lê Thị B.md'.normalize('NFD')
+  await writeFile(join(dir, 'Người', nfdName), '---\nho_ten: Lê Thị B (bản Mac)\nghi_chu: dài hơn\n---\n')
+  await utimes(join(dir, 'Người', nfdName), new Date(), new Date(Date.now() - 60000))
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.list('Người').length).toBe(2)
+  const first = s.abs('Người/Lê Thị B.md')
+  for (let i = 0; i < 4; i++) {
+    expect(await s.refresh()).toEqual({ added: [], changed: [], removed: [] })
+    expect(s.abs('Người/Lê Thị B.md')).toBe(first) // the same twin every pass, no flip
+  }
+  expect(first).toBe(join(dir, 'Người', [nfdName, 'Lê Thị B.md'].sort()[0])) // first in sort order wins
+})
