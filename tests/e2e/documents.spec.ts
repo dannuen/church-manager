@@ -208,7 +208,14 @@ test('check 5: a biên bản card says where it is deleted; Xoá stands apart fr
   expect(gap).toBeGreaterThan(24)
   const bg = (l: typeof mo) => l.evaluate(b => getComputedStyle(b).backgroundColor)
   expect(await bg(xoa)).toBe('rgba(0, 0, 0, 0)')
-  expect(await bg(mo)).not.toBe('rgba(0, 0, 0, 0)')
+  // T-328: Mở is the primary pill, solid --accent (#b55433) with --on-accent (#fff8f1) text, in cards and table
+  const accent = async (l: typeof mo) => expect(await l.evaluate(b => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])).toEqual(['rgb(181, 84, 51)', 'rgb(255, 248, 241)'])
+  await accent(mo)
+  await win.getByRole('button', { name: 'Dạng bảng' }).click()
+  const row = win.locator('.docs-table tr', { hasText: 'Thư cảm ơn ân nhân' })
+  await accent(row.getByRole('button', { name: /^Mở/ }))
+  expect(await bg(row.getByRole('button', { name: /^Xoá/ }))).toBe('rgba(0, 0, 0, 0)')
+  await win.getByRole('button', { name: 'Dạng thẻ' }).click()
 })
 
 test('check 5: Xoá asks with the file name; Huỷ keeps it; Xoá moves it to the bin, it leaves the page, one log line', async () => {

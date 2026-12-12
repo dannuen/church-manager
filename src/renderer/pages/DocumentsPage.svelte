@@ -171,7 +171,7 @@
             <p class="doc-date">{day(f.mtimeMs)}{#if f.group}<span aria-hidden="true">&nbsp;·&nbsp;</span>{f.group}{/if}</p>
           </div>
           <div class="doc-actions">
-            <button onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
+            <button class="primary" onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
             {#if !isBienBanFile(f.rel)}<button class="doc-trash" onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{:else}<span class="doc-bb-hint">Xoá ở trang Biên bản</span>{/if}
           </div>
         </li>
@@ -194,7 +194,7 @@
             <td>{size(f.size)}</td>
             <td>{day(f.mtimeMs)}</td>
             <td class="doc-actions">
-              <button onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
+              <button class="primary" onclick={() => open(f)} aria-label="Mở {f.name}">Mở</button>
               {#if !isBienBanFile(f.rel)}<button class="doc-trash" onclick={() => (asking = f)} aria-label="Xoá {f.name}">Xoá</button>{:else}<span class="doc-bb-hint">Xoá ở trang Biên bản</span>{/if}
             </td>
           </tr>
