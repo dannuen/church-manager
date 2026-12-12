@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 10 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 7
+Counts: Tasks created 11 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 8
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -102,24 +102,36 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-338 Review: Thêm gia đình, writeMany, câu lỗi dùng chung
 - Role: reviewer
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 4, 6
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md decisions 6-8 and 14, GOAL.md checks 4 and 6, handbacks/T-333.md, commit 43ec234 (diff vs 43ec234^). Review for: data loss (a family file written twice, an outside edit overwritten, a half-written batch that cannot be finished, the history of the old Chi phái lost), the resend rule (one log line for the whole batch even after a stopped Lưu), the src/main/writer.ts change and the reworded part-way note_locked sentence now shown by ListsPage and VisitForm (check no other caller or test relies on the old wording; run grep), EARLY_MOVE refused before any write, untrusted input (family names with odd characters, accent-free search, a broken family file), tests that really fail when the code is wrong, and match to GOAL.md. Findings need proof (file, line, how to trigger). Design Task: also use critique on the picker. Never edit code. Write handbacks/T-338.md with verdict pass or changes needed, a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-338.md (pass; 5 optional findings)
 
 ### T-339 Test: Thêm gia đình (chọn nhiều, lưu gặp trục trặc)
 - Role: tester
 - Status: todo
-- Blocked by: T-338
+- Blocked by: T-340
 - Done checks served: 4, 5, 6, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 4, 5 (the 'thêm lại' part), 6 and the keyboard part of 10, docs/plans/gop-y-1.md decisions 6-9 and 14, handbacks/T-333.md (commit 43ec234) and the Reviewer's handbacks/T-338.md. Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md for Thêm gia đình. Do every 'How to check' and compare every 'You will see' of checks 4 and 6: pick two or three families (one with no Chi phái, one in another Chi phái), accent-free search, the count line, Lưu, then read the files (old stay kept with end date, ONE log line); outside edit while the picker is open; lock the second of three family files (Windows) then unlock and Lưu again, nothing written twice; a date earlier than the old stay; Bỏ khỏi Chi phái then add the same family back with Thêm gia đình (check 5). Also: no family left to add, a broken family file, a family with no members, keyboard only, widths 1280 to 3840 with the picker open and many families (audit plus screenshots), lists.spec and care.spec still show the reworded part-way sentence correctly. Never edit code. Write handbacks/T-339.md, evidence in evidence/T-339/, a 'Not checked or skipped' line.
+- Handback: -
+- Note: From T-338: also probe the picker with Enter in the search box (should do nothing after T-340), the count when a ticked family is removed outside, and a long picker (many ticked, search typed). Reviewer's taste questions go to the pastor at the end: a line listing ticked families; names across or down.
+
+### T-340 Fix: Enter in Thêm gia đình search saves; ticked family dropping out silently
+- Role: coder
+- Status: in progress
+- Blocked by: -
+- Done checks served: 4, 6
+- Tags: design
+- Fix of: T-333
+- Problem: picker Enter saves early
+- What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md decision 8, handbacks/T-338.md findings 1 and 3 (read them), handbacks/T-333.md. Fix 1: in the Thêm gia đình card on ChiPhaiPage.svelte the search box is inside the form, so Enter there saves the ticked families with this month's date before Từ ngày is typed. Make Enter in the search box do nothing (preventDefault), keep Enter in Từ ngày and the Lưu button working; add an e2e test that ticks two families, types in the search box, presses Enter and asserts nothing was written and the card is still open. Fix 3: when a ticked family is no longer readable (deleted, renamed outside, or broken) show the existing broken-family line or one short plain Vietnamese sentence naming the count left out, so it does not drop silently; add a test; update docs/plans/gop-y-1.md decision 8 and error-codes.md if you add a sentence. Do not touch anything else. Tests start the app headless (CM_E2E_OFFSCREEN=1), end with app.close(); fake data only. Full check parts per TEAM-RULES (heavy runs one at a time, mem.py first). One local commit with the Task ID; git add files by name. Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/, goals/2026-12-12-gop-y-dot-1/, docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md.
 - Handback: -
 
 ## Problems log
