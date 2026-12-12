@@ -65,27 +65,27 @@ Lời của Mục sư:
    - How to check: ở trang một Chi phái, bấm `Thêm gia đình`; tìm không dấu; chọn một gia đình chưa có Chi phái và một gia đình đang ở Chi phái khác; `Lưu`; mở trang của Chi phái cũ và của từng gia đình.
    - Who checks: team
    - You will see: mỗi gia đình trong danh sách chọn ghi rõ Chi phái hiện tại hoặc "Chưa có Chi phái"; gia đình đã ở đây thì không nằm trong danh sách; trước khi lưu thấy số gia đình sẽ thêm và số gia đình chuyển từ nơi khác; lưu xong cả hai ở Chi phái này, không còn ở Chi phái cũ; trong tệp, lần ở Chi phái cũ còn nguyên và có ngày kết thúc; nhật ký có đúng một dòng cho cả lần lưu.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-333.md, T-338.md, T-339.md; evidence/T-339/
 
 5. Bỏ một gia đình khỏi Chi phái.
    - Story: US2
    - How to check: bấm `Bỏ khỏi Chi phái` ở một gia đình, thử `Huỷ`, rồi làm lại và `Lưu`; thêm lại chính gia đình đó vào Chi phái này.
    - Who checks: team
    - You will see: `Huỷ` không đổi gì; lưu xong gia đình rời danh sách, trang gia đình ghi "Chưa có Chi phái"; tệp gia đình chỉ thêm ngày kết thúc, không mất dòng nào; nhật ký có một dòng; thêm lại được.
-   - Status: not checked (Bỏ khỏi Chi phái pass T-337; thêm lại bằng Thêm gia đình chờ T-333)
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-333.md, T-338.md, T-339.md; evidence/T-339/
 
 6. Lưu gặp trục trặc thì không hỏng dữ liệu.
    - Story: US2
    - How to check: trong lúc danh sách chọn đang mở, sửa tệp của một gia đình đã chọn từ bên ngoài rồi bấm `Lưu`; lần khác, khoá tệp của gia đình thứ hai trong ba gia đình rồi `Lưu`, mở khoá và `Lưu` lại; gõ ngày sớm hơn ngày gia đình vào Chi phái cũ.
    - Who checks: team
    - You will see: một câu tiếng Việt nêu tên gia đình bị vướng; sửa bên ngoài thì không bị ghi đè; lưu lại thì làm nốt phần còn lại, không gia đình nào bị ghi hai lần vào cùng Chi phái; ngày quá sớm bị từ chối trước khi ghi bất cứ tệp nào.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-333.md, T-338.md, T-339.md; evidence/T-339/
 
 7. Danh sách gợi ý trên trang ban theo tuổi và ban theo giới tính.
    - Story: US3

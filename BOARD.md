@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 11 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 9
+Counts: Tasks created 11 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 10
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -58,8 +58,8 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-334 Gợi ý người chưa vào ban trên trang ban
 - Role: coder
-- Status: todo
-- Blocked by: T-339
+- Status: in progress
+- Blocked by: -
 - Done checks served: 7, 8, 9, 10
 - Tags: design
 - Fix of: -
@@ -113,14 +113,14 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-339 Test: Thêm gia đình (chọn nhiều, lưu gặp trục trặc)
 - Role: tester
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 4, 5, 6, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 4, 5 (the 'thêm lại' part), 6 and the keyboard part of 10, docs/plans/gop-y-1.md decisions 6-9 and 14, handbacks/T-333.md (commit 43ec234) and the Reviewer's handbacks/T-338.md. Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md for Thêm gia đình. Do every 'How to check' and compare every 'You will see' of checks 4 and 6: pick two or three families (one with no Chi phái, one in another Chi phái), accent-free search, the count line, Lưu, then read the files (old stay kept with end date, ONE log line); outside edit while the picker is open; lock the second of three family files (Windows) then unlock and Lưu again, nothing written twice; a date earlier than the old stay; Bỏ khỏi Chi phái then add the same family back with Thêm gia đình (check 5). Also: no family left to add, a broken family file, a family with no members, keyboard only, widths 1280 to 3840 with the picker open and many families (audit plus screenshots), lists.spec and care.spec still show the reworded part-way sentence correctly. Never edit code. Write handbacks/T-339.md, evidence in evidence/T-339/, a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-339.md (pass; evidence/T-339/)
 - Note: From T-338/T-340 (commit 2d187ef also in scope): Enter in the search box must do nothing; a ticked family removed or broken outside is counted in one plain line (T-340). Probe both. Reviewer taste questions go to the pastor at the end: a line listing ticked families; names across or down.
 
 ### T-340 Fix: Enter in Thêm gia đình search saves; ticked family dropping out silently
@@ -141,3 +141,4 @@ Task ids continue from the earlier Goals (last was T-329).
 - T-330: kế hoạch đổi câu 'lưu một phần' dùng chung (Danh sách, Thăm viếng cũng hiện) và bỏ luật 'gia đình luôn có Chi phái'; cả hai Goal đòi hoặc là sửa lỗi, Reviewer của T-333 xem lại.
 - T-336: 4 lỗi nhỏ về hình (rìa phải hàng nút ngắn hơn bảng 12 px; dòng ghi chú lỗi lệch 4 px; lọc về ban đầu khi tải lại cửa sổ, đúng kế hoạch; tên Chi phái 120 chữ thành một nút rộng). Chưa sửa, đưa vào REPORT. Tệp docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md bị đổi tiêu đề thành chữ HOA bởi nguồn không phải của team; em không commit.
 - T-337: 2 lỗi nhỏ (câu 'sửa từ ngoài' nhắc chữ đang gõ mà form không có; tiêu đề thẻ 2 dòng bị canh giữa). Chưa sửa; câu đó thuộc T-333 vì dùng chung câu lỗi.
+- T-339: 3 lỗi nhỏ (nút Lưu hơi thấp dưới mép ở 1920x1080 khi có cảnh báo; chữ mờ ở hàng đã chọn 4.52:1; QUICKSTART bước 11 nói chưa test hai câu trống, Tester đã xem tay). Chưa sửa.
