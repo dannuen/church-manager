@@ -90,9 +90,12 @@ export class VaultStore {
       this.files.set(rel, f)
     })
     // Not in the walk: look once more, as the app's own rename may have put it in after the walk listed its folder (T-319).
+    // Not when the walk listed it in another letter case: Windows names ignore case, so the old name of an outside
+    // case-only rename is still "found" (T-322). Keys are NFC already; NTFS keeps NFC and NFD apart, so case is all to fold.
     const removed: string[] = []
+    const seenLow = new Set([...seen].map(r => r.toLowerCase()))
     for (const rel of [...this.files.keys()].filter(rel => !seen.has(rel))) {
-      if (await this.readOne(this.disk.get(rel) ?? rel, this.files.get(rel))) continue
+      if (!seenLow.has(rel.toLowerCase()) && await this.readOne(this.disk.get(rel) ?? rel, this.files.get(rel))) continue
       removed.push(rel); this.drop(rel)
     }
     return { added: added.sort(), changed: changed.sort(), removed: removed.sort() }

@@ -87,3 +87,46 @@ test('T-319: a file the app moved in while a refresh walked the folders is not r
   expect(s.get('Người/Lê Thị C.md')?.note?.data.ho_ten).toBe('Lê Thị B')
   expect(s.get('Người/Lê Thị B.md')).toBeUndefined()
 })
+
+test('T-322: a note renamed outside the app with only its letter case changed is one note after refresh', async () => {
+  // Obsidian: "Lê Thị B" -> "lê thị b". Windows finds the old name too (names ignore case), so the T-319 second look kept it.
+  const { rename, readdir } = await import('node:fs/promises')
+  const s = new VaultStore(dir)
+  await s.load()
+  await rename(join(dir, 'Người', 'Lê Thị B.md'), join(dir, 'Người', 'lê thị b.md'))
+  const diff = await s.refresh()
+  expect(diff.removed).toEqual(['Người/Lê Thị B.md'])
+  expect(s.list('Người').map(f => f.rel).sort()).toEqual(['Người/Lê Văn An.md', 'Người/lê thị b.md'])
+  expect(await readdir(join(dir, 'Người'))).toContain('lê thị b.md')
+})
+
+test('T-322: a case-only rename outside the app of an NFD name (macOS sync) is one note after refresh', async () => {
+  // NTFS ignores case but not NFC/NFD, so the second look must compare NFC names without case.
+  const { rename, readdir } = await import('node:fs/promises')
+  const nfd = 'Lê Thị D.md'.normalize('NFD')
+  await writeFile(join(dir, 'Người', nfd), '---\nho_ten: Lê Thị D\n---\n')
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.get('Người/Lê Thị D.md')?.note?.data.ho_ten).toBe('Lê Thị D') // stored under its NFC name
+  await rename(join(dir, 'Người', nfd), join(dir, 'Người', 'LÊ THỊ D.md'.normalize('NFD'))) // still NFD, other case
+  const diff = await s.refresh()
+  expect(diff.removed).toEqual(['Người/Lê Thị D.md'])
+  expect(diff.added).toEqual(['Người/LÊ THỊ D.md'])
+  expect(s.list('Người').map(f => f.rel).sort()).toEqual(['Người/LÊ THỊ D.md', 'Người/Lê Thị B.md', 'Người/Lê Văn An.md'])
+  expect(s.abs('Người/LÊ THỊ D.md')).toBe(join(dir, 'Người', 'LÊ THỊ D.md'.normalize('NFD')))
+  expect((await readdir(join(dir, 'Người'))).length).toBe(3)
+})
+
+test('T-322: a note renamed outside from NFD to NFC (same letters) stays one note and is written under the new spelling', async () => {
+  const { rename, readdir } = await import('node:fs/promises')
+  const nfd = 'Lê Thị D.md'.normalize('NFD')
+  await writeFile(join(dir, 'Người', nfd), '---\nho_ten: Lê Thị D\n---\n')
+  const s = new VaultStore(dir)
+  await s.load()
+  await rename(join(dir, 'Người', nfd), join(dir, 'Người', 'Lê Thị D.md'.normalize('NFC')))
+  const diff = await s.refresh()
+  expect(diff.removed).toEqual([])
+  expect(s.list('Người').length).toBe(3)
+  expect(s.abs('Người/Lê Thị D.md')).toBe(join(dir, 'Người', 'Lê Thị D.md'.normalize('NFC')))
+  expect((await readdir(join(dir, 'Người'))).length).toBe(3)
+})
