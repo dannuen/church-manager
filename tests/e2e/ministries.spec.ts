@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { parseNote } from '../../src/core/note'
+import { lock, unlock } from './lock'
 
 // CM_MAIN: a build outside out/ (see npm run e2e:temp).
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
@@ -614,4 +615,31 @@ test('Ministry suggestions: Thêm tất cả refused by an Obsidian edit names t
   expect((await note('Người', 'Lâm Văn Khách')).data.ghi_chu_ngoai).toBe('sửa trong Obsidian')
   await expect.poll(logText).toContain('Thêm 3 người vào [[Thiếu niên]]: [[Lâm Thị Mười Bốn]], [[Lâm Văn Khách]], [[Lâm Văn Mười Hai]]')
   expect((await logText()).split('Thêm 3 người vào').length).toBe(2)
+})
+
+test('T-345: after a stopped Thêm tất cả, a row\'s own Thêm ends it: Thử lại goes, Thêm tất cả comes back and adds the rest', async () => {
+  await suggestPeople()
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  const sec = suggest(page)
+  const ps = await lock(join(vault, 'Người', 'Lâm Văn Khách.md'), 'Read')
+  try {
+    await sec.getByRole('button', { name: 'Thêm tất cả (3 người)' }).click()
+    await win.getByRole('alertdialog').getByRole('button', { name: 'Thêm 3 người' }).click()
+    await expect(sec.getByRole('alert')).toContainText('Đã lưu một phần.')
+    await expect(sec.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+    await sec.getByRole('button', { name: 'Thêm Lâm Văn Mười Hai', exact: true }).click()
+    await expect(memberRow(page, 'Lâm Văn Mười Hai')).toHaveCount(1)
+    await expect(sec.getByRole('button', { name: 'Thử lại' })).toHaveCount(0)
+    await expect(sec.getByRole('alert')).toHaveCount(0)
+    await expect(sec.getByRole('button', { name: 'Thêm tất cả (1 người)' })).toBeVisible()
+  } finally { await unlock(ps) }
+  await sec.getByRole('button', { name: 'Thêm tất cả (1 người)' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Thêm 1 người' }).click()
+  await expect(sec).toHaveCount(0)
+  for (const n of ['Lâm Thị Mười Bốn', 'Lâm Văn Khách', 'Lâm Văn Mười Hai']) expect(await ban(n)).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+  await expect.poll(logText).toContain('Thêm 1 người vào [[Thiếu niên]]: [[Lâm Văn Khách]]')
+  const t = await logText()
+  expect(t.split('Thêm 3 người vào').length).toBe(2) // the stopped batch: its one line
+  expect(t).toContain('Thêm [[Lâm Văn Mười Hai]] vào [[Thiếu niên]]')
 })

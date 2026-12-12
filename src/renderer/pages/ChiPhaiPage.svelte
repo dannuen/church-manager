@@ -166,7 +166,8 @@
 
   // Bỏ khỏi Chi phái (docs/plans/gop-y-1.md decision 9): a small form under one family row, ONE saveNote, focus to the next row's button.
   let leaving = $state(''), leaveDate = $state(''), leaveError = $state<Plain | null>(null), leaveBusy = $state(false)
-  let leaveBase: number | null = null, familiesEl = $state<HTMLElement | null>(null)
+  // undefined: after a refusal, the next Lưu takes the copy on screen at that press (T-345).
+  let leaveBase: number | null | undefined = null, familiesEl = $state<HTMLElement | null>(null)
   function openLeave(f: Family) { leaving = f.rec.rel; leaveDate = ''; leaveError = null; leaveBase = f.rec.mtimeMs }
   // The row's button is drawn again when the form closes: focus the one of that family (WCAG 2.4.3).
   async function shutLeave() {
@@ -189,12 +190,12 @@
     const at = g.families.findIndex(x => x.rec.rel === f.rec.rel), next = (g.families[at + 1] ?? g.families[at - 1])?.rec.rel
     leaveBusy = true; leaveError = null
     try {
-      await saveNote(f.rec.rel, data, f.rec.body, `${linkTo(f.name)} rời ${linkTo(g.cp.name)}`, leaveBase)
+      await saveNote(f.rec.rel, data, f.rec.body, `${linkTo(f.name)} rời ${linkTo(g.cp.name)}`, leaveBase === undefined ? f.rec.mtimeMs : leaveBase)
       leaving = ''; leaveBusy = false // the buttons are off while busy and could not take the focus
       await tick()
       const bs = [...(familiesEl?.querySelectorAll<HTMLElement>('.chiphai-leave') ?? [])]
       ;(bs.find(b => next && b.dataset.rel === next) ?? actionsEl?.querySelector('button'))?.focus()
-    } catch (err) { leaveError = plainError(err, 'note'); if (changed(err)) leaveBase = f.rec.mtimeMs } // the next Lưu saves over the copy now read (T-136); 'note': this form has no typed text to lose (T-337 finding 1)
+    } catch (err) { leaveError = plainError(err, 'note'); if (changed(err)) leaveBase = undefined } // the next Lưu saves over the copy on screen then, built from that same copy, not the one from before this save (T-136, T-345); 'note': this form has no typed text to lose (T-337 finding 1)
     finally { leaveBusy = false }
   }
 

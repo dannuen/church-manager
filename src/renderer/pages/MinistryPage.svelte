@@ -180,7 +180,7 @@
     if (!m) return
     const r = personRec(p.rec.name)
     if (!r) { sugError = plainError(new Error('cm:not_found'), 'note'); return }
-    busy = true; sugError = null
+    busy = true; sugError = null; batch = null // a row's own Thêm ends a stopped Thêm tất cả: Thử lại goes, Thêm tất cả comes back (T-345)
     try { await saveNote(r.rel, joinOnce(r.data, m.name, '', month), r.body, `Thêm ${linkTo(r.name)} vào ${linkTo(m.name)}`, r.mtimeMs) }
     catch (e) { sugError = plainError(e, 'note'); return }
     finally { busy = false }

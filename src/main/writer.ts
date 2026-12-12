@@ -68,8 +68,9 @@ async function readDisk(abs: string): Promise<string | null> {
 // Logged batches that stopped part-way, keyed by logText and the batch's LAST note, so the same batch finished with Thử lại
 // logs no second line. Callers that resend only what is left keep the same last note (ListsPage: the list file); a different
 // batch with the same text (another visit to the same person: its new visit file is last) logs its own line (T-179 finding 2).
-// A batch stopped part-way after logging: the notes it left. Its resend logs no second line (T-342).
-const partLogged = new WeakMap<VaultStore, Map<string, Set<string>>>()
+// A batch stopped part-way after logging: the notes it left, each with its text at the stop. Its resend logs no second line (T-342);
+// a left note changed in between (another save) is no resend, so it gets a new line (T-345).
+const partLogged = new WeakMap<VaultStore, Map<string, Map<string, string | null>>>()
 
 /** `mtimeMs`: the copy the screen holds (null: it saw no file); a different file in main is refused. Undefined: no such check. */
 export async function writeNote(store: VaultStore, rel: string, data: Record<string, unknown>, body: string, logText: string, now = new Date(), mtimeMs?: number | null): Promise<'written' | 'unchanged'> {
@@ -315,16 +316,16 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
   }
   if (unsafe.length) throw Object.assign(new Error('note_unsafe'), { notes: unsafe })
   const logged = mapOf(partLogged, store), key = `${logText}|${todo[todo.length - 1]?.rel}`
-  // Logged already only if this call wrote nothing but notes the stopped batch left (a true resend); else a new line (T-342).
-  const left = logged.get(key), written: string[] = [], resend = () => !!left && written.every(r => left.has(r))
+  // Logged already only if this call wrote nothing but notes the stopped batch left, each still as it was at the stop (a true resend); else a new line (T-342, T-345).
+  const left = logged.get(key), written: number[] = [], resend = () => !!left && written.every(i => left.has(todo[i].rel) && left.get(todo[i].rel) === pre[i].raw)
   let n = 0
   for (let i = 0; i < todo.length; i++) {
     try {
       if (i % 25 === 24) await tick()
       // A file written earlier in this batch (the same note twice) has new text, so its own check builds it again.
-      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs, pre[i]) === 'written') { n++; written.push(todo[i].rel) }
+      if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs, pre[i]) === 'written') { n++; written.push(i) }
     } catch (e: any) {
-      if (n && !resend()) { await log(store, [logText], now); logged.set(key, new Set(todo.slice(i).map(t => t.rel))) } // the error below still names what is left
+      if (n && !resend()) { await log(store, [logText], now); logged.set(key, new Map(todo.slice(i).map((t, k) => [t.rel, pre[i + k].raw]))) } // the error below still names what is left
       // Stopped by an outside edit after some files were written: name the notes left, so the screen says "saved in part".
       if (e?.message === 'note_changed' && n) throw Object.assign(e, { notes: todo.slice(i).map(t => t.rel) })
       if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e

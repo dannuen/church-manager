@@ -626,3 +626,24 @@ test('T-340: ticked families deleted or broken outside are counted in a plain se
   await expect.poll(addLines).toEqual([expect.stringContaining('Thêm 1 gia đình vào [[Chi phái Tô]]: [[Gia đình Khổng Văn Hùng]]')])
   expect(await readFile(join(vault, 'Gia đình', 'Gia đình Vũ Thị Năm.md'), 'utf8')).toBe('---\nten: "Gia đình Vũ Thị Năm\nchi_phai: []\n---\n')
 })
+
+test('T-345: Bỏ khỏi Chi phái pressed before the screen read an outside edit: refused, the next Lưu saves and keeps the edit', async () => {
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const name = 'Gia đình Tô Văn Ba', file = join(vault, 'Gia đình', `${name}.md`)
+  const card = page.locator('.chiphai-family').filter({ has: win.getByRole('button', { name, exact: true }) })
+  await card.getByRole('button', { name: 'Bỏ khỏi Chi phái' }).click()
+  const form = page.getByRole('form', { name: `Bỏ ${name} khỏi Chi phái` })
+  await expect(form.getByLabel('Đến ngày')).toBeFocused()
+  await win.waitForTimeout(1200) // a later mtime than the copy on screen
+  await writeFile(file, (await readFile(file, 'utf8')).replace('dia_chi: ""', 'dia_chi: "Sửa trong Obsidian"'))
+  await form.getByRole('button', { name: 'Lưu' }).click() // before the watcher (300 ms) reads the edit
+  await expect(form.getByRole('alert')).toContainText('Hãy xem lại rồi thử lại')
+  expect(await readFile(file, 'utf8')).not.toContain('den:')
+  await win.waitForTimeout(1500) // the screen has read the new copy
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form).toHaveCount(0)
+  expect((await note('Gia đình', name)).data.dia_chi).toBe('Sửa trong Obsidian')
+  expect(JSON.stringify((await note('Gia đình', name)).data.chi_phai)).toContain('den')
+  await expect.poll(logText).toContain(`[[${name}]] rời [[Chi phái Tô]]`)
+})
