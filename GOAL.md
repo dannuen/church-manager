@@ -38,27 +38,27 @@ Lời của Mục sư:
    - How to check: mở Tín hữu trên hội thánh giả; bấm một Chi phái; so với số người ở trang của Chi phái đó; đổi lọc trạng thái; gõ một tên vào ô tìm.
    - Who checks: team
    - You will see: một hàng nút Chi phái cùng kiểu với hàng nút trạng thái, có nút `Mọi Chi phái`; chọn `Tất cả` trạng thái và một Chi phái thì số người bằng số người ở trang Chi phái đó; ba cách lọc dùng chung được với nhau.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-331.md, handbacks/T-336.md, evidence/T-336/
 
 2. Lọc `Chưa có Chi phái`, và người ở hai gia đình.
    - Story: US1
    - How to check: bấm `Chưa có Chi phái`; dựng một người ở hai gia đình thuộc hai Chi phái rồi lọc từng Chi phái.
    - Who checks: team
    - You will see: `Chưa có Chi phái` gồm người chưa ở gia đình nào và người ở gia đình chưa có Chi phái; người ở hai Chi phái hiện ở cả hai.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-331.md, handbacks/T-336.md, evidence/T-336/
 
 3. App nhớ lựa chọn lọc.
    - Story: US1
    - How to check: chọn một Chi phái, mở một người, bấm `Quay lại`; đổi tên Chi phái đang chọn; mở một hội thánh khác.
    - Who checks: team
    - You will see: quay lại vẫn còn lọc; Chi phái đang chọn không còn tên đó thì lọc về `Mọi Chi phái`, không hiện trang trống khó hiểu; mở hội thánh khác thì lọc trở về ban đầu.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-331.md, handbacks/T-336.md, evidence/T-336/
 
 4. Thêm nhiều gia đình một lần, có cả gia đình ở Chi phái khác.
    - Story: US2

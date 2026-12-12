@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 7 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 3
+Counts: Tasks created 7 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 4
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -35,8 +35,8 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-332 Bỏ khỏi Chi phái tại trang Chi phái
 - Role: coder
-- Status: todo
-- Blocked by: T-336
+- Status: in progress
+- Blocked by: -
 - Done checks served: 5, 10
 - Tags: design
 - Fix of: -
@@ -79,17 +79,18 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-336 Test: lọc Chi phái trên Tín hữu
 - Role: tester
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 1, 2, 3, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 1, 2, 3 and the US1 part of 10, docs/plans/gop-y-1.md decisions 1-3 and 18, handbacks/T-331.md (commit 5df534e). Use the real app on a fake church in a temp folder (CM_E2E_OFFSCREEN=1 as the e2e does, or the real window if you can see it) like a person: follow QUICKSTART.md 'Góp ý đợt 1, US1'; do every 'How to check' and compare every 'You will see' of checks 1, 2, 3, plus keyboard-only and widths 1280 to 3840 (audit plus screenshots; text readable, no overflow, track wraps). Also try: a Chi phái with a very long name, a church with no Chi phái, a family with no members, a broken family note, rename the chosen Chi phái outside the app. Look for errors and anything out of place. Check 3 'mở hội thánh khác': use a second fake church if you can. Never edit code. Write handbacks/T-336.md with pass or fail per check, evidence files in evidence/T-336/, a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-336.md (pass; evidence/T-336/)
 
 ## Problems log
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
 - Goal này ghi Task cap 25 (GOAL.md); config.json cho 60. Em giữ trần 25 của Goal. Bản nháp ở goals/2026-12-12-gop-y-dot-1/ của phiên khác, em không đụng.
 - T-330: kế hoạch đổi câu 'lưu một phần' dùng chung (Danh sách, Thăm viếng cũng hiện) và bỏ luật 'gia đình luôn có Chi phái'; cả hai Goal đòi hoặc là sửa lỗi, Reviewer của T-333 xem lại.
+- T-336: 4 lỗi nhỏ về hình (rìa phải hàng nút ngắn hơn bảng 12 px; dòng ghi chú lỗi lệch 4 px; lọc về ban đầu khi tải lại cửa sổ, đúng kế hoạch; tên Chi phái 120 chữ thành một nút rộng). Chưa sửa, đưa vào REPORT. Tệp docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md bị đổi tiêu đề thành chữ HOA bởi nguồn không phải của team; em không commit.
