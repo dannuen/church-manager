@@ -22,6 +22,7 @@ import MoneyReportPage from '../pages/MoneyReportPage.svelte'
 import MoneyTile from './MoneyTile.svelte'
 import DocumentsPage from '../pages/DocumentsPage.svelte'
 import BienBanPage from '../pages/BienBanPage.svelte'
+import DecisionsPage from '../pages/DecisionsPage.svelte'
 
 export type Module = {
   id: string
@@ -81,3 +82,5 @@ registerPage('bcs-history', 'Các đời Chấp sự', 'bcs', BcsHistoryPage, fa
 registerPage('money-report', 'Báo cáo năm', 'money', MoneyReportPage, false)
 // arg: YYYY-MM; none: the newest month that has a biên bản (plan-8 Bridge and pages).
 registerPage('bienban', 'Biên bản', 'documents', BienBanPage, false)
+// Quyết định lớn (plan-8 decision 16): every decision of every biên bản, oldest first; the rail marks Tài liệu.
+registerPage('decisions', 'Quyết định lớn', 'documents', DecisionsPage, false)

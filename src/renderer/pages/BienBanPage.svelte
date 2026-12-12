@@ -198,6 +198,7 @@
     {/if}
     <div class="bb-actions">
       {#if !adding}<button class="primary" bind:this={addBtn} onclick={() => openForm()}>Thêm biên bản</button>{/if}
+      <button onclick={() => go('decisions')}>Quyết định lớn</button>
       {#if item}
         <!-- Escape closes the menu from Khác or its item; the focus leaving both closes it (plan-8 decision 15, T-308 finding 2). -->
         <!-- svelte-ignore a11y_no_static_element_interactions (the buttons inside are the controls) -->

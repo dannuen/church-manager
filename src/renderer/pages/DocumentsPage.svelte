@@ -139,6 +139,7 @@
     </div>
     <button class="primary" bind:this={addBtn} onclick={pick}>Thêm tệp…</button>
     <button onclick={() => go('bienban')}>Biên bản</button>
+    <button onclick={() => go('decisions')}>Quyết định lớn</button>
   </div>
   {#if groups.length}
     <div class="people-filters docs-groups" role="group" aria-label="Nhóm">

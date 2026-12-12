@@ -122,6 +122,8 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       await win.getByRole('button', { name: 'Khác' }).click(); await win.getByRole('button', { name: 'Xoá biên bản' }).click()
       await expect(win.getByRole('alertdialog').getByRole('textbox', { name: 'Gõ tháng để xác nhận' })).toBeVisible()
     }],
+    // Quyết định lớn (T-293): every decision of every month, opened from the Biên bản page.
+    ['Quyết định lớn', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await win.locator('.bb-actions').getByRole('button', { name: 'Quyết định lớn' }).click(); await expect(win.locator('.dec-row').first()).toBeVisible() }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
