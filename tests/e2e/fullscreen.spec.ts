@@ -108,6 +108,13 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     }],
     ['Ban ngành', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('region', { name: 'Thêm gia đình' })).toHaveCount(0); await rail.getByRole('button', { name: 'Ban ngành' }).click(); await expect(win.locator('.ministry-name').first()).toBeVisible() }],
     ['Một ban', async () => { await win.locator('.ministry-name').nth(1).click(); await expect(win.locator('.ministry-members')).toBeVisible() }],
+    // Gợi ý trên trang ban (T-334, gop-y-1 decision 18): a gender ministry with more than 10 suggestions, Xem hết pressed.
+    ['Ban có gợi ý', async () => {
+      await rail.getByRole('button', { name: 'Ban ngành' }).click()
+      await win.locator('.page[data-page="ministries"]').getByRole('button', { name: 'Ban Phụ nữ', exact: true }).click()
+      await win.getByRole('button', { name: /^Xem hết \(\d+ người\)$/ }).click()
+      expect(await win.locator('.ministry-suggest tbody tr').count()).toBeGreaterThan(10)
+    }],
     ['Ban Chấp sự', async () => { await rail.getByRole('button', { name: 'Ban Chấp sự' }).click(); await expect(win.locator('.bcs-members')).toBeVisible() }],
     ['Các đời Chấp sự', async () => { await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await expect(win.locator('.bcs-history')).toBeVisible() }],
     ['Thăm viếng', async () => { await rail.getByRole('button', { name: 'Thăm viếng' }).click(); await expect(win.locator('.care-visits tbody tr').first()).toBeVisible() }],

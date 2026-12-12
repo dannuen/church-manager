@@ -10,7 +10,7 @@ import { VaultStore } from '../../src/main/vault'
 import { listNotes } from '../../src/main/writer'
 import { parsePerson, isInside, ageAndGrade } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
-import { parseMinistry, membersOf, outOfRange, wrongGender, ROLES_AGE } from '../../src/core/ministries'
+import { parseMinistry, membersOf, outOfRange, wrongGender, personSuggestions, suggestedFor, ROLES_AGE } from '../../src/core/ministries'
 import { entries, linkName } from '../../src/core/records'
 
 let dir: string
@@ -90,4 +90,19 @@ test('a church with no people still gets the 9 ministries', async () => {
   const s = new VaultStore(join(pkg, 'Vault'))
   await s.load()
   expect(listNotes(s, 'Ban ngành')).toHaveLength(9)
+})
+
+// T-334 (gop-y-1 decision 10): the ministry page lists exactly the people whose person page suggests that ministry.
+test('fake church: suggestedFor equals the person-page rule for every ministry, and age and gender ministries have suggestions', async () => {
+  const s = new VaultStore(join(inject('fakeChurch'), 'Vault'))
+  await s.load()
+  const ministries = listNotes(s, 'Ban ngành').map(parseMinistry)
+  const people = listNotes(s, 'Người').map(r => parsePerson(r, readStatusLists(undefined)))
+  for (const m of ministries) {
+    const listed = suggestedFor(m, people, ministries, today).map(p => p.rec.name)
+    const want = people.filter(p => personSuggestions(p, ministries, today).some(x => x.name === m.name)).map(p => p.rec.name)
+    expect(listed).toEqual([...want].sort((a, b) => a.localeCompare(b, 'vi')))
+    if (m.kind === 'chuc_nang') expect(listed).toEqual([])
+  }
+  for (const kind of ['tuoi', 'gioi_tinh']) expect(ministries.filter(m => m.kind === kind).some(m => suggestedFor(m, people, ministries, today).length > 0)).toBe(true)
 })

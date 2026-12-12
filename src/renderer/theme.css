@@ -1447,3 +1447,17 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .dec-month { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dec-first .dec-month { color: var(--ink); font-weight: 600; }
 .dec-text { max-width: 80ch; font-family: var(--serif); font-size: var(--fs-md); line-height: 1.45; color: var(--ink); }
+
+/* Gợi ý trên trang ban (góp ý đợt 1, T-334): a section label with Thêm tất cả at its end, then a data table like the members table.
+   Thêm tất cả and each Thêm are sand pills so Thêm người stays the page's one terracotta fill. */
+.ministry-suggest { margin: var(--sp-5) 0 var(--sp-6); }
+.ministry-suggest-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.ministry-suggest-head > h4 { margin: 0; font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-soft); }
+.ministry-suggest-head > h4::after { content: ''; display: block; width: 24px; height: 2px; margin-top: var(--sp-2); background: var(--accent); }
+.ministry-suggest > .alert { margin-bottom: var(--sp-4); }
+.ministry-suggest > .alert button { margin-left: var(--sp-2); }
+.ministry-suggest-table :is(th, td):first-child { width: 40%; }
+.ministry-suggest-table :is(th, td):nth-child(2) { width: 12%; }
+.ministry-suggest-table :is(th, td):last-child { text-align: right; }
+.ministry-suggest-table th:last-child { padding-right: 48px; }
+.ministry-suggest-more { margin-top: var(--sp-3); }

@@ -27,7 +27,7 @@
   import { parsePartialDate, realDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
-  import { parseMinistry, ageSuggestion, genderSuggestion, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
+  import { parseMinistry, personSuggestions, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
   import { fileUrl } from '../../shared/file-url'
   import { badDate, plainError, changed, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
@@ -54,8 +54,10 @@
   const minis = $derived(bans.list.map(parseMinistry))
   const kindOf = (name: string) => minis.find(m => m.name === name)
   const curMin = $derived(rec && !rec.error ? currentMinistries(rec.data) : [])
-  const sugg = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? ageSuggestion(rec.data, ag?.age ?? null, minis) : [])
-  const suggG = $derived(rec && !rec.error && p && p.group !== 'ket_thuc' ? genderSuggestion(rec.data, p.gender, ag?.age ?? null, minis) : [])
+  // One rule with the ministry page (gop-y-1 decision 10): age part, then gender part.
+  const suggAll = $derived(p ? personSuggestions(p, minis, clock.today) : [])
+  const sugg = $derived(suggAll.filter(m => m.kind === 'tuoi'))
+  const suggG = $derived(suggAll.filter(m => m.kind === 'gioi_tinh'))
   async function addTo(m: Ministry) {
     if (!rec) return
     const mo = isoToday.slice(0, 7)

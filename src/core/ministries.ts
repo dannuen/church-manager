@@ -137,3 +137,20 @@ export function currentMinistries(data: Data): { ministry: string; role: string;
 
 /** Closes the open entry (`den = since`) and appends the new role (decision 6). */
 export const setRole = (data: Data, ministry: string, role: string, since: string): Data => append(close(data, ministry, since), entry(ministry, role, since))
+
+/** The ministries suggested to one person (gop-y-1 decision 10): the age part, then the gender part. None for a broken
+ *  note or the "Đã kết thúc" group. The person page and the ministry page both read this, so they cannot disagree. */
+export function personSuggestions(p: Person, ministries: Ministry[], today: Date): Ministry[] {
+  if (p.rec.error || p.group === 'ket_thuc') return []
+  const age = ageAndGrade(p, today).age
+  return [...ageSuggestion(p.rec.data, age, ministries), ...genderSuggestion(p.rec.data, p.gender, age, ministries)]
+}
+
+/** The people `personSuggestions` suggests `m` to, sorted by note name (decision 10). None for a broken ministry note. */
+export const suggestedFor = (m: Ministry, people: Person[], ministries: Ministry[], today: Date): Person[] =>
+  m.rec.error ? [] : people.filter(p => personSuggestions(p, ministries, today).some(x => x.name === m.name))
+    .sort((a, b) => a.rec.name.localeCompare(b.rec.name, 'vi'))
+
+/** `joinMinistry`, or `data` itself when the person already has an open entry there (decision 13: a resent batch writes nothing twice). */
+export const joinOnce = (data: Data, ministry: string, role: string, since: string): Data =>
+  open(data, ministry) ? data : joinMinistry(data, ministry, role, since)

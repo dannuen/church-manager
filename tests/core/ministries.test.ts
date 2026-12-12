@@ -1,7 +1,7 @@
 // T-143: ministry rules (plan 5 Task 1; docs/plans/plan-5.md decisions 1-4, 6, 10). Fake data only.
 import {
   parseMinistry, membersOf, suggest, outOfRange, joinMinistry, leaveMinistry, moveMinistry, setRole, currentMinistries,
-  earlyEnd, ageSuggestion, genderSuggestion, suggestGender, wrongGender, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
+  earlyEnd, ageSuggestion, genderSuggestion, suggestGender, wrongGender, personSuggestions, suggestedFor, joinOnce, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry
 } from '../../src/core/ministries'
 import { parsePerson } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
@@ -238,4 +238,74 @@ test('wrongGender: current members of a known other gender; never an unknown gen
   expect(wrongGender(gender('Ban Phụ nữ', undefined), people)).toEqual([])
   expect(wrongGender(ban('Ban Phụ nữ', { loai: 'chuc_nang' }), people)).toEqual([])
   expect(outOfRange(phuNu, people, today)).toEqual([])
+})
+
+// T-334 (gop-y-1 decision 10, GOAL check 9): one suggestion rule for the person page and the ministry page.
+describe('personSuggestions, suggestedFor, joinOnce', () => {
+  const list = [...all, phuNu, namGioi, ban('Ban Hát', { loai: 'chuc_nang' })]
+  const y = (n: number) => String(today.getFullYear() - n) // born on 1 January: the age is exact on today (15 January)
+  const born = (n: number) => ({ ngay_sinh: `${y(n)}-01-01` })
+  const inBan = (ten: string) => ({ ban_nganh: [{ ten: `[[${ten}]]`, tu: '2020' }] })
+
+  test('personSuggestions: the age part then the gender part, as the person page showed', () => {
+    expect(personSuggestions(person('Chị A', { gioi_tinh: 'nữ', ...born(20) }), list, today)).toEqual([thanhNien, phuNu])
+    expect(personSuggestions(person('Anh B', { gioi_tinh: 'nam', ...born(32) }), list, today)).toEqual([thanhNien, trungNien, namGioi])
+    expect(personSuggestions(person('Em C', born(14)), list, today)).toEqual([thieuNien])
+  })
+
+  test('check 9: nobody without a birth date, with a broken note, in the Đã kết thúc group, of unknown gender, or already in an age ministry', () => {
+    expect(personSuggestions(person('Không ngày sinh', { gioi_tinh: 'nữ' }), list, today)).toEqual([])
+    expect(personSuggestions(person('Hỏng', { gioi_tinh: 'nữ', ...born(20) }, 'bad yaml'), list, today)).toEqual([])
+    expect(personSuggestions(person('Kết thúc', { gioi_tinh: 'nữ', ...born(20), trang_thai: [{ ten: 'Về với Chúa', tu: '2024' }] }), list, today)).toEqual([])
+    expect(personSuggestions(person('Không giới tính', born(20)), list, today)).toEqual([thanhNien])
+    // Already in an age ministry: no age ministry, still the gender one (GOAL check 9).
+    expect(personSuggestions(person('Đã ở ban', { gioi_tinh: 'nữ', ...born(20), ...inBan('Trung niên') }), list, today)).toEqual([phuNu])
+  })
+
+  test('check 9 and Assumptions: Thân hữu and Đang đến people are suggested', () => {
+    expect(personSuggestions(person('Khách', { ...born(14), trang_thai: [{ ten: 'Khách', tu: '2024' }] }), list, today)).toEqual([thieuNien])
+  })
+
+  const people = [
+    person('Lê Văn Mười Bốn', born(14)),
+    person('Âu Thị Mười Ba', { gioi_tinh: 'nữ', ...born(13) }),
+    person('Bùi Văn Mười Lăm', born(15)),
+    person('Đã ở Thiếu niên', { ...born(15), ...inBan('Thiếu niên') }),
+    person('Ở ban khác', { ...born(15), ...inBan('Thiếu nhi') }),
+    person('Không ngày sinh', {}),
+    person('Hỏng', born(14), 'bad yaml'),
+    person('Kết thúc', { ...born(14), trang_thai: [{ ten: 'Nghỉ nhóm', tu: '2024' }] }),
+    person('Chị Hai Mươi', { gioi_tinh: 'nữ', ...born(20), ...inBan('Thanh niên') }),
+    person('Bà Không Rõ', born(40)),
+    person('Chị Ở Phụ nữ', { gioi_tinh: 'nữ', ...born(30), ...inBan('Ban Phụ nữ') })
+  ]
+
+  test('suggestedFor: an age ministry lists the people of its range in no age ministry, sorted vi', () => {
+    expect(suggestedFor(thieuNien, people, list, today).map(p => p.rec.name)).toEqual(['Âu Thị Mười Ba', 'Bùi Văn Mười Lăm', 'Lê Văn Mười Bốn'])
+  })
+
+  test('suggestedFor: a gender ministry lists that gender from its youngest age; in an age ministry still counts; unknown gender and members do not', () => {
+    expect(suggestedFor(phuNu, people, list, today).map(p => p.rec.name)).toEqual(['Chị Hai Mươi'])
+  })
+
+  test('suggestedFor: nobody for a functional ministry, an age ministry with no range, a gender ministry with no gender, or a broken note', () => {
+    const noRange = age('Ban Không Tuổi', undefined, undefined), noGender = gender('Ban Không Giới', undefined)
+    const brokenAge = parseMinistry(rec('Ban ngành', 'Thiếu niên', { ten: 'Thiếu niên', loai: 'tuoi', tuoi_tu: 12, tuoi_den: 17 }, 'bad yaml'))
+    for (const m of [list[6], noRange, noGender, brokenAge]) expect(suggestedFor(m, people, [...list, noRange, noGender], today)).toEqual([])
+  })
+
+  test('suggestedFor agrees with personSuggestions both ways', () => {
+    for (const m of list) {
+      const names = new Set(suggestedFor(m, people, list, today).map(p => p.rec.name))
+      for (const p of people) expect(names.has(p.rec.name)).toBe(personSuggestions(p, list, today).some(x => x.name === m.name))
+    }
+  })
+
+  test('joinOnce: joins once; an open entry already there leaves the same data object (resend writes nothing twice)', () => {
+    const data = { ho_ten: 'E', ban_nganh: [{ ten: '[[Thiếu nhi]]', tu: '2014', den: '2020' }] }
+    const once = joinOnce(data, 'Thiếu niên', '', '2027-01')
+    expect(once.ban_nganh).toEqual([{ ten: '[[Thiếu nhi]]', tu: '2014', den: '2020' }, { ten: '[[Thiếu niên]]', tu: '2027-01' }])
+    expect(joinOnce(once, 'Thiếu niên', '', '2027-01')).toBe(once)
+    expect(joinOnce(data, 'Thiếu nhi', '', '2027-01').ban_nganh).toHaveLength(2) // a closed entry is not membership
+  })
 })

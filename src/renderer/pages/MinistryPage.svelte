@@ -8,16 +8,17 @@
   import { refocus } from '../refocus'
   import { clock, isoDay } from '../clock.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
-  import { useNotes, saveNote } from '../data.svelte'
+  import Ask from '../components/Ask.svelte'
+  import { useNotes, saveNote, saveMany } from '../data.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseMinistry, membersOf, outOfRange, wrongGender, suggest, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
+  import { parseMinistry, membersOf, outOfRange, wrongGender, suggest, suggestedFor, joinOnce, earlyEnd, joinMinistry, leaveMinistry, moveMinistry, setRole, ROLES_AGE, ROLES_FUNCTIONAL, DEFAULT_ROLE, type Ministry } from '../../core/ministries'
   import { parsePerson, ageAndGrade, txt, type Person } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { endsBefore } from '../../core/families'
   import { linkTo } from '../../core/records'
   import { realDate } from '../../core/dates'
   import { nfc } from '../../core/links'
-  import { badDate, plainError, changed, EARLY_END, AGE_RANGE, MIN_AGE, NO_GENDER, GONE_FROM, type Plain } from '../../shared/errors'
+  import { badDate, plainError, plainManyError, changed, EARLY_END, AGE_RANGE, MIN_AGE, NO_GENDER, GONE_FROM, type Plain } from '../../shared/errors'
   import { ageRange, minAge, GENDER_LABEL } from '../age-range'
 
   let { arg = '' }: { arg?: string } = $props()
@@ -160,6 +161,56 @@
     await saveBan({ gioi_tinh: g, tuoi_tu: min }, name => `Sửa giới tính ${linkTo(name)}: ${GENDER_LABEL[g]}, từ ${min} tuổi`)
   }
 
+  // Gợi ý (gop-y-1 decisions 10-13): the person-page rule, so both pages agree. Broken ministry notes count as on the person page.
+  const allMinis = $derived(bans.list.map(parseMinistry))
+  const sug = $derived(m && canSave && ((m.kind === 'tuoi' && m.from !== undefined) || (m.kind === 'gioi_tinh' && m.gender)) ? suggestedFor(m, persons, allMinis, today) : [])
+  const SHOWN = 10
+  let showAll = $state(false)
+  const shownSug = $derived(showAll ? sug : sug.slice(0, SHOWN))
+  let sugError = $state<Plain | null>(null)
+  let sugEl = $state<HTMLElement | null>(null)
+  let askAll = $state(false)
+  let batch = $state<{ names: string[]; month: string } | null>(null) // Thêm tất cả: fixed while its error shows (decision 13)
+  const monthLabel = (mo: string) => `${Number(mo.slice(5, 7))}/${mo.slice(0, 4)}`
+  const thisMinistry = $derived(m?.name ?? '')
+  const focusAdd = () => actionsEl?.querySelector<HTMLElement>('button')?.focus()
+
+  // Thêm (decision 12): saves at once as Ban viên from this month; focus to the next row's Thêm, else the one before, else Thêm người.
+  async function addOne(p: Person, i: number) {
+    if (!m) return
+    const r = personRec(p.rec.name)
+    if (!r) { sugError = plainError(new Error('cm:not_found'), 'note'); return }
+    busy = true; sugError = null
+    try { await saveNote(r.rel, joinOnce(r.data, m.name, '', month), r.body, `Thêm ${linkTo(r.name)} vào ${linkTo(m.name)}`, r.mtimeMs) }
+    catch (e) { sugError = plainError(e, 'note'); return }
+    finally { busy = false }
+    await tick()
+    const adds = sugEl?.querySelectorAll<HTMLElement>('[data-add]')
+    const next = adds?.[i] ?? adds?.[i - 1]
+    if (next) next.focus(); else focusAdd()
+  }
+
+  // Thêm tất cả (decision 13): one saveMany of the fixed batch; Thử lại resends it the same way (joinOnce skips those done).
+  async function runBatch() {
+    const b = batch
+    if (!m || !b) return
+    const items = b.names.flatMap(n => { const r = personRec(n); return r ? [{ rel: r.rel, data: joinOnce(r.data, m.name, '', b.month), body: r.body, mtimeMs: r.mtimeMs }] : [] })
+    busy = true; sugError = null
+    try {
+      await saveMany(items, `Thêm ${b.names.length} người vào ${linkTo(m.name)}: ${b.names.map(n => linkTo(n)).join(', ')}`)
+      batch = null; busy = false
+      await tick(); focusAdd()
+    } catch (e) {
+      sugError = plainManyError(e, items.length); busy = false
+      await tick(); sugEl?.querySelector<HTMLElement>('[data-retry]')?.focus()
+    }
+  }
+  function confirmAll() {
+    askAll = false
+    batch = { names: sug.map(p => p.rec.name), month }
+    runBatch()
+  }
+
   async function saveBan(change: Record<string, unknown>, log: (name: string) => string) {
     const r = rec, at = opened
     if (!r || !m) return
@@ -278,6 +329,42 @@
         <h4>{`${wrong.length} người không hợp giới tính`}</h4>
         <ul>{#each wrong as p (p.rec.rel)}<li><PersonName name={p.rec.name} />{` · ${p.gender} `}<button onclick={e => open(e, 'leave', p.rec.name)}>Rời ban</button></li>{/each}</ul>
       </section>
+    {/if}
+
+    {#if sug.length || batch}
+      {@const head = `${m.kind === 'tuoi' ? 'Người hợp tuổi' : 'Người hợp giới tính'} chưa vào ban (${sug.length})`}
+      <section class="ministry-suggest" aria-labelledby="ministry-suggest-head" bind:this={sugEl}>
+        <div class="ministry-suggest-head">
+          <h4 id="ministry-suggest-head">{head}</h4>
+          {#if sug.length && !batch}<button onclick={() => { sugError = null; askAll = true }} disabled={busy}>{`Thêm tất cả (${sug.length} người)`}</button>{/if}
+        </div>
+        {#if sugError}
+          <div role="alert" class="alert">{sugError.text}{#if batch}{' '}<button data-retry onclick={runBatch} disabled={busy}>Thử lại</button>{/if}</div>
+        {/if}
+        {#if sug.length}
+          <table class="ministry-suggest-table data-table">
+            <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi</th><th scope="col">Trạng thái</th><th scope="col">Việc</th></tr></thead>
+            <tbody>
+              {#each shownSug as p, i (p.rec.rel)}
+                <tr>
+                  <td><PersonName name={p.rec.name} /></td>
+                  <td>{ageOf(p) ?? ''}</td>
+                  <td>{p.status ?? '—'}</td>
+                  <td><button data-add aria-label={`Thêm ${p.rec.name}`} onclick={() => addOne(p, i)} disabled={busy}>Thêm</button></td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          {#if sug.length > SHOWN && !showAll}
+            <button class="ministry-suggest-more" onclick={async () => { showAll = true; await tick(); sugEl?.querySelectorAll<HTMLElement>('[data-add]')[SHOWN]?.focus() }}>{`Xem hết (${sug.length} người)`}</button>
+          {/if}
+        {/if}
+      </section>
+    {/if}
+    {#if askAll}
+      <Ask title={`Thêm tất cả vào ${thisMinistry}?`}
+        text={`${sug.length} người trong danh sách gợi ý sẽ vào ${thisMinistry} với vai trò Ban viên, từ tháng ${monthLabel(month)}.`}
+        safe="Huỷ" act={`Thêm ${sug.length} người`} {busy} onSafe={() => { askAll = false }} onAct={confirmAll} />
     {/if}
 
     <p class="ministry-count">{`${members.length} người`}</p>

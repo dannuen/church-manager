@@ -487,3 +487,131 @@ test('Gender ministries: Thêm ban, the suggestion on the person page, the wrong
   expect((await note('Người', 'Lâm Thị Ba Mươi')).data.ghi_rieng).toBe('giữ nguyên dòng này')
   await expect.poll(async () => (await logText()).split('Thêm [[Lâm Thị Ba Mươi]] vào [[Ban Phụ nữ]]').length).toBe(2)
 })
+
+// T-334 (gop-y-1 decisions 10-13, GOAL checks 7, 8, 9 and the keyboard part of 10): the suggestion section on a ministry page.
+async function suggestPeople() {
+  const w = (name: string, text: string) => writeFile(join(vault, 'Người', `${name}.md`), text)
+  await w('Lâm Thị Mười Bốn', P('Lâm Thị Mười Bốn', born(14), '', 'gioi_tinh: nữ\n'))
+  await w('Lâm Văn Khách', `---\nho_ten: Lâm Văn Khách\nngay_sinh: "${born(13)}"\ntrang_thai:\n  - ten: Khách\n    tu: "2024"\n---\n`)
+  await w('Lâm Văn Kết Thúc', `---\nho_ten: Lâm Văn Kết Thúc\nngay_sinh: "${born(14)}"\ntrang_thai:\n  - ten: Nghỉ nhóm\n    tu: "2024"\n---\n`)
+  await w('Lâm Văn Hỏng', `---\nho_ten: "Lâm Văn Hỏng\nngay_sinh: "${born(14)}"\n---\n`)
+  await w('Lâm Thị Hai Mươi', P('Lâm Thị Hai Mươi', born(20), E('Thanh niên', '2024'), 'gioi_tinh: nữ\n'))
+  await w('Lâm Văn Không Giới', P('Lâm Văn Không Giới', born(25), E('Thanh niên', '2024')))
+}
+const suggest = (page: ReturnType<Page['locator']>) => page.locator('section.ministry-suggest')
+
+test('Ministry suggestions: age and gender ministries list who fits and is not in; nobody else; functional ministries have none; nothing is written', async () => {
+  await suggestPeople()
+  const win = await openList()
+  let page = await openMinistry(win, 'Thiếu niên')
+  const sec = suggest(page)
+  await expect(sec.getByRole('heading')).toHaveText('Người hợp tuổi chưa vào ban (3)')
+  await expect(sec.locator('tbody tr')).toHaveText([/^Lâm Thị Mười Bốn\s*14\s*Tín hữu\s*Thêm$/, /^Lâm Văn Khách\s*13\s*Khách\s*Thêm$/, /^Lâm Văn Mười Hai\s*12\s*Tín hữu\s*Thêm$/])
+  await expect(sec.getByRole('button', { name: 'Thêm tất cả (3 người)' })).toBeVisible()
+  // Placed before the member table.
+  expect(await page.evaluate(() => {
+    const s = document.querySelector('.ministry-suggest')!, t = document.querySelector('.ministry-members')!
+    return !!(s.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)
+  })).toBe(true)
+
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Ban Phụ nữ')
+  await expect(suggest(page).getByRole('heading')).toHaveText('Người hợp giới tính chưa vào ban (1)')
+  await expect(suggest(page).locator('tbody tr')).toHaveText([/^Lâm Thị Hai Mươi\s*20\s*Tín hữu\s*Thêm$/])
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Ban Nam giới')
+  await expect(suggest(page)).toHaveCount(0) // the only man of 18+ has no gender written
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Ban Âm nhạc')
+  await expect(page.locator('.ministry-members')).toBeVisible()
+  await expect(suggest(page)).toHaveCount(0)
+
+  // The person page suggests the same ministry.
+  await page.getByRole('button', { name: 'Quay lại' }).click()
+  page = await openMinistry(win, 'Ban Phụ nữ')
+  await suggest(page).getByRole('button', { name: 'Lâm Thị Hai Mươi', exact: true }).click()
+  await expect(win.locator('.page[data-page="person"]').getByRole('region', { name: 'Ban ngành' }).locator('.person-suggest')).toHaveText('Gợi ý: Ban Phụ nữ')
+
+  // Nobody was added by opening pages.
+  expect(await ban('Lâm Văn Mười Hai')).toBeUndefined()
+  expect(await ban('Lâm Thị Mười Bốn')).toBeUndefined()
+  expect(await logText()).toBe('')
+})
+
+test('Ministry suggestions: Thêm saves one person at once; Thêm tất cả asks, Huỷ and Escape change nothing, yes adds all with one log line', async () => {
+  await suggestPeople()
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  const sec = suggest(page)
+  await sec.getByRole('button', { name: 'Thêm Lâm Văn Khách' }).click()
+  await expect(memberRow(page, 'Lâm Văn Khách')).toContainText('Ban viên')
+  await expect(sec.getByRole('heading')).toHaveText('Người hợp tuổi chưa vào ban (2)')
+  await expect(sec.getByRole('button', { name: 'Thêm Lâm Văn Mười Hai' })).toBeFocused() // the next row's Thêm
+  expect(await ban('Lâm Văn Khách')).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+  await expect.poll(logText).toContain('Thêm [[Lâm Văn Khách]] vào [[Thiếu niên]]')
+
+  // Keyboard: Thêm tất cả opens the question; Escape is Huỷ and the focus goes back.
+  const all = sec.getByRole('button', { name: 'Thêm tất cả (2 người)' })
+  await all.focus(); await win.keyboard.press('Enter')
+  const ask = win.getByRole('alertdialog', { name: 'Thêm tất cả vào Thiếu niên?' })
+  const [y, mo] = month.split('-')
+  await expect(ask).toContainText(`2 người trong danh sách gợi ý sẽ vào Thiếu niên với vai trò Ban viên, từ tháng ${Number(mo)}/${y}.`)
+  await expect(ask.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  await expect(all).toBeFocused()
+  await all.click(); await ask.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(ask).toHaveCount(0)
+  expect(await ban('Lâm Văn Mười Hai')).toBeUndefined()
+
+  await all.click(); await ask.getByRole('button', { name: 'Thêm 2 người' }).click()
+  await expect(sec).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Thêm người' })).toBeFocused()
+  for (const n of ['Lâm Thị Mười Bốn', 'Lâm Văn Mười Hai']) {
+    await expect(memberRow(page, n)).toContainText('Ban viên')
+    expect(await ban(n)).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+  }
+  await expect.poll(logText).toContain('Thêm 2 người vào [[Thiếu niên]]: [[Lâm Thị Mười Bốn]], [[Lâm Văn Mười Hai]]')
+  expect((await logText()).split('Thêm 2 người vào').length).toBe(2)
+  // The people that did not fit were not touched.
+  for (const n of ['Lâm Văn Kết Thúc', 'Lâm Thị Không Tuổi']) expect((await ban(n)) ?? []).not.toContainEqual(expect.objectContaining({ tu: month }))
+})
+
+test('Ministry suggestions: 10 rows first, Xem hết shows the rest and goes away; Thêm tất cả takes everyone, also those behind Xem hết', async () => {
+  for (let i = 1; i <= 12; i++) await writeFile(join(vault, 'Người', `Em Số ${String(i).padStart(2, '0')}.md`), P(`Em Số ${String(i).padStart(2, '0')}`, born(16)))
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  const sec = suggest(page)
+  await expect(sec.getByRole('heading')).toHaveText('Người hợp tuổi chưa vào ban (13)')
+  await expect(sec.locator('tbody tr')).toHaveCount(10)
+  const more = sec.getByRole('button', { name: 'Xem hết (13 người)' })
+  await more.focus(); await win.keyboard.press('Enter')
+  await expect(sec.locator('tbody tr')).toHaveCount(13)
+  await expect(more).toHaveCount(0)
+  await expect(sec.locator('tbody tr').nth(10).getByRole('button', { name: /^Thêm / })).toBeFocused()
+  await sec.getByRole('button', { name: 'Thêm tất cả (13 người)' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Thêm 13 người' }).click()
+  await expect(sec).toHaveCount(0)
+  await expect(page.locator('.ministry-count')).toHaveText('16 người')
+  expect(await ban('Em Số 12')).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+})
+
+test('Ministry suggestions: Thêm tất cả refused by an Obsidian edit names the person, writes nothing; Thử lại adds all, keeps the edit, one log line', async () => {
+  await suggestPeople()
+  const win = await openList()
+  const page = await openMinistry(win, 'Thiếu niên')
+  const sec = suggest(page)
+  await sec.getByRole('button', { name: 'Thêm tất cả (3 người)' }).click()
+  const rel = join(vault, 'Người', 'Lâm Văn Khách.md')
+  await writeFile(rel, (await readFile(rel, 'utf8')).replace('---\n', '---\nghi_chu_ngoai: sửa trong Obsidian\n'))
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Thêm 3 người' }).click() // before the watcher (300 ms) reads the edit
+  await expect(sec.getByRole('alert')).toContainText('Chưa có gì thay đổi. Ghi chú Lâm Văn Khách vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới. Hãy xem lại rồi bấm Thử lại.')
+  await expect(sec.getByRole('button', { name: 'Thử lại' })).toBeFocused()
+  for (const n of ['Lâm Thị Mười Bốn', 'Lâm Văn Khách', 'Lâm Văn Mười Hai']) expect(await ban(n)).toBeUndefined()
+  await sec.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(sec).toHaveCount(0)
+  for (const n of ['Lâm Thị Mười Bốn', 'Lâm Văn Khách', 'Lâm Văn Mười Hai']) expect(await ban(n)).toEqual([{ ten: '[[Thiếu niên]]', tu: month }])
+  expect((await note('Người', 'Lâm Văn Khách')).data.ghi_chu_ngoai).toBe('sửa trong Obsidian')
+  await expect.poll(logText).toContain('Thêm 3 người vào [[Thiếu niên]]: [[Lâm Thị Mười Bốn]], [[Lâm Văn Khách]], [[Lâm Văn Mười Hai]]')
+  expect((await logText()).split('Thêm 3 người vào').length).toBe(2)
+})
