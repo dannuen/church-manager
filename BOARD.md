@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 12 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 12
+Counts: Tasks created 13 of cap 60 | fix Tasks 2 | blocked 0 | teammates spawned 13
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -69,14 +69,14 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-335 Final pass and full check
 - Role: reviewer
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 11
 - Tags: final-pass
 - Fix of: -
 - Problem: -
 - What to do: Final pass (tag final-pass) for the góp ý đợt 1 Goal. Read CONSTITUTION.md and PLAN.md first, then GOAL.md in full (Start commit b900944), docs/plans/gop-y-1.md, every Handback T-330 to T-341 in handbacks/. Review the whole change since b900944 (git diff b900944..HEAD, code and tests, ignoring docs/gop-y-dung-thu.md, goals/, and docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md which are not part of this Goal). Look for: data loss or overwrite of an outside edit, family or person written twice, history lost, secrets, network exposure (no new IPC or listener expected), untrusted input, tests that would not fail on wrong code, anything that breaks other pages (Families page, dashboard, Danh sách, Thăm viếng, Người page) because a family can now have no Chi phái, and every CONSTITUTION rule. Then CONVERGE: for each of GOAL checks 1 to 10 and each user story say whether the code matches it (missing, partial, contradicts) and list anything built that GOAL did not ask for (unrequested). Run the project check yourself (heavy runs one at a time, mem.py first) and report the result. Findings need proof (file, line, how to trigger). Never edit code. Write handbacks/T-335.md with verdict pass or changes needed, 'converged: yes/no', and a 'Not checked or skipped' line.
-- Handback: -
+- Handback: handbacks/T-335.md (changes needed, converged no; 1 must-fix; full check parts 1-9 green on 307c4b1)
 - Note: Known minor findings already logged in BOARD Problems log (T-336, T-337, T-339, T-341); do not repeat them unless worse than described.
 
 ### T-336 Test: lọc Chi phái trên Tín hữu
@@ -146,6 +146,17 @@ Task ids continue from the earlier Goals (last was T-329).
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 7, 8, 9 and the keyboard/width part of 10, docs/plans/gop-y-1.md decisions 10-13, handbacks/T-334.md (commit c2b87af). Build the app from the latest commit before testing. Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md for the ministry suggestions. Do every 'How to check' and compare every 'You will see': open an age ministry, a gender ministry and a functional ministry; three people from the list, open each person page and see the same suggestion there; Thêm one person (saves at once, role Ban viên, this month); Thêm tất cả (asks, Huỷ changes nothing, then agree: all join, list disappears, ONE log line); 10 rows plus Xem hết with a ministry that has many fitting people. Check 9 cases: no birth date, already in another age ministry (still suggested for a gender ministry), status in the ended group, no gender, a broken note, a ministry with no age range or no gender. Compare the list with the person page for a sample of 20 people. Also: keyboard only, widths 1280 to 3840 (audit plus screenshots), the files written by Thêm tất cả (only the ministry rows, nothing else changed), a stopped Thêm tất cả (lock one file, Thử lại) if you can. Never edit code. Write handbacks/T-341.md, evidence in evidence/T-341/, a 'Not checked or skipped' line.
 - Handback: handbacks/T-341.md (pass; 5 minor; evidence/T-341/)
 
+### T-342 Fix: stale part-way log key in writeMany; Sửa asks for a date it has no box for
+- Role: coder
+- Status: in progress
+- Blocked by: -
+- Done checks served: 4, 6, 8
+- Tags: -
+- Fix of: T-335
+- Problem: writeMany stale part-way log key
+- What to do: Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md decision 7, handbacks/T-335.md finding 1 and 2 (read them), src/main/writer.ts lines ~300-340. Fix 1 (must): when a batch stops part-way, writeMany remembers it by 'log text | last file'; that memory is cleared only when the same batch finishes, so after Huỷ it stays and a later save of the same batch (after undoing one item) writes 2 files and NO log line (CONSTITUTION 12). Make the memory remember which notes (rel) were left when the batch stopped (a set, in place of true); on the next call with the same key skip the log line only if every file written in this call is in that set, otherwise write the line and clear the key. Keep the rule that a true resend of the same batch still gives ONE log line in total. Turn the Reviewer's proof into a real test: copy evidence/T-335/stale-log.test.ts into tests/main/ (adapt imports so it runs with the normal vitest config, delete the evidence-only config use), see it fail on old code and pass on new; keep the existing resend tests green. Fix 2 (small): FamilyForm.svelte Sửa, when a Chi phái is picked for a family whose history holds a date after this month, the EARLY_MOVE sentence asks for a date but this form has no date box; make it point to 'Đổi Chi phái' on the family page instead (add the sentence to src/shared/errors.ts, its test, docs/plans/error-codes.md); add one test. Do not touch anything else. Fake data only; tests end with app.close(). Full check parts per TEAM-RULES (heavy runs one at a time, mem.py first). One local commit with the Task ID; git add files by name. Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/, goals/2026-12-12-gop-y-dot-1/, docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md.
+- Handback: -
+
 ## Problems log
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
@@ -155,3 +166,4 @@ Task ids continue from the earlier Goals (last was T-329).
 - T-337: 2 lỗi nhỏ (câu 'sửa từ ngoài' nhắc chữ đang gõ mà form không có; tiêu đề thẻ 2 dòng bị canh giữa). Chưa sửa; câu đó thuộc T-333 vì dùng chung câu lỗi.
 - T-339: 3 lỗi nhỏ (nút Lưu hơi thấp dưới mép ở 1920x1080 khi có cảnh báo; chữ mờ ở hàng đã chọn 4.52:1; QUICKSTART bước 11 nói chưa test hai câu trống, Tester đã xem tay). Chưa sửa.
 - T-341: 5 lỗi nhỏ, chưa sửa: dòng nhật ký 'Thêm tất cả' nói số người dự định chứ không phải số đã lưu khi bị dừng giữa chừng; tiêu đề cột là 'Việc' thay vì 'Thêm'; không có thông báo đọc to sau khi bấm Thêm; giới tính viết 'Nữ' hoa bị bỏ qua (luật cũ); tên người trong bảng cao 17 px.
+- T-335: bản duyệt cuối cần sửa 1 lỗi: nhật ký thiếu 1 dòng sau chuỗi 'lưu dở, Huỷ, hoàn tác một mục, lưu lại cùng lô' (không tệp nào sai). Nguyên nhân cũ trong writeMany; giao T-342 sửa. 3 điều tuỳ chọn: 1 sửa kèm, 2 ghi lại (Thử lại thêm người vừa đổi trạng thái theo đúng kế hoạch), 1 chưa chứng minh.
