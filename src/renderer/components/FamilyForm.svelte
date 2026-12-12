@@ -4,11 +4,11 @@
   import { useNotes } from '../data.svelte'
   import { str } from '../../core/records'
   import { personNameError, nameTaken, isObj } from '../../core/people'
-  import { parseFamily, personOf, addMember, moveChiPhai, entriesOf } from '../../core/families'
+  import { parseFamily, personOf, addMember, moveChiPhai, entriesOf, endsBefore, lastChiPhaiDate } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { LISTS, readList } from '../../core/lists'
   import { realDate } from '../../core/dates'
-  import { badDate, GROUP, GROUP_NAME, type Plain } from '../../shared/errors'
+  import { badDate, GROUP, GROUP_NAME, EARLY_MOVE, type Plain } from '../../shared/errors'
 
   let { data, body, onSave, onCancel, onDirty, isNew = false, busy = false, error = null }: {
     data: Record<string, unknown>; body: string
@@ -94,6 +94,9 @@
     }
     if (nfc(address) !== nfc(startAddress)) out.dia_chi = nfc(address)
     // A family may have no Chi phái (gop-y-1 decision 5, after Bỏ khỏi Chi phái): Sửa saves the address and notes without one.
+    // A Chi phái added here starts this month, never before the end of its last stay (decision 14).
+    const last = lastChiPhaiDate(data)
+    if (!hasCp && cp && endsBefore(month, last)) { own = EARLY_MOVE(str(data, 'ten'), last, false); return }
     onSave(hasCp || !cp ? out : moveChiPhai(out, cp, month), note === startNote ? body : note)
   }
 

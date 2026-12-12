@@ -53,7 +53,7 @@ test('a saveMany that stopped part-way says what was saved; one that wrote nothi
   const { plainManyError } = await import('../../src/shared/errors')
   const locked = (notes: string[]) => fromMain(Object.assign(new Error('note_locked'), { notes }))
   expect(plainManyError(locked(['Người/An.md', 'Danh sách/Trạng thái.md']), 5).text)
-    .toBe('Đã lưu một phần. Một chương trình khác đang mở An, Trạng thái. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.')
+    .toBe('Đã lưu một phần. Một chương trình khác đang mở An, nên còn 2 ghi chú chưa được lưu. Hãy đóng chương trình đó rồi bấm Thử lại để làm nốt.')
   expect(plainManyError(locked(['Người/An.md', 'Người/Bình.md']), 2).text).toMatch(/^Chưa có gì thay đổi\./)
   // Nothing written: only the first note is held; the rest were not reached, so they are not named as open (T-181).
   expect(plainManyError(locked(['Người/An.md', 'Thăm viếng/2026-12-04 An.md']), 2).text).toBe('Chưa có gì thay đổi. Một chương trình khác đang mở An. Hãy đóng chương trình đó rồi thử lại.')
@@ -71,8 +71,24 @@ test('a saveMany stopped part-way by an outside edit says some files were saved 
   // The visit form has no Thử lại, only Lưu: its part-way sentence names Lưu (T-182 optional note 2).
   expect(plainManyError(changed(['Người/Bình.md', 'Danh sách/Trạng thái.md']), 3, 'Lưu').text).toMatch(/rồi bấm Lưu để làm nốt\.$/)
   const lockedPart = fromMain(Object.assign(new Error('note_locked'), { notes: ['Thăm viếng/2026-12-04 An.md'] }))
-  expect(plainManyError(lockedPart, 2, 'Lưu').text).toBe('Đã lưu một phần. Một chương trình khác đang mở 2026-12-04 An. Hãy đóng chương trình đó rồi bấm Lưu để làm nốt.')
+  expect(plainManyError(lockedPart, 2, 'Lưu').text).toBe('Đã lưu một phần. Một chương trình khác đang mở 2026-12-04 An, nên còn 1 ghi chú chưa được lưu. Hãy đóng chương trình đó rồi bấm Lưu để làm nốt.')
   expect(plainError(changed(['Người/Bình.md'])).text).toMatch(/chưa thay đổi gì/) // a single save keeps its sentence
+})
+
+// gop-y-1 decision 6: a first-pass outside edit names the note and says nothing changed; the button finishes it.
+test('a saveMany refused in its first pass by an outside edit names that note and says nothing changed', async () => {
+  const { plainManyError } = await import('../../src/shared/errors')
+  const e = fromMain(Object.assign(new Error('note_changed'), { notes: ['Gia đình/Gia đình Bình.md', 'Gia đình/Gia đình An.md', 'Gia đình/Gia đình Cúc.md'] }))
+  const r = plainManyError(e, 3, 'Lưu')
+  expect(r.text).toBe('Chưa có gì thay đổi. Ghi chú Gia đình Bình vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới. Hãy xem lại rồi bấm Lưu.')
+  expect(r.retry).toBe(true)
+  expect(plainManyError(e, 3).text).toMatch(/rồi bấm Thử lại\.$/)
+})
+
+test('EARLY_MOVE names the family and the date; on the family page it does not speak of unticking', async () => {
+  const { EARLY_MOVE } = await import('../../src/shared/errors')
+  expect(EARLY_MOVE('Gia đình An', '2026-05')).toEqual({ text: 'Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình An (2026-05). Hãy gõ một ngày từ 2026-05 trở về sau, hoặc bỏ chọn gia đình đó.', retry: false })
+  expect(EARLY_MOVE('Gia đình An', '2026-05', false).text).toBe('Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình An (2026-05). Hãy gõ một ngày từ 2026-05 trở về sau.')
 })
 
 test('note_unsafe (T-96): says the truth, that nothing was saved, that the typed text is kept, and names the note', async () => {

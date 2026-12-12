@@ -157,6 +157,18 @@ describe('writeMany', () => {
     expect(await read(rels[0])).toContain('ho_ten: x')
   })
 
+  // gop-y-1 decision 6: the first pass names the changed note first, then every other note of the batch in order (nothing written).
+  test('a target changed outside the app in the first pass: note_changed names that note first and every rel, writes nothing', async () => {
+    const five = rels.slice(0, 5)
+    await writeFile(join(dir, five[3]), '---\nho_ten: sửa ngoài\n---\n')
+    const err: any = await writeMany(store, five.map(rel => ({ rel, data: { ho_ten: 'y' }, body: '' })), 'Đổi', now).catch(e => e)
+    expect(err.message).toBe('note_changed')
+    expect(err.notes).toEqual([five[3], five[0], five[1], five[2], five[4]])
+    for (const r of five) expect(await read(r)).not.toContain('ho_ten: y')
+    expect(await read(five[3])).toContain('sửa ngoài')
+    expect(await logLines()).toBe(1) // only the outside-edit line main writes when it sees the edit
+  })
+
   test('a bad path among the targets: bad_path and no file changed', async () => {
     await expect(writeMany(store, [{ rel: rels[0], data: { ho_ten: 'y' }, body: '' }, { rel: '_app/x.md', data: {}, body: '' }], 'Đổi', now)).rejects.toThrow('bad_path')
     expect(await read(rels[0])).toContain('ho_ten: x')
@@ -229,11 +241,12 @@ describe('writeMany', () => {
     expect(await logLines()).toBe(1)
   })
 
-  test('an outside edit before anything was written: note_changed with no notes (nothing saved)', async () => {
+  // gop-y-1 decision 6 changed this: the note is named, and as many notes as were sent (the screen reads "nothing saved" from that).
+  test('an outside edit before anything was written: note_changed names every note sent (nothing saved)', async () => {
     const items = [{ rel: rels[0], data: { ho_ten: 'y' }, body: '', mtimeMs: 1 }]
     const err: any = await writeMany(store, items, 'Đổi', now).catch(e => e)
     expect(err.message).toBe('note_changed')
-    expect(err.notes).toBeUndefined()
+    expect(err.notes).toEqual([rels[0]])
   })
 
   test('nothing to change: 0 and no log line', async () => {

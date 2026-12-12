@@ -955,6 +955,27 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .chiphai-leave { align-self: flex-start; margin-top: auto; height: 32px; padding: 0 14px; font-size: var(--fs-sm); }
 .chiphai-family > .chiphai-members { margin-bottom: var(--sp-4); }
 .chiphai-leave-form.chiphai-form { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--line); }
+/* Thêm gia đình (góp ý đợt 1): a form card on the page; the families are tick rows in a sunk ground well that scrolls inside
+   itself, flowing in as many columns as fit, so the date, the count and the buttons stay in reach with hundreds of families. */
+.chiphai-add.chiphai-pick { display: block; }
+.chiphai-pick > h3 { margin: 0 0 var(--sp-4); font-size: var(--fs-lg); }
+.chiphai-pick > p { margin: 0 0 var(--sp-4); }
+.chiphai-pick-none { color: var(--ink-soft); }
+.chiphai-pick-list > ul { list-style: none; margin: 0; padding: var(--sp-2); display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2px var(--sp-3);
+  max-height: min(56vh, 560px); overflow-y: auto; border: 1px solid var(--quiet-line); border-radius: var(--r-md); background: var(--ground); }
+.chiphai-pick-list > p { margin: 0; padding: var(--sp-4); border: 1px solid var(--quiet-line); border-radius: var(--r-md); background: var(--ground); }
+.chiphai-pick .chiphai-pick-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--sp-3); row-gap: 2px;
+  padding: 10px 12px; border-radius: var(--r-sm); cursor: pointer; }
+.chiphai-pick .chiphai-pick-row > input { grid-row: span 2; }
+.chiphai-pick .chiphai-pick-row:hover { background: var(--row-hover); }
+.chiphai-pick .chiphai-pick-row:has(input:checked) { background: var(--sand); }
+.chiphai-pick .chiphai-pick-row:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.chiphai-pick .chiphai-pick-row > span { padding: 0; white-space: normal; overflow: visible; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.chiphai-pick .chiphai-pick-row > .chiphai-pick-name { font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; color: var(--ink); }
+.chiphai-pick .chiphai-pick-row > .chiphai-pick-cp { font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+.chiphai-pick-form > .chiphai-pick-count { font-weight: 600; color: var(--ink); }
+/* The count and the refusal are running text: kept under about 100 letters a line even though the list spans the card. */
+.chiphai-pick-form > :is(.chiphai-pick-count, .alert) { max-width: 72ch; }
 /* The visits placeholder in a wide tile: the sketch sits beside the painting, as the list will. */
 @container (min-width: 620px) {
   .tile[data-module='care-week'] .ghost { margin-left: calc(38% + 26px); padding-top: 26px; }

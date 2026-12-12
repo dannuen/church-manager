@@ -303,7 +303,13 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
   for (let i = 0; i < todo.length; i++) {
     const it = todo[i]
     if (i % 25 === 24) await tick()
-    const { raw, old } = await checkOne(store, it.rel, now, it.mtimeMs)
+    let got: { raw: string | null; old: Note | null }
+    try { got = await checkOne(store, it.rel, now, it.mtimeMs) } catch (e: any) {
+      // Nothing written yet: name the changed note first, then every other note of the batch (gop-y-1 decision 6).
+      if (e?.message === 'note_changed') throw Object.assign(e, { notes: [it.rel, ...todo.filter((_, j) => j !== i).map(t => t.rel)] })
+      throw e
+    }
+    const { raw, old } = got
     try { pre[i] = { raw, old, out: serializeNote(old, it.data, it.body) } } catch (e: any) { if (e?.message !== 'note_unsafe') throw e; unsafe.push(it.rel) }
   }
   if (unsafe.length) throw Object.assign(new Error('note_unsafe'), { notes: unsafe })

@@ -402,3 +402,184 @@ test('Bỏ khỏi Chi phái: Escape and Huỷ change nothing, a bad or early dat
   await expect(fam.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái Tô')
   expect((await note('Gia đình', 'Gia đình Tô Văn Ba')).data.chi_phai).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }, { ten: '[[Chi phái Tô]]', tu: month }])
 })
+
+// T-333 (docs/plans/gop-y-1.md decisions 6 to 8, 14; GOAL checks 4, 6, 10): Thêm gia đình, the picker.
+// Extra families for these tests: one that left Chi phái Lẻ in 2023 (no Chi phái now), one in Chi phái Lẻ, one whose stay ends in 2099.
+async function morePeople() {
+  const w = (folder: string, name: string, text: string) => writeFile(join(vault, folder, `${name}.md`), text)
+  await w('Người', 'Khổng Văn Hùng', P('Khổng Văn Hùng', 'Tín hữu', '1975'))
+  await w('Người', 'Vũ Thị Năm', P('Vũ Thị Năm', 'Tín hữu', '1982'))
+  await w('Gia đình', 'Gia đình Khổng Văn Hùng', F('Gia đình Khổng Văn Hùng', CP('Chi phái Lẻ', '2023'), M('Khổng Văn Hùng', 'Chủ hộ')))
+  await w('Gia đình', 'Gia đình Vũ Thị Năm', F('Gia đình Vũ Thị Năm', CP('Chi phái Lẻ'), M('Vũ Thị Năm', 'Chủ hộ')))
+}
+const pickerOf = (win: Page) => win.getByRole('region', { name: 'Thêm gia đình' })
+const pickRow = (win: Page, name: string) => pickerOf(win).locator('li').filter({ has: win.getByRole('checkbox', { name, exact: true }) })
+const cpOf = async (name: string) => (await note('Gia đình', name)).data.chi_phai
+const addLines = async () => (await logText()).split('\n').filter(l => l.includes('gia đình vào [[Chi phái Tô]]'))
+
+test('Thêm gia đình: rows say their Chi phái, search without accents, the count, a too-early date writes nothing, Lưu moves both with one log line; by keyboard', async () => {
+  await morePeople()
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const open = page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' })
+  const files0 = await Promise.all(['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng'].map(n => readFile(join(vault, 'Gia đình', `${n}.md`), 'utf8'))), log0 = await logText()
+
+  // Escape closes it without a question and puts the focus back on Thêm gia đình.
+  await open.focus(); await win.keyboard.press('Enter')
+  const picker = pickerOf(win)
+  await expect(picker.getByLabel('Tìm gia đình')).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(picker).toHaveCount(0)
+  await expect(page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' })).toBeFocused()
+
+  await win.keyboard.press('Enter')
+  await expect(picker.getByLabel('Tìm gia đình')).toBeFocused()
+  // Families already here and ended families are not offered; each row says its Chi phái now.
+  await expect(picker.getByRole('checkbox', { name: 'Gia đình Tô Văn Một', exact: true })).toHaveCount(0)
+  await expect(picker.getByRole('checkbox', { name: 'Gia đình Tô Văn Ba', exact: true })).toHaveCount(0)
+  await expect(picker.getByRole('checkbox', { name: 'Gia đình Tô Cũ', exact: true })).toHaveCount(0)
+  await expect(pickRow(win, 'Gia đình Tô Xa').locator('.chiphai-pick-cp')).toHaveText('Chi phái Lẻ')
+  await expect(pickRow(win, 'Gia đình Khổng Văn Hùng').locator('.chiphai-pick-cp')).toHaveText('Chưa có Chi phái')
+  await expect(picker.locator('.chiphai-pick-count')).toHaveText('Hãy chọn ít nhất một gia đình.')
+  await expect(picker.getByRole('button', { name: 'Lưu' })).toBeDisabled()
+
+  // Search without accents; Tab to the box, Space ticks it.
+  await win.keyboard.type('khong van hung')
+  await expect(picker.getByRole('checkbox')).toHaveCount(1)
+  await win.keyboard.press('Tab'); await win.keyboard.press('Space')
+  await expect(picker.locator('.chiphai-pick-count')).toHaveText('Sẽ thêm 1 gia đình vào Chi phái Tô.')
+  await picker.getByLabel('Tìm gia đình').fill('zzzz')
+  await expect(picker.getByText('Không có gia đình nào khớp “zzzz”.')).toBeVisible()
+  await picker.getByLabel('Tìm gia đình').fill('to xa')
+  await picker.getByRole('checkbox', { name: 'Gia đình Tô Xa', exact: true }).check()
+  await picker.getByLabel('Tìm gia đình').fill('')
+  await expect(picker.getByRole('checkbox', { name: 'Gia đình Khổng Văn Hùng', exact: true })).toBeChecked() // a filtered-out tick stays
+  await expect(picker.locator('.chiphai-pick-count')).toHaveText('Sẽ thêm 2 gia đình vào Chi phái Tô, trong đó 1 gia đình chuyển từ Chi phái khác.')
+
+  // A date before Gia đình Khổng Văn Hùng left Chi phái Lẻ (2023): refused before any file is written.
+  await picker.getByLabel('Từ ngày').fill('2022-06')
+  await picker.getByLabel('Từ ngày').press('Enter')
+  await expect(picker.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình Khổng Văn Hùng (2023). Hãy gõ một ngày từ 2023 trở về sau, hoặc bỏ chọn gia đình đó.')
+  await win.waitForTimeout(300)
+  expect(await Promise.all(['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng'].map(n => readFile(join(vault, 'Gia đình', `${n}.md`), 'utf8')))).toEqual(files0)
+  expect(await logText()).toBe(log0)
+
+  // Empty date = this month. Tab to Lưu, Enter: closed, focus back, both families here, old stays kept with an end date.
+  await picker.getByLabel('Từ ngày').fill('')
+  await win.keyboard.press('Tab')
+  await expect(picker.getByRole('button', { name: 'Lưu' })).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(picker).toHaveCount(0)
+  await expect(page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' })).toBeFocused()
+  await expect(page.locator('.chiphai-count')).toHaveText('4 gia đình · 5 người')
+  expect(await cpOf('Gia đình Tô Xa')).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: '2022' }, { ten: '[[Chi phái Lẻ]]', tu: '2022', den: month }, { ten: '[[Chi phái Tô]]', tu: month }])
+  expect(await cpOf('Gia đình Khổng Văn Hùng')).toEqual([{ ten: '[[Chi phái Lẻ]]', tu: '2018', den: '2023' }, { ten: '[[Chi phái Tô]]', tu: month }])
+  await expect.poll(addLines).toEqual([expect.stringContaining('Thêm 2 gia đình vào [[Chi phái Tô]]: [[Gia đình Khổng Văn Hùng]], [[Gia đình Tô Xa]]')])
+  // Chi phái Lẻ no longer has Gia đình Tô Xa.
+  await win.getByRole('button', { name: 'Xem tất cả Chi phái' }).click()
+  const le = await openCp(win, 'Chi phái Lẻ')
+  await expect(le.locator('.chiphai-family')).toHaveText([/Gia đình Vũ Thị Năm/])
+})
+
+test('Thêm gia đình after Bỏ khỏi Chi phái: the family comes back, no earlier than its end; the family page refuses an early Đổi Chi phái and Sửa', async () => {
+  await writeFile(join(vault, 'Gia đình', 'Gia đình Hẹn.md'), F('Gia đình Hẹn', CP('Chi phái Lẻ', '2099-01'), M('Tô Thị Bốn', 'Chủ hộ')))
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const card = page.locator('.chiphai-family').filter({ has: win.getByRole('button', { name: 'Gia đình Tô Văn Ba', exact: true }) })
+  await card.getByRole('button', { name: 'Bỏ khỏi Chi phái' }).click()
+  await page.getByRole('form', { name: 'Bỏ Gia đình Tô Văn Ba khỏi Chi phái' }).getByRole('button', { name: 'Lưu' }).click()
+  await expect(card).toHaveCount(0)
+
+  // The family page: Đổi Chi phái before the end just written is refused (no tick to undo there).
+  await card.page().getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Gia đình' }).click()
+  await win.getByRole('button', { name: 'Gia đình Tô Văn Ba', exact: true }).click()
+  const fam = win.locator('.page[data-page="family"]')
+  await fam.getByRole('button', { name: 'Đổi Chi phái' }).click()
+  const move = fam.getByRole('form', { name: 'Đổi Chi phái' })
+  await move.getByLabel('Chi phái mới').selectOption('Chi phái Tô')
+  await move.getByLabel('Từ ngày').fill('2020')
+  await move.getByRole('button', { name: 'Lưu' }).click()
+  await expect(move.getByRole('alert')).toHaveText(`Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình Tô Văn Ba (${month}). Hãy gõ một ngày từ ${month} trở về sau.`)
+  expect(await cpOf('Gia đình Tô Văn Ba')).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }])
+  await move.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('alertdialog').locator('button.drop').click() // the typed date is dropped on purpose
+
+  // Sửa on a family whose stay ends in 2099: adding a Chi phái this month is refused.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Gia đình' }).click()
+  await win.getByRole('button', { name: 'Gia đình Hẹn', exact: true }).click()
+  await fam.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const edit = fam.getByRole('region', { name: 'Sửa gia đình' })
+  await edit.getByLabel('Chi phái').selectOption('Chi phái Tô')
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(edit.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình Hẹn (2099-01). Hãy gõ một ngày từ 2099-01 trở về sau.')
+  expect(await cpOf('Gia đình Hẹn')).toEqual([{ ten: '[[Chi phái Lẻ]]', tu: '2018', den: '2099-01' }])
+  await edit.getByRole('button', { name: 'Huỷ' }).click()
+  await win.getByRole('alertdialog').locator('button.drop').click()
+
+  // Back through Thêm gia đình: its row says Chưa có Chi phái; an earlier date is refused; empty date adds it back.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Chi phái' }).click()
+  const again = await openCp(win, 'Chi phái Tô')
+  await again.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+  await expect(pickRow(win, 'Gia đình Tô Văn Ba').locator('.chiphai-pick-cp')).toHaveText('Chưa có Chi phái')
+  await pickerOf(win).getByRole('checkbox', { name: 'Gia đình Tô Văn Ba', exact: true }).check()
+  await pickerOf(win).getByLabel('Từ ngày').fill('2020')
+  await pickerOf(win).getByRole('button', { name: 'Lưu' }).click()
+  await expect(pickerOf(win).getByRole('alert')).toHaveText(`Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình Tô Văn Ba (${month}). Hãy gõ một ngày từ ${month} trở về sau, hoặc bỏ chọn gia đình đó.`)
+  await pickerOf(win).getByLabel('Từ ngày').fill('')
+  await pickerOf(win).getByRole('button', { name: 'Lưu' }).click()
+  await expect(pickerOf(win)).toHaveCount(0)
+  await expect(again.locator('.chiphai-family').filter({ has: win.getByRole('button', { name: 'Gia đình Tô Văn Ba', exact: true }) })).toHaveCount(1)
+  expect(await cpOf('Gia đình Tô Văn Ba')).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }, { ten: '[[Chi phái Tô]]', tu: month }])
+  await expect.poll(addLines).toEqual([expect.stringContaining('Thêm 1 gia đình vào [[Chi phái Tô]]: [[Gia đình Tô Văn Ba]]')])
+})
+
+test('Thêm gia đình, check 6: an outside edit is named and never written over; a locked 2nd of 3 saves in part and Lưu again finishes with one log line', async () => {
+  test.skip(process.platform !== 'win32', 'the lock case needs Windows')
+  await morePeople()
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  await page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+  const picker = pickerOf(win)
+  for (const n of ['Gia đình Tô Xa', 'Gia đình Khổng Văn Hùng']) await picker.getByRole('checkbox', { name: n, exact: true }).check()
+
+  // Outside edit of a ticked family while the picker is open: refused and named, nothing written; Lưu again keeps the edit.
+  const hung = join(vault, 'Gia đình', 'Gia đình Khổng Văn Hùng.md'), xa0 = await readFile(join(vault, 'Gia đình', 'Gia đình Tô Xa.md'), 'utf8')
+  await writeFile(hung, (await readFile(hung, 'utf8')) + 'Viết trong Obsidian.\n')
+  await win.waitForTimeout(600)
+  await picker.getByRole('button', { name: 'Lưu' }).click()
+  await expect(picker.getByRole('alert')).toHaveText('Chưa có gì thay đổi. Ghi chú Gia đình Khổng Văn Hùng vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới. Hãy xem lại rồi bấm Lưu.')
+  expect(await readFile(join(vault, 'Gia đình', 'Gia đình Tô Xa.md'), 'utf8')).toBe(xa0)
+  expect(await readFile(hung, 'utf8')).toContain('Viết trong Obsidian.')
+  expect(await addLines()).toEqual([])
+  await picker.getByRole('button', { name: 'Lưu' }).click()
+  await expect(picker).toHaveCount(0)
+  expect(await readFile(hung, 'utf8')).toContain('Viết trong Obsidian.')
+  expect((await cpOf('Gia đình Khổng Văn Hùng') as unknown[]).at(-1)).toEqual({ ten: '[[Chi phái Tô]]', tu: month })
+  await expect.poll(addLines).toHaveLength(1)
+
+  // Three families from Chi phái Lẻ and none: the 2nd (in 'vi' order) is held by another program.
+  await page.getByRole('button', { name: 'Gia đình Tô Văn Ba', exact: true }).waitFor()
+  for (const n of ['Gia đình Tô Văn Ba', 'Gia đình Tô Văn Một']) {
+    await page.locator('.chiphai-family').filter({ has: win.getByRole('button', { name: n, exact: true }) }).getByRole('button', { name: 'Bỏ khỏi Chi phái' }).click()
+    await page.getByRole('form', { name: `Bỏ ${n} khỏi Chi phái` }).getByRole('button', { name: 'Lưu' }).click()
+    await expect(page.getByRole('form', { name: `Bỏ ${n} khỏi Chi phái` })).toHaveCount(0)
+  }
+  await page.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+  for (const n of ['Gia đình Tô Văn Ba', 'Gia đình Tô Văn Một', 'Gia đình Vũ Thị Năm']) await picker.getByRole('checkbox', { name: n, exact: true }).check()
+  const one = join(vault, 'Gia đình', 'Gia đình Tô Văn Một.md'), one0 = await readFile(one, 'utf8')
+  const ps = await lock(one, 'Read')
+  try {
+    await picker.getByRole('button', { name: 'Lưu' }).click()
+    await expect(picker.getByRole('alert')).toHaveText('Đã lưu một phần. Một chương trình khác đang mở Gia đình Tô Văn Một, nên còn 2 ghi chú chưa được lưu. Hãy đóng chương trình đó rồi bấm Lưu để làm nốt.')
+    await expect(pickRow(win, 'Gia đình Tô Văn Ba').locator('.chiphai-pick-cp')).toHaveText('Đã ở Chi phái này')
+    await expect(picker.getByRole('checkbox', { name: 'Gia đình Tô Văn Ba', exact: true })).toBeChecked()
+    expect(await readFile(one, 'utf8')).toBe(one0)
+  } finally { await unlock(ps) }
+  await picker.getByRole('button', { name: 'Lưu' }).click()
+  await expect(picker).toHaveCount(0)
+  for (const n of ['Gia đình Tô Văn Ba', 'Gia đình Tô Văn Một', 'Gia đình Vũ Thị Năm']) {
+    const list = await cpOf(n) as { ten: string; den?: string }[]
+    expect(list.filter(e => e.ten === '[[Chi phái Tô]]' && !e.den), n).toHaveLength(1) // never twice
+  }
+  await expect.poll(addLines).toHaveLength(2) // one line for the stopped-then-finished Lưu
+})

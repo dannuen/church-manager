@@ -125,7 +125,8 @@ test('a list edited in Obsidian just before Lưu: note_changed sentence, typed t
   const rel = join(vault, 'Danh sách', 'Chức vụ.md')
   await writeFile(rel, (await readFile(rel, 'utf8')).replace('  - Trưởng lão', '  - Trưởng lão\n  - Chấp sự'))
   await box.press('Enter') // before the watcher (300 ms) and the screen have read the edit
-  await expect(win.getByRole('alert')).toContainText('Ghi chú vừa được sửa bên ngoài ứng dụng.')
+  // gop-y-1 decision 6 (T-333): the batch was refused in its first pass, so the sentence names the list and says nothing changed.
+  await expect(win.getByRole('alert')).toContainText('Chưa có gì thay đổi. Ghi chú Chức vụ vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới. Hãy xem lại rồi bấm Thử lại.')
   await expect(box).toHaveValue('Truyền đạo viên')
   expect(await readFile(rel, 'utf8')).toContain('- Chấp sự')
   await expect(win.getByRole('button', { name: 'Đổi tên Chấp sự', exact: true })).toBeVisible() // the screen read the new copy

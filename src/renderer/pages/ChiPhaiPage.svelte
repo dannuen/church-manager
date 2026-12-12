@@ -32,18 +32,19 @@
   // Every change to the note is one saveNote with the mtimeMs of the copy on screen; a rename saves `ten`, then renameNote.
   import { tick, untrack } from 'svelte'
   import { clock, isoDay } from '../clock.svelte'
-  import { useNotes, saveNote, createNote, renameNote, pendingRenames } from '../data.svelte'
+  import { useNotes, saveNote, saveMany, createNote, renameNote, pendingRenames } from '../data.svelte'
   import { go, replaceArg } from '../nav.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseFamily, endsBefore, openSince, leaveChiPhai, type Family } from '../../core/families'
+  import { parseFamily, endsBefore, openSince, leaveChiPhai, joinChiPhai, lastChiPhaiDate, type Family } from '../../core/families'
   import { gatherChiPhai, setLeader } from '../../core/chiphai'
   import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
   import { linkTo, str } from '../../core/records'
   import { realDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { badDate, plainError, changed, EARLY_END, type Plain } from '../../shared/errors'
+  import { badDate, plainError, plainManyError, changed, EARLY_END, EARLY_MOVE, type Plain } from '../../shared/errors'
+  import { matches } from '../../core/text'
   import { renameGroup, moveGroupFile } from '../rename-group'
   import { refocus } from '../refocus'
 
@@ -72,7 +73,7 @@
 
   const month = $derived(isoDay(today).slice(0, 7))
 
-  type Mode = '' | 'leader' | 'notes' | 'rename'
+  type Mode = '' | 'leader' | 'notes' | 'rename' | 'add'
   let mode = $state<Mode>('')
   let error = $state<Plain | null>(null)
   let busy = $state(false)
@@ -85,7 +86,7 @@
   let base: number | null = null
   let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
   let opened = 0 // forms opened so far: a save that ends late closes only its own form, never one opened after it (T-279)
-  function open(e: MouseEvent, m: Mode) { opened++; opener = e.currentTarget as HTMLElement; mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
+  function open(e: MouseEvent, m: Mode) { if (m === 'add') openPick(); opened++; opener = e.currentTarget as HTMLElement; mode = m; error = null; who = ''; date = ''; body = startBody = rec?.body ?? ''; base = rec?.mtimeMs ?? null; newName = m === 'rename' ? g?.cp.name ?? '' : '' }
   let leaveAsk: LeaveAsk
   async function shut(at = opened) { if (at !== opened) return; mode = ''; error = null; await tick(); refocus(opener, actionsEl) }
   const close = () => leaveAsk.closing(shut)
@@ -120,6 +121,48 @@
     else error = plainError(new Error('cm:not_found'), 'note') // deleted outside: say so, keep the typed text (T-133 finding 5)
   }
 
+  // Thêm gia đình (docs/plans/gop-y-1.md decisions 7, 8): the families offered are fixed when the picker opens; each row's
+  // Chi phái is read live. Ticks keep the copy (mtimeMs) they were ticked from, so an outside edit since is refused, never written over.
+  const live = $derived(new Map(fams.list.filter(r => !r.error).map(r => [r.rel, parseFamily(r)])))
+  let offer = $state<string[]>([]), picked = $state<Record<string, number>>({}), query = $state(''), pickDate = $state('')
+  let pickError = $state<Plain | null>(null), pickBusy = $state(false)
+  function openPick() {
+    offer = [...live.values()].filter(f => !f.ended && f.chiPhai !== g?.cp.name).sort((a, b) => a.name.localeCompare(b.name, 'vi')).map(f => f.rec.rel)
+    picked = {}; query = ''; pickDate = ''; pickError = null
+  }
+  const offered = $derived(offer.map(rel => live.get(rel)).filter((f): f is Family => !!f))
+  const shownFams = $derived(offered.filter(f => !query.trim() || matches(query, f.name, f.address, ...f.members.map(m => m.person))))
+  const brokenFams = $derived(fams.list.filter(r => r.error).length)
+  // The name says Chi phái already in most churches (Chi phái 3); only a bare name gets the word.
+  const cpText = (f: Family) => f.chiPhai === g?.cp.name ? 'Đã ở Chi phái này' : f.chiPhai ? (/^chi phái(\s|$)/i.test(f.chiPhai) ? f.chiPhai : `Chi phái ${f.chiPhai}`) : 'Chưa có Chi phái'
+  // The batch: every ticked family, in 'vi' name order; the same ticks give the same batch, so a resend logs no second line (decision 7).
+  const batch = $derived(Object.keys(picked).map(rel => live.get(rel)).filter((f): f is Family => !!f).sort((a, b) => a.name.localeCompare(b.name, 'vi')))
+  const adding = $derived(batch.filter(f => f.chiPhai !== g?.cp.name))
+  const moving = $derived(adding.filter(f => f.chiPhai).length)
+  function tickFam(f: Family, on: boolean) { if (on) picked[f.rec.rel] = f.rec.mtimeMs; else delete picked[f.rec.rel] }
+  async function addFams(e: SubmitEvent) {
+    e.preventDefault()
+    if (!g || !rec || pickBusy || !batch.length) return
+    const d = pickDate.normalize('NFC').trim()
+    if (d && !realDate(d)) { pickError = badDate(); return }
+    const since = d || month
+    // Before any file is written: the family whose Chi phái history ends latest after this date is named, so one fix clears them all.
+    let late: { f: Family; last: string } | null = null
+    for (const f of adding) { const last = lastChiPhaiDate(f.rec.data); if (endsBefore(since, last) && (!late || endsBefore(late.last, last))) late = { f, last } }
+    if (late) { pickError = EARLY_MOVE(late.f.name, late.last); return }
+    const cp = g.cp.name, at = opened, sent = batch
+    const items = sent.map(f => ({ rel: f.rec.rel, data: joinChiPhai(f.rec.data, cp, since), body: f.rec.body, mtimeMs: picked[f.rec.rel] }))
+    pickBusy = true; pickError = null
+    try {
+      await saveMany(items, `Thêm ${sent.length} gia đình vào ${linkTo(cp)}: ${sent.map(f => linkTo(f.name)).join(', ')}`)
+      pickBusy = false
+      shut(at)
+    } catch (err) {
+      pickError = plainManyError(err, sent.length, 'Lưu')
+      for (const rel of Object.keys(picked)) { const f = live.get(rel); if (f) picked[rel] = f.rec.mtimeMs } // saveMany read them again (decision 7)
+    } finally { pickBusy = false }
+  }
+
   // Bỏ khỏi Chi phái (docs/plans/gop-y-1.md decision 9): a small form under one family row, ONE saveNote, focus to the next row's button.
   let leaving = $state(''), leaveDate = $state(''), leaveError = $state<Plain | null>(null), leaveBusy = $state(false)
   let leaveBase: number | null = null, familiesEl = $state<HTMLElement | null>(null)
@@ -150,7 +193,7 @@
       await tick()
       const bs = [...(familiesEl?.querySelectorAll<HTMLElement>('.chiphai-leave') ?? [])]
       ;(bs.find(b => next && b.dataset.rel === next) ?? actionsEl?.querySelector('button'))?.focus()
-    } catch (err) { leaveError = plainError(err, 'edit'); if (changed(err)) leaveBase = f.rec.mtimeMs } // the next Lưu saves over the copy now read (T-136)
+    } catch (err) { leaveError = plainError(err, 'note'); if (changed(err)) leaveBase = f.rec.mtimeMs } // the next Lưu saves over the copy now read (T-136); 'note': this form has no typed text to lose (T-337 finding 1)
     finally { leaveBusy = false }
   }
 
@@ -211,6 +254,7 @@
         <div class="chiphai-actions" bind:this={actionsEl}>
           {#if rec}
             <button onclick={e => open(e, 'leader')} disabled={renaming}>Đổi Trưởng Chi phái</button>
+            <button onclick={e => open(e, 'add')} disabled={renaming}>Thêm gia đình</button>
             <button onclick={e => open(e, 'notes')} disabled={renaming}>Sửa ghi chú</button>
             <button onclick={e => open(e, 'rename')} disabled={renaming}>Đổi tên</button>
           {:else}
@@ -240,6 +284,37 @@
             <label class="wide"><span>Ghi chú chung</span><textarea bind:value={body} use:focus rows="5"></textarea></label>
             {@render actions()}
           </form>
+        {:else if mode === 'add'}
+          <section class="chiphai-add chiphai-pick" aria-label="Thêm gia đình">
+            <h3>Thêm gia đình vào {g.cp.name}</h3>
+            {#if brokenFams}<p class="muted">{`${brokenFams} gia đình không đọc được (ghi chú có lỗi) nên không có trong danh sách. Hãy sửa trong Obsidian.`}</p>{/if}
+            {#if !offer.length}
+              <p class="chiphai-pick-none">Không còn gia đình nào để thêm. Mọi gia đình đang có thành viên đều đã ở Chi phái này.</p>
+              <div class="form-actions"><button type="button" use:focus onclick={close}>Huỷ</button></div>
+            {:else}
+              <form class="chiphai-form chiphai-pick-form" aria-label="Chọn gia đình" onsubmit={addFams}>
+                <label class="span-2"><span>Tìm gia đình</span><input type="search" bind:value={query} use:focus placeholder="Tên gia đình, địa chỉ hoặc tên người" /></label>
+                <div class="wide chiphai-pick-list">
+                  {#if shownFams.length}
+                    <ul aria-label="Các gia đình">
+                      {#each shownFams as f, i (f.rec.rel)}
+                        <!-- The box is named by the family alone; its Chi phái is the description (a screen reader reads both). -->
+                        <li><label class="chiphai-pick-row">
+                          <input type="checkbox" checked={f.rec.rel in picked} onchange={e => tickFam(f, e.currentTarget.checked)} aria-labelledby={`pick-n-${i}`} aria-describedby={`pick-c-${i}`} />
+                          <span class="chiphai-pick-name" id={`pick-n-${i}`}>{f.name}</span>
+                          <span class="chiphai-pick-cp" id={`pick-c-${i}`}>{cpText(f)}</span>
+                        </label></li>
+                      {/each}
+                    </ul>
+                  {:else}<p class="muted">{`Không có gia đình nào khớp “${query.trim()}”.`}</p>{/if}
+                </div>
+                <label class="span-2"><span>Từ ngày</span><input bind:value={pickDate} placeholder={`Để trống là tháng này (${month})`} /></label>
+                <p class="chiphai-pick-count" aria-live="polite">{batch.length ? `Sẽ thêm ${adding.length} gia đình vào ${g.cp.name}${moving ? `, trong đó ${moving} gia đình chuyển từ Chi phái khác` : ''}.` : 'Hãy chọn ít nhất một gia đình.'}</p>
+                {#if pickError}<div role="alert" class="alert">{pickError.text}</div>{/if}
+                <div class="form-actions"><button class="primary" type="submit" disabled={pickBusy || !batch.length}>Lưu</button><button type="button" onclick={close}>Huỷ</button></div>
+              </form>
+            {/if}
+          </section>
         {:else if mode === 'rename'}
           <form class="chiphai-form" aria-label="Đổi tên Chi phái" onsubmit={rename}>
             <label class="span-2"><span>Tên mới</span><input bind:value={newName} use:focus /></label>

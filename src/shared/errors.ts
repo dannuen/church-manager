@@ -195,10 +195,13 @@ export function plainManyError(e: unknown, total: number, button = 'Thử lại'
   const left = m?.[2] ? m[2].slice(1).split('|') : []
   // Nothing written: note_locked names the held note first, then the ones not reached; only the first is open elsewhere.
   if (left.length >= total && m![1] === 'note_locked') return plainError(new Error(`cm:note_locked|${left[0]}`), 'note')
+  // Nothing written: main names the note changed outside first, then the rest of the batch (gop-y-1 decision 6).
+  if (left.length >= total && m![1] === 'note_changed') return { text: `Chưa có gì thay đổi. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng. Ứng dụng đã đọc lại bản mới. Hãy xem lại rồi bấm ${button}.`, retry: true }
   if (!left.length || left.length >= total) return plainError(e, 'note')
   // note_changed: main names the changed note first, then the ones not reached.
   if (m![1] === 'note_changed') return { text: `Đã lưu một phần. Ghi chú ${noteName(left[0])} vừa được sửa bên ngoài ứng dụng nên ứng dụng dừng lại. Các tệp đã lưu vẫn được giữ. Hãy xem lại rồi bấm ${button} để làm nốt.`, retry: true }
-  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${left.map(noteName).join(', ')}. Hãy đóng chương trình đó rồi bấm ${button} để làm nốt.`, retry: true }
+  // Only the first note left is held; the others were not reached (the T-181 rule), so only it is named (gop-y-1 decision 6).
+  return { text: `Đã lưu một phần. Một chương trình khác đang mở ${noteName(left[0])}, nên còn ${left.length} ghi chú chưa được lưu. Hãy đóng chương trình đó rồi bấm ${button} để làm nốt.`, retry: true }
 }
 
 /** An open form whose note cannot be read right now: the typed text stays, Lưu is off until it reads again. */
@@ -206,6 +209,11 @@ export const UNREADABLE_NOW: Plain = { text: 'Ứng dụng đang không đọc �
 
 /** An end date before the start of the entry it closes (T-121 finding 3): Rời gia đình, Đổi Chi phái, Đổi Trưởng Chi phái. */
 export const EARLY_END = (since: string): Plain => ({ text: `Ngày này sớm hơn ngày bắt đầu (từ ${since}). Hãy gõ một ngày từ ${since} trở về sau.`, retry: false })
+
+/** A Chi phái date earlier than the latest date in a family's Chi phái history (gop-y-1 decision 14): Thêm gia đình, and with
+ *  `pick` false the family page's Đổi Chi phái and Sửa, which have no tick to undo (T-333). */
+export const EARLY_MOVE = (family: string, since: string, pick = true): Plain =>
+  ({ text: `Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của ${family} (${since}). Hãy gõ một ngày từ ${since} trở về sau${pick ? ', hoặc bỏ chọn gia đình đó' : ''}.`, retry: false })
 
 /** A name change whose file rename stopped after `ho_ten` was saved (T-83 finding 1): say what was saved and that Thử lại finishes it. */
 /** `label`: what was saved, `Tên` for a family or Chi phái (T-107). */

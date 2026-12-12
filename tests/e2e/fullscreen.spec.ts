@@ -101,7 +101,12 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Một gia đình', async () => { await win.locator('.family-name').first().click(); await expect(win.locator('.page[data-page="family"]')).toBeVisible() }],
     ['Chi phái', async () => { await rail.getByRole('button', { name: 'Chi phái' }).click(); await expect(win.locator('.chiphai-name').first()).toBeVisible() }],
     ['Một Chi phái', async () => { await win.locator('.chiphai-name').first().click(); await expect(win.locator('.page[data-page="chiphai"]')).toBeVisible() }],
-    ['Ban ngành', async () => { await rail.getByRole('button', { name: 'Ban ngành' }).click(); await expect(win.locator('.ministry-name').first()).toBeVisible() }],
+    // Thêm gia đình (T-333, gop-y-1 decision 18): the picker open on a Chi phái page, its list of a few hundred families shown.
+    ['Chọn gia đình', async () => {
+      await win.locator('.chiphai-actions').getByRole('button', { name: 'Thêm gia đình' }).click()
+      await expect(win.getByRole('region', { name: 'Thêm gia đình' }).getByRole('checkbox').first()).toBeVisible()
+    }],
+    ['Ban ngành', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('region', { name: 'Thêm gia đình' })).toHaveCount(0); await rail.getByRole('button', { name: 'Ban ngành' }).click(); await expect(win.locator('.ministry-name').first()).toBeVisible() }],
     ['Một ban', async () => { await win.locator('.ministry-name').nth(1).click(); await expect(win.locator('.ministry-members')).toBeVisible() }],
     ['Ban Chấp sự', async () => { await rail.getByRole('button', { name: 'Ban Chấp sự' }).click(); await expect(win.locator('.bcs-members')).toBeVisible() }],
     ['Các đời Chấp sự', async () => { await win.getByRole('button', { name: 'Các đời Chấp sự' }).click(); await expect(win.locator('.bcs-history')).toBeVisible() }],

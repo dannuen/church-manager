@@ -19,14 +19,14 @@
   import PrivateNote from '../components/PrivateNote.svelte'
   import CareFlag from '../components/CareFlag.svelte'
   import VisitList from '../components/VisitList.svelte'
-  import { parseFamily, notYetBelievers, addMember, endMember, moveChiPhai, endsBefore, openSince, type Member } from '../../core/families'
+  import { parseFamily, notYetBelievers, addMember, endMember, moveChiPhai, endsBefore, openSince, lastChiPhaiDate, type Member } from '../../core/families'
   import { gatherChiPhai } from '../../core/chiphai'
   import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readList, readStatusLists } from '../../core/lists'
   import { linkTo } from '../../core/records'
   import { realDate } from '../../core/dates'
   import { nfc, noteName } from '../../core/links'
-  import { badDate, plainError, changed, EARLY_END, UNREADABLE_NOW, type Plain } from '../../shared/errors'
+  import { badDate, plainError, changed, EARLY_END, EARLY_MOVE, UNREADABLE_NOW, type Plain } from '../../shared/errors'
   import { renameGroup, moveGroupFile } from '../rename-group'
   import { refocus } from '../refocus'
 
@@ -134,6 +134,9 @@
     const d = since()
     const from = openSince(rec.data, 'chi_phai')
     if (d && endsBefore(d, from)) { error = EARLY_END(from); return }
+    // After Bỏ khỏi Chi phái there is no open entry: the new stay starts no earlier than the end just written (gop-y-1 decision 14).
+    const last = lastChiPhaiDate(rec.data)
+    if (d && endsBefore(d, last)) { error = EARLY_MOVE(rec.name, last, false); return }
     if (d) write(moveChiPhai(rec.data, cp, d), rec.body, `Đổi Chi phái ${linkTo(rec.name)} → ${linkTo(cp)}`)
   }
 
