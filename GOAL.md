@@ -212,6 +212,7 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
 - Q: Trên màn hình 4K, trang Biên bản và hộp hỏi xoá giữ nguyên cỡ như màn 1920 (nhỏ ở giữa). Giữ nguyên không? -> A: "ổn" (2026-12-12): giữ nguyên, không phóng to theo màn hình.
 - Q: Chữ phụ xám nhỏ (13 px) tương phản 4,0:1, chuẩn 4,5:1. Làm đậm hơn không? -> A: "Đậm lên" (2026-12-12): làm đậm hơn để đạt ít nhất 4,5:1 mọi nơi trong app.
 - Q: Nút `Mở` ở Tài liệu (thẻ và bảng) dùng màu nhấn chính của giao diện (terracotta `--accent`, chữ `--on-accent`), `Xoá` giữ kiểu nhạt? -> A: "Đồng ý" (2026-12-12).
+- Q: Nút `Mở` đất nung nổi bật cạnh `Xoá` nhạt, và gợi ý ở trang Biên bản: vừa ý chưa (sau khi xem ảnh)? -> A: "ok" (2026-12-12): giữ nguyên.
 
 ## Changes
 
