@@ -9,7 +9,7 @@
   --paper: #fbf8f3;
   --ink: #172b3b;
   --ink-soft: #3d4f5e;
-  --muted: #7a756e;
+  --muted: #6b665f;
   --line: #e7ddd0;
   --sand: #ece4d9;
   --sand-deep: #e0d5c6;
@@ -36,7 +36,7 @@
   --lift: 0 1px 3px rgba(23, 43, 59, 0.12);
   --card: var(--paper);
   --field: #fffdf9;
-  --placeholder: #aaa197;
+  --placeholder: #6f6a64;
   --on-accent: #fff8f1;
   --quiet-ink: #7d756c;
   --quiet-line: #d9cfc0;
@@ -119,6 +119,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
   border-radius: 16px; color: #6f6a64; }
 .rail-item.active { color: var(--accent); }
 .rail-item.active .icon { fill: var(--accent); fill-opacity: 0.16; }
+/* T-326: the 12.5px label of the current page needs 4.5:1 on its tinted tile; the icon keeps the accent. */
+.rail-item.active:not(:hover) .rail-label { color: var(--accent-deep); }
 .rail-label { font-size: 12.5px; line-height: 1.2; text-align: center; }
 
 /* Pages: styled in the D2 section at the end of this file. The dashboard stays mounted, hidden, so unsaved layout edits survive a visit to a page. */ .dash[hidden] { display: none; } .muted { color: var(--muted); }

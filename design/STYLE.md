@@ -16,9 +16,9 @@ The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a
 | `--field` | `#fffdf9` | Inputs, selects, textareas. |
 | `--ink` | `#172b3b` | Headings, names, values. |
 | `--ink-soft` | `#3d4f5e` | Body text, labels, secondary buttons. |
-| `--muted` | `#7a756e` | Captions, dates, column heads. |
+| `--muted` | `#6b665f` | Captions, dates, column heads. At least 4.5:1 on `--ground`, `--paper` and `--sand` (T-326). |
 | `--quiet-ink` | `#7d756c` | Disabled button text. |
-| `--placeholder` | `#aaa197` | Placeholder text. |
+| `--placeholder` | `#6f6a64` | Placeholder text (a step lighter than `--muted`, at least 4.5:1 on `--ground` and `--field`, T-326). |
 | `--line` | `#e7ddd0` | Dividers, field borders. |
 | `--quiet-line` | `#d9cfc0` | Disabled outlines, empty-cell dash. |
 | `--sand` | `#ece4d9` | Secondary pills, filter track, tags. |
@@ -30,7 +30,7 @@ The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a
 | Variable | Default | Use |
 |---|---|---|
 | `--accent` | `#b55433` | Primary action, rules, active rail item, timeline dots. |
-| `--accent-deep` | `#9c4527` | Primary hover, status word, initials text. |
+| `--accent-deep` | `#9c4527` | Primary hover, status word, initials text, active rail label (T-326). |
 | `--accent-soft` | `#f1ddd2` | Initials background, focus ring. |
 | `--on-accent` | `#fff8f1` | Text on the accent. |
 | `--focus` | `var(--accent)` | Focus outline. |
