@@ -511,7 +511,7 @@ test('Thêm gia đình after Bỏ khỏi Chi phái: the family comes back, no ea
   const edit = fam.getByRole('region', { name: 'Sửa gia đình' })
   await edit.getByLabel('Chi phái').selectOption('Chi phái Tô')
   await edit.getByRole('button', { name: 'Lưu' }).click()
-  await expect(edit.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình Hẹn (2099-01). Hãy gõ một ngày từ 2099-01 trở về sau.')
+  await expect(edit.getByRole('alert')).toHaveText('Lịch sử Chi phái của Gia đình Hẹn có ngày 2099-01, sau tháng này, nên ở đây không chọn được Chi phái. Hãy để ô Chi phái là "Chưa có Chi phái", rồi bấm Đổi Chi phái trên trang gia đình và gõ một ngày từ 2099-01 trở về sau.') // T-342: Sửa has no date box
   expect(await cpOf('Gia đình Hẹn')).toEqual([{ ten: '[[Chi phái Lẻ]]', tu: '2018', den: '2099-01' }])
   await edit.getByRole('button', { name: 'Huỷ' }).click()
   await win.getByRole('alertdialog').locator('button.drop').click()

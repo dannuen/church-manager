@@ -215,6 +215,10 @@ export const EARLY_END = (since: string): Plain => ({ text: `Ngày này sớm h�
 export const EARLY_MOVE = (family: string, since: string, pick = true): Plain =>
   ({ text: `Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của ${family} (${since}). Hãy gõ một ngày từ ${since} trở về sau${pick ? ', hoặc bỏ chọn gia đình đó' : ''}.`, retry: false })
 
+/** Family `Sửa` has no date box: a Chi phái it cannot start this month is sent to `Đổi Chi phái`, which has one (T-342). */
+export const EARLY_MOVE_EDIT = (family: string, since: string): Plain =>
+  ({ text: `Lịch sử Chi phái của ${family} có ngày ${since}, sau tháng này, nên ở đây không chọn được Chi phái. Hãy để ô Chi phái là "Chưa có Chi phái", rồi bấm Đổi Chi phái trên trang gia đình và gõ một ngày từ ${since} trở về sau.`, retry: false })
+
 /** A name change whose file rename stopped after `ho_ten` was saved (T-83 finding 1): say what was saved and that Thử lại finishes it. */
 /** `label`: what was saved, `Tên` for a family or Chi phái (T-107). */
 export function plainRenameError(e: unknown, label = 'Họ tên'): Plain {

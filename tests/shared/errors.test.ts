@@ -91,6 +91,11 @@ test('EARLY_MOVE names the family and the date; on the family page it does not s
   expect(EARLY_MOVE('Gia đình An', '2026-05', false).text).toBe('Ngày này sớm hơn ngày ghi gần nhất trong lịch sử Chi phái của Gia đình An (2026-05). Hãy gõ một ngày từ 2026-05 trở về sau.')
 })
 
+test('EARLY_MOVE_EDIT (T-342): family Sửa has no date box, so it points to Đổi Chi phái', async () => {
+  const { EARLY_MOVE_EDIT } = await import('../../src/shared/errors')
+  expect(EARLY_MOVE_EDIT('Gia đình Hẹn', '2099-01')).toEqual({ text: 'Lịch sử Chi phái của Gia đình Hẹn có ngày 2099-01, sau tháng này, nên ở đây không chọn được Chi phái. Hãy để ô Chi phái là "Chưa có Chi phái", rồi bấm Đổi Chi phái trên trang gia đình và gõ một ngày từ 2099-01 trở về sau.', retry: false })
+})
+
 test('note_unsafe (T-96): says the truth, that nothing was saved, that the typed text is kept, and names the note', async () => {
   const { plainManyError } = await import('../../src/shared/errors')
   const one = plainError(fromMain(Object.assign(new Error('note_unsafe'), { notes: ['Người/Võ Thị Neo.md'] })), 'note')
