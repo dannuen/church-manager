@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
-import { parseNote } from '../../src/core/note'
+import { parseNote, serializeNote } from '../../src/core/note'
 import { fold } from '../../src/core/text'
 import { insideCount } from './inside'
 import { expectFast } from '../timing'
@@ -224,4 +224,158 @@ test('a search that finds nobody says so; Thêm người by keyboard focuses the
   await form.getByRole('button', { name: 'Huỷ' }).click()
   await ask.getByRole('button', { name: 'Bỏ chữ đã gõ' }).click()
   await expect(form).toHaveCount(0)
+})
+
+// T-331 (gop-y-1 decisions 1-3, GOAL checks 1-3 and the US1 part of 10): the Chi phái track on the People page.
+// Added to this spec's own temp church: a person in two families of two Chi phái, and a family with no Chi phái.
+async function cpFixture() {
+  const w = (folder: string, name: string, text: string) => writeFile(join(vault, folder, `${name}.md`), text)
+  const P = (name: string) => `---\nho_ten: ${name}\nngay_sinh: "1980-05-10"\ntrang_thai:\n  - ten: Tín hữu\n    tu: "2010"\n---\n`
+  const M = (who: string) => `  - nguoi: "[[${who}]]"\n    vai: Chủ hộ\n    tu: "2018"\n`
+  const CP = (ten: string) => `chi_phai:\n  - ten: "[[${ten}]]"\n    tu: "2018"\n`
+  await w('Người', 'Tô Hai Nhà', P('Tô Hai Nhà'))
+  await w('Người', 'Tô Không Chi Phái', P('Tô Không Chi Phái'))
+  await w('Gia đình', 'Gia đình Tô Một', `---\nten: Gia đình Tô Một\n${CP('Chi phái 1')}thanh_vien:\n${M('Tô Hai Nhà')}---\n`)
+  await w('Gia đình', 'Gia đình Tô Hai', `---\nten: Gia đình Tô Hai\n${CP('Chi phái 2')}thanh_vien:\n${M('Tô Hai Nhà')}---\n`)
+  await w('Gia đình', 'Gia đình Không Chi Phái', `---\nten: Gia đình Không Chi Phái\nthanh_vien:\n${M('Tô Không Chi Phái')}---\n`)
+}
+// Who has no Chi phái, read from the files with the same core rule.
+async function noCpCount() {
+  const { parseFamily } = await import('../../src/core/families')
+  const { peopleChiPhai } = await import('../../src/core/chiphai')
+  const fams = await Promise.all((await readdir(join(vault, 'Gia đình'))).filter(f => f.endsWith('.md')).map(async f => {
+    const n = parseNote(await readFile(join(vault, 'Gia đình', f), 'utf8'))
+    return { rel: `Gia đình/${f}`, name: f.slice(0, -3), data: n.data, body: n.body, error: n.error, mtimeMs: 0 }
+  }))
+  const m = peopleChiPhai(fams.filter(r => !r.error).map(parseFamily))
+  return (await readdir(join(vault, 'Người'))).filter(f => f.endsWith('.md')).filter(f => !m.get(f.slice(0, -3).normalize('NFC'))?.size).length
+}
+
+test('Chi phái filter: count equals the Chi phái page, a person in two Chi phái, Chưa có Chi phái, three filters together, keyboard', async () => {
+  await cpFixture()
+  const none = await noCpCount()
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  await rail.getByRole('button', { name: 'Người' }).click()
+  const status = (name: string) => win.locator('.people-filters').first().getByRole('button', { name, exact: true })
+  const track = win.getByRole('group', { name: 'Lọc theo Chi phái' })
+  const cp = (name: string) => track.getByRole('button', { name, exact: true })
+  const count = win.locator('.people-count'), rows = win.locator('.people-table tbody tr')
+  // Same track look as the status row: Mọi Chi phái first, the 8 fake Chi phái, Chưa có Chi phái last.
+  await expect(track).toHaveClass(/people-filters/, { timeout: 15_000 })
+  await expect(track.getByRole('button')).toHaveText(['Mọi Chi phái', ...Array.from({ length: 8 }, (_, i) => `Chi phái ${i + 1}`), 'Chưa có Chi phái'])
+  await expect(cp('Mọi Chi phái')).toHaveAttribute('aria-pressed', 'true')
+
+  // Check 1: Tất cả + one Chi phái = the people count on that Chi phái's page.
+  await status('Tất cả').click()
+  await cp('Chi phái 1').click()
+  await expect(cp('Chi phái 1')).toHaveAttribute('aria-pressed', 'true')
+  const onPeople = Number((await count.textContent())!.replace(/\D/g, ''))
+  expect(onPeople).toBeGreaterThan(0)
+  await expect(rows).toHaveCount(onPeople)
+  await rail.getByRole('button', { name: 'Chi phái' }).click()
+  await win.locator('.chiphai-table tbody tr').getByRole('button', { name: 'Chi phái 1', exact: true }).click()
+  await expect(win.locator('.chiphai-count')).toHaveText(new RegExp(`· ${onPeople} người$`))
+  await rail.getByRole('button', { name: 'Người' }).click()
+  await expect(cp('Chi phái 1')).toHaveAttribute('aria-pressed', 'true') // the rail keeps it too
+
+  // Check 2: a person in two families of two Chi phái is in both; Chưa có Chi phái = no family, or a family with no Chi phái.
+  const search = win.getByRole('searchbox', { name: 'Tìm người' })
+  await search.fill('to hai nha')
+  await expect(rows).toHaveCount(1)
+  await cp('Chi phái 2').click()
+  await expect(rows).toHaveCount(1)
+  await cp('Chi phái 3').click()
+  await expect(rows).toHaveCount(0)
+  // Nobody matches: the sentence names only the filters that are on.
+  await expect(win.locator('.people-none')).toHaveText('Không có ai khớp các lựa chọn lọc. Hãy bấm Mọi Chi phái hoặc xoá chữ trong ô tìm.')
+  await status('Trong').click()
+  await expect(win.locator('.people-none')).toHaveText('Không có ai khớp các lựa chọn lọc. Hãy bấm Tất cả, bấm Mọi Chi phái hoặc xoá chữ trong ô tìm.')
+  await search.fill('')
+  await status('Tất cả').click()
+  await cp('Chưa có Chi phái').click()
+  await expect(rows).toHaveCount(none)
+  await expect(count).toHaveText(`${none} người`)
+  await expect(rows.filter({ hasText: 'Tô Không Chi Phái' })).toHaveCount(1)
+  await expect(rows.filter({ hasText: 'Tô Hai Nhà' })).toHaveCount(0)
+
+  // Three filters together: status Trong + Chi phái 1 + search.
+  await cp('Chi phái 1').click()
+  await status('Trong').click()
+  const trong = await rows.count()
+  expect(trong).toBeGreaterThan(0)
+  expect(trong).toBeLessThanOrEqual(onPeople)
+  await expect(rows.and(win.locator('[data-group="trong"]'))).toHaveCount(trong)
+  await search.fill('to hai')
+  await expect(rows.filter({ hasText: 'Tô Hai Nhà' })).toHaveCount(1)
+  await search.fill('')
+
+  // Keyboard: Tab walks the track, Enter or Space presses, the focus ring shows.
+  await cp('Mọi Chi phái').focus()
+  await win.keyboard.press('Tab')
+  await expect(cp('Chi phái 1')).toBeFocused()
+  await win.keyboard.press('Tab')
+  await expect(cp('Chi phái 2')).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(cp('Chi phái 2')).toHaveAttribute('aria-pressed', 'true')
+  expect(await cp('Chi phái 2').evaluate(e => getComputedStyle(e).outlineStyle)).not.toBe('none')
+  await cp('Chưa có Chi phái').focus()
+  await win.keyboard.press(' ')
+  await expect(cp('Chưa có Chi phái')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Chi phái filter is kept: Quay lại keeps it, a renamed Chi phái falls back to Mọi Chi phái, Đổi Hội Thánh resets it', async () => {
+  await cpFixture()
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  await rail.getByRole('button', { name: 'Người' }).click()
+  const track = win.getByRole('group', { name: 'Lọc theo Chi phái' })
+  const cp = (name: string) => track.getByRole('button', { name, exact: true })
+  const rows = win.locator('.people-table tbody tr')
+  await cp('Chi phái 1').click({ timeout: 15_000 })
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill('to hai nha')
+  await rows.getByRole('button', { name: 'Tô Hai Nhà' }).click()
+  await expect(win.locator('.page[data-page="person"]')).toBeVisible()
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(cp('Chi phái 1')).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows).toHaveCount(1)
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill('')
+
+  // Rename the chosen Chi phái on its page: the People page shows Mọi Chi phái and the people of the status filter, never an empty page.
+  await rail.getByRole('button', { name: 'Chi phái' }).click()
+  await win.locator('.chiphai-table tbody tr').getByRole('button', { name: 'Chi phái 1', exact: true }).click()
+  await win.getByRole('button', { name: 'Đổi tên' }).click()
+  const ren = win.getByRole('form', { name: 'Đổi tên Chi phái' })
+  await ren.getByLabel('Tên mới').fill('Chi phái Một Mới')
+  await ren.getByRole('button', { name: 'Lưu' }).click()
+  await expect(win.locator('.chiphai-title')).toHaveText('Chi phái Một Mới')
+  await rail.getByRole('button', { name: 'Người' }).click()
+  await expect(cp('Chi phái Một Mới')).toBeVisible()
+  await expect(cp('Chi phái 1')).toHaveCount(0)
+  await expect(cp('Mọi Chi phái')).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows).toHaveCount(await insideCount(vault))
+
+  // Leaving the church sets the filter back (the next church starts with Mọi Chi phái).
+  await cp('Chi phái 2').click()
+  await win.getByRole('button', { name: 'Đổi Hội Thánh' }).click()
+  await win.getByRole('button', { name: 'Tam Dân' }).click()
+  await rail.getByRole('button', { name: 'Người' }).click()
+  await expect(cp('Mọi Chi phái')).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+  await expect(cp('Chi phái 2')).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('a church with no Chi phái shows no Chi phái track', async () => {
+  // Every family link to a Chi phái removed, and no Chi phái note: no name at all.
+  for (const f of await readdir(join(vault, 'Chi phái'))) await rm(join(vault, 'Chi phái', f), { force: true })
+  for (const f of (await readdir(join(vault, 'Gia đình'))).filter(f => f.endsWith('.md'))) {
+    const file = join(vault, 'Gia đình', f), n = parseNote(await readFile(file, 'utf8'))
+    await writeFile(file, serializeNote(n, { ...n.data, chi_phai: [] }, n.body))
+  }
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await expect(win.locator('.people-table tbody tr')).toHaveCount(await insideCount(vault), { timeout: 15_000 })
+  await expect(win.getByRole('group', { name: 'Lọc theo Chi phái' })).toHaveCount(0)
 })

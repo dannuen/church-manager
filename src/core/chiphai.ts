@@ -29,5 +29,20 @@ export function gatherChiPhai(cps: NoteRec[], families: Family[]): { cp: ChiPhai
   })
 }
 
+/** Each current member's note name → the Chi phái of their families that are not ended (gop-y-1 decision 1). Same rule as
+ *  `gatherChiPhai(...).people`; a person missing from the map, or with an empty set, has no Chi phái. */
+export function peopleChiPhai(families: Family[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  for (const f of families) {
+    if (f.ended || !f.chiPhai) continue
+    for (const m of f.members) {
+      const s = out.get(m.person) ?? new Set<string>()
+      s.add(nfc(f.chiPhai))
+      out.set(m.person, s)
+    }
+  }
+  return out
+}
+
 export const setLeader = (data: Record<string, unknown>, person: string, since: string): Record<string, unknown> =>
   moveEntry(data, 'truong', { nguoi: linkTo(person) }, since)

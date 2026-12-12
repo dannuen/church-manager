@@ -598,6 +598,10 @@ button:disabled, button.primary:disabled, .toolbar button:disabled { color: #8a8
 .people-filters { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-pill); background: var(--sand); }
 .people-filters button { height: 34px; padding: 0 16px; background: transparent; }
 .people-filters button[aria-pressed='true'] { background: var(--accent); }
+/* Chi phái track (gop-y-1 decision 3): under the status track; many names wrap onto more lines, so the corners drop from pill to --r-lg. */
+.people-cp { margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); border-radius: var(--r-lg); }
+.people-cp:has(~ .people-add) { display: none; }
+.people-cp-note { margin: 0 0 var(--sp-3) var(--sp-1); font-size: var(--fs-sm); color: var(--ink-soft); }
 .people-count { margin: 0 0 var(--sp-3) var(--sp-1); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); }
 .people-none { margin: 0 0 var(--sp-4); padding: var(--sp-5); border-radius: var(--r-lg); background: var(--card); color: var(--ink-soft); text-align: center; }
 

@@ -6,7 +6,9 @@ import { nfc } from '../core/links'
 export const nav = $state<{ page: string; arg?: string; y: number; n: number }>({ page: 'home', y: 0, n: 0 })
 
 // The People filter and search text, kept while the church is open so Quay lại and the rail find the same rows (plan 6 decision 16b).
-export const kept = $state<{ peopleGroup: StatusGroup | 'all'; peopleQuery: string }>({ peopleGroup: 'trong', peopleQuery: '' })
+// peopleChiPhai (gop-y-1 decision 2): no text value stands for "all" or "none", so a Chi phái may have any name; `name` (NFC) counts only with 'one'.
+export type ChiPhaiPick = { pick: 'all' | 'none' | 'one'; name: string }
+export const kept = $state<{ peopleGroup: StatusGroup | 'all'; peopleQuery: string; peopleChiPhai: ChiPhaiPick }>({ peopleGroup: 'trong', peopleQuery: '', peopleChiPhai: { pick: 'all', name: '' } })
 
 const history: { page: string; arg?: string; y: number }[] = []
 const scrollY = () => document.querySelector('.page')?.scrollTop ?? 0
@@ -77,6 +79,7 @@ export function reset(): void {
   guards.clear()
   kept.peopleGroup = 'trong'
   kept.peopleQuery = ''
+  kept.peopleChiPhai = { pick: 'all', name: '' }
   nav.page = 'home'
   nav.arg = undefined
   nav.y = 0

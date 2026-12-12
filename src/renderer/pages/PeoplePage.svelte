@@ -10,6 +10,9 @@
   import { parsePartialDate } from '../../core/dates'
   import { arr, str } from '../../core/records'
   import { matches } from '../../core/text'
+  import { nfc } from '../../core/links'
+  import { parseFamily } from '../../core/families'
+  import { gatherChiPhai, peopleChiPhai } from '../../core/chiphai'
   import { kept, holdLeave } from '../nav.svelte' // filter and search outlive this page (plan 6 decision 16b)
   import { plainError, PERSON_NAME, type Plain } from '../../shared/errors'
   import Ask from '../components/Ask.svelte'
@@ -28,7 +31,30 @@
   })
 
   const FILTERS: StatusGroup[] = ['trong', 'ngoai', 'dang_den', 'ket_thuc'] // Trong first: it is the default
-  const shown = $derived(people.filter(({ p, phone }) => (kept.peopleGroup === 'all' || p.group === kept.peopleGroup) && (!kept.peopleQuery.trim() || matches(kept.peopleQuery, p.name, p.rec.name, p.nickname, phone))))
+
+  // Chi phái filter (gop-y-1 decisions 1-3): broken family notes are left out, as on the Chi phái page.
+  const fams = useNotes('Gia đình'), cps = useNotes('Chi phái')
+  const families = $derived(fams.list.filter(r => !r.error).map(parseFamily))
+  const brokenFams = $derived(fams.list.filter(r => r.error).length)
+  const cpNames = $derived(gatherChiPhai(cps.list, families).map(g => g.cp.name))
+  const inCp = $derived(peopleChiPhai(families))
+  // No Chi phái name at all: no row, and the filter counts as Mọi Chi phái.
+  const cpPick = $derived(cpNames.length ? kept.peopleChiPhai : { pick: 'all' as const, name: '' })
+  // The chosen name is gone (renamed, deleted): back to Mọi Chi phái once both folders are read, never an empty page.
+  $effect(() => {
+    if (fams.loading || cps.loading) return
+    const k = kept.peopleChiPhai
+    if (k.pick === 'one' && !cpNames.includes(k.name)) kept.peopleChiPhai = { pick: 'all', name: '' }
+  })
+  const cpOk = (rec: { name: string }) => {
+    if (cpPick.pick === 'all') return true
+    const s = inCp.get(nfc(rec.name))
+    return cpPick.pick === 'none' ? !s?.size : !!s?.has(cpPick.name)
+  }
+  const shown = $derived(people.filter(({ p, phone }) => (kept.peopleGroup === 'all' || p.group === kept.peopleGroup) && cpOk(p.rec) && (!kept.peopleQuery.trim() || matches(kept.peopleQuery, p.name, p.rec.name, p.nickname, phone))))
+  // Nobody matches with a Chi phái filter on: name only the filters that are on (decision 3).
+  const ways = $derived([kept.peopleGroup === 'all' ? '' : 'bấm Tất cả', 'bấm Mọi Chi phái', kept.peopleQuery.trim() ? 'xoá chữ trong ô tìm' : ''].filter(Boolean))
+  const waysText = $derived(ways.length > 1 ? `${ways.slice(0, -1).join(', ')} hoặc ${ways[ways.length - 1]}` : ways[0])
 
   // Thêm người. A taken name gets ` (YYYY)`; when that is taken too (or no year), ask for a short tag.
   let adding = $state(false)
@@ -95,6 +121,14 @@
   </div>
   {#if !adding}<button class="primary" bind:this={addBtn} onclick={open}>Thêm người</button>{/if}
 </div>
+{#if cpNames.length}
+  <div class="people-filters people-cp" role="group" aria-label="Lọc theo Chi phái">
+    <button aria-pressed={cpPick.pick === 'all'} onclick={() => (kept.peopleChiPhai = { pick: 'all', name: '' })}>Mọi Chi phái</button>
+    {#each cpNames as n (n)}<button aria-pressed={cpPick.pick === 'one' && cpPick.name === n} onclick={() => (kept.peopleChiPhai = { pick: 'one', name: n })}>{n}</button>{/each}
+    <button aria-pressed={cpPick.pick === 'none'} onclick={() => (kept.peopleChiPhai = { pick: 'none', name: '' })}>Chưa có Chi phái</button>
+  </div>
+  {#if brokenFams && cpPick.pick !== 'all'}<p class="people-cp-note">{brokenFams} ghi chú gia đình bị lỗi nên người trong đó có thể không đúng Chi phái. Hãy sửa trong Obsidian.</p>{/if}
+{/if}
 
 {#if adding}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the boxes inside the form) -->
@@ -120,7 +154,7 @@
 
 <p class="people-count" aria-live="polite">{notes.loading && !notes.list.length ? 'Đang đọc…' : `${shown.length} người`}</p>
 {#if !shown.length && !(notes.loading && !notes.list.length)}
-  <p class="people-none">{kept.peopleQuery.trim() ? `Không tìm thấy ai với “${kept.peopleQuery.trim()}”${kept.peopleGroup === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
+  <p class="people-none">{cpPick.pick !== 'all' ? `Không có ai khớp các lựa chọn lọc. Hãy ${waysText}.` : kept.peopleQuery.trim() ? `Không tìm thấy ai với “${kept.peopleQuery.trim()}”${kept.peopleGroup === 'all' ? '' : ' trong nhóm này'}. Hãy gõ chữ khác hoặc bấm Tất cả.` : 'Chưa có ai trong nhóm này. Hãy chọn nhóm khác hoặc bấm Tất cả.'}</p>
 {/if}
 <table class="people-table data-table">
   <thead><tr><th scope="col">Họ tên</th><th scope="col">Tuổi / Lớp</th><th scope="col">Trạng thái</th><th scope="col">Điện thoại</th></tr></thead>

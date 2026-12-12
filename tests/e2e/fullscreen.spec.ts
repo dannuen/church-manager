@@ -13,13 +13,14 @@ const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 const WIDTHS = [1280, 1920, 2560, 3072, 3840]
 const BASE = 1920
 
-let root: string, userData: string, app: ElectronApplication | null = null
+let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
 test.beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
   const hub = join(root, 'Hub'); userData = join(root, 'userData')
   await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
   const pkg = await makeFakeChurch(hub, { people: 200, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
   const id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
   await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
   await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
@@ -85,6 +86,16 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
   const pages: [string, () => Promise<void>][] = [
     ['Trang chủ', async () => { await rail.getByRole('button', { name: 'Trang chủ' }).click(); await expect(win.locator('.grid')).toBeVisible() }],
     ['Người', async () => { await rail.getByRole('button', { name: 'Người' }).click(); await expect(win.locator('.people-table')).toBeVisible() }],
+    // Chi phái track (T-331, gop-y-1 decision 18): 20 extra Chi phái with long names, so the track must wrap onto more lines.
+    ['Người, lọc Chi phái', async () => {
+      const places = ['Bình Thạnh', 'Thủ Đức', 'Gò Vấp', 'Phú Nhuận', 'Tân Bình']
+      for (let i = 1; i <= 20; i++) await writeFile(join(vault, 'Chi phái', `Chi phái Giáo hạt ${places[i % 5]} số ${i}.md`), `---\nten: Chi phái Giáo hạt ${places[i % 5]} số ${i}\ntruong: []\n---\n`)
+      const track = win.getByRole('group', { name: 'Lọc theo Chi phái' })
+      await expect(track.getByRole('button')).toHaveCount(30)
+      await track.getByRole('button', { name: 'Chi phái 1', exact: true }).click()
+      const h = await track.evaluate(e => ({ track: e.getBoundingClientRect().height, button: e.querySelector('button')!.getBoundingClientRect().height }))
+      expect(h.track).toBeGreaterThan(2 * h.button) // wrapped
+    }],
     ['Một người', async () => { await win.locator('.people-table .person-name').first().click(); await expect(win.locator('.page[data-page="person"]')).toBeVisible() }],
     ['Gia đình', async () => { await rail.getByRole('button', { name: 'Gia đình' }).click(); await expect(win.locator('.family-name').first()).toBeVisible() }],
     ['Một gia đình', async () => { await win.locator('.family-name').first().click(); await expect(win.locator('.page[data-page="family"]')).toBeVisible() }],

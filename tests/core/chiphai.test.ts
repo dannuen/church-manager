@@ -1,5 +1,5 @@
 // T-104: Chi phái rules (plan 4 Task 1). Fake data only.
-import { gatherChiPhai, setLeader } from '../../src/core/chiphai'
+import { gatherChiPhai, setLeader, peopleChiPhai } from '../../src/core/chiphai'
 import { parseFamily } from '../../src/core/families'
 import { parseNote, serializeNote } from '../../src/core/note'
 import type { NoteRec } from '../../src/core/records'
@@ -48,4 +48,27 @@ test('GOAL check 9: setLeader through serializeNote keeps every old line', () =>
   const lines = out.split('\n')
   for (const l of raw.split('\n')) expect(lines).toContain(l)
   expect(gatherChiPhai([rec('Chi phái', 'Chi phái 1', parseNote(out).data)], [])[0].cp.leader).toBe('B')
+})
+
+// T-331 (gop-y-1 decision 1): who is in which Chi phái, the same rule gatherChiPhai uses for `people`.
+test('peopleChiPhai: current members of families not ended; two Chi phái for a person in two families; none for a family with no Chi phái', () => {
+  const f1 = family('Gia đình 1', 'Chi phái 1', ['A', 'B'])
+  const f2 = family('Gia đình 2', 'Chi phái 2', ['B', 'C'])
+  const none = family('Gia đình 3', null, ['D', 'C'])
+  const ended = family('Gia đình 4', 'Chi phái 1', [], { thanh_vien: [{ nguoi: '[[E]]', vai: 'Con', den: '2020' }] })
+  const left = family('Gia đình 5', 'Chi phái 2', ['F'], { thanh_vien: [{ nguoi: '[[F]]', vai: 'Con', tu: '2019' }, { nguoi: '[[G]]', vai: 'Con', tu: '2019', den: '2021' }] })
+  const nfd = family('Gia đình 6', 'Chi phái Đông'.normalize('NFD'), ['Hà'.normalize('NFD')])
+  const fams = [f1, f2, none, ended, left, nfd]
+  const m = peopleChiPhai(fams)
+  expect([...m.get('B')!]).toEqual(['Chi phái 1', 'Chi phái 2'])
+  expect([...m.get('C')!]).toEqual(['Chi phái 2']) // in a family with no Chi phái too: not "Chưa có Chi phái"
+  expect(m.get('D')?.size ?? 0).toBe(0)
+  expect(m.get('E')?.size ?? 0).toBe(0)
+  expect(m.get('G')?.size ?? 0).toBe(0)
+  expect([...m.get('Hà')!]).toEqual(['Chi phái Đông'])
+  // Equality with gatherChiPhai: for every name, the people whose set has it are exactly that Chi phái's people.
+  for (const g of gatherChiPhai([], fams)) {
+    const inIt = [...m].filter(([, s]) => s.has(g.cp.name)).map(([p]) => p).sort()
+    expect(inIt).toEqual([...g.people].sort())
+  }
 })
