@@ -33,7 +33,7 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen. Commit `5ebfdbd` then added Đầu kỳ / Cuối kỳ and other funds; the current Goal checks that work (steps in "Đầu kỳ, Cuối kỳ and funds" below), and the plan 7 steps below are updated to what the screens show now.
 
-Góp ý đợt 1 (the Chi phái filter on Tín hữu, `Thêm gia đình` and `Bỏ khỏi Chi phái` on a Chi phái page, and the list of people to suggest on a ministry page; `docs/plans/gop-y-1.md`) is being built; each of its build Tasks adds its own steps here, saying only what its tests check on screen. T-331 built the Chi phái filter ("Góp ý đợt 1, US1" below).
+Góp ý đợt 1 (the Chi phái filter on Tín hữu, `Thêm gia đình` and `Bỏ khỏi Chi phái` on a Chi phái page, and the list of people to suggest on a ministry page; `docs/plans/gop-y-1.md`) is being built; each of its build Tasks adds its own steps here, saying only what its tests check on screen. T-331 built the Chi phái filter ("Góp ý đợt 1, US1" below). T-332 built `Bỏ khỏi Chi phái` ("Góp ý đợt 1, US2: Bỏ khỏi Chi phái" below).
 
 ### Góp ý đợt 1, US1: the Chi phái filter on Người (T-331)
 
@@ -48,6 +48,16 @@ Góp ý đợt 1 (the Chi phái filter on Tín hữu, `Thêm gia đình` and `B�
 7. `Đổi Hội Thánh`, then open the church again: `Mọi Chi phái` is pressed.
 8. A church with no Chi phái at all (no Chi phái note and no family link to one) shows no Chi phái track.
 9. Tab moves along the track button by button with a visible focus ring; Enter or Space presses. With many Chi phái the track wraps onto more lines; from 1280 to 3840 wide nothing scrolls sideways.
+
+### Góp ý đợt 1, US2: Bỏ khỏi Chi phái (T-332)
+
+The test "Bỏ khỏi Chi phái" in `tests/e2e/chiphai.spec.ts` and the `leaveChiPhai` cases in `tests/core/families.test.ts` check these steps (on a small Chi phái the test adds to the fake church).
+
+1. Open a Chi phái that has a note. In `Theo gia đình`, each family card has a `Bỏ khỏi Chi phái` button at its foot.
+2. Press it: a small form opens in that card with `Đến ngày` (focused), `Lưu` and `Huỷ`. `Escape` or `Huỷ` closes it, nothing is written, and the focus is back on that card's `Bỏ khỏi Chi phái`.
+3. A date that is not a date shows `Ngày chưa đúng. …`; a date before the family came into this Chi phái shows `Ngày này sớm hơn ngày bắt đầu (từ <ngày>). …`. Nothing is written.
+4. Leave `Đến ngày` empty (this month) and press `Lưu` (or Enter): the card leaves the list, the count line goes down by one family, and the focus moves to the next family's `Bỏ khỏi Chi phái`. In the family file only `den` (this month) is added to its Chi phái entry; every other line stays. The log has one line `[[<gia đình>]] rời [[<chi phái>]]`.
+5. The family's page says `Chưa có Chi phái`. Its `Sửa` saves the address without asking for a Chi phái (the Chi phái box shows `Chưa có Chi phái`). `Đổi Chi phái` puts it back in a Chi phái by adding a new entry; the old stay keeps both its dates.
 
 Plan 8 (Tài liệu + Biên bản) is built (`docs/plans/plan-8.md`). T-273 built the base: the person page shows the person's photo, and a church whose photo folder is outside the church folder gets a sentence on the dashboard (steps 2c and 2d under the person page below). T-290 built the Tài liệu page (steps in "Plan 8, US1/US2: Tài liệu" below); the fake church has 27 files in `Tài liệu`, and (T-291) 33 months of biên bản in `Tài liệu\Biên bản`. Each plan 8 build Task adds its own steps here, saying only what its tests check on screen. T-304 added the `Thêm tệp…` button (step 7b below). T-291 added the biên bản rules and the PDF from photos ("Plan 8, US3: Biên bản from photos" below); T-292 added the Biên bản page ("Plan 8, US3/US5: the Biên bản page" below); T-293 added Quyết định lớn ("Plan 8, US4: Quyết định lớn" below).
 

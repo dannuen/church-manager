@@ -1,5 +1,5 @@
 // T-104: family rules (plan 4 Task 1). Fake data only.
-import { parseFamily, familiesOf, notYetBelievers, withoutFamily, addMember, endMember, moveChiPhai } from '../../src/core/families'
+import { parseFamily, familiesOf, notYetBelievers, withoutFamily, addMember, endMember, moveChiPhai, joinChiPhai, leaveChiPhai, lastChiPhaiDate } from '../../src/core/families'
 import { parsePerson } from '../../src/core/people'
 import { readStatusLists } from '../../src/core/lists'
 import { parseNote, serializeNote } from '../../src/core/note'
@@ -126,4 +126,53 @@ test('openSince is the tu of the entry moveEntry closes (a bare YAML year too)',
   expect(openSince({ chi_phai: [{ ten: 'a', tu: 2010, den: 2015 }, { ten: 'b', tu: 2015 }] }, 'chi_phai')).toBe('2015')
   expect(openSince({ truong: [] }, 'truong')).toBe('')
   expect(openSince({}, 'chi_phai')).toBe('')
+})
+
+// T-332: joinChiPhai, leaveChiPhai, lastChiPhaiDate (docs/plans/gop-y-1.md decisions 4, 5).
+describe('góp ý đợt 1: join, leave, last date', () => {
+  const two = { ten: 'G', chi_phai: [{ ten: '[[Chi phái 1]]', tu: '2019', den: '2022' }, { ten: '[[Chi phái 2]]', tu: '2022' }], thanh_vien: [{ nguoi: '[[A]]', vai: 'Chủ hộ' }] }
+
+  test('joinChiPhai leaves a family already there unchanged (same object)', () => {
+    expect(joinChiPhai(two, 'Chi phái 2', '2026-11')).toBe(two)
+    expect(joinChiPhai(two, 'Chi phái 2'.normalize('NFD'), '2026-11')).toBe(two)
+  })
+  test('joinChiPhai moves a family from another Chi phái, and only appends for one with none', () => {
+    expect(joinChiPhai(two, 'Chi phái 3', '2026-11').chi_phai).toEqual([two.chi_phai[0], { ten: '[[Chi phái 2]]', tu: '2022', den: '2026-11' }, { ten: '[[Chi phái 3]]', tu: '2026-11' }])
+    const none = leaveChiPhai(two, 'Chi phái 2', '2026-05')
+    expect(joinChiPhai(none, 'Chi phái 2', '2026-11').chi_phai).toEqual([two.chi_phai[0], { ten: '[[Chi phái 2]]', tu: '2022', den: '2026-05' }, { ten: '[[Chi phái 2]]', tu: '2026-11' }])
+  })
+  test('leaveChiPhai sets den on the open entry only; old entries and other keys stay', () => {
+    const out = leaveChiPhai(two, 'Chi phái 2', '2026-11')
+    expect(out.chi_phai).toEqual([two.chi_phai[0], { ten: '[[Chi phái 2]]', tu: '2022', den: '2026-11' }])
+    expect(out.thanh_vien).toBe(two.thanh_vien)
+    expect(Object.keys(out)).toEqual(Object.keys(two))
+    expect(parseFamily(fam(out)).chiPhai).toBeNull()
+    expect(two.chi_phai[1]).toEqual({ ten: '[[Chi phái 2]]', tu: '2022' }) // the input is not changed
+  })
+  test('leaveChiPhai closes every open entry (den: null too), so none is current afterwards', () => {
+    const hand = { ten: 'G', chi_phai: [{ ten: '[[Chi phái 1]]', tu: '2019', den: null }, { ten: '[[Chi phái 2]]', tu: '2022' }] }
+    const out = leaveChiPhai(hand, 'Chi phái 2', '2026-11')
+    expect(out.chi_phai).toEqual([{ ten: '[[Chi phái 1]]', tu: '2019', den: '2026-11' }, { ten: '[[Chi phái 2]]', tu: '2022', den: '2026-11' }])
+    expect(parseFamily(fam(out)).chiPhai).toBeNull()
+  })
+  test('leaveChiPhai returns data itself when the family is not (or no longer) in that Chi phái', () => {
+    expect(leaveChiPhai(two, 'Chi phái 1', '2026-11')).toBe(two)
+    const gone = leaveChiPhai(two, 'Chi phái 2', '2026-11')
+    expect(leaveChiPhai(gone, 'Chi phái 2', '2026-12')).toBe(gone)
+  })
+  test('leaveChiPhai refuses a date before the open entry starts (cm:early_end)', () => {
+    expect(() => leaveChiPhai(two, 'Chi phái 2', '2021-12')).toThrow('cm:early_end')
+    expect(leaveChiPhai(two, 'Chi phái 2', '2022').chi_phai).toHaveLength(2) // same year at the shared precision is fine
+  })
+  test('leaveChiPhai keeps a YAML number tu as it is', () => {
+    const out = leaveChiPhai({ chi_phai: [{ ten: '[[Chi phái 1]]', tu: 2019 }] }, 'Chi phái 1', '2026')
+    expect(out.chi_phai).toEqual([{ ten: '[[Chi phái 1]]', tu: 2019, den: '2026' }])
+  })
+  test('lastChiPhaiDate is the latest tu or den, compared as endsBefore; empty when none', () => {
+    expect(lastChiPhaiDate(two)).toBe('2022')
+    expect(lastChiPhaiDate(leaveChiPhai(two, 'Chi phái 2', '2026-05'))).toBe('2026-05')
+    expect(lastChiPhaiDate({ chi_phai: [{ ten: 'x', tu: '2026-05-20' }, { ten: 'y', tu: '2026', den: 'sau Tết' }] })).toBe('2026-05-20')
+    expect(lastChiPhaiDate({ chi_phai: [{ ten: 'x', tu: 2019 }] })).toBe('2019')
+    expect(lastChiPhaiDate({ ten: 'G' })).toBe('')
+  })
 })

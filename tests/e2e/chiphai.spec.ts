@@ -327,3 +327,78 @@ test('T-136: Chi phái note deleted outside while Sửa ghi chú is open: Lưu s
   await expect(form.getByLabel('Ghi chú chung')).toHaveValue('Gõ trong ứng dụng.')
   expect(await readdir(join(vault, 'Chi phái'))).not.toContain('Chi phái Tô.md')
 })
+
+// T-332 (docs/plans/gop-y-1.md decision 9; GOAL checks 5 and 10): Bỏ khỏi Chi phái, by keyboard.
+test('Bỏ khỏi Chi phái: Escape and Huỷ change nothing, a bad or early date writes nothing, Lưu sets only den with one log line; Sửa and Đổi Chi phái still work', async () => {
+  const win = await openList()
+  const page = await openCp(win, 'Chi phái Tô')
+  const card = (name: string) => page.locator('.chiphai-family').filter({ has: win.getByRole('button', { name, exact: true }) })
+  const leaveBtn = (name: string) => card(name).getByRole('button', { name: 'Bỏ khỏi Chi phái' })
+  const file0 = await readFile(join(vault, 'Gia đình', 'Gia đình Tô Văn Ba.md'), 'utf8'), log0 = await logText()
+  await expect(page.getByRole('button', { name: 'Bỏ khỏi Chi phái' })).toHaveCount(2)
+
+  // Escape: closes the form, focus back on that row's button, nothing written.
+  await leaveBtn('Gia đình Tô Văn Ba').focus()
+  await win.keyboard.press('Enter')
+  const form = page.getByRole('form', { name: 'Bỏ Gia đình Tô Văn Ba khỏi Chi phái' })
+  await expect(form.getByLabel('Đến ngày')).toBeFocused()
+  await win.keyboard.type('2020')
+  await win.keyboard.press('Escape')
+  await expect(form).toHaveCount(0)
+  await expect(leaveBtn('Gia đình Tô Văn Ba')).toBeFocused()
+  // Huỷ, reached by Tab: the same.
+  await win.keyboard.press('Enter')
+  await expect(form.getByLabel('Đến ngày')).toBeFocused()
+  await win.keyboard.press('Tab'); await win.keyboard.press('Tab')
+  await expect(form.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(form).toHaveCount(0)
+  await expect(leaveBtn('Gia đình Tô Văn Ba')).toBeFocused()
+
+  // A date that is not a date, then one before the stay began (2018): refused, nothing written.
+  await win.keyboard.press('Enter')
+  await win.keyboard.type('tháng sau')
+  await win.keyboard.press('Enter')
+  await expect(form.getByRole('alert')).toHaveText('Ngày chưa đúng. Hãy gõ năm, năm-tháng hoặc năm-tháng-ngày, ví dụ 2026-11.')
+  await form.getByLabel('Đến ngày').fill('2017-12')
+  await win.keyboard.press('Enter')
+  await expect(form.getByRole('alert')).toHaveText('Ngày này sớm hơn ngày bắt đầu (từ 2018). Hãy gõ một ngày từ 2018 trở về sau.')
+  await win.waitForTimeout(300)
+  expect(await readFile(join(vault, 'Gia đình', 'Gia đình Tô Văn Ba.md'), 'utf8')).toBe(file0)
+  expect(await logText()).toBe(log0)
+
+  // Empty date = this month. Lưu: the row leaves, the focus goes to the other family's button.
+  await form.getByLabel('Đến ngày').fill('')
+  await win.keyboard.press('Enter')
+  await expect(card('Gia đình Tô Văn Ba')).toHaveCount(0)
+  await expect(page.locator('.chiphai-count')).toHaveText('1 gia đình · 2 người')
+  await expect(leaveBtn('Gia đình Tô Văn Một')).toBeFocused()
+  const before = parseNote(file0), after = await note('Gia đình', 'Gia đình Tô Văn Ba')
+  expect(Object.keys(after.data)).toEqual(Object.keys(before.data))
+  expect(after.data.chi_phai).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }])
+  expect(after.data.thanh_vien).toEqual(before.data.thanh_vien)
+  expect(after.body).toBe(before.body)
+  await expect.poll(logText).toContain('[[Gia đình Tô Văn Ba]] rời [[Chi phái Tô]]')
+  expect((await logText()).split('[[Gia đình Tô Văn Ba]] rời [[Chi phái Tô]]').length).toBe(2) // exactly one line
+
+  // The family page says Chưa có Chi phái; Sửa saves the address without asking for a Chi phái.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Gia đình' }).click()
+  await win.getByRole('button', { name: 'Gia đình Tô Văn Ba', exact: true }).click()
+  const fam = win.locator('.page[data-page="family"]')
+  await expect(fam.locator('.family-chiphai')).toHaveText('Chưa có Chi phái')
+  await fam.getByRole('button', { name: 'Sửa', exact: true }).click()
+  const edit = fam.getByRole('region', { name: 'Sửa gia đình' })
+  await edit.getByLabel('Địa chỉ').fill('5 Hùng Vương')
+  await edit.getByRole('button', { name: 'Lưu' }).click()
+  await expect(fam.locator('.family-address')).toHaveText('Địa chỉ: 5 Hùng Vương')
+  expect((await note('Gia đình', 'Gia đình Tô Văn Ba')).data.chi_phai).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }])
+  await expect(fam.locator('.family-chiphai')).toHaveText('Chưa có Chi phái')
+
+  // Added back (Đổi Chi phái only appends): the old stay keeps its dates.
+  await fam.getByRole('button', { name: 'Đổi Chi phái' }).click()
+  const move = fam.getByRole('form', { name: 'Đổi Chi phái' })
+  await move.getByLabel('Chi phái mới').selectOption('Chi phái Tô')
+  await move.getByRole('button', { name: 'Lưu' }).click()
+  await expect(fam.locator('.family-chiphai')).toHaveText('Chi phái: Chi phái Tô')
+  expect((await note('Gia đình', 'Gia đình Tô Văn Ba')).data.chi_phai).toEqual([{ ten: '[[Chi phái Tô]]', tu: '2018', den: month }, { ten: '[[Chi phái Tô]]', tu: month }])
+})

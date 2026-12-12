@@ -1,6 +1,6 @@
 <script lang="ts">
   // A family's fields (plan 4 Task 3; docs/plans/plan-4.md decision 4). New: name, Chi phái, address, first member with role and date.
-  // Sửa: address and shared notes, plus the Chi phái picker for a hand-written family with none. Keys the form does not show stay as they are.
+  // Sửa: address and shared notes, plus an optional Chi phái picker for a family with none (empty keeps it with none, gop-y-1 decision 5). Keys the form does not show stay as they are.
   import { useNotes } from '../data.svelte'
   import { str } from '../../core/records'
   import { personNameError, nameTaken, isObj } from '../../core/people'
@@ -67,7 +67,7 @@
   })
   const brokenMsg = $derived<Plain | null>(inBroken ? { text: `${nfc(member)} có trong ghi chú ${inBroken} đang bị lỗi, nên chưa biết người này đã có gia đình hay chưa. Hãy sửa ghi chú đó trong Obsidian trước, hoặc chọn người khác.`, retry: false } : null)
   const shown = $derived(own ?? error ?? brokenMsg)
-  const ready = $derived(isNew ? !!(nfc(ten) && cp && nfc(member)) && !inBroken && !checking : hasCp || !!cp)
+  const ready = $derived(isNew ? !!(nfc(ten) && cp && nfc(member)) && !inBroken && !checking : true)
 
   const pad = (n: number) => String(n).padStart(2, '0')
   const now = new Date(), month = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`
@@ -93,7 +93,8 @@
       return
     }
     if (nfc(address) !== nfc(startAddress)) out.dia_chi = nfc(address)
-    onSave(hasCp ? out : moveChiPhai(out, cp, month), note === startNote ? body : note)
+    // A family may have no Chi phái (gop-y-1 decision 5, after Bỏ khỏi Chi phái): Sửa saves the address and notes without one.
+    onSave(hasCp || !cp ? out : moveChiPhai(out, cp, month), note === startNote ? body : note)
   }
 
   const focus = (el: HTMLElement) => el.focus()
@@ -111,7 +112,7 @@
       <label class="span-2">
         <span>Chi phái</span>
         <select bind:value={cp}>
-          <option value="" disabled>Chọn Chi phái</option>
+          <option value="" disabled={isNew}>{isNew ? 'Chọn Chi phái' : 'Chưa có Chi phái'}</option>
           {#each cpNames as n (n)}<option value={n}>{n}</option>{/each}
         </select>
       </label>

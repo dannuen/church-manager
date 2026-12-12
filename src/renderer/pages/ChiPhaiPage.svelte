@@ -36,7 +36,7 @@
   import { go, replaceArg } from '../nav.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
   import PersonName from '../components/PersonName.svelte'
-  import { parseFamily, endsBefore, openSince } from '../../core/families'
+  import { parseFamily, endsBefore, openSince, leaveChiPhai, type Family } from '../../core/families'
   import { gatherChiPhai, setLeader } from '../../core/chiphai'
   import { parsePerson, ageAndGrade } from '../../core/people'
   import { LISTS, readStatusLists } from '../../core/lists'
@@ -118,6 +118,40 @@
     e.preventDefault()
     if (rec && g) write(rec.data, body, `Sửa Chi phái ${linkTo(g.cp.name)}`)
     else error = plainError(new Error('cm:not_found'), 'note') // deleted outside: say so, keep the typed text (T-133 finding 5)
+  }
+
+  // Bỏ khỏi Chi phái (docs/plans/gop-y-1.md decision 9): a small form under one family row, ONE saveNote, focus to the next row's button.
+  let leaving = $state(''), leaveDate = $state(''), leaveError = $state<Plain | null>(null), leaveBusy = $state(false)
+  let leaveBase: number | null = null, familiesEl = $state<HTMLElement | null>(null)
+  function openLeave(f: Family) { leaving = f.rec.rel; leaveDate = ''; leaveError = null; leaveBase = f.rec.mtimeMs }
+  // The row's button is drawn again when the form closes: focus the one of that family (WCAG 2.4.3).
+  async function shutLeave() {
+    const rel = leaving
+    leaving = ''; leaveError = null
+    await tick()
+    if (document.activeElement !== document.body) return
+    ;[...(familiesEl?.querySelectorAll<HTMLElement>('.chiphai-leave') ?? [])].find(b => b.dataset.rel === rel)?.focus()
+  }
+  async function leave(e: SubmitEvent, f: Family) {
+    e.preventDefault()
+    if (!g || leaveBusy) return
+    const d = leaveDate.normalize('NFC').trim()
+    if (d && !realDate(d)) { leaveError = badDate(); return }
+    const until = d || month, from = openSince(f.rec.data, 'chi_phai')
+    if (endsBefore(until, from)) { leaveError = EARLY_END(from); return }
+    const data = leaveChiPhai(f.rec.data, g.cp.name, until)
+    if (data === f.rec.data) { shutLeave(); return } // already left (moved meanwhile): nothing to write
+    // After the save the row leaves: the next family's button, else the one before, else the page's actions (decision 9).
+    const at = g.families.findIndex(x => x.rec.rel === f.rec.rel), next = (g.families[at + 1] ?? g.families[at - 1])?.rec.rel
+    leaveBusy = true; leaveError = null
+    try {
+      await saveNote(f.rec.rel, data, f.rec.body, `${linkTo(f.name)} rời ${linkTo(g.cp.name)}`, leaveBase)
+      leaving = ''; leaveBusy = false // the buttons are off while busy and could not take the focus
+      await tick()
+      const bs = [...(familiesEl?.querySelectorAll<HTMLElement>('.chiphai-leave') ?? [])]
+      ;(bs.find(b => next && b.dataset.rel === next) ?? actionsEl?.querySelector('button'))?.focus()
+    } catch (err) { leaveError = plainError(err, 'edit'); if (changed(err)) leaveBase = f.rec.mtimeMs } // the next Lưu saves over the copy now read (T-136)
+    finally { leaveBusy = false }
   }
 
   // Tạo ghi chú for a Chi phái known only from links; main refuses a name another note uses.
@@ -229,13 +263,26 @@
     </div>
     <p class="chiphai-count">{`${g.families.length} gia đình · ${g.people.length} người`}</p>
     {#if view === 'families'}
-      <section class="chiphai-families" aria-label="Theo gia đình">
+      <section class="chiphai-families" aria-label="Theo gia đình" bind:this={familiesEl}>
         {#if g.families.length}
           <ul>
             {#each g.families as f (f.rec.rel)}
               <li class="chiphai-family">
                 <button class="family-name" onclick={() => go('family', f.name)}>{f.name}</button>
                 <ul class="chiphai-members">{#each f.members as m, i (`${m.person}|${i}`)}<li><PersonName name={m.person} />{m.role ? ` · ${m.role}` : ''}</li>{/each}</ul>
+                {#if rec && !rec.error}
+                  {#if leaving === f.rec.rel}
+                    <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the box and buttons inside) -->
+                    <form class="chiphai-form chiphai-leave-form" aria-label={`Bỏ ${f.name} khỏi Chi phái`} onsubmit={e => leave(e, f)}
+                      onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); shutLeave() } }}>
+                      <label class="wide"><span>Đến ngày</span><input bind:value={leaveDate} use:focus placeholder={`Để trống là tháng này (${month})`} /></label>
+                      {#if leaveError}<div role="alert" class="alert">{leaveError.text}</div>{/if}
+                      <div class="form-actions"><button class="primary" type="submit" disabled={leaveBusy}>Lưu</button><button type="button" onclick={shutLeave}>Huỷ</button></div>
+                    </form>
+                  {:else}
+                    <button class="chiphai-leave" data-rel={f.rec.rel} onclick={() => openLeave(f)} disabled={renaming || leaveBusy}>Bỏ khỏi Chi phái</button>
+                  {/if}
+                {/if}
               </li>
             {/each}
           </ul>

@@ -100,3 +100,31 @@ export function endsBefore(until: string, since: string): boolean {
   const n = Math.min(until.length, since.length)
   return until.slice(0, n) < since.slice(0, n)
 }
+
+/** The family's current Chi phái (the `parseFamily` rule), NFC; null when none. */
+const currentChiPhai = (data: Data): string | null => parseFamily({ rel: '', name: '', data, body: '', mtimeMs: 0 }).chiPhai
+
+/** Thêm gia đình (docs/plans/gop-y-1.md decision 4): `data` itself when already in `chiPhai`, so a batch sent again writes nothing twice. */
+export const joinChiPhai = (data: Data, chiPhai: string, since: string): Data =>
+  currentChiPhai(data) === nfc(chiPhai) ? data : moveChiPhai(data, chiPhai, since)
+
+/**
+ * Bỏ khỏi Chi phái (decision 4): sets `den` on every open `chi_phai` entry, so no hand-made second open entry becomes current;
+ * closed entries and other keys stay. `data` itself when the family is not in `chiPhai` now. Throws `cm:early_end` before the open `tu`.
+ */
+export function leaveChiPhai(data: Data, chiPhai: string, until: string): Data {
+  if (currentChiPhai(data) !== nfc(chiPhai)) return data
+  const d = until.trim()
+  if (endsBefore(d, openSince(data, 'chi_phai'))) throw new Error('cm:early_end')
+  return { ...data, chi_phai: entriesOf(data, 'chi_phai').map(e => (isObj(e) && txt(e.den) === '' ? { ...e, den: d } : e)) }
+}
+
+/** The latest `tu` or `den` in `chi_phai` that is a date (at equal shared precision the more precise one wins); '' when none. */
+export function lastChiPhaiDate(data: Data): string {
+  let best = ''
+  for (const e of entriesOf(data, 'chi_phai').filter(isObj)) for (const d of [txt(e.tu), txt(e.den)]) {
+    if (!DAY.test(d)) continue
+    if (!best || endsBefore(best, d) || (!endsBefore(d, best) && d.length > best.length)) best = d
+  }
+  return best
+}
