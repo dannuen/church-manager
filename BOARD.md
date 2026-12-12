@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 13 of cap 60 | fix Tasks 2 | blocked 0 | teammates spawned 13
+Counts: Tasks created 15 of cap 60 | fix Tasks 2 | blocked 0 | teammates spawned 14
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -148,13 +148,35 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-342 Fix: stale part-way log key in writeMany; Sửa asks for a date it has no box for
 - Role: coder
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 4, 6, 8
 - Tags: -
 - Fix of: T-335
 - Problem: writeMany stale part-way log key
 - What to do: Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md decision 7, handbacks/T-335.md finding 1 and 2 (read them), src/main/writer.ts lines ~300-340. Fix 1 (must): when a batch stops part-way, writeMany remembers it by 'log text | last file'; that memory is cleared only when the same batch finishes, so after Huỷ it stays and a later save of the same batch (after undoing one item) writes 2 files and NO log line (CONSTITUTION 12). Make the memory remember which notes (rel) were left when the batch stopped (a set, in place of true); on the next call with the same key skip the log line only if every file written in this call is in that set, otherwise write the line and clear the key. Keep the rule that a true resend of the same batch still gives ONE log line in total. Turn the Reviewer's proof into a real test: copy evidence/T-335/stale-log.test.ts into tests/main/ (adapt imports so it runs with the normal vitest config, delete the evidence-only config use), see it fail on old code and pass on new; keep the existing resend tests green. Fix 2 (small): FamilyForm.svelte Sửa, when a Chi phái is picked for a family whose history holds a date after this month, the EARLY_MOVE sentence asks for a date but this form has no date box; make it point to 'Đổi Chi phái' on the family page instead (add the sentence to src/shared/errors.ts, its test, docs/plans/error-codes.md); add one test. Do not touch anything else. Fake data only; tests end with app.close(). Full check parts per TEAM-RULES (heavy runs one at a time, mem.py first). One local commit with the Task ID; git add files by name. Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/, goals/2026-12-12-gop-y-dot-1/, docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md.
+- Handback: handbacks/T-342.md (commit 8cdc53a; risky.py: NOT RISKY; I read the writer.ts diff myself: 7 lines, set of left notes; final pass re-reviews it)
+
+### T-343 Test: lô lưu dở rồi lưu lại, Sửa gia đình
+- Role: tester
+- Status: in progress
+- Blocked by: -
+- Done checks served: 4, 6, 8
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 4, 6 and 8, docs/plans/gop-y-1.md decision 7, handbacks/T-335.md (finding 1 and 2) and handbacks/T-342.md (commit 8cdc53a). Build the app from the latest commit before testing. Re-run ONLY the affected checks on a fake church in a temp folder, like a person: (a) check 6: lock the second of three family files, Lưu (saved in part), unlock, Lưu again: one log line, no family twice; (b) the Reviewer's sequence through the screen: Thêm gia đình with A and B, B locked so it stops, Huỷ, Bỏ khỏi Chi phái on A, Thêm gia đình again A and B and Lưu: the log must now have a new line for that save and match the files; the same with Thêm tất cả on a ministry (stop, Huỷ, Rời or undo one, Thêm tất cả again); (c) check 4 and 8 still give ONE log line for a normal save; (d) family page Sửa for a family whose Chi phái history holds a date after this month: Sửa points to Đổi Chi phái (no ask for a date without a box). Also run lists.spec and care.spec. Never edit code. Write handbacks/T-343.md, evidence in evidence/T-343/, a 'Not checked or skipped' line.
+- Handback: -
+
+### T-344 Final pass 2 and full check
+- Role: reviewer
+- Status: todo
+- Blocked by: T-343
+- Done checks served: 11
+- Tags: final-pass
+- Fix of: -
+- Problem: -
+- What to do: Second final pass (tag final-pass) for the góp ý đợt 1 Goal after fix T-342. Read CONSTITUTION.md and PLAN.md first, then GOAL.md in full (Start commit b900944), docs/plans/gop-y-1.md, and READ EVERY Handback in handbacks/ from T-330 to T-343 (the last final pass read only two). Review git diff b900944..HEAD (code and tests; not docs/gop-y-dung-thu.md, goals/, docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md). Pay special attention to the new writeMany memory in src/main/writer.ts (T-342): a true resend must log ONE line in total; a different save after Huỷ must log its own line; nothing can log twice or never; look for a path that breaks the existing Danh sách and Thăm viếng resend rule; and optional finding 4 of handbacks/T-335.md (Bỏ khỏi Chi phái may need Lưu twice after an outside edit): try to prove it, if proven it is a finding. Then CONVERGE per GOAL checks 1 to 10 and each story: missing, partial, contradicts, unrequested. Run the project check yourself (heavy runs one at a time, mem.py first). Findings need proof. Never edit code. Write handbacks/T-344.md with verdict pass or changes needed, 'converged: yes/no', and a 'Not checked or skipped' line.
 - Handback: -
 
 ## Problems log
