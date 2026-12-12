@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  // ◀ ▶ by Enter re-make the page (Page.svelte {#key nav.arg}); the new page puts the focus back on the step button (T-308 finding 3).
+  // ◀ ▶ by Enter re-make the page (Page.svelte {#key nav.n}); the new page puts the focus back on the step button (T-308 finding 3).
   let refocus: { month: string; prev: boolean } | null = null
 </script>
 
@@ -9,7 +9,7 @@
   // and the strong delete behind Khác (type the month; both files to the Windows Recycle Bin).
   import { onDestroy, tick } from 'svelte'
   import { useNotes, saveNote, createNote, refreshNotes } from '../data.svelte'
-  import { go } from '../nav.svelte'
+  import { go, showArg } from '../nav.svelte'
   import { clock } from '../clock.svelte'
   import { BB_DIR, bbBase, listBienBan, bbSections, setBBSection, newBBNote, type BBKey } from '../../core/bienban'
   import { fileUrl } from '../../shared/file-url'
@@ -35,19 +35,18 @@
   const notes = useNotes(BB_DIR)
 
   const items = $derived(listBienBan(files, notes.list)) // oldest first
-  // No month in the page arg: the page keeps the month it first showed (the newest then), so a later month, added here or
-  // from outside, never moves it under typed text; only go() moves it, and go() asks first (T-311 findings 1, 2).
-  let pinned = $state<string>()
-  $effect.pre(() => { if (!arg && !pinned && loaded && !notes.loading && items.length) pinned = items.at(-1)!.month })
-  const want = $derived(arg ?? pinned)
-  // The month wanted; none: the newest; one just deleted: the nearest month left (decision 14).
-  const at = $derived.by(() => {
-    if (!items.length) return -1
-    if (!want) return items.length - 1
-    const i = items.findIndex(x => x.month >= want)
-    return i < 0 ? items.length - 1 : items[i]!.month === want || i === 0 ? i : i - 1
-  })
+  // The month shown is ALWAYS the page arg, exactly (T-314 finding 1: the page wanted one month and showed another). Months
+  // added later, here or from outside, never move the page; only go() moves it, and go() asks first when text is typed.
+  const at = $derived(arg ? items.findIndex(x => x.month === arg) : -1)
   const item = $derived(at >= 0 ? items[at] : undefined)
+  // No month in the arg yet, or the month shown is gone (deleted here or outside): the arg becomes the newest month, or the
+  // nearest month left (decision 14), in place (showArg). Not while text is typed for the month gone: that text stays on
+  // screen with a notice (`kept` below) until the pastor drops it, or the month comes back (a sync tool rewriting it).
+  $effect.pre(() => {
+    if (!loaded || notes.loading || !items.length || at >= 0 || (arg && edited.length)) return
+    const i = arg ? items.findIndex(x => x.month >= arg) : -1
+    showArg('bienban', items[i < 0 ? items.length - 1 : i === 0 ? 0 : i - 1]!.month)
+  })
   const years = $derived([...new Set(items.map(x => x.month.slice(0, 4)))])
   const label = (m: string) => `Tháng ${Number(m.slice(5))}/${m.slice(0, 4)}`
   const show = (m: string | undefined) => { if (m) go('bienban', m) }
@@ -74,16 +73,17 @@
   const KEYS: [BBKey, string][] = [['summary', 'Tóm tắt'], ['decisions', 'Quyết định'], ['todo', 'Việc cần làm']]
   const shown = $derived(item?.note && !item.note.error ? bbSections(item.note.body) : null)
   let typed = $state<Partial<Record<BBKey, string>>>({})
-  const edited = $derived(shown ? KEYS.map(([k]) => k).filter(k => typed[k] !== undefined && typed[k] !== shown[k]) : [])
+  // With no note on screen (gone from outside), every section typed counts, so the way out still asks.
+  const edited = $derived(KEYS.map(([k]) => k).filter(k => typed[k] !== undefined && typed[k] !== shown?.[k]))
+  const kept = $derived(!shown && edited.length > 0) // typed text whose note is gone: shown read-only to copy, never dropped silently
   let saving = $state(false)
   let saved = $state(false)
   // The copy the typing started from (outside-edit guard, T-136): an Obsidian edit made meanwhile is refused as note_changed,
   // and only after that warning does the next Lưu save over the copy now read.
   let base: number | null = null
-  // Text typed for one month never shows in, or is saved into, another (T-308 finding 1): when the month shown changes
-  // without the page being re-made (after Xoá biên bản), the typing is dropped.
-  const shownMonth = $derived(item?.month)
-  $effect.pre(() => { void shownMonth; typed = {}; base = null; saved = false })
+  // Text typed for one month never shows in, or is saved into, another (T-308 finding 1): the arg changes in place only when
+  // nothing is typed (or after Xoá biên bản, which drops it), and this reset makes that sure.
+  $effect.pre(() => { void arg; typed = {}; base = null; saved = false })
   function type(k: BBKey, v: string) {
     if (!edited.length && typed[k] === undefined) base = item?.note?.mtimeMs ?? null
     typed[k] = v; saved = false
@@ -99,6 +99,7 @@
       typed = {}; saved = true
     } catch (e) { error = (e as Error)?.message === 'BB_NOTE' ? BB_NOTE : plainError(e, 'edit'); if (changed(e)) base = item?.note?.mtimeMs ?? null } finally { saving = false }
   }
+  async function dropKept() { typed = {}; await tick(); (moreBtn ?? addBtn)?.focus() }
   async function addNote() {
     if (!item) return
     error = null
@@ -160,6 +161,7 @@
     trashing = true; error = null; notice = ''
     try {
       await window.church.trashBienBan(m, confirm.trim())
+      typed = {} // the month typed for is deleted: its typing goes with it (the typed month was the consent)
       notice = `Đã chuyển biên bản ${label(m).toLowerCase()} vào Thùng rác.`
     } catch (e) { error = plainError(e, 'bienban') } finally {
       trashing = false; asking = false; confirm = ''
@@ -237,16 +239,34 @@
     </form>
   {/if}
 
+  {#snippet keptText(m: string)}
+    <div class="bb-kept">
+      <p class="alert" role="alert">Ghi chú biên bản {label(m).toLowerCase()} không còn trong thư mục (có thể đã bị xoá hoặc chuyển đi bên ngoài app). Chữ bạn gõ chưa lưu vẫn còn dưới đây để chép lại.</p>
+      {#each KEYS.filter(([k]) => edited.includes(k)) as [k, title] (k)}
+        <div class="bb-section">
+          <h4><label for="bb-kept-{k}">{title}</label></h4>
+          <textarea id="bb-kept-{k}" readonly value={typed[k]}></textarea>
+        </div>
+      {/each}
+      <div class="form-actions"><button onclick={dropKept}>Bỏ chữ này</button></div>
+    </div>
+  {/snippet}
+
   {#if !loaded || notes.loading}
     <p class="docs-status">Đang đọc…</p>
-  {:else if !item}
+  {:else if kept && !item && arg}
+    <div class="bb-body">
+      <section class="bb-pdf" aria-label="Bản PDF"><div class="bb-missing"><p>Biên bản {label(arg).toLowerCase()} không còn</p></div></section>
+      <section class="bb-note" aria-label="Ghi chú">{@render keptText(arg)}</section>
+    </div>
+  {:else if !items.length}
     {#if !adding}
       <div class="people-none bb-none">
         <p>Chưa có biên bản nào.</p>
         <button onclick={() => openForm()}>Thêm biên bản</button>
       </div>
     {/if}
-  {:else}
+  {:else if item}
     <div class="bb-body">
       <section class="bb-pdf" aria-label="Bản PDF">
         {#if item.pdf}
@@ -272,6 +292,8 @@
             <button class="bb-save" disabled={!edited.length || saving} onclick={save}>Lưu ghi chú</button>
             {#if saved}<span role="status">Đã lưu.</span>{/if}
           </div>
+        {:else if kept}
+          {@render keptText(item.month)}
         {:else}
           <div class="bb-missing">
             <p>Chưa có ghi chú</p>

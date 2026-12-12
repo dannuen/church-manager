@@ -297,3 +297,112 @@ test('check 9 (T-311 finding 2): a later month written from outside does not mov
   expect(await readFile(file('2026-11', 'md'), 'utf8')).toContain('## Tóm tắt\nGÕ CHO THÁNG 11, CHƯA LƯU\n')
   expect(await readFile(file('2026-12', 'md'), 'utf8')).toBe(dec)
 })
+
+// ---- T-315 (T-314 findings 1 to 3): the month the page wants is always the month it shows ----
+const ASK = (win: Page) => win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })
+async function trashShown(win: Page, m: string) {
+  await win.getByRole('button', { name: 'Khác' }).click()
+  await win.getByRole('button', { name: 'Xoá biên bản' }).click()
+  const ask = win.getByRole('alertdialog')
+  await ask.getByRole('textbox', { name: 'Gõ tháng để xác nhận' }).fill(m)
+  await ask.getByRole('button', { name: 'Xoá biên bản' }).click()
+  await expect(win.getByRole('status').filter({ hasText: 'vào Thùng rác.' })).toBeVisible()
+}
+async function stubPhoto() {
+  const png = await app!.evaluate(({ nativeImage }) => nativeImage.createFromBitmap(Buffer.alloc(40 * 60 * 4, 200), { width: 40, height: 60 }).toPNG().toString('base64'))
+  const photo = join(outside, 'trang 1.png'); await writeFile(photo, Buffer.from(png, 'base64'))
+  await app!.evaluate(({ dialog }, p) => { dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as any }, photo)
+}
+async function addMonth(win: Page, m: string) {
+  await win.getByRole('button', { name: 'Thêm biên bản' }).click()
+  const form = win.getByRole('form', { name: 'Thêm biên bản' })
+  await form.getByRole('textbox', { name: 'Tháng' }).fill(m)
+  await form.getByRole('button', { name: 'Chọn ảnh…' }).click()
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+}
+// The typed text goes before app.close() (CONSTITUTION 15: no unsaved text left in a test app).
+async function dropTyped(win: Page) {
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tài liệu' }).click()
+  await ASK(win).getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.locator('.bb')).toHaveCount(0)
+}
+
+for (const fromArg of [true, false]) {
+  test(`check 9 (T-314 finding 1, case E2${fromArg ? '' : ', no month in the arg'}): delete a month, type in the month shown, add the deleted month again: asks; Ở lại keeps month and text`, async () => {
+    const win = await open()
+    await stubBin(); await stubPhoto()
+    if (fromArg) { await win.getByRole('button', { name: 'Tháng trước' }).click(); await expect(month(win)).toHaveText('Tháng 10/2026') }
+    const gone = fromArg ? '2026-10' : '2026-11', left = fromArg ? 'Tháng 9/2026' : 'Tháng 10/2026'
+    await trashShown(win, gone)
+    await expect(month(win)).toHaveText(left)
+    await win.locator('#bb-summary').fill('GÕ E2, CHƯA LƯU')
+    await addMonth(win, gone)
+    await expect(ASK(win)).toBeVisible({ timeout: 20000 })
+    await ASK(win).getByRole('button', { name: 'Ở lại' }).click()
+    await expect(month(win)).toHaveText(left)
+    await expect(win.locator('#bb-summary')).toHaveValue('GÕ E2, CHƯA LƯU')
+    await expect(win.getByRole('button', { name: 'Lưu ghi chú' })).toBeEnabled()
+    await dropTyped(win)
+  })
+}
+
+test('check 9 (T-314 finding 1, case E): delete a month, type in the month shown, the deleted files come back from outside: the page stays, the text stays', async () => {
+  const win = await open()
+  await stubBin()
+  await trashShown(win, '2026-11')
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  await win.locator('#bb-summary').fill('GÕ E CHO THÁNG 10, CHƯA LƯU')
+  const { rename } = await import('node:fs/promises')
+  for (const ext of ['pdf', 'md']) await rename(join(bin, `2026-11 Biên bản họp BCS.${ext}`), file('2026-11', ext)) // restored from the bin
+  await expect(win.getByRole('button', { name: 'Tháng sau' })).toBeEnabled({ timeout: 20000 })
+  await expect(month(win)).toHaveText('Tháng 10/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ E CHO THÁNG 10, CHƯA LƯU')
+  await expect(ASK(win)).toHaveCount(0)
+  await dropTyped(win)
+})
+
+test('check 9 (T-314 finding 2): the month shown is removed from outside while typing: a plain notice, the typed text kept to copy', async () => {
+  const win = await open()
+  await win.locator('#bb-summary').fill('GÕ G CHO THÁNG 11')
+  const { rename } = await import('node:fs/promises')
+  for (const ext of ['pdf', 'md']) await rename(file('2026-11', ext), join(outside, `2026-11.${ext}`))
+  const kept = win.locator('.bb-kept')
+  await expect(kept).toContainText('không còn', { timeout: 20000 })
+  await expect(kept.getByRole('textbox', { name: 'Tóm tắt' })).toHaveValue('GÕ G CHO THÁNG 11')
+  await expect(win.getByRole('heading', { name: 'Tháng 10/2026' })).toHaveCount(0) // not moved under the text
+  for (const ext of ['pdf', 'md']) await rename(join(outside, `2026-11.${ext}`), file('2026-11', ext)) // back again (a sync tool)
+  await expect(month(win)).toHaveText('Tháng 11/2026', { timeout: 20000 })
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ G CHO THÁNG 11')
+  await dropTyped(win)
+})
+
+test('check 9 (T-314 finding 3): no question for a move that stays on the month: own year, Thêm bản PDF; real moves ask (◀, ←, year, rail)', async () => {
+  const win = await open() // no month in the arg
+  await stubBin(); await stubPhoto()
+  const { rename } = await import('node:fs/promises')
+  await rename(file('2026-11', 'pdf'), join(outside, 'cũ.pdf')) // November now has only its note
+  await expect(win.locator('.bb-pdf')).toContainText('Chưa có bản PDF', { timeout: 20000 })
+  await win.locator('#bb-summary').fill('GÕ F')
+  const years = win.getByRole('group', { name: 'Năm' })
+  await years.getByRole('button', { name: '2026' }).click()
+  await win.waitForTimeout(300)
+  await expect(ASK(win)).toHaveCount(0)
+  await win.getByRole('button', { name: 'Thêm bản PDF' }).click()
+  await win.getByRole('form', { name: 'Thêm biên bản' }).getByRole('button', { name: 'Chọn ảnh…' }).click()
+  await win.getByRole('button', { name: 'Tạo biên bản' }).click()
+  await expect(win.locator('.bb-pdf iframe')).toHaveAttribute('title', 'Biên bản tháng 11/2026', { timeout: 20000 })
+  await expect(ASK(win)).toHaveCount(0)
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ F')
+  const stay = async () => {
+    await expect(ASK(win)).toBeVisible()
+    await ASK(win).getByRole('button', { name: 'Ở lại' }).click()
+    await expect(month(win)).toHaveText('Tháng 11/2026')
+    await expect(win.locator('#bb-summary')).toHaveValue('GÕ F')
+  }
+  await win.getByRole('button', { name: 'Tháng trước' }).click(); await stay()
+  await win.locator('body').click({ position: { x: 5, y: 5 } }); await win.keyboard.press('ArrowLeft'); await stay()
+  await years.getByRole('button', { name: '2025' }).click(); await stay()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tài liệu' }).click(); await stay()
+  await dropTyped(win)
+})

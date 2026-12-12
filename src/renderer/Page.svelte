@@ -15,7 +15,8 @@
     <h2>{m?.title ?? 'Chưa có trang này'}</h2>
   </div>
   {#if m?.page}
-    {#key nav.arg}<m.page arg={nav.arg} />{/key}
+    <!-- Re-made on each move (go, back, a rename); showArg changes the arg in place. -->
+    {#key nav.n}<m.page arg={nav.arg} />{/key}
   {:else}
     {#if m}<p>Chưa có trang này.</p>{/if}
     <button onclick={() => go('home')}>Về trang chủ</button>

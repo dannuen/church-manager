@@ -1378,6 +1378,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .bb-section h4::after { content: ''; display: block; width: 24px; height: 2px; margin-top: 6px; background: var(--accent); }
 .bb-section textarea { width: 100%; min-height: 5.5em; field-sizing: content; max-height: 22em; font-family: var(--serif); font-size: var(--fs-md); line-height: 1.5; resize: vertical; }
 .bb-note .form-actions { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); }
+.bb-kept { display: flex; flex-direction: column; gap: var(--sp-4); }
 .bb-missing { display: grid; place-content: center; justify-items: center; gap: var(--sp-3); height: 100%; min-height: 12em; padding: var(--sp-5); text-align: center; }
 .bb-missing p { margin: 0; font-family: var(--serif); font-size: var(--fs-md); color: var(--ink-soft); }
 .bb-none { display: grid; justify-items: center; gap: var(--sp-3); }

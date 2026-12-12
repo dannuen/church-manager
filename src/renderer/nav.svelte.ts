@@ -61,7 +61,14 @@ export function replaceArg(page: string, arg: string, from: string, to: string):
   for (const h of history) if (h.arg && nfc(h.arg) === nfc(from)) h.arg = to // note names are unique in the vault, so any page
   if (nav.page !== page || nfc(nav.arg ?? '') !== nfc(arg)) return false
   nav.arg = to
+  nav.y = scrollY(); nav.n++ // the page is re-made for the new name, the scroller stays where it was
   return true
+}
+
+/** The open `page` now shows `arg` without a move: no history entry, no question, and the page is NOT re-made (Page.svelte
+ *  re-makes on `nav.n`), so it keeps what is on screen; Quay lại and a later go() see the arg it really shows (T-314 finding 1). */
+export function showArg(page: string, arg: string): void {
+  if (nav.page === page) nav.arg = arg
 }
 
 /** Leaving the church: the next one starts on its dashboard. */
