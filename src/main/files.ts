@@ -240,5 +240,8 @@ export async function trashBienBan(store: VaultStore, month: unknown, confirm: u
       try { await trash(store.abs(rel)) } catch { throw new Error(gone ? 'trash_half' : 'trash_failed') }
       store.drop(rel); gone++
     }
-  } finally { if (gone) await log(store, [`Xoá biên bản ${month}`], now) } // the PDF went and the note failed: still logged
+  } finally {
+    // The PDF went and the note failed: logged as the PDF only, so the retry writes the one Xoá biên bản line (T-311 finding 3).
+    if (gone) await log(store, [gone < rels.length ? `Xoá bản PDF biên bản ${month}` : `Xoá biên bản ${month}`], now)
+  }
 }

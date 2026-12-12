@@ -251,3 +251,49 @@ test('keyboard (T-308 findings 2, 3): Escape closes Khác from Khác, Tab out cl
   await expect(form).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Thêm biên bản' })).toBeFocused()
 })
+
+test('check 9 (T-311 finding 1): typed text on the page opened without a month: Thêm biên bản for a later month asks first; Ở lại keeps month and text', async () => {
+  const win = await open() // from Tài liệu: no month in the page arg, the newest month shows
+  await stubBin()
+  const nov = await readFile(file('2026-11', 'md'), 'utf8')
+  const png = await app!.evaluate(({ nativeImage }) => nativeImage.createFromBitmap(Buffer.alloc(40 * 60 * 4, 200), { width: 40, height: 60 }).toPNG().toString('base64'))
+  const photo = join(outside, 'trang 1.png'); await writeFile(photo, Buffer.from(png, 'base64'))
+  await app!.evaluate(({ dialog }, p) => { dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [p] })) as any }, photo)
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await win.locator('#bb-summary').fill('GÕ CHO THÁNG 11, CHƯA LƯU')
+  await win.getByRole('button', { name: 'Thêm biên bản' }).click()
+  const form = win.getByRole('form', { name: 'Thêm biên bản' })
+  await form.getByRole('textbox', { name: 'Tháng' }).fill('2026-12')
+  await form.getByRole('button', { name: 'Chọn ảnh…' }).click()
+  await form.getByRole('button', { name: 'Tạo biên bản' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })
+  await expect(ask).toBeVisible({ timeout: 20000 })
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ CHO THÁNG 11, CHƯA LƯU')
+  await expect(win.getByRole('button', { name: 'Tháng sau' })).toBeEnabled() // the new month is there, one step on
+  await win.getByRole('button', { name: 'Tháng sau' }).click() // asks again; this time the text goes
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(month(win)).toHaveText('Tháng 12/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('')
+  await expect(win.getByRole('button', { name: 'Lưu ghi chú' })).toBeDisabled()
+  expect(await readFile(file('2026-11', 'md'), 'utf8')).toBe(nov)
+  expect(await readFile(file('2026-12', 'md'), 'utf8')).not.toContain('GÕ CHO THÁNG 11')
+})
+
+test('check 9 (T-311 finding 2): a later month written from outside does not move the page; typed text stays with its month and saves there', async () => {
+  const win = await open()
+  await stubBin()
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await win.locator('#bb-summary').fill('GÕ CHO THÁNG 11, CHƯA LƯU')
+  const dec = '---\nthang: 2026-12\n---\n## Tóm tắt\nViết trong Obsidian\n\n## Quyết định\n\n## Việc cần làm\n'
+  await writeFile(file('2026-12', 'md'), dec)
+  await expect(win.getByRole('button', { name: 'Tháng sau' })).toBeEnabled({ timeout: 20000 }) // the page saw the new month
+  await expect(month(win)).toHaveText('Tháng 11/2026')
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ CHO THÁNG 11, CHƯA LƯU')
+  await win.getByRole('button', { name: 'Lưu ghi chú' }).click()
+  await expect(win.getByRole('status').filter({ hasText: 'Đã lưu.' })).toBeVisible()
+  expect(await readFile(file('2026-11', 'md'), 'utf8')).toContain('## Tóm tắt\nGÕ CHO THÁNG 11, CHƯA LƯU\n')
+  expect(await readFile(file('2026-12', 'md'), 'utf8')).toBe(dec)
+})

@@ -35,12 +35,17 @@
   const notes = useNotes(BB_DIR)
 
   const items = $derived(listBienBan(files, notes.list)) // oldest first
-  // The month in the page arg; none (or one just deleted): the nearest month left, else the newest (decision 14).
+  // No month in the page arg: the page keeps the month it first showed (the newest then), so a later month, added here or
+  // from outside, never moves it under typed text; only go() moves it, and go() asks first (T-311 findings 1, 2).
+  let pinned = $state<string>()
+  $effect.pre(() => { if (!arg && !pinned && loaded && !notes.loading && items.length) pinned = items.at(-1)!.month })
+  const want = $derived(arg ?? pinned)
+  // The month wanted; none: the newest; one just deleted: the nearest month left (decision 14).
   const at = $derived.by(() => {
     if (!items.length) return -1
-    if (!arg) return items.length - 1
-    const i = items.findIndex(x => x.month >= arg)
-    return i < 0 ? items.length - 1 : items[i]!.month === arg || i === 0 ? i : i - 1
+    if (!want) return items.length - 1
+    const i = items.findIndex(x => x.month >= want)
+    return i < 0 ? items.length - 1 : items[i]!.month === want || i === 0 ? i : i - 1
   })
   const item = $derived(at >= 0 ? items[at] : undefined)
   const years = $derived([...new Set(items.map(x => x.month.slice(0, 4)))])
@@ -76,7 +81,7 @@
   // and only after that warning does the next Lưu save over the copy now read.
   let base: number | null = null
   // Text typed for one month never shows in, or is saved into, another (T-308 finding 1): when the month shown changes
-  // without the page being re-made (after Xoá biên bản, or a newer month appearing from outside), the typing is dropped.
+  // without the page being re-made (after Xoá biên bản), the typing is dropped.
   const shownMonth = $derived(item?.month)
   $effect.pre(() => { void shownMonth; typed = {}; base = null; saved = false })
   function type(k: BBKey, v: string) {

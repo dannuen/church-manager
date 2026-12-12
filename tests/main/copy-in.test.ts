@@ -280,11 +280,16 @@ test('trashBienBan: a month with only the PDF bins the PDF; a failed bin move is
   expect((await logText()).match(/Xoá biên bản 2025-03\n/g)).toHaveLength(1)
 })
 
-test('trashBienBan: the PDF went and the note failed: trash_half (its own sentence), the line is still written, the note stays listed', async () => {
+test('trashBienBan: the PDF went and the note failed: trash_half (its own sentence), a PDF-only line, the note stays listed; the retry writes the one Xoá biên bản line (T-311 finding 3)', async () => {
   expect(await code(trashBienBan(store, '2025-03', '2025-03', async p => { if (p.endsWith('.md')) throw new Error('busy') }))).toBe('trash_half')
   expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.pdf`)).toBeUndefined()
   expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.md`)).toBeDefined()
+  expect((await logText()).match(/Xoá bản PDF biên bản 2025-03\n/g)).toHaveLength(1)
+  expect(await logText()).not.toContain('Xoá biên bản')
+  await trashBienBan(store, '2025-03', '2025-03', async () => {})
+  expect(store.get(`${D}/Biên bản/2025-03 Biên bản họp BCS.md`)).toBeUndefined()
   expect((await logText()).match(/Xoá biên bản 2025-03\n/g)).toHaveLength(1)
+  expect((await logText()).match(/Xoá bản PDF biên bản 2025-03\n/g)).toHaveLength(1)
 })
 
 test('Biên bản made a junction (to a folder outside or another group): makeBienBan and trashBienBan refuse, nothing moves', async () => {
