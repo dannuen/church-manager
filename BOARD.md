@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 11 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 10
+Counts: Tasks created 12 of cap 60 | fix Tasks 1 | blocked 0 | teammates spawned 11
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -58,14 +58,14 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-334 Gợi ý người chưa vào ban trên trang ban
 - Role: coder
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 7, 8, 9, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US3: core personSuggestions (exactly the PersonPage rule; PersonPage switches to it), suggestedFor, joinOnce with unit tests for every check-9 case; MinistryPage section with Thêm (saves at once), Thêm tất cả (asks first, then one saveMany with a fixed batch, Thử lại), 10 rows plus Xem hết; the right heading for age and gender bans; none for functional bans; tests/e2e/ministries.spec.ts; fullscreen screen 'Ban có gợi ý' with many people. Decisions 10-13. Checks 7, 8, 9 and the keyboard part of 10.
-- Handback: -
+- Handback: handbacks/T-334.md (commit c2b87af; risky.py: NOT RISKY; file list read: core ministries, MinistryPage, PersonPage, theme.css, tests)
 
 ### T-335 Final pass and full check
 - Role: reviewer
@@ -133,6 +133,17 @@ Task ids continue from the earlier Goals (last was T-329).
 - Problem: picker Enter saves early
 - What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md decision 8, handbacks/T-338.md findings 1 and 3 (read them), handbacks/T-333.md. Fix 1: in the Thêm gia đình card on ChiPhaiPage.svelte the search box is inside the form, so Enter there saves the ticked families with this month's date before Từ ngày is typed. Make Enter in the search box do nothing (preventDefault), keep Enter in Từ ngày and the Lưu button working; add an e2e test that ticks two families, types in the search box, presses Enter and asserts nothing was written and the card is still open. Fix 3: when a ticked family is no longer readable (deleted, renamed outside, or broken) show the existing broken-family line or one short plain Vietnamese sentence naming the count left out, so it does not drop silently; add a test; update docs/plans/gop-y-1.md decision 8 and error-codes.md if you add a sentence. Do not touch anything else. Tests start the app headless (CM_E2E_OFFSCREEN=1), end with app.close(); fake data only. Full check parts per TEAM-RULES (heavy runs one at a time, mem.py first). One local commit with the Task ID; git add files by name. Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/, goals/2026-12-12-gop-y-dot-1/, docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md.
 - Handback: handbacks/T-340.md (commit 2d187ef; risky.py: NOT RISKY; file list read: ChiPhaiPage, theme.css, tests, docs)
+
+### T-341 Test: gợi ý người chưa vào ban
+- Role: tester
+- Status: in progress
+- Blocked by: -
+- Done checks served: 7, 8, 9, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 7, 8, 9 and the keyboard/width part of 10, docs/plans/gop-y-1.md decisions 10-13, handbacks/T-334.md (commit c2b87af). Build the app from the latest commit before testing. Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md for the ministry suggestions. Do every 'How to check' and compare every 'You will see': open an age ministry, a gender ministry and a functional ministry; three people from the list, open each person page and see the same suggestion there; Thêm one person (saves at once, role Ban viên, this month); Thêm tất cả (asks, Huỷ changes nothing, then agree: all join, list disappears, ONE log line); 10 rows plus Xem hết with a ministry that has many fitting people. Check 9 cases: no birth date, already in another age ministry (still suggested for a gender ministry), status in the ended group, no gender, a broken note, a ministry with no age range or no gender. Compare the list with the person page for a sample of 20 people. Also: keyboard only, widths 1280 to 3840 (audit plus screenshots), the files written by Thêm tất cả (only the ministry rows, nothing else changed), a stopped Thêm tất cả (lock one file, Thử lại) if you can. Never edit code. Write handbacks/T-341.md, evidence in evidence/T-341/, a 'Not checked or skipped' line.
+- Handback: -
 
 ## Problems log
 
