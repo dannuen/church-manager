@@ -6,8 +6,8 @@
    - **What it is made of (from PLAN.md, in plain words):** Plan 8 (bước này) cho anh Tài liệu, một mục riêng ở thanh bên trái. Nó hiện mọi tệp trong thư mục `Tài liệu` của hội thánh, dạng thẻ có hình nhỏ (ảnh, hoặc trang đầu của PDF; tệp Word hiện loại tệp) hoặc dạng bảng có tên, loại, nhóm, dung lượng, ngày. Mỗi thư mục con trong `Tài liệu` là một nhóm để chọn. Tìm theo tên không cần gõ dấu; bấm đúp mở tệp bằng chương trình quen thuộc; kéo tệp từ máy vào trang, hoặc bấm `Thêm tệp…` (cũng làm được bằng bàn phím) rồi chọn trong cửa sổ Windows quen thuộc, để chép vào (trùng tên thì giữ tệp cũ, tệp mới thành `tên (2)`); xoá một tệp thì app hỏi trước rồi cho vào Thùng rác Windows, lấy lại được. Biên bản (họp Ban Chấp sự hằng tháng) giữ mãi: anh chọn ảnh chụp các trang giấy, app ghép thành một PDF `Tài liệu/Biên bản/YYYY-MM Biên bản họp BCS.pdf`, kèm một ghi chú cùng tên cho phần tóm tắt, quyết định và việc cần làm. Trang Biên bản hiện từng tháng, PDF bên trái, ghi chú bên phải, có ◀ ▶ và dải năm để nhảy. "Quyết định lớn" liệt kê mọi quyết định của mọi tháng, cũ nhất trước. Biên bản không có nút xoá thường: mở `Khác`, chọn `Xoá biên bản`, gõ đúng tháng, rồi cả hai tệp mới vào Thùng rác. Ảnh và PDF chỉ hiện từ bên trong thư mục hội thánh; nếu thư mục ảnh đặt ra ngoài, hoặc trong `Vault`, app báo và không hiện gì từ đó. Hình nhỏ cất trong thư mục Hub, không bao giờ trong thư mục hội thánh. Không có gì rời khỏi máy.
 
 3. **Done checks**
-   - 1. Trang Tài liệu dạng thẻ: pass. Evidence: handbacks/T-302.md, evidence/T-302/
-   - 2. Dạng bảng, tìm và nhóm: pass. Evidence: handbacks/T-302.md
+   - 1. Trang Tài liệu dạng thẻ: pass. Evidence: handbacks/T-302.md, evidence/T-302/; chạy lại sau khi đổi nút Mở: handbacks/T-329.md
+   - 2. Dạng bảng, tìm và nhóm: pass. Evidence: handbacks/T-302.md; chạy lại: handbacks/T-329.md
    - 3. Mở tệp bằng chương trình quen thuộc: team part pass, anh nhìn chương trình thật (xem phần 4). Evidence: handbacks/T-302.md
    - 4. Kéo tệp vào, không đè tệp cũ: team part pass, anh nhìn hộp chọn tệp và kéo chuột thật (phần 4). Evidence: handbacks/T-302.md
    - 5. Xoá một tài liệu: team part pass, anh nhìn Thùng rác thật (phần 4). Evidence: handbacks/T-302.md
@@ -18,8 +18,8 @@
    - 10. Thiếu một nửa vẫn xem được: pass. Evidence: handbacks/T-309.md, evidence/T-309/out-missing.txt
    - 11. Quyết định lớn: pass. Evidence: handbacks/T-320.md, evidence/T-320/
    - 12. Xoá biên bản phải gõ đúng tháng: team part pass, anh nhìn Thùng rác thật (phần 4). Evidence: handbacks/T-309.md
-   - 13. Trang mới nhìn đúng ở màn hình lớn: pass. Evidence: handbacks/T-320.md, evidence/T-320/ (1280, 1920, 2560, 3840)
-   - 14. Kiểm tra toàn bộ xanh, tệp hội thánh không bị đụng: pass. Evidence: evidence/final-check/ (commit b6316c4: kiểm tra mã + 925 bài thử đơn vị + build; 8 phần màn hình 29/29/29/29/29/29/28/28 đạt; mở rồi đóng app trên hội thánh giả 497 tệp đã commit git: `git status` trống, 0 tệp mới, 0 hình nhỏ trong thư mục hội thánh)
+   - 13. Trang mới nhìn đúng ở màn hình lớn: pass. Evidence: handbacks/T-320.md, evidence/T-320/ (1280, 1920, 2560, 3840); chạy lại: handbacks/T-329.md
+   - 14. Kiểm tra toàn bộ xanh, tệp hội thánh không bị đụng: pass. Evidence: evidence/final-check-2/ (commit cuối b007a84, sau khi đổi giao diện: kiểm tra mã + 925 bài thử đơn vị + build; 8 phần màn hình 29/29/29/29/29/29/28/28 đạt; mở rồi đóng app trên hội thánh giả đã commit git: `git status` trống, 0 tệp mới, 0 hình nhỏ trong thư mục hội thánh). Lần chạy trước trên b6316c4: evidence/final-check/
 
 4. **Needs your look:**
 
@@ -35,9 +35,10 @@
 
    - **Mục 12, xoá biên bản:** chỉ với tháng thử vừa tạo: `Khác`, rồi `Xoá biên bản`; gõ thiếu một số: nút còn tắt; gõ đúng `YYYY-MM`: nút sáng, bấm. Thùng rác Windows phải có hai tệp `… Biên bản họp BCS.pdf` và `….md`; `Restore` rồi mở lại app: biên bản trở lại.
 
-   - **Ba câu hỏi về cảm giác nhìn** (không có đúng sai, anh quyết): (1) Trên màn hình 4K, trang và hộp hỏi xoá giữ nguyên cỡ như màn 1920 nên trông nhỏ ở giữa (hộp xoá rộng 540 trên 3840). Anh muốn cỡ này, hay to ra theo màn hình? (2) Chữ phụ màu xám nhỏ (13 px) có độ tương phản 4,0 trên 1 (chuẩn thường dùng là 4,5): anh thấy đọc được không? (3) Nút `Xoá` và nút `Mở` ở thẻ tài liệu và gợi ý ở trang Biên bản: anh thấy rõ và vừa ý chưa?
+   - **Anh đã quyết (2026-12-12):** giữ nguyên cỡ trang trên màn 4K; chữ xám nhỏ đậm hơn (xong, T-326: ít nhất 5,0 trên 1, chữ gợi ý trong ô nhập cũng đậm hơn, nhãn trang đang mở ở thanh bên đậm hơn một chút); nút `Mở` ở Tài liệu (thẻ và bảng) dùng màu nhấn đất nung (xong, T-328; chữ trên nút 4,66 trên 1, rê chuột đậm hơn; `Xoá` giữ nhạt; nút `Mở` ở Tài chính không đổi).
+   - **Còn một câu về cảm giác nhìn:** gợi ý ở trang Biên bản và nút `Xoá` nhạt cạnh nút `Mở` mới: anh thấy rõ và vừa ý chưa? Ghi chú nhỏ: giờ có nhiều nút đất nung hơn trên cùng một trang.
 
-   Ảnh chụp màn hình để anh xem trước: `evidence/T-320/` (trang Biên bản ở 1280, 1920, 2560, 3840 rộng; hộp xoá; trang Quyết định lớn `dec-1920-all.png`), `evidence/T-309/` (`page-1920.png`, `khac-menu-1920.png`, `delete-dialog-right-1920.png`, `tai-lieu-1920.png`), `evidence/T-302/shots/`. Anh trả lời "ổn", hoặc nói chỗ nào muốn đổi (đổi là một thay đổi Goal).
+   Ảnh chụp màn hình mới để anh xem: `evidence/T-329/shots-1920` và `shots-1280` (Tài liệu thẻ và bảng, Biên bản, Quyết định lớn, hộp xoá, các trang khác), cận cảnh nút `Mở` ở `evidence/T-329/mo`. Cũ hơn: `evidence/T-320/`, `evidence/T-309/`, `evidence/T-302/shots/`. Anh trả lời "ổn", hoặc nói chỗ nào muốn đổi (đổi là một thay đổi Goal).
 
    Một chuyện app làm mà anh không yêu cầu (Reviewer ghi `unrequested`): trang Quyết định lớn có tiêu đề năm và số lượng quyết định mỗi năm. Anh muốn bỏ thì nói em, em cho một việc bỏ nó.
 
@@ -59,9 +60,10 @@
    - Em (Orchestrator) bỏ sót: công cụ báo "không rủi ro" cho T-319 dù nó sửa mã dùng chung `vault.ts`; em tin mà không đọc danh sách tệp. Vòng duyệt cuối tìm ra lỗi trong đó. Từ nay em tự đọc danh sách tệp của mọi commit.
    - Lỗi đổi tên chỉ khác chữ hoa chữ thường ngoài app: sửa ở T-322. Lỗi hai tệp trùng tên khác mã hoá làm nhật ký bị ghi liên tục (có từ trước Goal này): sửa ở T-324. Reviewer cuối (T-325) cho đạt.
    - Máy hết bộ nhớ hai lần (T-322 và lần chạy kiểm tra cuối phần 5); em xin anh đóng chương trình / cho chạy lại, rồi chạy lại đạt.
-   - Còn lại, nhỏ, chưa sửa (anh có thể bảo em làm): PDF có kích cỡ bằng tổng các ảnh gộp (ảnh điện thoại thật có thể thành 15 đến 30 MB; thu nhỏ ảnh trên điện thoại nếu PDF quá to); app đặt PDF vào chỗ bằng liên kết cứng chứ không phải đổi tên như kế hoạch (sẽ hỏng trên ổ exFAT/FAT32, ổ anh là NTFS); lưu ghi chú trong khoảng 1 giây sau khi đổi chữ hoa thường tên ghi chú ở Obsidian thì tên cũ quay lại (chữ giữ nguyên); sau khi lưu, con trỏ về ô chữ cuối; 13 lần bấm Tab trong khung PDF trước khi tới ô ghi chú; nút nhỏ dưới 44 px; menu `Khác` thiếu vai trò menu cho người đọc màn hình; chữ xám 4,0:1; lời nhắc Esc ở form ghi "chưa bấm Lưu" trong khi nút là "Tạo biên bản".
+   - Máy hết bộ nhớ ba lần trong lúc chạy kiểm tra cuối; mỗi lần em xin anh cho chạy lại (anh đồng ý) và lần sau đạt. Coder T-326 từng chạy hai phần chồng nhau (trái quy tắc, cả hai đạt).
+   - Còn lại, nhỏ, chưa sửa (anh có thể bảo em làm): PDF có kích cỡ bằng tổng các ảnh gộp (ảnh điện thoại thật có thể thành 15 đến 30 MB; thu nhỏ ảnh trên điện thoại nếu PDF quá to); app đặt PDF vào chỗ bằng liên kết cứng chứ không phải đổi tên như kế hoạch (sẽ hỏng trên ổ exFAT/FAT32, ổ anh là NTFS); lưu ghi chú trong khoảng 1 giây sau khi đổi chữ hoa thường tên ghi chú ở Obsidian thì tên cũ quay lại (chữ giữ nguyên); sau khi lưu, con trỏ về ô chữ cuối; 13 lần bấm Tab trong khung PDF trước khi tới ô ghi chú; nút nhỏ dưới 44 px; menu `Khác` thiếu vai trò menu cho người đọc màn hình; chữ vô hiệu hoá (nút mờ) giữ xám nhạt vì không bắt buộc đạt 4,5; lời nhắc Esc ở form ghi "chưa bấm Lưu" trong khi nút là "Tạo biên bản".
    - Reviewer gợi ý chạy `impeccable init` để có PRODUCT.md cho các lần thiết kế sau.
 
-8. **Counts:** Tasks 38 | fix Tasks 9 | blocks 0 (cap 60). Usage not measured by the team; check the Claude usage view.
+8. **Counts:** Tasks 42 (1 huỷ: T-327, gộp vào T-329) | fix Tasks 9 | blocks 0 (cap 60). Usage not measured by the team; check the Claude usage view.
 
 9. **Where the files are:** thư mục dự án `F:\Church Manager App`; `GOAL.md`, `BOARD.md`, `handbacks/`, `evidence/` (không đưa vào git), `evidence/final-check/` (lần chạy kiểm tra cuối).

@@ -44,7 +44,7 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
    - You will see: mỗi tệp một thẻ có hình xem trước (ảnh, trang đầu PDF), tên và ngày; tệp `.docx` hiện biểu tượng loại tệp, không báo lỗi; nút chuyển sang dạng bảng.
    - Status: pass
    - Date: 2026-12-12
-   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass)
+   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass); re-run after Mở accent change: handbacks/T-329.md, evidence/T-329/ (commit b007a84)
 
 2. Trang Tài liệu dạng bảng, tìm và nhóm.
    - Story: US1
@@ -53,7 +53,7 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
    - You will see: cột Tên, Loại, Nhóm, Dung lượng, Ngày sửa; bấm tiêu đề hai lần thì đảo thứ tự; ô tìm lọc theo tên không cần dấu; mỗi thư mục con là một nhóm cùng nút `Tất cả`; app nhớ bạn đang dùng dạng thẻ hay bảng.
    - Status: pass
    - Date: 2026-12-12
-   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass)
+   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass); re-run after Mở accent change: handbacks/T-329.md, evidence/T-329/ (commit b007a84)
 
 3. Mở tệp bằng chương trình quen thuộc.
    - Story: US1
@@ -152,7 +152,7 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
     - You will see: ba trang mới lấp đầy hoặc nằm giữa từ 1280 đến 3840 rộng; không cuộn ngang; hộp hỏi xoá cũng đúng.
     - Status: pass
     - Date: 2026-12-12
-    - Evidence: handbacks/T-320.md, handbacks/T-309.md, evidence/T-320/, evidence/T-309/ (fullscreen.spec.ts + own probe at 1280, 1920, 2560, 3840; commit c157247)
+    - Evidence: handbacks/T-320.md, handbacks/T-309.md, evidence/T-320/, evidence/T-309/ (fullscreen.spec.ts + own probe at 1280, 1920, 2560, 3840; commit c157247); re-run on b007a84: handbacks/T-329.md, evidence/final-check-2/
 
 14. Kiểm tra toàn bộ xanh, tệp Hội Thánh không bị đụng ngoài ý muốn.
     - Story: US1
@@ -161,7 +161,7 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
     - You will see: mọi phần xanh; mở và đóng app không ghi gì; mọi lần ghi đều có một dòng nhật ký; không ảnh xem trước nào nằm trong thư mục Hội Thánh (chỉ trong Hub).
     - Status: pass
     - Date: 2026-12-12
-    - Evidence: evidence/final-check/ (commit b6316c4: part1 typecheck + 925 unit tests + build, parts 2-9 end-to-end 29/29/29/29/29/29/28/28 passed, summary.txt; check14.log: church of 497 files committed in git, app opened and closed, git status empty, 0 new files, 0 thumbnails in church folder, 2 in Hub cache; handbacks/T-324.md, T-325.md)
+    - Evidence: evidence/final-check-2/ (commit b007a84, re-run after the design changes T-326 and T-328: part1 typecheck + 925 unit tests + build, parts 2-9 end-to-end 29/29/29/29/29/29/28/28 passed, summary.txt; check14.log: fake church committed in git, app opened and closed, git status empty, 0 new files, 0 thumbnails in church folder, 2 in Hub cache). Earlier run on b6316c4: evidence/final-check/
 
 ## Edge cases
 
@@ -209,9 +209,16 @@ Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pa
 - Q: Quy tắc riêng cho app này ngoài hiến chương? -> A: Không có.
 - 2026-12-12: Trang Biên bản mất chữ gõ dở sau khi xoá rồi thêm lại đúng tháng đó (vòng sửa thứ 3). Anh Dan: "ok" cho đề nghị sửa tận gốc một lần cuối; nếu vẫn chưa sạch, dừng và hỏi lại.
 - 2026-12-12: Trang Biên bản: khi thư mục Biên bản đổi từ bên ngoài (đồng bộ) lúc đang gõ, trang chuyển sang `Đang đọc…` và rơi mất con trỏ, phím gõ ngay sau đó bị bỏ. Anh Dan: "đồng ý" cho Coder sửa (chỉ hiện `Đang đọc…` ở lần đọc đầu tiên), loại lỗi mới nên tính là vòng sửa đầu tiên.
+- Q: Trên màn hình 4K, trang Biên bản và hộp hỏi xoá giữ nguyên cỡ như màn 1920 (nhỏ ở giữa). Giữ nguyên không? -> A: "ổn" (2026-12-12): giữ nguyên, không phóng to theo màn hình.
+- Q: Chữ phụ xám nhỏ (13 px) tương phản 4,0:1, chuẩn 4,5:1. Làm đậm hơn không? -> A: "Đậm lên" (2026-12-12): làm đậm hơn để đạt ít nhất 4,5:1 mọi nơi trong app.
+- Q: Nút `Mở` ở Tài liệu (thẻ và bảng) dùng màu nhấn chính của giao diện (terracotta `--accent`, chữ `--on-accent`), `Xoá` giữ kiểu nhạt? -> A: "Đồng ý" (2026-12-12).
 
 ## Changes
 
 2026-12-12: check 4 now also covers the `Thêm tệp…` button (CONSTITUTION rule 5, keyboard); real Windows file dialog is a `you` step. Check 4 stays not checked.
+
+2026-12-12: added a design polish step after Dan's answer: the small grey text (`--muted` token) is made darker to reach at least 4.5:1 contrast everywhere. No check changes; checks 13 and 14 are re-run on the new commit.
+
+2026-12-12: the `Mở` buttons on the Tài liệu cards and table rows become the primary (accent) button. Checks 1, 2 and 13 are re-run on the new commit (statuses stay `pass` only if the re-run passes; otherwise reset).
 
 <!-- dated lines: "2026-11-27: added check 4; reset check 2 to not checked" -->

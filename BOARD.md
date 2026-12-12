@@ -3,7 +3,7 @@
 Goal: see GOAL.md (plan 8: Tài liệu + Biên bản)
 Team version: 0.2.7
 
-Counts: Tasks created 38 of cap 60 | fix Tasks 9 | blocked 0 | teammates spawned 39
+Counts: Tasks created 42 of cap 60 | fix Tasks 9 | blocked 0 | teammates spawned 41
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -435,6 +435,50 @@ Task ids continue from the earlier Goals (last was T-287; this Goal first used T
 - What to do: Narrow final re-review of the commit of T-324 and src/main/vault.ts refresh() as a whole. Read CONSTITUTION.md and PLAN.md first, handbacks/T-322.md, T-323.md, T-324.md. Replay evidence/T-323 probes (twins, cases, fuzz, fold) on the new commit and add probes in evidence/T-325/. Scope rule: the rest of the Goal was judged in T-321 and T-323; a finding in code this Goal did not touch goes to the report as 'pre-existing' (optional) unless it loses or overwrites data; must-fix only for what this Goal's changes cause or for data loss. Pass or changes needed; converged yes or no. Never edit code. Handback handbacks/T-325.md written early.
 - Handback: handbacks/T-325.md (pass, converged yes; 3 optional)
 
+### T-326 Darker small grey text (contrast at least 4.5:1)
+- Role: coder
+- Status: done
+- Blocked by: -
+- Done checks served: 13,14
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read CONSTITUTION.md and PLAN.md first, and design/STYLE.md. Dan decided on 2026-12-12: make the small grey text darker. Today the --muted colour token gives only 4.03:1 on the app's backgrounds at 13 px (see handbacks/T-320.md minor finding 1). Change the token (and any other hard-coded grey text colour used for small text) so every text colour used for text of 13 px or smaller reaches at least 4.5:1 against the background it sits on, in every page (Tài liệu, Biên bản, Quyết định lớn, and the older pages) and in the delete dialog. Keep it recognisably grey and keep the look otherwise unchanged: no layout, size or wording change. Measure before and after with a script (contrast ratio per text/background pair actually used; keep the list in evidence/T-326/). Update design/STYLE.md only where it names the old value. Run the full check one part at a time (mem.py first), one local commit with T-326 in the message, never push. About 80 turns; write handbacks/T-326.md early with every field filled and Not checked or skipped.
+- Handback: handbacks/T-326.md (commit 20f3505; theme.css + design/STYLE.md only; full check green per Coder)
+
+### T-327 Tester: contrast audit and screenshots after T-326
+- Role: tester
+- Status: cancelled
+- Blocked by: T-326
+- Done checks served: 13
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first (use audit). Read CONSTITUTION.md, PLAN.md, design/STYLE.md. Test the commit of T-326 on the fake church through the real screen: every page (Tài liệu cards and table, Biên bản, Quyết định lớn, the delete dialog, and the older pages in the left bar) at 1280 and 1920 wide. Prove with numbers that every text of 13 px or smaller reaches at least 4.5:1 contrast (list each pair), that nothing else moved (no overflow, no wrapping change), and take screenshots in evidence/T-327/ for Dan. Re-run Done check 13 (fullscreen.spec.ts). Never edit code. Handback handbacks/T-327.md written early.
+- Handback: -
+
+### T-328 Mở buttons use the theme accent (Tài liệu cards and table)
+- Role: coder
+- Status: done
+- Blocked by: T-326
+- Done checks served: 1,2,13
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read CONSTITUTION.md and PLAN.md first, design/STYLE.md, and handbacks/T-326.md (the grey text change just before this one). Dan decided on 2026-12-12: the Mở buttons on the Tài liệu page (src/renderer/pages/DocumentsPage.svelte, the card at about line 174 and the table row at about line 197) use the theme's main accent: solid --accent background with --on-accent text, same pill shape as the other primary buttons of the app (reuse the existing primary button style, do not invent a new one), hover --accent-deep, visible focus ring, text at least 4.5:1. The Xoá buttons keep their present light style so Mở reads as the main action. Do not touch the Mở button on the Tài chính page. No layout or wording change; the cards and rows must not get wider or taller than needed (check 1280 and 1920 wide, no overflow). Keep existing tests passing and update a test only if it depends on the old look. Run the full check one part at a time (mem.py first), one local commit with T-328 in the message, never push. About 80 turns; write handbacks/T-328.md early with every field filled and Not checked or skipped.
+- Handback: handbacks/T-328.md (commit b007a84; DocumentsPage 2 lines + spec + STYLE + QUICKSTART; full check green per Coder)
+
+### T-329 Tester: contrast and Mở look after T-326 and T-328
+- Role: tester
+- Status: done
+- Blocked by: T-328
+- Done checks served: 1,2,13
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first (use audit). Read CONSTITUTION.md, PLAN.md, design/STYLE.md, handbacks/T-326.md and T-328.md. Test the commit of T-328 on the fake church through the real screen, every page (Tài liệu cards and table, Biên bản, Quyết định lớn, the delete dialog, and the older pages in the left bar) at 1280 and 1920 wide. Prove with numbers that every text of 13 px or smaller reaches at least 4.5:1 contrast (list each pair), that the two Mở buttons are solid accent with readable text and a visible focus ring, that Xoá still looks secondary, that Mở on Tài chính is unchanged, and that nothing overflowed or moved. Re-run Done checks 1, 2 and 13 (documents.spec.ts, fullscreen.spec.ts). Screenshots in evidence/T-329/ for Dan (cards, table, one Biên bản page, Quyết định lớn). Never edit code. Handback handbacks/T-329.md written early.
+- Handback: handbacks/T-329.md (pass; contrast >=4.66:1 everywhere, Mở accent both views; screenshots evidence/T-329/)
+
 ## Problems log
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
@@ -444,3 +488,4 @@ Task ids continue from the earlier Goals (last was T-287; this Goal first used T
 - T-320 minor findings carried to REPORT: --muted token 4.03:1 contrast at 13px (app-wide, AA 4.5:1); first-of-month label bold by design; Chrome PDF viewer ERR_ABORTED logs when moving fast. Taste question: 4K width of page and dialog.
 - Orchestrator miss: risky.py said NOT RISKY for T-319 (928eb97) although it changed shared src/main/vault.ts under a 'fix flaky tests' brief; the final pass found a bug in it (T-321). From now on I read the file list of every Coder commit myself before accepting NOT RISKY.
 - Final run (Orchestrator, commit b6316c4): check:part1..part9 all green in order (925 unit tests; end-to-end 29/29/29/29/29/29/28/28); check 14 probe PASS (evidence/final-check/). Part 5 first run was killed by the system for low memory; re-run with Dan's OK passed. T-321 final pass found a letter-case rename bug in vault.ts refresh (fixed T-322); T-323 found a separate old bug, NFC/NFD twin files looping the watcher (fixed T-324); T-325 final pass: pass, converged. Optional, not fixed: T-325 findings 1-3, T-318 optional 1-3, T-309 minor 1-6, T-320 minor 1-3, T-321 optional (pdf.ts hard link vs rename; pickedPhotos set only grows). Unrequested by T-321: year headings and count on Quyet dinh lon.
+- Design polish after Dan's answers: T-326 darker small grey (20f3505), T-328 Mở accent (b007a84), T-329 Tester pass (contrast >=4.66:1, no overflow). Orchestrator re-ran full check on b007a84: parts 1-9 green + check 14 PASS (evidence/final-check-2/). Memory pressure killed my runs twice (parts 6 and 5-9); re-run after Dan's OK. T-327 cancelled (merged into T-329).
