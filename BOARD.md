@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 1 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 1
+Counts: Tasks created 6 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 2
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -13,16 +13,72 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-330 Plan
 - Role: coder
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: all
 - Tags: -
 - Fix of: -
 - Problem: -
 - What to do: Plan Task for the góp ý đợt 1 Goal. Read CONSTITUTION.md, GOAL.md (Start commit b900944), PLAN.md, the last line of docs/plans/plan-changes.md, docs/plans/plan-7.md and plan-8.md (the shape to copy), docs/plans/plan-4.md decision 6 and docs/plans/plan-5.md decision 5, docs/gop-y-dung-thu.md items G5, G1, G3 (read only; never edit or commit it), and the code named in GOAL.md Constraints: gatherChiPhai (src/core/chiphai.ts), familiesOf, moveChiPhai, endsBefore (src/core/families.ts), ageSuggestion, genderSuggestion, joinMinistry (src/core/ministries.ts), saveMany, kept (src/renderer/nav.svelte.ts), the Tín hữu page, Chi phái page, Ban page, Person page, src/shared/api.ts, src/preload/index.ts, tests/e2e/fullscreen.spec.ts. Write docs/plans/gop-y-1.md (plan 9 to 11 are other Goals), same shape as plan-8.md: a Bridge and pages section plus numbered Decisions. Decide and write down: the new core function that ends a family's stay in a Chi phái (only the end date of the open stay, older stays untouched); how one Lưu writes several family files and ONE log line, and how a Lưu stopped by a locked file recomputes from fresh data so nothing is written twice; the exact Vietnamese sentences (add rows to docs/plans/error-codes.md); how the Tín hữu Chi phái filter is remembered with kept() and falls back to Mọi Chi phái; the people-in-two-families rule; the ban suggestion list reusing the same rule as the person page, with 10 rows and Xem hết; Thêm (saves at once) and Thêm tất cả (asks first). Update decision 6 of plan-4.md and decision 5 of plan-5.md (they say each change writes one file) and add one line to plan-changes.md. Then update PLAN.md and QUICKSTART.md as the templates say, with the Rules check, Open questions (none if you can), and Packages (none). End with the list of Tasks you recommend, one per story at least, each naming the Done checks it serves. No app code, no risky or tester Task for the Plan Task. One local commit with the Task ID.
+- Handback: handbacks/T-330.md (commit 684cf6b; Plan Task, no risky/tester)
+
+### T-331 Lọc Chi phái trên trang Tín hữu
+- Role: coder
+- Status: in progress
+- Blocked by: -
+- Done checks served: 1, 2, 3, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US1: core peopleChiPhai, kept.peopleChiPhai with reset(), the Chi phái button row on the Tín hữu page (same style as the status row, Mọi Chi phái and Chưa có Chi phái), the fallback to Mọi Chi phái when the chosen name is gone, empty-result sentence, no row when the church has no Chi phái; unit tests (include equality with gatherChiPhai) and tests/e2e/people.spec.ts; fullscreen screen 'Người, lọc Chi phái'. Decisions 1-3, 18. Checks 1, 2, 3 and the US1 part of 10.
+- Handback: -
+
+### T-332 Bỏ khỏi Chi phái tại trang Chi phái
+- Role: coder
+- Status: todo
+- Blocked by: T-331
+- Done checks served: 5, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US2a: core joinChiPhai, leaveChiPhai, lastChiPhaiDate with unit tests; the row button Bỏ khỏi Chi phái and its small form (Từ ngày, Lưu, Huỷ) on the Chi phái page; look at every other place that assumed a family always has a Chi phái (Families page, dashboard counts) and keep them right; tests/e2e/chiphai.spec.ts. Decisions 4, 5, 9. Check 5 and the keyboard part of 10. Report in the Handback every place you found that assumed a Chi phái.
+- Handback: -
+
+### T-333 Thêm gia đình vào Chi phái (chọn nhiều)
+- Role: coder
+- Status: todo
+- Blocked by: T-332
+- Done checks served: 4, 6, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US2b: the Thêm gia đình picker (inline section, search without accents, current Chi phái text on each row, count line, Từ ngày, Lưu, Huỷ, empty and broken-file cases), EARLY_MOVE refused before any write, writeMany first-pass naming of the changed note (src/main/writer.ts; tests/main/bridge.test.ts), plainManyError and the reworded part-way note_locked sentence (tests/shared/errors.test.ts), the resend rule (decision 7); e2e for check 6 (outside edit, locked 2nd of 3 file, too-early date) and run lists.spec.ts and care.spec.ts too because the part-way sentence changes; fullscreen screen 'Chọn gia đình'. Decisions 6-8, 14. Checks 4, 6 and the keyboard part of 10.
+- Handback: -
+
+### T-334 Gợi ý người chưa vào ban trên trang ban
+- Role: coder
+- Status: todo
+- Blocked by: T-333
+- Done checks served: 7, 8, 9, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US3: core personSuggestions (exactly the PersonPage rule; PersonPage switches to it), suggestedFor, joinOnce with unit tests for every check-9 case; MinistryPage section with Thêm (saves at once), Thêm tất cả (asks first, then one saveMany with a fixed batch, Thử lại), 10 rows plus Xem hết; the right heading for age and gender bans; none for functional bans; tests/e2e/ministries.spec.ts; fullscreen screen 'Ban có gợi ý' with many people. Decisions 10-13. Checks 7, 8, 9 and the keyboard part of 10.
+- Handback: -
+
+### T-335 Final pass and full check
+- Role: reviewer
+- Status: todo
+- Blocked by: T-334
+- Done checks served: 11
+- Tags: final-pass
+- Fix of: -
+- Problem: -
+- What to do: Placeholder: created to cover check 11; Orchestrator will rewrite the brief when the build Tasks are done.
 - Handback: -
 
 ## Problems log
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
 - Goal này ghi Task cap 25 (GOAL.md); config.json cho 60. Em giữ trần 25 của Goal. Bản nháp ở goals/2026-12-12-gop-y-dot-1/ của phiên khác, em không đụng.
+- T-330: kế hoạch đổi câu 'lưu một phần' dùng chung (Danh sách, Thăm viếng cũng hiện) và bỏ luật 'gia đình luôn có Chi phái'; cả hai Goal đòi hoặc là sửa lỗi, Reviewer của T-333 xem lại.
