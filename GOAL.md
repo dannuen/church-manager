@@ -1,159 +1,217 @@
 # GOAL
 
-Status: reached
+Status: approved
 Team version: 0.2.7
 Task cap: 60
-Start commit: 4a1f02a
+Start commit: f0700dc
 
 ## Outcome
 
-Làm mục 13 và 14 của `docs/kiem-tra-2026-12-07.md`. Dùng được các hộp hỏi và form bằng bàn phím mà không lạc con trỏ. Code chép nhiều nơi còn một bản, để plan 8 đến 11 dùng lại. Ngoài bàn phím, con trỏ và việc trang phía sau bị khoá khi hộp hỏi mở, Mục sư không thấy gì khác.
+Làm plan 8 (Tài liệu + Biên bản) của Church Manager: trang Tài liệu xem được tệp dạng thẻ và dạng bảng, tìm, mở, kéo tệp vào, xoá; Biên bản họp BCS ghép ảnh thành một PDF, xem từng tháng như băng chuyền kèm ghi chú bên cạnh; trang "Quyết định lớn"; xoá biên bản chỉ khi gõ đúng tháng. Kế hoạch cũ (viết 28/11) được đối chiếu với code hiện nay trước khi làm.
 
 ## User stories
 
-### US1 (P1) Hộp hỏi và form dùng được bằng bàn phím
-- Why it matters: không lạc con trỏ.
-- Given một hộp hỏi đang mở, when Mục sư bấm Tab, Shift+Tab hoặc Escape, then con trỏ ở trong hộp, Escape chọn lựa chọn an toàn và con trỏ về chỗ cũ.
-- Given một form đang mở, when Mục sư đóng bằng Huỷ, Escape hoặc Lưu, then con trỏ về nút đã mở form.
+<!-- Idea adapted from github/spec-kit's spec (MIT, copyright GitHub, Inc.). -->
 
-### US2 (P2) Code chép nhiều nơi còn một bản
-- Why it matters: để plan 8 đến 11 dùng lại.
-- Given code đã gom, when Mục sư dùng app, then mọi thứ chạy như trước.
+### US1 (P1) Trang Tài liệu
+- Why it matters: giấy tờ, thư gửi và mẫu đơn của Hội Thánh nằm một chỗ, tìm và mở nhanh.
+- Given thư mục `Tài liệu/` có tệp, when Mục sư mở trang Tài liệu, then thấy từng tệp dạng thẻ (hình xem trước, tên, ngày) hoặc dạng bảng (Tên, Loại, Nhóm, Dung lượng, Ngày sửa), tìm được theo tên không dấu, mở được bằng chương trình quen thuộc, kéo tệp vào để chép vào, và xoá được một tệp sau khi app hỏi lại.
+
+### US2 (P1) Ảnh và PDF hiện an toàn
+- Why it matters: hình xem trước và PDF phải hiện được mà app vẫn không đọc tệp nào ngoài thư mục Hội Thánh.
+- Given một tệp ảnh hoặc PDF trong thư mục Hội Thánh, when trang cần hiện nó, then nó hiện; given một đường dẫn lắt léo hoặc thư mục ảnh trỏ ra ngoài thư mục Hội Thánh, then app từ chối và nói bằng tiếng Việt dễ hiểu.
+
+### US3 (P2) Biên bản họp BCS
+- Why it matters: biên bản họp được giữ mãi, xem từng tháng cùng ghi chú.
+- Given Mục sư chọn ảnh các trang giấy, when thêm biên bản cho một tháng, then app ghép thành một PDF `Tài liệu/Biên bản/YYYY-MM Biên bản họp BCS.pdf` kèm ghi chú `.md` cùng tên; và có trang xem từng tháng với ◀ ▶, dải năm, PDF và ghi chú nằm cạnh nhau, sửa được ghi chú tại chỗ.
+
+### US4 (P3) Quyết định lớn
+- Why it matters: xem mọi quyết định của BCS theo thứ tự thời gian mà không mở từng biên bản.
+- Given nhiều biên bản có phần Quyết định, when Mục sư mở "Quyết định lớn", then thấy từng quyết định kèm tháng, bấm vào là mở biên bản đó, và lọc được bằng ô tìm.
+
+### US5 (P3) Xoá biên bản có rào chắn mạnh
+- Why it matters: biên bản giữ mãi, xoá nhầm là mất (anh đã chọn "Giữ cách đó", G2, 9/12/2026).
+- Given một biên bản, when Mục sư chọn `Xoá biên bản` trong menu `Khác` và gõ đúng tháng, then cả PDF và ghi chú vào Thùng rác của Windows; gõ sai thì nút vẫn tắt.
 
 ## Done checks
 
-1. Trong `src/renderer` chỉ còn một nơi có `role="alertdialog"`, và không còn `.ask-scrim`.
+Trạng thái: `not checked`, `pass`, `fail` hoặc `needs your look`. Một `pass` không có bằng chứng thì không tính.
+
+1. Trang Tài liệu dạng thẻ.
    - Story: US1
-   - How to check: `rg 'role="alertdialog"' src/renderer` (một dòng) và `rg 'ask-scrim' src/renderer` (không dòng nào)
+   - How to check: mở Tài liệu trên hội thánh giả; xem dạng thẻ.
    - Who checks: team
-   - You will see: không thấy gì khác trên màn hình
+   - You will see: mỗi tệp một thẻ có hình xem trước (ảnh, trang đầu PDF), tên và ngày; tệp `.docx` hiện biểu tượng loại tệp, không báo lỗi; nút chuyển sang dạng bảng.
    - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-272.md; Orchestrator rg 2026-12-08
-2. Test màn hình cho mỗi loại hộp hỏi: Tab đi hết vòng không ra trang sau, Escape chọn an toàn, con trỏ về chỗ cũ.
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass)
+
+2. Trang Tài liệu dạng bảng, tìm và nhóm.
    - Story: US1
-   - How to check: chạy spec e2e của các hộp hỏi
+   - How to check: chuyển sang dạng bảng; bấm từng tiêu đề cột hai lần; gõ `bien ban` (không dấu) vào ô tìm; bấm từng nhóm; đóng app mở lại.
    - Who checks: team
-   - You will see: con trỏ ở trong hộp hỏi cho tới khi đóng
+   - You will see: cột Tên, Loại, Nhóm, Dung lượng, Ngày sửa; bấm tiêu đề hai lần thì đảo thứ tự; ô tìm lọc theo tên không cần dấu; mỗi thư mục con là một nhóm cùng nút `Tất cả`; app nhớ bạn đang dùng dạng thẻ hay bảng.
    - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-272.md, handbacks/T-274.md
-3. Test màn hình: đóng form bằng Huỷ, Escape và Lưu ở các trang của việc 2 (Families, ChiPhaiList, Family, ChiPhai, Person), con trỏ về đúng nút mở.
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-302.md, evidence/T-302/ (commit 7eff7ca; reviews handbacks/T-301.md, T-305.md pass)
+
+3. Mở tệp bằng chương trình quen thuộc.
    - Story: US1
-   - How to check: chạy spec e2e về con trỏ sau khi đóng form
-   - Who checks: team
-   - You will see: con trỏ về nút đã mở form
-   - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-278.md
-4. Chỉ còn một hàm kiểm tra ngày từng phần, có unit test: năm, năm-tháng, năm-tháng-ngày, tháng 13, ngày 45, ô trống.
+   - How to check: bấm đúp một tệp PDF trong trang Tài liệu.
+   - Who checks: you (chương trình thật của Windows mở ra); Tester chứng minh phần còn lại: app nhờ Windows mở đúng tệp đó.
+   - You will see: tệp mở trong chương trình PDF bạn đang dùng. Chỗ này ghi vào "cần xem" của REPORT.
+   - Status: not checked (team part passed: handbacks/T-302.md, evidence/T-302/; your look with the real program pending)
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-302.md
+
+4. Kéo tệp vào, không đè tệp cũ.
+   - Story: US1
+   - How to check: kéo `a.pdf` vào trang Tài liệu hai lần; kéo thử một thư mục; thêm tệp bằng nút `Thêm tệp…` chỉ bằng bàn phím (hộp chọn tệp được giả lập khi thử).
+   - Who checks: team (hộp chọn tệp thật của Windows: you)
+   - You will see: lần hai ra `a (2).pdf`, tệp cũ nguyên vẹn; thư mục bị từ chối bằng một câu rõ ràng; tệp vào đúng nhóm đang chọn; nhật ký ghi `Thêm tài liệu: <tên>`; nút `Thêm tệp…` mở hộp chọn tệp của Windows và tệp chọn xong vào đúng như khi kéo.
+   - Status: not checked (team part passed; your look at the real Windows file dialog and mouse drag pending)
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-302.md
+
+5. Xoá một tài liệu.
+   - Story: US1
+   - How to check: chọn `Xoá` ở một tệp, thử `Huỷ`, rồi xoá thật.
+   - Who checks: team (tệp rời thư mục Hội Thánh, một dòng nhật ký); you nhìn Thùng rác của Windows (ghi vào "cần xem" của REPORT).
+   - You will see: app hỏi lại, nêu tên tệp; `Huỷ` giữ nguyên tệp; xoá thì tệp biến khỏi trang và nằm trong Thùng rác, có thể lấy lại.
+   - Status: not checked (team part passed; your look at the real Recycle Bin pending)
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-302.md
+
+6. Ảnh và PDF hiện, đường dẫn lắt léo bị từ chối.
    - Story: US2
-   - How to check: `rg 'realDate' src` và chạy unit test của `src/core/dates.ts`
+   - How to check: chạy bài kiểm tra của app với các địa chỉ `church-file://vault/../x`, `…/%2e%2e/x`, một lối tắt (junction) trong `Tài liệu/` trỏ ra ngoài; mở trang Người có ảnh `anh`.
    - Who checks: team
-   - You will see: không thấy gì khác trên màn hình
+   - You will see: ảnh và PDF trong thư mục Hội Thánh hiện ra (kể cả tên có dấu và dấu cách); mọi đường dẫn lắt léo trả 404; trang Người hiện ảnh `anh`, thiếu ảnh thì hiện chữ cái đầu; app vẫn không mở kết nối mạng nào.
    - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-285.md
-5. Các test về chữ chưa lưu, sửa bên ngoài và đổi tên vẫn qua. Không bỏ hay nới test nào; test nào phải đổi thì ghi lý do.
-   - Story: US1, US2
-   - How to check: chạy các spec đó; đọc `git diff 4a1f02a -- tests`
-   - Who checks: team
-   - You will see: app giữ chữ đã gõ và không ghi đè bản sửa ngoài, như trước
-   - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-287.md, handbacks/T-286.md, handbacks/T-271.md
-6. Handback ghi số dòng thêm và bớt trong `src`. Phần B phải làm code ngắn đi.
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-295.md, evidence/T-295/check6-log.txt (commit a3a9e5e; reviews handbacks/T-300.md pass)
+
+7. Thư mục ảnh ngoài thư mục Hội Thánh bị từ chối.
    - Story: US2
-   - How to check: `git diff --shortstat <commit cuối phần A> <commit cuối> -- src`
+   - How to check: sửa `church.json` của hội thánh giả cho `media` trỏ ra ngoài thư mục Hội Thánh, rồi mở app.
    - Who checks: team
-   - You will see: không thấy gì khác trên màn hình
+   - You will see: một câu tiếng Việt nói thư mục ảnh phải nằm trong thư mục Hội Thánh; không tệp nào ngoài đó được mở hay hiện; không đổi gì trong tệp của bạn.
    - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-270.md; Orchestrator: part B +42 -54
-7. `npm run check:part1` đến `check:part9` đều qua trên commit cuối, mỗi lúc chỉ chạy một lệnh nặng.
-   - Story: US1, US2
-   - How to check: chạy từng lệnh
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-295.md, evidence/T-295/check7-log.txt (commit a3a9e5e; reviews handbacks/T-300.md pass)
+
+8. Thêm biên bản từ ảnh.
+   - Story: US3
+   - How to check: chọn `Thêm biên bản`, nhập tháng (mặc định tháng này), chọn 3 ảnh (một ảnh chụp ngang bằng điện thoại), đổi thứ tự bằng ▲▼, xác nhận; thêm lại đúng tháng đó.
+   - Who checks: you (hộp chọn ảnh thật của Windows); Tester chứng minh phần còn lại bằng ảnh mẫu.
+   - You will see: một PDF 3 trang A4, ảnh chụp ngang hiện thẳng đứng; ghi chú trống có 3 mục Tóm tắt, Quyết định, Việc cần làm; thêm lại đúng tháng thì bị từ chối bằng một câu rõ; nhật ký ghi `Thêm biên bản <YYYY-MM>`.
+   - Status: not checked (team part passed: handbacks/T-309.md, evidence/T-309/; your look at the real Windows photo dialog and a real phone photo pending)
+   - Date:
+   - Evidence:
+
+9. Xem biên bản dạng băng chuyền.
+   - Story: US3
+   - How to check: mở trang Biên bản trên hội thánh giả (35 tháng, vài tháng thiếu); bấm ◀ ▶, phím ← →, bấm một năm ở dải năm; sửa ghi chú rồi lưu.
    - Who checks: team
-   - You will see: tất cả đều qua
+   - You will see: PDF và ghi chú nằm cạnh nhau; ◀ ▶ và phím mũi tên nhảy đến tháng có biên bản gần nhất; bấm `2024` thì nhảy đến tháng mới nhất của năm đó; ba mục ghi chú sửa tại chỗ và lưu được, chỉ phần đã sửa đổi trong tệp.
    - Status: pass
-   - Date: 2026-12-08
-   - Evidence: Orchestrator ran check:part1-9 on 0a7c4e4, all exit 0; handbacks/T-270.md
-8. Reviewer xem lần cuối, không còn lỗi phải sửa. Chú ý mất chữ đã gõ và ghi đè bản sửa trong Obsidian.
-   - Story: US1, US2
-   - How to check: Handback của lượt xem cuối
-   - Who checks: team
-   - You will see: báo cáo không còn lỗi phải sửa
-   - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-271.md
-9. Cập nhật `docs/plans/plan-changes.md`, `QUICKSTART.md` nếu bước dùng đổi, và đánh dấu mục 13, 14 trong `docs/kiem-tra-2026-12-07.md`.
-   - Story: US1, US2
-   - How to check: đọc các tệp
-   - Who checks: team
-   - You will see: mục 13, 14 được đánh dấu
-   - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-270.md, handbacks/T-271.md
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-309.md, evidence/T-309/ (commit 928eb97; reviews handbacks/T-318.md pass)
 
-10. App không hiện hộp lỗi "A JavaScript error occurred in the main process" (EPIPE) khi nơi nhận dòng log của app đã đóng.
-   - Story: US2
-   - How to check: test mở app, đóng đầu đọc stdout và stderr, làm cho việc đọc lại tệp bị lỗi; app vẫn chạy, không có lỗi chưa bắt
-   - Who checks: team
-   - You will see: hộp lỗi đó không hiện nữa
-   - Status: pass
-   - Date: 2026-12-08
-   - Evidence: handbacks/T-276.md
+10. Thiếu một nửa vẫn xem được.
+    - Story: US3
+    - How to check: mở một tháng chỉ có PDF, rồi một tháng chỉ có ghi chú.
+    - Who checks: team
+    - You will see: nửa thiếu hiện "Chưa có ghi chú" hoặc "Chưa có bản PDF" kèm nút thêm; nửa còn lại vẫn hiện đủ.
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: handbacks/T-309.md, evidence/T-309/out-missing.txt (commit 928eb97)
 
-## Việc phải làm (lời của người dùng)
+11. Quyết định lớn.
+    - Story: US4
+    - How to check: mở trang Quyết định lớn; gõ một từ vào ô tìm; bấm một quyết định.
+    - Who checks: team
+    - You will see: mọi quyết định của mọi biên bản, cũ nhất trước, mỗi dòng kèm tháng; ô tìm lọc được; bấm vào mở đúng biên bản của tháng đó.
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: handbacks/T-320.md, evidence/T-320/ (commit c157247; build handbacks/T-293.md)
 
-Làm lần lượt vì cùng sửa một số tệp. Phần A trước, phần B sau.
+12. Xoá biên bản phải gõ đúng tháng.
+    - Story: US5
+    - How to check: ở một biên bản, mở menu `Khác`, chọn `Xoá biên bản`; gõ sai tháng rồi gõ đúng.
+    - Who checks: team (hai tệp rời thư mục Hội Thánh, một dòng nhật ký); you nhìn Thùng rác của Windows (ghi vào "cần xem" của REPORT).
+    - You will see: không có nút xoá thường; `Xoá biên bản` chỉ nằm trong `Khác`; nút tắt cho đến khi gõ đúng `YYYY-MM`; xong cả PDF và ghi chú nằm trong Thùng rác, nhật ký có dòng `Xoá biên bản <YYYY-MM>`.
+    - Status: not checked (team part passed: handbacks/T-309.md, evidence/T-309/; your look at the real Recycle Bin pending)
+    - Date:
+    - Evidence:
 
-### Phần A: mục 13
+13. Mọi trang mới nhìn đúng ở màn hình lớn.
+    - Story: US1
+    - How to check: chạy `tests/e2e/fullscreen.spec.ts` (có thêm Tài liệu, Biên bản, Quyết định lớn).
+    - Who checks: team
+    - You will see: ba trang mới lấp đầy hoặc nằm giữa từ 1280 đến 3840 rộng; không cuộn ngang; hộp hỏi xoá cũng đúng.
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: handbacks/T-320.md, handbacks/T-309.md, evidence/T-320/, evidence/T-309/ (fullscreen.spec.ts + own probe at 1280, 1920, 2560, 3840; commit c157247)
 
-**Việc 1. Một component hộp hỏi chung**, dùng `<dialog>` có sẵn với `showModal()`. Thay cả 8 bản: LeaveAsk, VisitForm, MoneyFundView, Frame, MoneyPage, MoneyReportPage, PeoplePage, PersonPage.
-- Tab và Shift+Tab không chạy vào trang phía sau. Escape là lựa chọn an toàn (Ở lại hoặc Huỷ). Mở ra thì con trỏ ở nút an toàn.
-- Đóng bằng lựa chọn an toàn thì con trỏ về chỗ cũ.
-- Escape trong hộp hỏi không được đóng luôn form bên dưới. Escape trong form mở hộp hỏi thì hộp phải ở lại.
-- Giữ role `alertdialog`, tiêu đề, câu chữ, tên nút và hình thức hiện tại. Hộp Gộp quỹ có ô nhập bên trong, phải giữ.
-- LeaveAsk giữ `holdLeave` và `closing(fn, typed)`. Các câu hỏi "Bỏ chữ chưa lưu?" tự viết ở PersonPage, PeoplePage, VisitForm, MoneyPage chuyển sang LeaveAsk nếu hành vi giữ nguyên.
-- Lưu ý: `.ask-scrim` đang có `pointer-events: none`, nên hiện nay vẫn bấm được trang phía sau. `showModal()` sẽ khoá trang đó. Kiểm tra Frame (Sửa bố cục, nút Xong) trước khi đổi.
-
-**Việc 2. Đóng form thì con trỏ về nút đã mở nó.** Lỗi đã biết: FamiliesPage và ChiPhaiListPage nhớ nút cũ, nhưng nút đó được vẽ lại khi form đóng. Kiểm tra cả form ở FamilyPage, ChiPhaiPage, PersonPage. MinistriesPage, MinistryPage và BcsPage đã làm đúng, dùng làm mẫu.
-
-### Phần B: mục 14
-
-**Việc 3. Kiểm tra ngày:** `realDate` có 5 bản (FamilyForm, ChiPhaiPage, FamilyPage, MinistryPage, PersonPage) và câu "Ngày chưa đúng. Hãy gõ năm, năm-tháng…" chép theo. Gom hàm về `src/core/dates.ts` (có unit test), câu về `src/shared/errors.ts`. Giữ nguyên ví dụ 2026-11 hoặc 2026-11-28 của từng ô. `VISIT_DATE` và `FUND_DAY` là luật khác, không gộp.
-
-**Việc 4.** Chỉ gom tiếp các phần sau nếu code ngắn hơn và hành vi giữ nguyên; nếu không thì để lại và ghi lý do:
-- 4a. Lưu có mốc (`base` và `changed(e)`): PersonPage, FamilyPage, ChiPhaiPage, MinistryPage, BcsPage. Hai chỗ tiền có mốc riêng theo dòng, không ép gộp.
-- 4b. Đổi tên: PersonPage chép phần chuyển tệp của `moveGroupFile` trong `rename-group.ts`; `done` và `retry` giống nhau ở FamilyPage và ChiPhaiPage.
-- 4c. Kiểm tra tên mới: FamilyForm, ChiPhaiListPage, MinistriesPage, `rename-group.ts`.
+14. Kiểm tra toàn bộ xanh, tệp Hội Thánh không bị đụng ngoài ý muốn.
+    - Story: US1
+    - How to check: `npm run check:full` trên commit cuối; mở rồi đóng app trên hội thánh giả đã commit git, rồi `git status`.
+    - Who checks: team (Orchestrator chạy một lần ở cuối)
+    - You will see: mọi phần xanh; mở và đóng app không ghi gì; mọi lần ghi đều có một dòng nhật ký; không ảnh xem trước nào nằm trong thư mục Hội Thánh (chỉ trong Hub).
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: evidence/final-check/ (commit b6316c4: part1 typecheck + 925 unit tests + build, parts 2-9 end-to-end 29/29/29/29/29/29/28/28 passed, summary.txt; check14.log: church of 497 files committed in git, app opened and closed, git status empty, 0 new files, 0 thumbnails in church folder, 2 in Hub cache; handbacks/T-324.md, T-325.md)
 
 ## Edge cases
 
-- Hộp hỏi mở từ trong form: Escape chỉ đóng hộp, form còn nguyên chữ.
-- Nút mở form được vẽ lại khi form đóng.
-- Ngày: ô trống, tháng 13, ngày 45.
+- Tên tệp có dấu, dấu cách, tên trùng: chép vào thành `<tên> (2).<ext>`, không đè.
+- Tệp không tạo được hình xem trước (`.docx`, PDF hỏng): hiện biểu tượng loại tệp, không báo lỗi, không thử lại mãi.
+- Biên bản chỉ có PDF hoặc chỉ có ghi chú: xem được, có nút thêm nửa thiếu.
+- Ảnh chụp ngang bằng điện thoại: PDF ghép hiện thẳng đứng.
+- Một tháng đã có biên bản: không thêm đè; app nói rõ.
+- Tên tệp trong `Tài liệu/Biên bản/` không bắt đầu bằng `YYYY-MM `: bỏ qua, không lỗi.
+- Hội thánh chưa có tài liệu hay biên bản nào: trang nói rõ là chưa có.
 
 ## Assumptions
 
-- Lời yêu cầu ngày 2026-12-07 đã có đủ kết quả, việc làm và Done checks, nên được coi là đã duyệt.
-- Các Task không gắn thẻ `design`: người dùng yêu cầu không đổi giao diện.
+- Trang Tài liệu có mục riêng trong thanh bên; Biên bản và Quyết định lớn mở từ đó. Không làm ô (tile) trên dashboard trong Goal này.
+- Xoá tài liệu và xoá biên bản đều đưa tệp vào Thùng rác của Windows, không xoá hẳn.
+- Hình xem trước lưu trong Hub, không bao giờ trong thư mục Hội Thánh (CONSTITUTION 12).
+- Không thêm gói mới: dùng sẵn công cụ xem trước, xem PDF và in ra PDF của Electron.
+- Plan 9 (Lịch sử + Ảnh) dùng lại giao thức `church-file://` của Goal này nhưng không nằm trong Goal.
+- `docs/gop-y-dung-thu.md` chưa commit; Goal này không sửa nó.
 
 ## Out of scope
 
-- Không tính năng mới, không package mới, không đổi khoá hay định dạng tệp dữ liệu, không đổi giao diện.
-- Không làm mục 17 đến 20, không làm plan 8.
-- Không push, không thêm remote.
+- Plan 9 đến 11, các góp ý G1, G3, G4, G5.
+- Xoá các mục khác của app (Chi phái, quỹ, người…): thuộc Goal xoá riêng của G2.
+- Ô dashboard cho Tài liệu hay Biên bản.
+- Cho thư mục ảnh nằm ngoài thư mục Hội Thánh.
+- Thiết kế giao diện: chỉ dùng markup đơn giản và biến `theme.css`; bước thiết kế D4 làm sau.
 
 ## Constraints
 
 - See CONSTITUTION.md for the rules every Task follows.
-- Chỉ dùng dữ liệu giả trong thư mục tạm ngoài OneDrive. Cửa sổ test không được hiện lên màn hình.
-- Chỉ hỏi người dùng khi phải đổi điều Mục sư nhìn thấy ngoài những gì ghi ở trên.
+- Kế hoạch gốc: `docs/plans/2026-11-28-vault-app-8-documents-bien-ban.md`, spec §6.9. Task Plan viết `docs/plans/plan-8.md` (cùng dạng `plan-7.md`) sau khi đối chiếu với code hiện nay, và cập nhật `PLAN.md`, `QUICKSTART.md`.
+- Luật an toàn nội dung ở `src/renderer/index.html` dòng 5 phải được nới vừa đủ để hiện ảnh và PDF từ `church-file://`, và không hơn.
+- `church-file://` chỉ đọc, chỉ phục vụ đường dẫn thật nằm trong thư mục Hội Thánh.
+- Chỉ dùng hội thánh giả trong thư mục tạm (CONSTITUTION 13).
+- App không mở kết nối mạng.
+- Mọi test khởi động app phải đóng nó bằng `app.close()` (CONSTITUTION 15).
 
 ## Clarifications
 
+### 2026-12-12
+- Q: Thư mục Ảnh & Video có được nằm ngoài thư mục Hội Thánh không? -> A: Không. Đồng ý đề nghị: app chỉ hiện tệp trong thư mục Hội Thánh; nếu `church.json` trỏ ra ngoài thì báo rõ bằng tiếng Việt và không mở tệp nào ở đó.
+- Q: Xoá biên bản có giữ cách khó hơn (menu `Khác`, gõ đúng tháng) không? -> A: Giữ (G2, 9/12/2026: "Giữ cách đó"). Đã chốt từ trước, không hỏi lại.
+- Q: Tài liệu thường có nút Xoá không? -> A: Có. Đồng ý đề nghị: app hỏi lại, đưa tệp vào Thùng rác của Windows, ghi một dòng nhật ký.
+- Q: Quy tắc riêng cho app này ngoài hiến chương? -> A: Không có.
+- 2026-12-12: Trang Biên bản mất chữ gõ dở sau khi xoá rồi thêm lại đúng tháng đó (vòng sửa thứ 3). Anh Dan: "ok" cho đề nghị sửa tận gốc một lần cuối; nếu vẫn chưa sạch, dừng và hỏi lại.
+- 2026-12-12: Trang Biên bản: khi thư mục Biên bản đổi từ bên ngoài (đồng bộ) lúc đang gõ, trang chuyển sang `Đang đọc…` và rơi mất con trỏ, phím gõ ngay sau đó bị bỏ. Anh Dan: "đồng ý" cho Coder sửa (chỉ hiện `Đang đọc…` ở lần đọc đầu tiên), loại lỗi mới nên tính là vòng sửa đầu tiên.
+
 ## Changes
 
-- 2026-12-07: thêm Done check 10. Người dùng báo hộp lỗi EPIPE hiện nhiều lần ("Check your stuff this kept happening").
+2026-12-12: check 4 now also covers the `Thêm tệp…` button (CONSTITUTION rule 5, keyboard); real Windows file dialog is a `you` step. Check 4 stays not checked.
+
+<!-- dated lines: "2026-11-27: added check 4; reset check 2 to not checked" -->
