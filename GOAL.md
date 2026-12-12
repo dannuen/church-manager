@@ -92,27 +92,27 @@ Lời của Mục sư:
    - How to check: mở một ban theo tuổi, một ban theo giới tính và một ban chức năng trên hội thánh giả; với ba người trong danh sách, mở trang của từng người.
    - Who checks: team
    - You will see: mục "Người hợp tuổi chưa vào ban" ở ban theo tuổi, "Người hợp giới tính chưa vào ban" ở ban theo giới tính; mỗi dòng có tên, tuổi, trạng thái và nút `Thêm`; trang của từng người cũng gợi ý đúng ban đó; ban chức năng không có mục này; không ai bị tự thêm vào ban.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-334.md, T-341.md; evidence/T-341/
 
 8. Thêm từng người và thêm tất cả.
    - Story: US3
    - How to check: bấm `Thêm` ở một người; bấm `Thêm tất cả`, thử `Huỷ`, rồi đồng ý.
    - Who checks: team
    - You will see: người được thêm chuyển xuống bảng thành viên với vai trò `Ban viên`, từ tháng này; `Thêm tất cả` hỏi lại và nêu số người; `Huỷ` không đổi gì; đồng ý thì mọi người trong danh sách vào ban, mục gợi ý biến mất, nhật ký có một dòng cho cả lần.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-334.md, T-341.md; evidence/T-341/
 
 9. Ai không được gợi ý.
    - Story: US3
    - How to check: chạy bài kiểm tra của app với người chưa có ngày sinh, người đã ở một ban theo tuổi khác, người có trạng thái thuộc nhóm "Đã kết thúc", người chưa có giới tính, và một ghi chú bị lỗi.
    - Who checks: team
    - You will see: không người nào trong số đó có trong danh sách gợi ý (người đã ở ban theo tuổi vẫn được gợi ý cho ban theo giới tính); ban chưa có độ tuổi hoặc chưa có giới tính thì không gợi ý ai.
-   - Status: not checked
-   - Date:
-   - Evidence:
+   - Status: pass
+   - Date: 2026-12-12
+   - Evidence: handbacks/T-334.md, T-341.md; evidence/T-341/
 
 10. Dùng được bằng bàn phím và đúng ở màn hình lớn.
     - Story: US1
