@@ -3,7 +3,7 @@
 Goal: see GOAL.md (góp ý đợt 1: lọc Chi phái, thêm/bỏ gia đình tại Chi phái, gợi ý người vào ban)
 Team version: 0.2.7
 
-Counts: Tasks created 7 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 4
+Counts: Tasks created 8 of cap 60 | fix Tasks 0 | blocked 0 | teammates spawned 5
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -35,25 +35,26 @@ Task ids continue from the earlier Goals (last was T-329).
 
 ### T-332 Bỏ khỏi Chi phái tại trang Chi phái
 - Role: coder
-- Status: in progress
+- Status: done
 - Blocked by: -
 - Done checks served: 5, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US2a: core joinChiPhai, leaveChiPhai, lastChiPhaiDate with unit tests; the row button Bỏ khỏi Chi phái and its small form (Từ ngày, Lưu, Huỷ) on the Chi phái page; look at every other place that assumed a family always has a Chi phái (Families page, dashboard counts) and keep them right; tests/e2e/chiphai.spec.ts. Decisions 4, 5, 9. Check 5 and the keyboard part of 10. Report in the Handback every place you found that assumed a Chi phái.
-- Handback: -
+- Handback: handbacks/T-332.md (commit d0c3229; risky.py: NOT RISKY; file list read: core families, ChiPhaiPage, FamilyForm, theme.css, tests)
 
 ### T-333 Thêm gia đình vào Chi phái (chọn nhiều)
 - Role: coder
 - Status: todo
-- Blocked by: T-332
+- Blocked by: T-337
 - Done checks served: 4, 6, 10
 - Tags: design
 - Fix of: -
 - Problem: -
 - What to do: Design Task. Load impeccable first. Read design/STYLE.md first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/gop-y-1.md in full (19 decisions; it wins over older plan files) and GOAL.md (your Done checks and the text 'You will see'). Plain markup and theme.css variables only; no new package. Tests start the app headless (CM_E2E_OFFSCREEN=1) and end it with app.close(); fake data only in a temp folder. Add each new screen to tests/e2e/fullscreen.spec.ts in the same commit (CONSTITUTION 14). Keep QUICKSTART.md current. One local commit with the Task ID after the full check parts TEAM-RULES asks for; heavy runs one at a time (mem.py first). Never touch docs/gop-y-dung-thu.md, goals/2026-12-07-retro-2-draft/ or goals/2026-12-12-gop-y-dot-1/. Build US2b: the Thêm gia đình picker (inline section, search without accents, current Chi phái text on each row, count line, Từ ngày, Lưu, Huỷ, empty and broken-file cases), EARLY_MOVE refused before any write, writeMany first-pass naming of the changed note (src/main/writer.ts; tests/main/bridge.test.ts), plainManyError and the reworded part-way note_locked sentence (tests/shared/errors.test.ts), the resend rule (decision 7); e2e for check 6 (outside edit, locked 2nd of 3 file, too-early date) and run lists.spec.ts and care.spec.ts too because the part-way sentence changes; fullscreen screen 'Chọn gia đình'. Decisions 6-8, 14. Checks 4, 6 and the keyboard part of 10.
 - Handback: -
+- Note: From T-332: also close two early-date gaps: FamilyPage 'Đổi Chi phái' and FamilyForm Sửa must refuse a date before lastChiPhaiDate(rec.data) with EARLY_MOVE (decision 14) after a family has left a Chi phái. Add them to tests. Also show the Chi phái form open at 3840 in fullscreen if cheap.
 
 ### T-334 Gợi ý người chưa vào ban trên trang ban
 - Role: coder
@@ -87,6 +88,17 @@ Task ids continue from the earlier Goals (last was T-329).
 - Problem: -
 - What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md checks 1, 2, 3 and the US1 part of 10, docs/plans/gop-y-1.md decisions 1-3 and 18, handbacks/T-331.md (commit 5df534e). Use the real app on a fake church in a temp folder (CM_E2E_OFFSCREEN=1 as the e2e does, or the real window if you can see it) like a person: follow QUICKSTART.md 'Góp ý đợt 1, US1'; do every 'How to check' and compare every 'You will see' of checks 1, 2, 3, plus keyboard-only and widths 1280 to 3840 (audit plus screenshots; text readable, no overflow, track wraps). Also try: a Chi phái with a very long name, a church with no Chi phái, a family with no members, a broken family note, rename the chosen Chi phái outside the app. Look for errors and anything out of place. Check 3 'mở hội thánh khác': use a second fake church if you can. Never edit code. Write handbacks/T-336.md with pass or fail per check, evidence files in evidence/T-336/, a 'Not checked or skipped' line.
 - Handback: handbacks/T-336.md (pass; evidence/T-336/)
+
+### T-337 Test: Bỏ khỏi Chi phái
+- Role: tester
+- Status: in progress
+- Blocked by: -
+- Done checks served: 5, 10
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Read CONSTITUTION.md and PLAN.md first, then GOAL.md check 5 and the keyboard part of 10, docs/plans/gop-y-1.md decisions 4, 5, 9, handbacks/T-332.md (commit d0c3229). Use the real app on a fake church in a temp folder like a person; follow QUICKSTART.md 'Góp ý đợt 1, US2: Bỏ khỏi Chi phái'. Do every 'How to check' and compare every 'You will see' of check 5 (Huỷ changes nothing; Lưu: family leaves list, family page says Chưa có Chi phái, the family file only gains an end date and loses no line, ONE log line; adding the family back through 'Đổi Chi phái' works; Thêm gia đình is a later Task so skip it). Also: an end date earlier than the stay's start, a bad date, Escape, keyboard only, widths 1280 to 3840 with the form open (audit plus screenshots), a Chi phái with one family, the Families page and Sửa form for a family with no Chi phái (it can now save address and notes), a family with two open entries if you can build one. Never edit code. Write handbacks/T-337.md, evidence in evidence/T-337/, a 'Not checked or skipped' line.
+- Handback: -
 
 ## Problems log
 
