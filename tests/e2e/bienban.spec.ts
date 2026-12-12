@@ -406,3 +406,44 @@ test('check 9 (T-314 finding 3): no question for a move that stays on the month:
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Tài liệu' }).click(); await stay()
   await dropTyped(win)
 })
+
+// ---- T-317 (T-316 findings 1 to 3): a re-read after a change from outside keeps the page body, the boxes and the focus ----
+test('check 9 (T-316 finding 1): another month written from outside while typing: the caret stays in the box, the next keys land', async () => {
+  const win = await open()
+  const box = win.locator('#bb-summary')
+  await box.click(); await win.keyboard.press('Control+End')
+  await win.keyboard.type(' MỘT')
+  const nov = await readFile(file('2026-11', 'md'), 'utf8')
+  await writeFile(file('2023-03', 'md'), nov.replace(/2026-11/g, '2023-03'))
+  await expect(win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2023' })).toBeVisible({ timeout: 20000 }) // the page re-read
+  await win.waitForTimeout(500)
+  await win.keyboard.type(' HAI')
+  await expect(box).toHaveValue(/ MỘT HAI$/)
+  await expect(win.getByText('Đang đọc…')).toHaveCount(0)
+  await dropTyped(win)
+})
+
+test('keyboard (T-316 finding 2): Lưu ghi chú by Enter leaves the focus in the text box, not on the page body', async () => {
+  const win = await open()
+  await win.locator('#bb-todo').fill('Gọi điện cho ông Tư')
+  await win.locator('#bb-todo').press('Tab')
+  await expect(win.getByRole('button', { name: 'Lưu ghi chú' })).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('status').filter({ hasText: 'Đã lưu.' })).toBeVisible()
+  await win.waitForTimeout(1500) // the re-read after the save
+  await expect(win.locator('#bb-todo')).toBeFocused()
+})
+
+test('check 9 (T-316 finding 3): the note shown made unreadable from outside while typing: the plain error and the typed text, both shown', async () => {
+  const win = await open()
+  const cur = await readFile(file('2026-11', 'md'), 'utf8')
+  await win.locator('#bb-summary').fill('GÕ N, CHƯA LƯU')
+  await writeFile(file('2026-11', 'md'), '---\nten: [oops\n---\n' + cur.split('---').slice(2).join('---'))
+  const note = win.locator('.bb-note')
+  await expect(note.getByRole('alert').first()).toBeVisible({ timeout: 20000 })
+  await expect(note.getByRole('textbox', { name: 'Tóm tắt' })).toHaveValue('GÕ N, CHƯA LƯU')
+  await expect(note).not.toContainText('không còn trong thư mục') // the note is there, only unreadable
+  await writeFile(file('2026-11', 'md'), cur) // repaired: the typed text is back in the box
+  await expect(win.locator('#bb-summary')).toHaveValue('GÕ N, CHƯA LƯU', { timeout: 20000 })
+  await dropTyped(win)
+})

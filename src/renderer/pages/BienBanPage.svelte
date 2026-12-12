@@ -33,6 +33,10 @@
   })
   onDestroy(stop)
   const notes = useNotes(BB_DIR)
+  // Đang đọc… only before the first read. A later re-read (a change from outside, or our own Lưu) keeps the page body, the
+  // text boxes and the focus, so keys typed meanwhile still land (T-316 finding 1).
+  let ready = $state(false)
+  $effect.pre(() => { if (loaded && !notes.loading) ready = true })
 
   const items = $derived(listBienBan(files, notes.list)) // oldest first
   // The month shown is ALWAYS the page arg, exactly (T-314 finding 1: the page wanted one month and showed another). Months
@@ -95,8 +99,11 @@
     try {
       let body = n.body
       for (const k of edited) body = setBBSection(body, k, typed[k]!)
+      const last = edited.at(-1)
       await saveNote(n.rel, n.data, body, `Sửa ghi chú biên bản ${item!.month}`, base)
       typed = {}; saved = true
+      // Lưu turns off once saved; the focus goes back to the box last edited, not to the page body (T-316 finding 2).
+      await tick(); document.getElementById(`bb-${last}`)?.focus()
     } catch (e) { error = (e as Error)?.message === 'BB_NOTE' ? BB_NOTE : plainError(e, 'edit'); if (changed(e)) base = item?.note?.mtimeMs ?? null } finally { saving = false }
   }
   async function dropKept() { typed = {}; await tick(); (moreBtn ?? addBtn)?.focus() }
@@ -239,9 +246,13 @@
     </form>
   {/if}
 
-  {#snippet keptText(m: string)}
+  {#snippet keptText(m: string, unreadable = false)}
     <div class="bb-kept">
-      <p class="alert" role="alert">Ghi chú biên bản {label(m).toLowerCase()} không còn trong thư mục (có thể đã bị xoá hoặc chuyển đi bên ngoài app). Chữ bạn gõ chưa lưu vẫn còn dưới đây để chép lại.</p>
+      {#if unreadable}
+        <p>Chữ bạn gõ chưa lưu vẫn còn dưới đây để chép lại.</p>
+      {:else}
+        <p class="alert" role="alert">Ghi chú biên bản {label(m).toLowerCase()} không còn trong thư mục (có thể đã bị xoá hoặc chuyển đi bên ngoài app). Chữ bạn gõ chưa lưu vẫn còn dưới đây để chép lại.</p>
+      {/if}
       {#each KEYS.filter(([k]) => edited.includes(k)) as [k, title] (k)}
         <div class="bb-section">
           <h4><label for="bb-kept-{k}">{title}</label></h4>
@@ -252,7 +263,7 @@
     </div>
   {/snippet}
 
-  {#if !loaded || notes.loading}
+  {#if !ready}
     <p class="docs-status">Đang đọc…</p>
   {:else if kept && !item && arg}
     <div class="bb-body">
@@ -281,6 +292,7 @@
       <section class="bb-note" aria-label="Ghi chú">
         {#if item.note?.error}
           <div class="alert" role="alert">{plainError(new Error(item.note.error), 'note').text}</div>
+          {#if kept}{@render keptText(item.month, true)}{/if}
         {:else if item.note && shown}
           {#each KEYS as [k, title] (k)}
             <div class="bb-section">
