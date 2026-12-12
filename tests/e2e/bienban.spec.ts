@@ -223,10 +223,12 @@ test('keyboard (T-308 findings 2, 3): Escape closes Khác from Khác, Tab out cl
   await expect(more).toBeFocused()
   await win.keyboard.press('Enter')
   await win.keyboard.press('Tab') // to Xoá biên bản
-  await win.keyboard.press('Tab') // out of the menu
+  await win.keyboard.press('Tab') // out of the menu, into the PDF frame
   await expect(more).toHaveAttribute('aria-expanded', 'false')
-
-  await win.getByRole('button', { name: 'Tháng trước' }).focus()
+  // The PDF frame takes the focus late now and then and takes it back from the .focus() below, so the Enter went into the
+  // PDF (T-318 proof, evidence/T-318/cold-tabfast.txt). Press Enter only once ◀ has kept the focus for a moment (T-319).
+  const prev = win.getByRole('button', { name: 'Tháng trước' })
+  await expect(async () => { await prev.focus(); await win.waitForTimeout(500); await expect(prev).toBeFocused({ timeout: 1 }) }).toPass()
   await win.keyboard.press('Enter')
   await expect(month(win)).toHaveText('Tháng 10/2026')
   await expect(win.getByRole('button', { name: 'Tháng trước' })).toBeFocused()

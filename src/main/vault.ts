@@ -89,8 +89,12 @@ export class VaultStore {
       ;(old ? changed : added).push(rel)
       this.files.set(rel, f)
     })
-    const removed = [...this.files.keys()].filter(rel => !seen.has(rel))
-    for (const rel of removed) this.drop(rel)
+    // Not in the walk: look once more, as the app's own rename may have put it in after the walk listed its folder (T-319).
+    const removed: string[] = []
+    for (const rel of [...this.files.keys()].filter(rel => !seen.has(rel))) {
+      if (await this.readOne(this.disk.get(rel) ?? rel, this.files.get(rel))) continue
+      removed.push(rel); this.drop(rel)
+    }
     return { added: added.sort(), changed: changed.sort(), removed: removed.sort() }
   }
 

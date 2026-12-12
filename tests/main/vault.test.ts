@@ -65,3 +65,25 @@ test('a path outside the vault is refused', () => {
   expect(() => s.abs('../x.md')).toThrow('bad_path')
   expect(() => s.abs('Người/../../x.md')).toThrow('bad_path')
 })
+
+test('T-319: a file the app moved in while a refresh walked the folders is not reported removed', async () => {
+  // The watcher's refresh listed the folder, then the app's own rename put the new file in the store (writer.renameNote:
+  // drop old, reread new). The refresh must not drop the new file: it vanished from the page for ~300 ms and the focus with it.
+  const s = new VaultStore(dir)
+  await s.load()
+  const walk = (s as any).walk.bind(s)
+  ;(s as any).walk = async (rel: string) => {
+    const found: string[] = await walk(rel)
+    if (rel === '') {
+      const { rename } = await import('node:fs/promises')
+      await rename(join(dir, 'Người', 'Lê Thị B.md'), join(dir, 'Người', 'Lê Thị C.md'))
+      s.drop('Người/Lê Thị B.md')
+      await s.reread('Người/Lê Thị C.md')
+    }
+    return found
+  }
+  const diff = await s.refresh()
+  expect(diff.removed).toEqual([])
+  expect(s.get('Người/Lê Thị C.md')?.note?.data.ho_ten).toBe('Lê Thị B')
+  expect(s.get('Người/Lê Thị B.md')).toBeUndefined()
+})
