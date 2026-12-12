@@ -119,18 +119,18 @@ Lời của Mục sư:
     - How to check: làm lại check 1, 4, 5 và 8 chỉ bằng bàn phím; chạy `tests/e2e/fullscreen.spec.ts`, có thêm danh sách chọn gia đình đang mở và mục gợi ý có nhiều người.
     - Who checks: team
     - You will see: mọi nút bấm được bằng phím, luôn thấy đang ở nút nào, `Escape` là `Huỷ`, đóng xong con trỏ về đúng chỗ; từ 1280 đến 3840 rộng không cuộn ngang, hàng nút Chi phái tự xuống dòng khi có nhiều Chi phái.
-    - Status: not checked
-    - Date:
-    - Evidence:
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: handbacks/T-331.md, T-333.md, T-336.md, T-337.md, T-339.md, T-341.md (keyboard, widths); tests/e2e/fullscreen.spec.ts green in evidence/final/part2-9.log; handbacks/T-350.md
 
 11. Kiểm tra toàn bộ xanh.
     - Story: US1
     - How to check: chạy lần lượt `check:part1` đến `check:part9` trên commit cuối; mở rồi đóng app trên hội thánh giả đã commit git, rồi `git status`.
     - Who checks: team (Orchestrator chạy một lần ở cuối)
     - You will see: mọi phần xanh; mở và đóng app không ghi gì; mỗi lần lưu chỉ đổi đúng các tệp liên quan và có một dòng nhật ký.
-    - Status: not checked
-    - Date:
-    - Evidence:
+    - Status: pass
+    - Date: 2026-12-12
+    - Evidence: Orchestrator ran check:part1 to part9 on 3a37adf, all exit 0: evidence/final/part1.log to part9.log (956 unit tests; 30 or 31 screen tests per part); open and close on a git-committed fake church leaves git status empty: evidence/final/probe-open-close.spec.ts; handbacks/T-350.md
 
 ## Edge cases
 
