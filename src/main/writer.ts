@@ -326,6 +326,8 @@ export async function writeMany(store: VaultStore, items: { rel: string; data: R
       if (await writeOne(store, todo[i].rel, todo[i].data, todo[i].body, now, todo[i].mtimeMs, pre[i]) === 'written') { n++; written.push(i) }
     } catch (e: any) {
       if (n && !resend()) { await log(store, [logText], now); logged.set(key, new Map(todo.slice(i).map((t, k) => [t.rel, pre[i + k].raw]))) } // the error below still names what is left
+      // A resend that stops again: the notes it wrote are no longer left, so a later write of one is not a resend (T-347 finding 1).
+      else if (left) for (const j of written) left.delete(todo[j].rel)
       // Stopped by an outside edit after some files were written: name the notes left, so the screen says "saved in part".
       if (e?.message === 'note_changed' && n) throw Object.assign(e, { notes: todo.slice(i).map(t => t.rel) })
       if (!['EBUSY', 'EPERM', 'EACCES'].includes(e?.code)) throw e
