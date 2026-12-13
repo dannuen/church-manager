@@ -10,7 +10,7 @@
 
   const photos = usePhotos()
   const s = photos.state
-  const { urls, key, seen } = usePreviews()
+  const { urls, key, seen } = usePreviews(() => s.list)
 
   const albums = $derived(s.list ? groupAlbums(s.list) : [])
   const years = $derived(albumYears(albums))

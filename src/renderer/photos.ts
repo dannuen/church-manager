@@ -41,6 +41,9 @@ export class Previews {
     if (i >= 0) { this.queue.splice(i, 1); this.asked.delete(key) }
   }
 
+  /** Quét lại: an answer given may be asked for again (a preview that failed while the folder was gone). */
+  forget(key: string): void { this.asked.delete(key) }
+
   private pump(): void {
     while (this.running < this.limit && this.queue.length) {
       const [key, rel] = this.queue.pop()!

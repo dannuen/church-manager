@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { withDateTaken } from './exif'
+import { sizedJpeg, viewerFit } from './viewer-fit'
 
 // CM_MAIN: a build outside out/ (see npm run e2e:temp).
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 // 1280: smallest window. 1920: Full HD. 2560: 4K at 150 %. 3072: 4K at 125 % (the pastor's screen). 3840: 4K at 100 %.
 const WIDTHS = [1280, 1920, 2560, 3072, 3840]
 const BASE = 1920
+const LONG = 'Buổi nhóm cầu nguyện đặc biệt cho các gia đình trong Hội Thánh, cho công tác truyền giáo vùng cao và cho các em thiếu nhi trong kỳ nghỉ hè năm nay'
 
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
 
@@ -153,7 +155,7 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     // Sửa lịch sử (T-354): the text and its live preview in two columns that fill the width.
     ['Sửa lịch sử', async () => { await win.getByRole('button', { name: 'Sửa', exact: true }).click(); await expect(win.locator('.md-editor textarea')).toBeVisible(); await expect(win.locator('.md-preview table')).toBeVisible() }],
     // Ảnh & Video (plan 9, T-356): a year of many albums as covers, one album as a grid, and the viewer over it (closed
-    // with Escape by the next screen). A church with photos enough to fill a 3840 row: 16 day albums and one of 48 photos.
+    // with Escape by the next screen). A church with photos enough to fill a 3840 row: 16 day albums and one of 49 photos.
     ['Ảnh & Video', async () => {
       await win.keyboard.press('Escape'); await expect(win.locator('.md-editor')).toHaveCount(0)
       const jpeg = await readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
@@ -161,11 +163,13 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       await mkdir(join(media, 'Tĩnh tâm mùa Thu 2026'), { recursive: true })
       for (let i = 1; i <= 48; i++) await writeFile(join(media, 'Tĩnh tâm mùa Thu 2026', `Tĩnh tâm ${i}.jpg`), withDateTaken(jpeg, `2026:09:${String(10 + (i % 3)).padStart(2, '0')} 09:${String(i).padStart(2, '0')}:00`))
       for (let d = 1; d <= 16; d++) await writeFile(join(media, `Ngày ${d}.jpg`), withDateTaken(jpeg, `2026:05:${String(d).padStart(2, '0')} 10:00:00`))
+      // The album's first photo, shown by Xem ảnh: larger than a 4K window, with a name long enough for two lines (T-375).
+      await writeFile(join(media, 'Tĩnh tâm mùa Thu 2026', `${LONG}.jpg`), withDateTaken(await sizedJpeg(app!, jpeg, 4000, 2667), '2026:09:09 08:00:00'))
       await rail.getByRole('button', { name: 'Ảnh & Video' }).click()
-      await expect(win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 48 ảnh' })).toBeVisible()
+      await expect(win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 49 ảnh' })).toBeVisible()
       await expect(win.locator('.photo-cover img').first()).toBeVisible()
     }],
-    ['Một album', async () => { await win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 48 ảnh' }).click(); await expect(win.locator('.photo-tile img').first()).toBeVisible() }],
+    ['Một album', async () => { await win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 49 ảnh' }).click(); await expect(win.locator('.photo-tile img').first()).toBeVisible() }],
     ['Xem ảnh', async () => { await win.locator('.photo-tile').first().click(); await expect(win.getByRole('dialog', { name: 'Xem ảnh' }).locator('img')).toBeVisible() }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
@@ -190,6 +194,12 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       if (s.maxFont > 1.5 * base.maxFont) problems.push(`${at}: biggest text ${s.maxFont}px, ${base.maxFont}px at ${BASE}`)
       if (s.maxButton > 1.5 * base.maxButton) problems.push(`${at}: tallest button ${Math.round(s.maxButton)}px, ${Math.round(base.maxButton)}px at ${BASE}`)
       if (s.longLine) problems.push(`${at}: a line of text is too long to read ("${s.longLine}…")`)
+      // Xem ảnh (T-375): the whole photo, the name and the buttons inside the window, nothing scrolls; the name on two lines.
+      if (name === 'Xem ảnh') {
+        for (const p of await viewerFit(win)) problems.push(`${name}: ${p}`)
+        const lines = await win.locator('dialog.viewer .viewer-name').evaluate(e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))
+        if (w === 1280 && lines < 2) problems.push(`${at}: the long name is on ${lines} line, not two`)
+      }
     }
     // A 200-letter word with no spaces (someone pasted a link or held a key) added to every piece of text on the page
     // must wrap, not push anything past the window or make a box scroll sideways. The word is taken off again after.

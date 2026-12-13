@@ -141,6 +141,9 @@ What `tests/e2e/photos.spec.ts`, `photos-big.spec.ts` and `nav.spec.ts` assert o
 8. An album of photo, video, photo, photo (fix T-373): `←` and `→` both ways show every photo and play the video, never `Không mở được`. A check scan that ends while a video is shown does not start the video again.
 9. The `Ảnh & Video` folder gone, then `Quét lại`: `Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` above the last list; the sentence is still there after leaving the page and coming back. With no list ever made, only `Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` and `Quét lại`, no `Đang quét ảnh…` line (fix T-373).
 10. A `media` line in `church.json` that points inside `Vault`: the page shows only the `media_outside` sentence, no years and no `Quét lại` (fix T-373).
+11. In the viewer at 1280x800 and 1920x1080, a landscape, portrait, square, very wide, very tall photo and a video each sit whole inside the window under the name bar, nothing scrolls, and `Đóng`, `◀ ▶`, the name (two lines when long) and `1 / 8` stay inside the window; a 60x40 photo stays 60x40 in the middle, not blown up. `fullscreen.spec.ts` checks the same for a 4000x2667 photo with a two-line name at 1280, 1920, 2560, 3072 and 3840 wide (fix T-375).
+12. `Tab` in the viewer goes `Ảnh trước`, `Ảnh sau`, `Đóng` and round again, never onto the viewer box itself (fix T-375).
+13. The `Ảnh & Video` folder gone while the app runs, the page left and opened again: the covers say `Không mở được`. With the folder back, `Quét lại` brings the covers' photos back without leaving the page (fix T-375).
 
 ### Plan 9, US3: the photo scan and albums (T-355)
 

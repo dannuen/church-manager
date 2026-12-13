@@ -1,6 +1,6 @@
 // The Ảnh & Video list for a page (docs/plans/plan-9.md decisions 9, 13): what main has at once (memory or the Hub cache),
 // then each new list, the scan count and a failed scan from onPhotos. Call in a component's setup; it stops on destroy.
-import { onDestroy } from 'svelte'
+import { onDestroy, untrack } from 'svelte'
 import { plainError, PHOTO_SCAN, PHOTO_SCAN_FIRST, type Plain } from '../shared/errors'
 import type { Photo } from '../shared/api'
 import { Previews } from './photos'
@@ -29,10 +29,20 @@ export function usePhotos() {
 
 /** Previews for tiles on screen only (IntersectionObserver), 4 at a time (decision 11). `urls[key(p)]`: the address, null
  *  for none (the tile shows Không mở được, or a video sign), missing while not asked yet. */
-export function usePreviews() {
+export function usePreviews(list: () => Photo[] | null) {
   const urls: Record<string, string | null> = $state({})
   const key = (p: Photo) => `${p.rel}|${p.mtimeMs}|${p.size}`
   const q = new Previews(4, rel => window.church.photoThumb(rel), (k, u) => { urls[k] = u })
+  const tiles = new Set<() => void>() // each tile on the page: look again whether it is on screen
+  // A new list (Quét lại, or the check scan) asks again for the previews that gave none, so covers that said Không mở
+  // được while the folder was gone come back once it is there again (review T-372).
+  $effect(() => {
+    list()
+    untrack(() => {
+      for (const k of Object.keys(urls)) if (urls[k] === null) { delete urls[k]; q.forget(k) }
+      for (const look of tiles) look()
+    })
+  })
   function seen(el: HTMLElement, p: Photo) {
     let photo = p
     // On screen: asked (unless answered). Off screen before its turn: dropped, so it may be asked again (review T-371).
@@ -41,9 +51,11 @@ export function usePreviews() {
       else if (!(key(photo) in urls)) q.want(key(photo), photo.rel)
     }, { rootMargin: '300px' })
     io.observe(el)
+    const look = () => { io.unobserve(el); io.observe(el) }
+    tiles.add(look)
     return {
-      update(n: Photo) { q.drop(key(photo)); photo = n; io.unobserve(el); io.observe(el) },
-      destroy() { io.disconnect(); q.drop(key(photo)) }
+      update(n: Photo) { q.drop(key(photo)); photo = n; look() },
+      destroy() { io.disconnect(); q.drop(key(photo)); tiles.delete(look) }
     }
   }
   return { urls, key, seen }

@@ -76,6 +76,16 @@ describe('Previews', () => {
     await new Promise(r => setTimeout(r, 0))
     expect(got).toEqual({ a: null })
   })
+  it('a key forgotten (Quét lại) is asked again; one not forgotten is not', async () => {
+    const calls: string[] = []
+    const q = new Previews(4, rel => { calls.push(rel); return Promise.resolve(null) }, () => {})
+    q.want('a', 'a'); q.want('b', 'b')
+    await new Promise(r => setTimeout(r, 0))
+    q.forget('a')
+    q.want('a', 'a'); q.want('b', 'b')
+    await new Promise(r => setTimeout(r, 0))
+    expect(calls.sort()).toEqual(['a', 'a', 'b'])
+  })
 })
 
 describe('new sentences', () => {

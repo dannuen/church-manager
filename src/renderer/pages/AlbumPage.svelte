@@ -12,7 +12,7 @@
 
   const photos = usePhotos()
   const s = photos.state
-  const { urls, key, seen } = usePreviews()
+  const { urls, key, seen } = usePreviews(() => s.list)
 
   const found = $derived(s.list ? findAlbum(groupAlbums(s.list), arg ?? '') : null)
   const album = $derived(found && 'album' in found ? found.album : null)

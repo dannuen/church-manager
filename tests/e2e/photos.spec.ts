@@ -4,12 +4,13 @@
 // Run `npm run build` first. Fake church in a temp folder only (CONSTITUTION 13); every app is closed with app.close()
 // (CONSTITUTION 15).
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
-import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, rename } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch, FAKE_PHOTO_BROKEN, FAKE_VIDEO } from '../../scripts/fake-church'
 import { withDateTaken } from './exif'
+import { sizedJpeg, setPageSize, viewerFit } from './viewer-fit'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, media: string, id: string, app: ElectronApplication | null = null
@@ -99,9 +100,8 @@ test('checks 8 and 12: years, covers, the grid, the viewer with ◀ ▶ ← → 
   await expect(viewer).toContainText('Lễ Giáng Sinh tối 24.jpg')
   await next.click()
   await expect(viewer).toContainText('Ca đoàn thiếu nhi.jpg')
-  // The image fills the window, kept whole.
-  const fit = await viewer.locator('img').evaluate((i: HTMLImageElement) => ({ fit: getComputedStyle(i).objectFit, w: i.getBoundingClientRect().width, win: window.innerWidth }))
-  expect(fit.fit).toBe('contain'); expect(fit.w).toBeGreaterThan(fit.win / 2)
+  // The image kept whole inside the window (every shape: the test 'checks 8 and 17: … whole inside the window').
+  expect(await viewerFit(win)).toEqual([])
   await win.keyboard.press('Escape')
   await expect(viewer).toHaveCount(0)
   // The focus is on the tile of the photo shown last.
@@ -267,4 +267,82 @@ test('check 11: a media folder that is not allowed (inside Vault) is the page\'s
   await expect(win.getByRole('button', { name: 'Quét lại' })).toHaveCount(0)
   await expect(win.getByRole('group', { name: 'Năm' })).toHaveCount(0)
   await expect(win.getByText('Đang quét ảnh', { exact: false })).toHaveCount(0)
+})
+
+// Review T-372: the viewer keeps every shape of photo, and a video, whole inside the window; nothing scrolls; a small
+// photo is never blown up; the name (two lines when long), the count and the arrows stay inside too.
+const SHAPES: [string, number, number][] = [
+  ['1 ngang.jpg', 3000, 2000], ['2 dọc.jpg', 1200, 2400], ['3 vuông.jpg', 2000, 2000], ['4 nhỏ.jpg', 60, 40],
+  ['5 toàn cảnh.jpg', 6000, 1000], ['6 rất cao.jpg', 600, 4000],
+  ['7 Buổi nhóm cầu nguyện đặc biệt cho các gia đình trong Hội Thánh, cho công tác truyền giáo vùng cao và cho các em thiếu nhi trong kỳ nghỉ hè năm nay.jpg', 3000, 2000]
+]
+async function shapesAlbum(): Promise<Page> {
+  await rm(media, { recursive: true, force: true }); await mkdir(join(media, 'Cỡ'), { recursive: true })
+  const win = await open()
+  const jpeg = await readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
+  // No usable date taken (2099): the file date, so the name sets the order; the video comes last.
+  for (const [name, w, h] of SHAPES) await writeFile(join(media, 'Cỡ', name), withDateTaken(await sizedJpeg(app!, jpeg, w, h), '2099:01:01 10:00:00'))
+  await writeFile(join(media, 'Cỡ', '8 phim.webm'), await readFile(join('tests', 'fixtures', 'media', 'phim.webm')))
+  await win.getByRole('button', { name: 'Quét lại' }).click()
+  await win.getByRole('button', { name: `Cỡ, ${SHAPES.length + 1} ảnh` }).click()
+  return win
+}
+
+test('checks 8 and 17: every photo shape and a video sit whole inside the window at 1280x800 and 1920x1080, never blown up', async () => {
+  test.setTimeout(120_000)
+  const win = await shapesAlbum()
+  const grid = win.getByRole('list', { name: 'Cỡ' })
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  const problems: string[] = []
+  for (const [w, h] of [[1280, 800], [1920, 1080]] as const) {
+    await setPageSize(app!, win, w, h)
+    await grid.getByRole('button', { name: SHAPES[0]![0] }).click()
+    for (let k = 0; k <= SHAPES.length; k++) {
+      if (k) await win.keyboard.press('ArrowRight')
+      await expect(viewer.locator('.viewer-date')).toContainText(`${k + 1} / ${SHAPES.length + 1}`)
+      for (const p of await viewerFit(win)) problems.push(`${k + 1}: ${p}`)
+      if (k === 3) // the tiny photo: its own 60x40, not bigger
+        expect(await viewer.locator('img').evaluate(i => [Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])).toEqual([60, 40])
+      if (k === 6) { // the long name takes two lines, and the photo still fits under it
+        const lines = await viewer.locator('.viewer-name').evaluate(e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))
+        if (w === 1280) expect(lines).toBeGreaterThanOrEqual(2)
+      }
+    }
+    await win.keyboard.press('Escape')
+    await expect(viewer).toHaveCount(0)
+  }
+  expect(problems, problems.join('\n')).toEqual([])
+})
+
+test('check 8: Tab in the viewer goes only through its buttons, never onto the viewer box itself', async () => {
+  const win = await shapesAlbum()
+  await win.getByRole('list', { name: 'Cỡ' }).getByRole('button', { name: SHAPES[1]![0] }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer.getByRole('button', { name: 'Đóng' })).toBeFocused()
+  const seen: string[] = []
+  for (let k = 0; k < 6; k++) {
+    await win.keyboard.press('Tab')
+    seen.push(await win.evaluate(() => { const a = document.activeElement as HTMLElement | null; return a?.tagName === 'BUTTON' ? a.getAttribute('aria-label') ?? a.textContent!.trim() : `${a?.tagName}.${a?.className}` }))
+  }
+  expect(seen, seen.join(', ')).toEqual(['Ảnh trước', 'Ảnh sau', 'Đóng', 'Ảnh trước', 'Ảnh sau', 'Đóng'])
+})
+
+test('check 11: covers that said Không mở được while the folder was gone show again after Quét lại with the folder back', async () => {
+  const rail = (win: Page) => win.getByRole('navigation', { name: 'Các mục' })
+  const win = await open()
+  const year = () => win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2025' })
+  const cover = win.getByRole('button', { name: 'Giáng Sinh 2025, 2 ảnh' })
+  await year().click()
+  await loaded(cover.locator('img'))
+  // The folder goes away; a new visit to the page asks for the previews again and gets none.
+  await rename(media, `${media} đi vắng`)
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await rail(win).getByRole('button', { name: 'Ảnh & Video' }).click()
+  await year().click()
+  await expect(cover).toContainText('Không mở được')
+  // Back again, and Quét lại: the preview comes back without leaving the page.
+  await rename(`${media} đi vắng`, media)
+  await win.getByRole('button', { name: 'Quét lại' }).click()
+  await loaded(cover.locator('img'))
+  await expect(cover).not.toContainText('Không mở được')
 })
