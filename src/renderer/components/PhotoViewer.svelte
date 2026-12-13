@@ -2,7 +2,7 @@
   // The photo viewer (docs/plans/plan-9.md decisions 14 and 15): one photo or video in the whole window, in a modal <dialog>
   // so the page behind is inert. ◀ ▶ and ← → go through the album; Esc and Đóng close it. A photo that cannot be shown
   // says Không mở được, and ◀ ▶ still work. Xoá asks once and sends that one file to the Recycle Bin.
-  import { onMount, untrack } from 'svelte'
+  import { onMount, tick, untrack } from 'svelte'
   import type { Photo } from '../../shared/api'
   import { plainError, PHOTO_TRASH_SOME, type Plain } from '../../shared/errors'
   import { shotTime } from '../photos'
@@ -59,17 +59,21 @@
   let asking = $state<{ rel: string; name: string } | null>(null)
   let busy = $state(false)
   let note = $state<Plain | null>(null), done = $state('')
-  let trashBtn = $state<HTMLButtonElement>(), closeBtn = $state<HTMLButtonElement>()
+  let closeBtn = $state<HTMLButtonElement>()
+  // The question closes at once and the viewer says Đang chuyển vào Thùng rác… until main answers (the real Recycle Bin
+  // takes about 2 s, T-379); Xoá waits meanwhile. The focus goes to Đóng, the safe button the viewer opens on: it must be
+  // set after the question is gone, as the viewer is inert while the question is open (T-379 finding 1).
   async function trash() {
     const it = asking!
-    busy = true
+    busy = true; asking = null; note = null; done = ''
+    await tick(); closeBtn?.focus()
     try {
       const r = await window.church.trashPhotos([it.rel])
       done = r.done.length ? 'Đã xoá 1 ảnh.' : ''
       note = r.failed.length ? PHOTO_TRASH_SOME([{ name: it.name, code: r.failed[0]!.code }], false) : null
     } catch (e) { done = ''; note = plainError(e) }
-    busy = false; asking = null
-    ;(trashBtn ?? closeBtn)?.focus()
+    busy = false
+    if (box?.isConnected && !box.contains(document.activeElement)) closeBtn?.focus() // never left on the page behind
   }
 </script>
 
@@ -80,10 +84,11 @@
       <div class="viewer-text">
         <p class="viewer-name">{p.name}</p>
         <p class="viewer-date">{shotTime(p.date)}<span aria-hidden="true">&nbsp;·&nbsp;</span>{at + 1} / {photos.length}</p>
-        {#if note}<p class="viewer-note bad" role="alert">{note.text}</p>{:else if done}<p class="viewer-note" role="status">{done}</p>{/if}
+        {#if busy}<p class="viewer-note" role="status">Đang chuyển vào Thùng rác…</p>
+        {:else if note}<p class="viewer-note bad" role="alert">{note.text}</p>{:else if done}<p class="viewer-note" role="status">{done}</p>{/if}
       </div>
       <div class="viewer-actions">
-        <button class="viewer-trash" bind:this={trashBtn} disabled={busy} onclick={() => (asking = { rel: p.rel, name: p.name })}>Xoá</button>
+        <button class="viewer-trash" disabled={busy} onclick={() => (asking = { rel: p.rel, name: p.name })}>Xoá</button>
         <!-- svelte-ignore a11y_autofocus: the viewer opens on Đóng, not on Xoá (showModal would take the first button) -->
         <button class="viewer-close" bind:this={closeBtn} onclick={close} autofocus>Đóng</button>
       </div>

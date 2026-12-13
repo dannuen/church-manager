@@ -43,6 +43,8 @@
   let choosing = $state(false)
   const chosen = new SvelteSet<string>()
   const picked = $derived(album ? album.photos.filter(p => chosen.has(p.rel)) : [])
+  // A photo that left the list (a scan after it was deleted outside the app) leaves the ticks too (T-379 minor 2).
+  $effect(() => { if (album) { const here = new Set(album.photos.map(p => p.rel)); for (const r of [...chosen]) if (!here.has(r)) chosen.delete(r) } })
   const all = $derived(!!album && picked.length === album.photos.length)
   let asking = $state<number | null>(null), busy = $state(false) // asking: the count the question names
   let done = $state(''), note = $state<Plain | null>(null)
@@ -56,7 +58,9 @@
   async function trash() {
     // Each rel once: two files that fold to one name share a rel (T-370); main then answers photo_ambiguous for that one only.
     const list = [...new Set(picked.map(p => p.rel))], names = new Map(picked.map(p => [p.rel, p]))
-    busy = true
+    // The question closes at once; under the bar it says Đang chuyển vào Thùng rác… and Xoá waits until main answers (T-379 minor 3).
+    busy = true; asking = null; done = ''; note = null
+    await tick(); document.querySelector<HTMLElement>('.choose-bar button')?.focus() // the question is gone: back to the bar
     try {
       const r = await window.church.trashPhotos(list)
       done = r.done.length ? `Đã xoá ${r.done.length} ảnh.` : ''
@@ -64,12 +68,13 @@
       const twice = (n: string) => picked.filter(p => p.name === n).length > 1
       const named = r.failed.map(f => { const p = names.get(f.rel); return { name: p ? (twice(p.name) ? f.rel : p.name) : f.rel, code: f.code } })
       note = named.length ? PHOTO_TRASH_SOME(named, r.done.length > 0) : null
-      chosen.clear(); for (const f of r.failed) chosen.add(f.rel) // the failed ones stay chosen
+      // The ones still there stay chosen (held open, or a twin name); one gone or changed outside the app does not (T-379 minor 2).
+      chosen.clear(); for (const f of r.failed) if (f.code === 'trash_failed' || f.code === 'photo_ambiguous') chosen.add(f.rel)
     } catch (e) { done = ''; note = plainError(e) }
-    busy = false; asking = null
-    await tick(); document.querySelector<HTMLElement>('.choose-bar button')?.focus() // the question is gone: back to the bar
+    busy = false
+    if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.choose-bar button')?.focus()
   }
-  function keys(e: KeyboardEvent) { if (e.key === 'Escape' && choosing && asking === null && viewing === null) { e.preventDefault(); choose(false) } }
+  function keys(e: KeyboardEvent) { if (e.key === 'Escape' && choosing && !busy && asking === null && viewing === null) { e.preventDefault(); choose(false) } }
 </script>
 
 <svelte:window onkeydown={keys} />
@@ -92,11 +97,11 @@
         <p class="choose-count" role="status">Đã chọn {picked.length} ảnh</p>
         <button onclick={pickAll}>{all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}</button>
         <button class="choose-trash" disabled={!picked.length || busy} onclick={() => (asking = picked.length)}>Xoá {picked.length} ảnh</button>
-        <button class="choose-done" onclick={() => choose(false)}>Xong</button>
+        <button class="choose-done" disabled={busy} onclick={() => choose(false)}>Xong</button>
       </div>
     {/if}
     {#if note}<div role="alert" class="alert">{note.text}</div>{/if}
-    {#if done}<p class="choose-done-note" role="status">{done}</p>{/if}
+    {#if busy}<p class="choose-done-note" role="status">Đang chuyển vào Thùng rác…</p>{:else if done}<p class="choose-done-note" role="status">{done}</p>{/if}
 
     <!-- Two files that fold to one NFC name share a rel (review T-370), so the key adds which one of them it is; not the
          place in the list, which would re-make every tile after a deleted one (board note 5 of T-357). -->

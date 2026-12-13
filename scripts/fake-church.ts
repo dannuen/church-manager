@@ -355,6 +355,8 @@ async function fakePhotos(pkg: string): Promise<void> {
   await utimes(join(media, FAKE_PHOTO_NO_EXIF), t, t) // no date taken: the album uses this file date
   await put(FAKE_PHOTO_BROKEN, Buffer.from(Array.from({ length: 2048 }, () => Math.floor(r() * 256))))
   await copyFile(join(fixtures, 'phim.webm'), join(media, FAKE_VIDEO))
+  const now = new Date()
+  await utimes(join(media, FAKE_VIDEO), now, now) // Windows copyFile keeps the fixture's file date; the video's album is today (T-382)
 }
 
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
