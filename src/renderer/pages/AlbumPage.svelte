@@ -1,12 +1,16 @@
 <script lang="ts">
   // One album (docs/plans/plan-9.md decision 14): its photos as a grid, oldest first; a tile opens the viewer. An album that
-  // is gone (moved or deleted away) sends the page to its year, or to the newest year. Nothing here writes anywhere.
+  // is gone (moved or deleted away) sends the page to its year, or to the newest year. Chọn (decision 15): tick photos of
+  // this album and delete them with one question; there is no way to delete an album or a folder.
   import { tick } from 'svelte'
   import { groupAlbums } from '../../core/albums'
   import { usePhotos, usePreviews } from '../photo-list.svelte'
   import { findAlbum, shotTime } from '../photos'
   import { go, goInstead } from '../nav.svelte'
+  import { SvelteSet } from 'svelte/reactivity'
+  import { plainError, PHOTO_TRASH_SOME, type Plain } from '../../shared/errors'
   import PhotoViewer from '../components/PhotoViewer.svelte'
+  import Ask from '../components/Ask.svelte'
 
   let { arg }: { arg?: string } = $props()
 
@@ -17,6 +21,11 @@
   const found = $derived(s.list ? findAlbum(groupAlbums(s.list), arg ?? '') : null)
   const album = $derived(found && 'album' in found ? found.album : null)
   $effect(() => { if (found && 'year' in found) goInstead('photos', found.year === null ? undefined : String(found.year)) })
+
+  const tileKeys = $derived.by(() => {
+    const seen = new Map<string, number>()
+    return (album?.photos ?? []).map(p => { const n = (seen.get(p.rel) ?? 0) + 1; seen.set(p.rel, n); return `${p.rel}|${n}` })
+  })
 
   const day = (d: string) => shotTime(d).slice(0, -6)
   const when = $derived(album && !album.key.startsWith('d:') ? (day(album.first) === day(album.last) ? day(album.first) : `${day(album.first)} – ${day(album.last)}`) : '')
@@ -29,7 +38,40 @@
     await tick()
     grid?.querySelector<HTMLElement>(`[data-i="${i}"]`)?.focus()
   }
+
+  // Choose mode: the chosen rels. Only photos still in this album count (a new list may have taken some away).
+  let choosing = $state(false)
+  const chosen = new SvelteSet<string>()
+  const picked = $derived(album ? album.photos.filter(p => chosen.has(p.rel)) : [])
+  const all = $derived(!!album && picked.length === album.photos.length)
+  let asking = $state<number | null>(null), busy = $state(false) // asking: the count the question names
+  let done = $state(''), note = $state<Plain | null>(null)
+  let chooseBtn = $state<HTMLButtonElement>()
+  function choose(on: boolean) {
+    choosing = on; chosen.clear(); done = ''; note = null
+    if (!on) void tick().then(() => chooseBtn?.focus())
+  }
+  const toggle = (rel: string) => { if (chosen.has(rel)) chosen.delete(rel); else chosen.add(rel) }
+  const pickAll = () => { if (all) chosen.clear(); else for (const p of album!.photos) chosen.add(p.rel) }
+  async function trash() {
+    const list = picked.map(p => p.rel), names = new Map(picked.map(p => [p.rel, p]))
+    busy = true
+    try {
+      const r = await window.church.trashPhotos(list)
+      done = r.done.length ? `Đã xoá ${r.done.length} ảnh.` : ''
+      // A name shared by two chosen files also says its folder (decision 15).
+      const twice = (n: string) => picked.filter(p => p.name === n).length > 1
+      const named = r.failed.map(f => { const p = names.get(f.rel); return { name: p ? (twice(p.name) ? f.rel : p.name) : f.rel, code: f.code } })
+      note = named.length ? PHOTO_TRASH_SOME(named, r.done.length > 0) : null
+      chosen.clear(); for (const f of r.failed) chosen.add(f.rel) // the failed ones stay chosen
+    } catch (e) { done = ''; note = plainError(e) }
+    busy = false; asking = null
+    await tick(); document.querySelector<HTMLElement>('.choose-bar button')?.focus() // the question is gone: back to the bar
+  }
+  function keys(e: KeyboardEvent) { if (e.key === 'Escape' && choosing && asking === null && viewing === null) { e.preventDefault(); choose(false) } }
 </script>
+
+<svelte:window onkeydown={keys} />
 
 <div class="album">
   {#if s.outside}
@@ -41,19 +83,41 @@
       <button class="album-back" onclick={() => go('photos', String(album.year))}>Các album</button>
       <h3 class="album-title">{album.title}</h3>
       <p class="album-meta">{album.photos.length} ảnh{#if when}<span aria-hidden="true">&nbsp;·&nbsp;</span>{when}{/if}{#if s.scanning}<span aria-hidden="true">&nbsp;·&nbsp;</span>Đang quét ảnh… {s.n} tệp{/if}</p>
+      {#if !choosing}<button class="album-choose" bind:this={chooseBtn} onclick={() => choose(true)}>Chọn</button>{/if}
     </header>
     {#if s.error}<div role="alert" class="alert">{s.error.text}</div>{/if}
+    {#if choosing}
+      <div class="choose-bar" role="toolbar" aria-label="Chọn ảnh">
+        <p class="choose-count" role="status">Đã chọn {picked.length} ảnh</p>
+        <button onclick={pickAll}>{all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}</button>
+        <button class="choose-trash" disabled={!picked.length || busy} onclick={() => (asking = picked.length)}>Xoá {picked.length} ảnh</button>
+        <button class="choose-done" onclick={() => choose(false)}>Xong</button>
+      </div>
+    {/if}
+    {#if note}<div role="alert" class="alert">{note.text}</div>{/if}
+    {#if done}<p class="choose-done-note" role="status">{done}</p>{/if}
 
-    <!-- Two files that fold to one NFC name share a rel (review T-370), so the key adds the place in the list. -->
+    <!-- Two files that fold to one NFC name share a rel (review T-370), so the key adds which one of them it is; not the
+         place in the list, which would re-make every tile after a deleted one (board note 5 of T-357). -->
     <ul class="photo-grid" aria-label={album.title} bind:this={grid}>
-      {#each album.photos as p, i (p.rel + '|' + i)}
+      {#each album.photos as p, i (tileKeys[i])}
         {@const url = urls[key(p)]}
+        {#snippet face()}
+          {#if url}<img src={url} alt="" onerror={() => { urls[key(p)] = null }} />
+          {:else if url === null && p.kind !== 'video'}<span class="photo-none">Không mở được</span>{/if}
+          {#if p.kind === 'video'}<span class="photo-play" aria-hidden="true"></span>{/if}
+        {/snippet}
         <li>
-          <button class="photo-tile" class:video={p.kind === 'video'} data-i={i} aria-label={p.name} onclick={() => (viewing = i)} use:seen={p}>
-            {#if url}<img src={url} alt="" onerror={() => { urls[key(p)] = null }} />
-            {:else if url === null && p.kind !== 'video'}<span class="photo-none">Không mở được</span>{/if}
-            {#if p.kind === 'video'}<span class="photo-play" aria-hidden="true"></span>{/if}
-          </button>
+          {#if choosing}
+            <label class="photo-tile choosable" class:video={p.kind === 'video'} class:on={chosen.has(p.rel)} use:seen={p}>
+              <input type="checkbox" aria-label={p.name} checked={chosen.has(p.rel)} onchange={() => toggle(p.rel)} />
+              {@render face()}
+            </label>
+          {:else}
+            <button class="photo-tile" class:video={p.kind === 'video'} data-i={i} aria-label={p.name} onclick={() => (viewing = i)} use:seen={p}>
+              {@render face()}
+            </button>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -62,4 +126,8 @@
 
 {#if album && viewing !== null}
   <PhotoViewer photos={album.photos} start={viewing} onClose={closed} />
+{/if}
+{#if asking !== null}
+  <Ask title="Xoá {asking} ảnh?" text="{asking} tệp sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần."
+    safe="Huỷ" act="Xoá {asking} ảnh" {busy} onSafe={() => (asking = null)} onAct={trash} />
 {/if}

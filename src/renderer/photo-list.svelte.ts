@@ -6,22 +6,34 @@ import type { Photo } from '../shared/api'
 import { Previews } from './photos'
 
 export function usePhotos() {
-  const s = $state<{ list: Photo[] | null; scanning: boolean; n: number; error: Plain | null; outside: Plain | null }>({ list: null, scanning: false, n: 0, error: null, outside: null })
+  const s = $state<{ scanning: boolean; n: number; error: Plain | null; outside: Plain | null }>({ scanning: false, n: 0, error: null, outside: null })
+  // The list is raw (not a deep proxy of thousands of objects), and a new list keeps the objects of the photos that did not
+  // change, so a delete in an album of 10,000 redraws only what changed (board note 5 of T-357).
+  let list = $state.raw<Photo[] | null>(null)
+  const take = (next: Photo[] | null) => {
+    const id = (p: Photo) => `${p.rel}|${p.mtimeMs}|${p.size}|${p.date}|${p.dated}|${p.kind}`
+    const old = new Map((list ?? []).map(p => [id(p), p]))
+    list = next && next.map(p => old.get(id(p)) ?? p)
+  }
   const stop = window.church.onPhotos(e => {
     if (e.kind === 'progress') { s.scanning = true; s.n = e.n }
-    else if (e.kind === 'list') { s.list = e.list; s.scanning = false; s.n = 0; s.error = null }
-    else { s.scanning = false; s.n = 0; s.error = s.list ? PHOTO_SCAN : PHOTO_SCAN_FIRST }
+    else if (e.kind === 'list') { take(e.list); s.scanning = false; s.n = 0; s.error = null }
+    else { s.scanning = false; s.n = 0; s.error = list ? PHOTO_SCAN : PHOTO_SCAN_FIRST }
   })
   onDestroy(stop)
   // A media folder that is not allowed (media_outside) is the page's only sentence (decision 13).
   // A list event that came first wins. A last scan that failed keeps its sentence when the page is opened again.
   window.church.photos().then(r => {
-    if (s.list !== null) return
-    s.list = r.list; s.scanning = r.scanning
+    if (list !== null) return
+    take(r.list); s.scanning = r.scanning
     if (r.failed && !r.scanning) s.error = r.list ? PHOTO_SCAN : PHOTO_SCAN_FIRST
   }, e => { s.outside = plainError(e) })
+  const view = {
+    get list() { return list }, get scanning() { return s.scanning }, get n() { return s.n },
+    get error() { return s.error }, get outside() { return s.outside }
+  }
   return {
-    get state() { return s },
+    get state() { return view },
     /** Quét lại: a scan unless one runs (main decides; the button is off while one runs). */
     rescan() { s.error = null; s.scanning = true; s.n = 0; window.church.rescanPhotos().catch(e => { s.scanning = false; s.error = plainError(e) }) }
   }
@@ -38,9 +50,11 @@ export function usePreviews(list: () => Photo[] | null) {
   // được while the folder was gone come back once it is there again (review T-372).
   $effect(() => {
     list()
+    // Only when one was null: re-looking 10,000 tiles on every list stalls the window (review T-377 optional 1).
     untrack(() => {
-      for (const k of Object.keys(urls)) if (urls[k] === null) { delete urls[k]; q.forget(k) }
-      for (const look of tiles) look()
+      let again = false
+      for (const k of Object.keys(urls)) if (urls[k] === null) { delete urls[k]; q.forget(k); again = true }
+      if (again) for (const look of tiles) look()
     })
   })
   function seen(el: HTMLElement, p: Photo) {
@@ -54,7 +68,8 @@ export function usePreviews(list: () => Photo[] | null) {
     const look = () => { io.unobserve(el); io.observe(el) }
     tiles.add(look)
     return {
-      update(n: Photo) { q.drop(key(photo)); photo = n; look() },
+      // A new list gives every tile a new object: only a different photo needs a new look (review T-377 optional 1).
+      update(n: Photo) { if (key(n) === key(photo)) { photo = n; return } q.drop(key(photo)); photo = n; look() },
       destroy() { io.disconnect(); q.drop(key(photo)); tiles.delete(look) }
     }
   }

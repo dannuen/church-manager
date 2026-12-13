@@ -29,6 +29,8 @@ const CHURCH: Record<string, Plain> = {
   bad_link: OTHER,
   // Ảnh & Video viewer (plan 9 decision 12, docs/plans/error-codes.md): a .heic that cannot be decoded; shown in place of the photo.
   photo_unreadable: { text: 'Không mở được', retry: false },
+  // Xoá ảnh (plan 9 decision 15): the media folder is on a drive with no Recycle Bin; nothing was touched.
+  no_recycle: { text: 'Ổ chứa thư mục Ảnh & Video không có Thùng rác của Windows (ổ mạng hoặc ổ rời), nên ứng dụng không xoá ảnh ở đây để ảnh khỏi mất hẳn. Không có tệp nào bị xoá. Nếu chắc chắn, hãy xoá trong File Explorer.', retry: false },
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
@@ -149,6 +151,18 @@ export const HIST_EXISTS = (year: number): Plain => ({ text: `Đã có bản l�
 export const PHOTO_SCAN: Plain = { text: 'Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.', retry: true }
 /** The same when no list was ever made, so there is no last list to speak of (review T-371). */
 export const PHOTO_SCAN_FIRST: Plain = { text: 'Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.', retry: true }
+/** Xoá ảnh (plan 9 decision 15): the files trashPhotos did not delete, by name. `trash_failed`: the Recycle Bin refused it
+ *  (held by another program); any other code: the file is gone, changed, or not the one listed (board notes of T-357), so
+ *  it was not touched. `some`: other photos of the same click were deleted. */
+export function PHOTO_TRASH_SOME(failed: { name: string; code: string }[], some: boolean): Plain {
+  const held = failed.filter(f => f.code === 'trash_failed').map(f => f.name), odd = failed.filter(f => f.code !== 'trash_failed').map(f => f.name)
+  const parts = [
+    held.length ? `Không chuyển được ${held.length} tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: ${held.join(', ')}. Hãy đóng chương trình đang mở các tệp đó rồi thử lại.` : '',
+    odd.length ? `Ứng dụng không xoá ${odd.length} tệp vì tệp đã bị đổi, chuyển đi, hoặc trùng tên với tệp khác: ${odd.join(', ')}. Các tệp đó không bị đụng tới. Hãy bấm Quét lại rồi xem lại.` : '',
+    some ? 'Các ảnh khác đã được xoá.' : ''
+  ]
+  return { text: parts.filter(Boolean).join(' '), retry: held.length > 0 }
+}
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

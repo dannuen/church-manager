@@ -1,28 +1,35 @@
 <script lang="ts">
-  // The photo viewer (docs/plans/plan-9.md decision 14): one photo or video in the whole window, in a modal <dialog> so the
-  // page behind is inert. ◀ ▶ and ← → go through the album; Esc and Đóng close it. A photo that cannot be shown says
-  // Không mở được, and ◀ ▶ still work. No Xoá yet (Task E).
+  // The photo viewer (docs/plans/plan-9.md decisions 14 and 15): one photo or video in the whole window, in a modal <dialog>
+  // so the page behind is inert. ◀ ▶ and ← → go through the album; Esc and Đóng close it. A photo that cannot be shown
+  // says Không mở được, and ◀ ▶ still work. Xoá asks once and sends that one file to the Recycle Bin.
   import { onMount, untrack } from 'svelte'
   import type { Photo } from '../../shared/api'
+  import { plainError, PHOTO_TRASH_SOME, type Plain } from '../../shared/errors'
   import { shotTime } from '../photos'
+  import Ask from './Ask.svelte'
 
   let { photos, start, onClose }: { photos: Photo[]; start: number; onClose: (i: number) => void } = $props()
 
   let box: HTMLDialogElement
+  // The viewer follows the PHOTO, by its rel, not a place in the list (board note 3 of T-357): a new list (a rescan, a photo
+  // added earlier in the album) never changes the photo on screen. When it leaves the list (deleted or moved away) the
+  // viewer shows the one now at its place: the next, or the previous when it was the last.
   // svelte-ignore state_referenced_locally: the viewer opens on `start`; from then on ◀ ▶ move it
-  let i = $state(start)
-  // A shorter list (a new scan) keeps the index inside it.
-  const at = $derived(Math.min(i, photos.length - 1))
+  let rel = $state(photos[start]?.rel ?? '')
+  // svelte-ignore state_referenced_locally
+  let last = start
+  const at = $derived.by(() => { const k = photos.findIndex(x => x.rel === rel); return k >= 0 ? k : Math.min(last, photos.length - 1) })
   const p = $derived(photos[at])
+  $effect(() => { last = at; if (p && p.rel !== rel) rel = p.rel })
 
   // The photo shown, kept with its own address and state (review T-371): the <img>/<video> is drawn only for the photo
   // it belongs to, and an element whose photo is gone cannot mark the new one as failed. A late answer for a photo left
   // behind is dropped. The effect hangs on the rel only, so a new list (a check scan ending) does not re-make the photo
   // or restart a playing video.
-  const rel = $derived(p?.rel)
+  const shownRel = $derived(p?.rel)
   let shown = $state<{ rel: string; url: string | null; failed: boolean } | null>(null)
   $effect(() => {
-    const r = rel
+    const r = shownRel
     if (!r) { shown = null; return }
     shown = { rel: r, url: null, failed: false }
     const s = untrack(() => shown)! // the state proxy, so the answer below redraws; untracked, so no loop
@@ -40,22 +47,46 @@
   })
   let shut = false
   function close() { if (shut) return; shut = true; if (box.open) box.close(); onClose(at) }
-  const move = (d: number) => { const n = at + d; if (n >= 0 && n < photos.length) i = n }
+  // ◀ ▶ also clear the last Xoá message: it was about the photo before.
+  const move = (d: number) => { const n = at + d; if (n >= 0 && n < photos.length) { rel = photos[n]!.rel; note = null; done = '' } }
   function keys(e: KeyboardEvent) {
+    if (asking) return // the question is on top: its keys are its own
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1) }
     else if (e.key === 'Escape') { e.preventDefault(); close() }
+  }
+
+  // Xoá: the photo the pastor SEES, taken at the click; main checks it again against its own list (board note 3).
+  let asking = $state<{ rel: string; name: string } | null>(null)
+  let busy = $state(false)
+  let note = $state<Plain | null>(null), done = $state('')
+  let trashBtn = $state<HTMLButtonElement>(), closeBtn = $state<HTMLButtonElement>()
+  async function trash() {
+    const it = asking!
+    busy = true
+    try {
+      const r = await window.church.trashPhotos([it.rel])
+      done = r.done.length ? 'Đã xoá 1 ảnh.' : ''
+      note = r.failed.length ? PHOTO_TRASH_SOME([{ name: it.name, code: r.failed[0]!.code }], false) : null
+    } catch (e) { done = ''; note = plainError(e) }
+    busy = false; asking = null
+    ;(trashBtn ?? closeBtn)?.focus()
   }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions: ← → and Esc work wherever the focus is inside the viewer -->
-<dialog class="viewer" aria-label="Xem ảnh" bind:this={box} onkeydown={keys} oncancel={e => { e.preventDefault(); close() }}>
+<dialog class="viewer" aria-label="Xem ảnh" bind:this={box} onkeydown={keys} oncancel={e => { e.preventDefault(); if (!asking) close() }}>
   {#if p}
     <header class="viewer-bar">
       <div class="viewer-text">
         <p class="viewer-name">{p.name}</p>
         <p class="viewer-date">{shotTime(p.date)}<span aria-hidden="true">&nbsp;·&nbsp;</span>{at + 1} / {photos.length}</p>
+        {#if note}<p class="viewer-note bad" role="alert">{note.text}</p>{:else if done}<p class="viewer-note" role="status">{done}</p>{/if}
       </div>
-      <button class="viewer-close" onclick={close}>Đóng</button>
+      <div class="viewer-actions">
+        <button class="viewer-trash" bind:this={trashBtn} disabled={busy} onclick={() => (asking = { rel: p.rel, name: p.name })}>Xoá</button>
+        <!-- svelte-ignore a11y_autofocus: the viewer opens on Đóng, not on Xoá (showModal would take the first button) -->
+        <button class="viewer-close" bind:this={closeBtn} onclick={close} autofocus>Đóng</button>
+      </div>
     </header>
     <div class="viewer-stage">
       {#if cur?.failed}
@@ -71,5 +102,9 @@
     </div>
     <button class="viewer-step viewer-prev" aria-label="Ảnh trước" onclick={() => move(-1)} disabled={at === 0}></button>
     <button class="viewer-step viewer-next" aria-label="Ảnh sau" onclick={() => move(1)} disabled={at === photos.length - 1}></button>
+  {/if}
+  {#if asking}
+    <Ask title="Xoá ảnh?" text="Tệp {asking.name} sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần."
+      safe="Huỷ" act="Xoá" {busy} onSafe={() => (asking = null)} onAct={trash} />
   {/if}
 </dialog>

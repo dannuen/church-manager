@@ -1,0 +1,265 @@
+// Xoá ảnh (plan 9 Task E; GOAL checks 13 and 14; decisions 15 and 17): one photo from the viewer, and many from Chọn with
+// one question. shell.trashItem is replaced in main by a move into the test's temp folder, so the pastor's Recycle Bin is
+// never touched (as plan 8). Also the board notes of T-357: the viewer follows the photo it shows (not a place in the
+// list), the next item after a delete shows right in a mixed album, and a delete in a 10,000-photo album does not freeze
+// the window. Run `npm run build` first. Fake church in a temp folder only (CONSTITUTION 13); every app is closed with
+// app.close() (CONSTITUTION 15).
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { withDateTaken } from './exif'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, hub: string, userData: string, vault: string, media: string, bin: string, app: ElectronApplication | null = null
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData'); bin = join(root, 'bin')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData); await mkdir(bin)
+  const pkg = await makeFakeChurch(hub, { people: 20, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault'); media = join(pkg, 'Ảnh & Video')
+  const id = JSON.parse(await readFile(join(vault, '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true, maxRetries: 5 })
+})
+
+const JPEG = () => readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
+const log = async () => (await Promise.all((await readdir(join(vault, '_log'))).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')
+const files = async (dir: string) => (await readdir(dir)).map(n => n.normalize('NFC')).sort()
+
+// The app with its Recycle Bin replaced: a move into `bin`; a file whose name is `refuse` throws, as a file held open does.
+async function open(refuse = ''): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  await app.evaluate(({ shell }, [bin, refuse]) => {
+    const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs'), path = process.getBuiltinModule('node:path') as typeof import('node:path')
+    shell.trashItem = (async (p: string) => {
+      if (refuse && path.basename(p).normalize('NFC') === refuse) throw new Error('EBUSY: the file is open in another program')
+      fs.renameSync(p, path.join(bin, `${Date.now()}-${Math.random()} ${path.basename(p)}`))
+    }) as any
+  }, [bin, refuse])
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Ảnh & Video' }).click()
+  return win
+}
+const albumOf = async (win: Page, title: string, n: number) => {
+  const year = /\d{4}/.exec(title)?.[0]
+  if (year) await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: year }).click()
+  await win.getByRole('button', { name: `${title}, ${n} ảnh` }).click()
+  return win.getByRole('list', { name: title })
+}
+const loaded = (img: ReturnType<Page['locator']>) => expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0)
+
+// Photo, video, photo (board note 2 of T-357): each deletion shows the next item right, photo or video, and the previous
+// when the deleted one was last.
+async function mixed(names: string[]) {
+  const jpeg = await JPEG()
+  await mkdir(join(media, 'Trộn 2022'), { recursive: true })
+  for (const [i, n] of names.entries())
+    // The first photo sets the year; the rest have no usable date (2099), so they take their file date, as the video does,
+    // and their names set the order (as photos.spec.ts).
+    await writeFile(join(media, 'Trộn 2022', n), n.endsWith('.webm') ? await readFile(join('tests', 'fixtures', 'media', 'phim.webm')) : withDateTaken(jpeg, i ? '2099:01:01 10:00:00' : '2022:05:01 10:00:00'))
+}
+
+test('check 13: Xoá in the viewer asks with the name; Huỷ keeps it; Xoá sends it to the Recycle Bin, one log line, the next photo shows', async () => {
+  await mixed(['1 a.jpg', '2 phim.webm', '3 b.jpg'])
+  const win = await open()
+  const grid = await albumOf(win, 'Trộn 2022', 3)
+  await grid.getByRole('button', { name: '1 a.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer.locator('.viewer-name')).toHaveText('1 a.jpg')
+
+  // Huỷ: nothing happens, the photo is still there and shown.
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask.getByRole('heading')).toHaveText('Xoá ảnh?')
+  await expect(ask).toContainText('Tệp 1 a.jpg sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần.')
+  await expect(ask.getByRole('button', { name: 'Huỷ' })).toBeFocused()
+  await win.keyboard.press('ArrowRight') // the arrows belong to the question while it is open, not to the viewer
+  await win.keyboard.press('Escape')
+  await expect(ask).toHaveCount(0)
+  await expect(viewer).toBeVisible()
+  await expect(viewer.locator('.viewer-name')).toHaveText('1 a.jpg')
+  expect(await files(join(media, 'Trộn 2022'))).toEqual(['1 a.jpg', '2 phim.webm', '3 b.jpg'])
+
+  // Xoá: to the bin, one line, and the video after it plays (not Không mở được).
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await ask.getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('2 phim.webm')
+  await expect(viewer.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible()
+  await expect.poll(() => viewer.locator('video').evaluate((v: HTMLVideoElement) => v.readyState >= 1 && !v.error)).toBe(true)
+  await expect(viewer.locator('.viewer-date')).toContainText('1 / 2')
+  expect(await files(join(media, 'Trộn 2022'))).toEqual(['2 phim.webm', '3 b.jpg'])
+  expect((await readdir(bin)).some(n => n.normalize('NFC').endsWith(' 1 a.jpg'))).toBe(true)
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Trộn 2022/1 a.jpg'])
+
+  // The video: the photo after it shows.
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await ask.getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('3 b.jpg')
+  await loaded(viewer.locator('img'))
+  await win.waitForTimeout(300) // a late error from the element left behind would land here
+  await expect(viewer.getByText('Không mở được')).toHaveCount(0)
+
+  // The last photo of the album: the viewer closes and the page goes to the album list.
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await ask.getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer).toHaveCount(0)
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  await expect(win.getByRole('button', { name: /^Trộn 2022,/ })).toHaveCount(0)
+  expect(await files(join(media, 'Trộn 2022'))).toEqual([])
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Trộn 2022/1 a.jpg', '· Xoá ảnh: Trộn 2022/2 phim.webm', '· Xoá ảnh: Trộn 2022/3 b.jpg'])
+})
+
+test('check 13: deleting the last item shows the one before it (photo, then video)', async () => {
+  await mixed(['1 a.jpg', '2 phim.webm', '3 b.jpg'])
+  const win = await open()
+  const grid = await albumOf(win, 'Trộn 2022', 3)
+  await grid.getByRole('button', { name: '3 b.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' }), ask = win.getByRole('alertdialog')
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await ask.getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('2 phim.webm')
+  await expect.poll(() => viewer.locator('video').evaluate((v: HTMLVideoElement) => v.readyState >= 1 && !v.error)).toBe(true)
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await ask.getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('1 a.jpg')
+  await loaded(viewer.locator('img'))
+  await expect(viewer.getByText('Không mở được')).toHaveCount(0)
+  await expect(viewer.getByRole('button', { name: 'Ảnh sau' })).toBeDisabled()
+})
+
+test('board note 3: a photo added earlier in the album while the viewer is open changes neither the photo shown nor the one deleted', async () => {
+  const jpeg = await JPEG()
+  await mkdir(join(media, 'Tĩnh tâm 2023'), { recursive: true })
+  await writeFile(join(media, 'Tĩnh tâm 2023', 'b.jpg'), withDateTaken(jpeg, '2023:06:02 10:00:00'))
+  await writeFile(join(media, 'Tĩnh tâm 2023', 'c.jpg'), withDateTaken(jpeg, '2023:06:03 10:00:00'))
+  const win = await open()
+  const grid = await albumOf(win, 'Tĩnh tâm 2023', 2)
+  await grid.getByRole('button', { name: 'b.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer.locator('.viewer-name')).toHaveText('b.jpg')
+  await expect(viewer.locator('.viewer-date')).toContainText('1 / 2')
+  // An older photo arrives (a check scan finds it): it goes before b.jpg in the album.
+  await writeFile(join(media, 'Tĩnh tâm 2023', 'a.jpg'), withDateTaken(jpeg, '2023:06:01 10:00:00'))
+  await win.evaluate(() => new Promise<void>(res => { const stop = window.church.onPhotos(e => { if (e.kind === 'list') { stop(); setTimeout(res, 200) } }); void window.church.rescanPhotos() }))
+  await expect(viewer.locator('.viewer-date')).toContainText('2 / 3')
+  await expect(viewer.locator('.viewer-name')).toHaveText('b.jpg')
+  await expect(viewer.locator('img')).toHaveAttribute('alt', 'b.jpg')
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await expect(win.getByRole('alertdialog')).toContainText('Tệp b.jpg sẽ')
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('c.jpg')
+  expect(await files(join(media, 'Tĩnh tâm 2023'))).toEqual(['a.jpg', 'c.jpg'])
+})
+
+test('check 14: Chọn, the count, Chọn tất cả, one question for many; a file held open is named, the rest go; no album delete', async () => {
+  const jpeg = await JPEG()
+  const dir = join(media, 'Thánh ca 2024')
+  await mkdir(dir, { recursive: true })
+  const names = ['a 1.jpg', 'b 2.jpg', 'c 3.jpg', 'd 4.jpg', 'Ảnh đang mở.jpg']
+  for (const [i, n] of names.entries()) await writeFile(join(dir, n), withDateTaken(jpeg, `2024:03:0${i + 1} 10:00:00`))
+  const win = await open('Ảnh đang mở.jpg')
+  const grid = await albumOf(win, 'Thánh ca 2024', 5)
+  // No way to delete the album or a folder: no such button, before or in choose mode.
+  await expect(win.getByRole('button', { name: /xoá album|xoá thư mục/i })).toHaveCount(0)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
+  await expect(bar.getByRole('button', { name: 'Xoá 0 ảnh' })).toBeDisabled()
+  // Three ticks, by mouse and by keyboard.
+  await grid.getByRole('checkbox', { name: 'a 1.jpg' }).check()
+  await grid.getByRole('checkbox', { name: 'b 2.jpg' }).check()
+  await grid.getByRole('checkbox', { name: 'c 3.jpg' }).focus()
+  await win.keyboard.press('Space')
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 3 ảnh')
+  await expect(bar.getByRole('button', { name: 'Xoá 3 ảnh' })).toBeEnabled()
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 5 ảnh')
+  await bar.getByRole('button', { name: 'Bỏ chọn tất cả' }).click()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await expect(win.getByRole('button', { name: /xoá album|xoá thư mục/i })).toHaveCount(0)
+
+  // One question; Huỷ changes nothing.
+  await bar.getByRole('button', { name: 'Xoá 5 ảnh' }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask.getByRole('heading')).toHaveText('Xoá 5 ảnh?')
+  await expect(ask).toContainText('5 tệp sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần.')
+  await ask.getByRole('button', { name: 'Huỷ' }).click()
+  expect(await files(dir)).toHaveLength(5)
+  await bar.getByRole('button', { name: 'Xoá 5 ảnh' }).click()
+  await ask.getByRole('button', { name: 'Xoá 5 ảnh' }).click()
+  await expect(ask).toHaveCount(0)
+
+  // Four went, each with its line; the one held open is named, stays, and stays chosen.
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 4 ảnh.' })).toBeVisible()
+  await expect(win.getByRole('alert')).toHaveText('Không chuyển được 1 tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: Ảnh đang mở.jpg. Hãy đóng chương trình đang mở các tệp đó rồi thử lại. Các ảnh khác đã được xoá.')
+  expect(await files(dir)).toEqual(['Ảnh đang mở.jpg'])
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(names.slice(0, 4).map(n => `· Xoá ảnh: Thánh ca 2024/${n}`))
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 1 ảnh')
+  await expect(grid.getByRole('checkbox', { name: 'Ảnh đang mở.jpg' })).toBeChecked()
+  await expect(bar.getByRole('button').first()).toBeFocused()
+
+  // Xong (or Escape) leaves choose mode: the tiles open the viewer again.
+  await win.keyboard.press('Escape')
+  await expect(bar).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Chọn', exact: true })).toBeFocused()
+  await expect(grid.getByRole('button', { name: 'Ảnh đang mở.jpg' })).toBeVisible()
+})
+
+test('check 14: two chosen files with the same name in one album are named with their folder when they stay', async () => {
+  const jpeg = await JPEG()
+  const dir = join(media, 'Lễ 2021')
+  await mkdir(join(dir, 'Sáng'), { recursive: true }); await mkdir(join(dir, 'Chiều'), { recursive: true })
+  await writeFile(join(dir, 'Sáng', 'ảnh.jpg'), withDateTaken(jpeg, '2021:04:04 08:00:00'))
+  await writeFile(join(dir, 'Chiều', 'ảnh.jpg'), withDateTaken(jpeg, '2021:04:04 16:00:00'))
+  const win = await open('ảnh.jpg')
+  await albumOf(win, 'Lễ 2021', 2)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await bar.getByRole('button', { name: 'Xoá 2 ảnh' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 2 ảnh' }).click()
+  await expect(win.getByRole('alert')).toContainText('Không chuyển được 2 tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: Lễ 2021/Sáng/ảnh.jpg, Lễ 2021/Chiều/ảnh.jpg.')
+  await expect(win.getByRole('alert')).not.toContainText('Các ảnh khác')
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá' })).toHaveCount(0)
+  await expect(win.locator('.album').getByRole('status').filter({ hasText: 'Đã chọn 2 ảnh' })).toBeVisible()
+})
+
+test('board note 5: deleting one photo in a 10,000-photo album does not freeze the window', async () => {
+  test.setTimeout(170_000)
+  const jpeg = withDateTaken(await JPEG(), '2020:08:01 09:00:00')
+  const dir = join(media, 'Lớn 2020')
+  await mkdir(dir, { recursive: true })
+  for (let i = 0; i < 10_000; i += 500) await Promise.all(Array.from({ length: 500 }, (_, k) => writeFile(join(dir, `ảnh ${String(i + k).padStart(5, '0')}.jpg`), jpeg)))
+  const win = await open()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2020' }).click({ timeout: 120_000 })
+  const grid = await albumOf(win, 'Lớn 2020', 10_000)
+  await grid.locator('[data-i="0"]').click() // by place: a role query over 10,000 tiles is too slow
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer.locator('.viewer-name')).toHaveText('ảnh 00000.jpg')
+  await win.waitForTimeout(500)
+  // The longest gap between two frames from the Xoá click until the next photo is shown and the page is quiet again.
+  await win.evaluate(() => {
+    const w = window as any
+    w.__gap = 0; let last = performance.now()
+    const tick = (t: number) => { w.__gap = Math.max(w.__gap, t - last); last = t; if (!w.__stop) requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+  })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.locator('.viewer-name')).toHaveText('ảnh 00001.jpg')
+  await expect(viewer.locator('.viewer-date')).toContainText('1 / 9999')
+  await win.waitForTimeout(1000)
+  const gap = await win.evaluate(() => { (window as any).__stop = true; return (window as any).__gap as number })
+  console.log(`longest frame gap around one delete in 10,000: ${Math.round(gap)} ms`)
+  expect(gap).toBeLessThan(300)
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Lớn 2020/ảnh 00000.jpg'])
+})

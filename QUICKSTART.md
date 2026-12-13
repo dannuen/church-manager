@@ -142,8 +142,19 @@ What `tests/e2e/photos.spec.ts`, `photos-big.spec.ts` and `nav.spec.ts` assert o
 9. The `Ảnh & Video` folder gone, then `Quét lại`: `Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` above the last list; the sentence is still there after leaving the page and coming back. With no list ever made, only `Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` and `Quét lại`, no `Đang quét ảnh…` line (fix T-373).
 10. A `media` line in `church.json` that points inside `Vault`: the page shows only the `media_outside` sentence, no years and no `Quét lại` (fix T-373).
 11. In the viewer at 1280x800 and 1920x1080, a landscape, portrait, square, very wide, very tall photo and a video each sit whole inside the window under the name bar, nothing scrolls, and `Đóng`, `◀ ▶`, the name (two lines when long) and `1 / 8` stay inside the window; a 60x40 photo stays 60x40 in the middle, not blown up. `fullscreen.spec.ts` checks the same for a 4000x2667 photo with a two-line name at 1280, 1920, 2560, 3072 and 3840 wide (fix T-375).
-12. `Tab` in the viewer goes `Ảnh trước`, `Ảnh sau`, `Đóng` and round again, never onto the viewer box itself (fix T-375).
+12. The viewer opens with the focus on `Đóng`; `Tab` goes `Ảnh trước`, `Ảnh sau`, `Xoá`, `Đóng` and round again, never onto the viewer box itself (fix T-375; `Xoá` added by T-357).
 13. The `Ảnh & Video` folder gone while the app runs, the page left and opened again: the covers say `Không mở được`. With the folder back, `Quét lại` brings the covers' photos back without leaving the page (fix T-375).
+
+### Plan 9, US4: delete photos (built, T-357)
+
+What `tests/e2e/photos-delete.spec.ts` checks on screen, on a fake church (the Recycle Bin is replaced by a move into the test's temp folder):
+
+1. In the viewer, `Xoá` asks `Xoá ảnh?` with `Tệp <tên> sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần.`; `Huỷ` (or Escape) keeps the photo. `Xoá` moves the file out, the change log gets `Xoá ảnh: <album>/<tên>`, the viewer says `Đã xoá 1 ảnh.` and shows the next item (a video after a photo plays; the one before when it was the last). Deleting the last photo of an album closes the viewer and shows the album list.
+2. A photo added earlier in the album while the viewer is open does not change the photo shown, and `Xoá` asks about and deletes that photo.
+3. `Chọn` on an album: each tile gets a checkbox, the bar shows `Đã chọn <n> ảnh`, `Chọn tất cả` / `Bỏ chọn tất cả`, `Xoá <n> ảnh` (off at 0) and `Xong` (Escape too). One question `Xoá <n> ảnh?` for all. A file held by another program is named (`Không chuyển được 1 tệp vào Thùng rác…`), stays and stays ticked; the others go, each with its own log line. Two chosen files with the same name are named with their folder. There is no button to delete an album or a folder.
+4. Deleting one photo in an album of 10,000 keeps the window moving (longest pause under 0.3 s; about 0.1 s measured).
+
+What `tests/main/photos-trash.test.ts` checks: one file at a time, a log line after each, a failure never stops the rest; a missing file, a `../` path, a changed file and a file not in the list are refused; two files whose names differ only by NFC/NFD form, or a listed name whose real file differs by letter case, are refused (nothing deleted); a network or removable drive, or a `\\` path, deletes nothing (`no_recycle`; tested with a stubbed drive type only); a scan running during a delete never brings the file back.
 
 ### Plan 9, US3: the photo scan and albums (T-355)
 

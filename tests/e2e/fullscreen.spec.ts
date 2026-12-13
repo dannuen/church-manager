@@ -171,6 +171,15 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     }],
     ['Một album', async () => { await win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 49 ảnh' }).click(); await expect(win.locator('.photo-tile img').first()).toBeVisible() }],
     ['Xem ảnh', async () => { await win.locator('.photo-tile').first().click(); await expect(win.getByRole('dialog', { name: 'Xem ảnh' }).locator('img')).toBeVisible() }],
+    // Xoá ảnh (T-357): choose mode with its bar and three photos ticked, then the one question for them (closed by the next
+    // screen's Escape).
+    ['Chọn ảnh', async () => {
+      await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0)
+      await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+      for (const n of [1, 2, 3]) await win.getByRole('checkbox', { name: `Tĩnh tâm ${n}.jpg` }).check()
+      await expect(win.getByRole('toolbar', { name: 'Chọn ảnh' }).getByRole('status')).toHaveText('Đã chọn 3 ảnh')
+    }],
+    ['Câu hỏi xoá ảnh', async () => { await win.getByRole('button', { name: 'Xoá 3 ảnh' }).click(); await expect(win.getByRole('alertdialog')).toBeVisible() }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]

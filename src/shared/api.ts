@@ -87,6 +87,8 @@ export interface ChurchApi {
   photoThumb(rel: string): Promise<string | null>
   /** The address the viewer shows: church-file://media/<rel> for an image or a video; photo_unreadable for a .heic (until plan 9 Task F). */
   photoView(rel: string): Promise<string>
+  /** Xoá ảnh (plan 9 decision 15): to the Windows Recycle Bin, one log line per file; `no_recycle` when the drive has none. */
+  trashPhotos(rels: string[]): Promise<{ done: string[]; failed: { rel: string; code: string }[] }>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }

@@ -324,7 +324,7 @@ test('check 8: Tab in the viewer goes only through its buttons, never onto the v
     await win.keyboard.press('Tab')
     seen.push(await win.evaluate(() => { const a = document.activeElement as HTMLElement | null; return a?.tagName === 'BUTTON' ? a.getAttribute('aria-label') ?? a.textContent!.trim() : `${a?.tagName}.${a?.className}` }))
   }
-  expect(seen, seen.join(', ')).toEqual(['Ảnh trước', 'Ảnh sau', 'Đóng', 'Ảnh trước', 'Ảnh sau', 'Đóng'])
+  expect(seen, seen.join(', ')).toEqual(['Ảnh trước', 'Ảnh sau', 'Xoá', 'Đóng', 'Ảnh trước', 'Ảnh sau']) // Xoá: T-357
 })
 
 test('check 11: covers that said Không mở được while the folder was gone show again after Quét lại with the folder back', async () => {

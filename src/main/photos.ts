@@ -1,8 +1,9 @@
 // The Ảnh & Video album (docs/plans/plan-9.md decisions 8, 9 and 11): the scan of the media folder, its cache in the Hub,
 // grid previews and viewer addresses. Nothing here writes into the media folder; previews and photos.json live in the Hub.
 import { open, opendir, stat, readFile, writeFile, rename, rm, mkdir, realpath } from 'node:fs/promises'
-import { join, dirname } from 'node:path'
+import { join, dirname, relative, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
+import { execFile } from 'node:child_process'
 import exifr from 'exifr'
 import { mediaPath } from './files'
 import { fileUrl } from '../shared/file-url'
@@ -145,6 +146,29 @@ async function saveCache(file: string, media: string, list: Photo[]): Promise<vo
   try { await writeFile(tmp, JSON.stringify({ v: 1, media, items })); await rename(tmp, file) } catch (e) { await rm(tmp, { force: true }); throw e }
 }
 
+/** What a delete needs from the app: the Recycle Bin (shell.trashItem), the change log, and Windows' type of a drive. */
+export type TrashDeps = { trash(abs: string): Promise<void>; log(lines: string[]): Promise<void>; driveType(letter: string): Promise<number | null> }
+const TRASH_CODES = new Set(['bad_path', 'not_found', 'photo_changed', 'photo_ambiguous', 'trash_failed'])
+
+/** Whether "move to the Recycle Bin" is safe on the drive of `real` (decision 15): not a \\ path, not a drive Windows calls
+ *  removable (2) or network (4), where it may delete for good. An answer that cannot be read counts as a local drive. */
+export async function recycleOk(real: string, driveType: (letter: string) => Promise<number | null>): Promise<boolean> {
+  if (real.startsWith('\\\\')) return false
+  const letter = /^([a-z]):/i.exec(real)?.[1]?.toUpperCase()
+  const type = letter ? await driveType(letter).catch(() => null) : null
+  return type !== 2 && type !== 4
+}
+
+/** Windows' DriveType of a drive letter (2 removable, 3 local, 4 network…), or null when it cannot be read. */
+export function windowsDriveType(letter: string): Promise<number | null> {
+  if (process.platform !== 'win32' || !/^[A-Z]$/.test(letter)) return Promise.resolve(null)
+  const cmd = `(Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='${letter}:'").DriveType`
+  return new Promise(res => execFile('powershell', ['-NoProfile', '-Command', cmd], { timeout: 20000, windowsHide: true }, (err, out) => {
+    const n = Number(String(out).trim())
+    res(err || !String(out).trim() || !Number.isInteger(n) ? null : n)
+  }))
+}
+
 /** One church's album for this session. `cacheFile` null (no Hub): memory only. `send`: the church:photos events. */
 export class PhotoLibrary {
   private list: Photo[] | null = null
@@ -153,6 +177,10 @@ export class PhotoLibrary {
   private stopped = false
   private realMedia = ''
   private failed = false // the last scan failed (a page opened again shows PHOTO_SCAN; review T-371)
+  private writes: Promise<unknown> = Promise.resolve() // deletes (and Task G's moves) one at a time (decision 17)
+  private saving: Promise<void> = Promise.resolve()
+  private gen = 0 // bumped by each delete; a scan that saw another gen walks again before it sends its list
+  private recycle: Promise<boolean> | null = null // the Recycle Bin guard, asked once per church
 
   constructor(private readonly media: string, private readonly cacheFile: string | null, private readonly send: (e: PhotoEvent) => void) {}
 
@@ -166,11 +194,58 @@ export class PhotoLibrary {
   /** Quét lại: a scan unless one is running. */
   async rescan(): Promise<void> {
     await this.load()
+    noThumb.clear() // a preview that failed (a half-copied file) is tried again (review T-377 optional 4)
     this.start()
   }
 
   /** Church closed or switched: the running scan stops at its next file and its result is dropped. */
   stop(): void { this.stopped = true }
+
+  /** Xoá (decisions 15 and 17): the chosen files to the Recycle Bin, one at a time through the one write chain, a log line
+   *  after each; a failure never stops the rest. A rel is deleted only when it names exactly one photo of the list the
+   *  screen shows and the file on disk is that photo: the same real name (NFC/NFD aside), size and modified time (board
+   *  notes of T-357). No Recycle Bin on the drive: no_recycle, nothing touched. */
+  async trash(rels: unknown, d: TrashDeps): Promise<{ done: string[]; failed: { rel: string; code: string }[] }> {
+    if (!Array.isArray(rels) || rels.length > 20000 || !rels.every(r => typeof r === 'string') || new Set(rels.map(r => r.normalize('NFC'))).size !== rels.length) throw new Error('bad_path')
+    const job = this.writes.then(() => this.trashNow(rels as string[], d))
+    this.writes = job.catch(() => {})
+    return job
+  }
+
+  private async trashNow(rels: string[], d: TrashDeps): Promise<{ done: string[]; failed: { rel: string; code: string }[] }> {
+    await this.load()
+    this.recycle ??= recycleOk(this.realMedia, d.driveType)
+    if (!(await this.recycle)) throw new Error('no_recycle')
+    const done: string[] = [], failed: { rel: string; code: string }[] = []
+    for (const raw of rels) {
+      const rel = raw.normalize('NFC')
+      try {
+        const abs = await mediaPath(this.media, rel)
+        const listed = (this.list ?? []).filter(p => p.rel === rel)
+        if (listed.length > 1) throw new Error('photo_ambiguous')
+        const real = relative(this.realMedia, await realpath(abs)).split(sep).join('/').normalize('NFC'), st = await stat(abs)
+        if (!listed[0] || real !== rel || st.size !== listed[0].size || st.mtimeMs !== listed[0].mtimeMs) throw new Error('photo_changed')
+        try { await d.trash(abs) } catch { throw new Error('trash_failed') }
+        // By rel, not by object: a scan may have put a new list in place meanwhile (decision 17).
+        this.list = (this.list ?? []).filter(p => p.rel !== rel)
+        this.gen++
+        done.push(rel)
+        await d.log([`Xoá ảnh: ${rel}`]).catch(e => console.error('log', e))
+      } catch (e) {
+        const code = (e as Error)?.message
+        failed.push({ rel, code: TRASH_CODES.has(code) ? code : 'trash_failed' })
+      }
+    }
+    if (done.length) { await this.persist(); this.send({ kind: 'list', list: this.list! }) }
+    return { done, failed }
+  }
+
+  // The cache file, one write at a time, always the newest list (a scan and a delete may both want to write it).
+  private persist(): Promise<void> {
+    const file = this.cacheFile
+    if (!file) return Promise.resolve()
+    return (this.saving = this.saving.then(() => saveCache(file, this.realMedia, this.list ?? [])).catch(e => console.error('photos.json', e)))
+  }
 
   private load(): Promise<void> {
     return (this.ready ??= (async () => {
@@ -188,12 +263,14 @@ export class PhotoLibrary {
   private async run(): Promise<void> {
     const alive = () => !this.stopped
     try {
-      const known = new Map((this.list ?? []).map(p => [p.rel, p]))
-      const list = await scanMedia(this.media, known, { alive, progress: n => alive() && this.send({ kind: 'progress', n }) })
+      const walk = () => scanMedia(this.media, new Map((this.list ?? []).map(p => [p.rel, p])), { alive, progress: n => alive() && this.send({ kind: 'progress', n }) })
+      let g = this.gen, list = await walk()
+      // A delete ran meanwhile: walk again (stat only for unchanged files), so a deleted file never comes back (decision 17).
+      while (alive() && g !== this.gen) { g = this.gen; list = await walk() }
       if (!alive()) return
       this.list = list
       this.failed = false
-      if (this.cacheFile) await saveCache(this.cacheFile, this.realMedia, list).catch(e => console.error('photos.json', e)) // the list still shows
+      await this.persist() // a failed write is logged; the list still shows
       if (alive()) this.send({ kind: 'list', list })
     } catch (e) {
       if (e !== STOPPED && alive()) { console.error('photo scan', e); this.failed = true; this.send({ kind: 'error', code: 'PHOTO_SCAN' }) }

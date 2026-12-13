@@ -9,10 +9,10 @@ import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument, makeB
 import { photosToPdf } from './pdf'
 import { VaultStore } from './vault'
 import { watchVault } from './watch'
-import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
+import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog, log } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
 import { pickPhoto } from './photo'
-import { PhotoLibrary, photoThumb, photoView } from './photos'
+import { PhotoLibrary, photoThumb, photoView, windowsDriveType } from './photos'
 import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
@@ -200,7 +200,12 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const img = await nativeImage.createThumbnailFromPath(abs, { width: 320, height: 320 })
     return img.isEmpty() ? null : img.toPNG()
   }),
-  photoView: async (rel: unknown) => photoView(needMedia(), rel)
+  photoView: async (rel: unknown) => photoView(needMedia(), rel),
+  // Xoá ảnh (plan 9 decision 15): shell.trashItem looked up at call time, so the e2e tests can replace it.
+  trashPhotos: async (rels: unknown) => {
+    const { store } = needChurch()
+    return photoLibrary().trash(rels, { trash: p => shell.trashItem(p), log: lines => log(store, lines, new Date()), driveType: windowsDriveType })
+  }
 }
 
 function needMedia(): string {
