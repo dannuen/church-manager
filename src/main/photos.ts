@@ -96,7 +96,10 @@ export async function scanMedia(media: string, known: ReadonlyMap<string, Photo>
   const flush = async () => { for (const p of await Promise.all(batch)) if (p) out.push(p); batch = [] }
   while (dirs.length) {
     const [dir, dirRel] = dirs.pop()!
-    for await (const e of await opendir(dir)) {
+    // A subfolder that cannot be read is skipped (review T-367); the media folder itself failing is PHOTO_SCAN (decision 9).
+    const d = await opendir(dir).catch(e => { if (dir === media) throw e; return null })
+    if (!d) continue
+    for await (const e of d) {
       if (o.alive && !o.alive()) { await flush().catch(() => {}); throw STOPPED }
       const name = e.name.normalize('NFC')
       // Hidden names, symlinks and junctions are never followed or listed: the walk cannot leave the folder or loop.
@@ -116,6 +119,7 @@ export async function scanMedia(media: string, known: ReadonlyMap<string, Photo>
 // ---- The cache file <Hub>/cache/<church id>/photos.json (decision 9) ----
 
 type Item = [string, number, number, string, 'exif' | 'file']
+const DATE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/
 
 async function loadCache(file: string, media: string): Promise<Photo[] | null> {
   try {
@@ -125,6 +129,8 @@ async function loadCache(file: string, media: string): Promise<Photo[] | null> {
     for (const it of c.items) {
       const [rel, size, mtimeMs, date, dated] = Array.isArray(it) ? it : []
       const name = typeof rel === 'string' ? rel.split('/').at(-1)! : '', kind = photoKind(name)
+      // A hand-changed file: a date that is not one, or a path part that is empty, . or .. throws the whole cache away (T-367).
+      if (typeof date !== 'string' || !DATE.test(date) || (typeof rel === 'string' && rel.split('/').some(s => !s || s === '.' || s === '..'))) return null
       if (!kind || typeof size !== 'number' || typeof mtimeMs !== 'number' || typeof date !== 'string' || (dated !== 'exif' && dated !== 'file')) return null
       out.push({ rel, name, album: rel.includes('/') ? rel.split('/')[0]! : '', date, dated, kind, size, mtimeMs })
     }

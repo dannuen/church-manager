@@ -1,6 +1,6 @@
 // Files the screens may show through church-file:// (docs/plans/plan-8.md decisions 1 and 3), and the Tài liệu page's own
 // file actions (decisions 6 to 9): list, thumbnails (written only in the Hub), open, drag in, Xoá.
-import { realpath, stat, readdir, copyFile, mkdir, writeFile, rename, rm, readFile, constants } from 'node:fs/promises'
+import { realpath, stat, lstat, readdir, copyFile, mkdir, writeFile, rename, rm, readFile, constants } from 'node:fs/promises'
 import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
 import { createHash, randomUUID } from 'node:crypto'
@@ -55,14 +55,33 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
   else if (u.host === 'cache') root = parts.length === 1 && CACHE_NAME.test(name) ? roots.cache : null
   else return null
   if (!root) return null
-  const p = join(root, ...parts)
-  if (!within(root, p) || p === root) return null
+  if (!within(root, join(root, ...parts)) || join(root, ...parts) === root) return null
+  const p = u.host === 'media' ? await onDisk(root, parts) : join(root, ...parts)
+  if (!p) return null
   try {
     // For Tài liệu/ the bound is Tài liệu under the REAL vault, so a Tài liệu that is itself a junction (to outside, or to
     // another vault folder) is refused, and so is a junction inside it to another vault folder (reviews T-294, T-297).
     const [realRoot, real] = await Promise.all([u.host === 'vault' ? realpath(roots.vault).then(v => join(v, DOCS)) : realpath(root), realpath(p)])
     return inBound(realRoot, real) ? p : null
   } catch { return null }
+}
+
+const exists = (p: string) => lstat(p).then(() => true, () => false)
+
+/** The path on disk of `parts` (NFC) under `root`. Windows keeps NFC and NFD names apart, and a Mac zip, some phones and clouds
+ *  write Vietnamese names in NFD (review T-367): when the plain path is missing, each part that is missing is the one entry of
+ *  its folder whose NFC form is that part. The exact name always wins; none, or two different entries that fold to the same
+ *  name: null (never guess). The folder is read only when the plain path fails. */
+async function onDisk(root: string, parts: string[]): Promise<string | null> {
+  if (await exists(join(root, ...parts))) return join(root, ...parts)
+  let cur = root
+  for (const part of parts) {
+    if (await exists(join(cur, part))) { cur = join(cur, part); continue }
+    const hits = (await readdir(cur).catch(() => [] as string[])).filter(n => n !== part && n.normalize('NFC') === part)
+    if (hits.length !== 1) return null
+    cur = join(cur, hits[0]!)
+  }
+  return cur
 }
 
 // The real path is inside the real bound (a junction or symlink pointing out is refused), and names no hidden folder reached
@@ -109,8 +128,9 @@ export async function mediaPath(media: string, rel: unknown): Promise<string> {
   if (typeof rel !== 'string') throw badPath()
   const parts = rel.normalize('NFC').split('/')
   if (!parts.every(p => okPart(p) && !p.startsWith('.')) || rel.toLowerCase().endsWith('.tmp')) throw badPath()
-  const abs = join(media, ...parts)
-  if (!within(media, abs) || abs === media) throw badPath()
+  if (!within(media, join(media, ...parts)) || join(media, ...parts) === media) throw badPath()
+  const abs = await onDisk(media, parts)
+  if (!abs) throw new Error('not_found')
   const [realMedia, real] = await Promise.all([realpath(media), realpath(abs).catch((e: NodeJS.ErrnoException) => { throw e.code === 'ENOENT' ? new Error('not_found') : e })])
   if (!inBound(realMedia, real) || !(await stat(real)).isFile()) throw badPath()
   return abs

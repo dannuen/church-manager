@@ -2,6 +2,7 @@
 // folder only (CONSTITUTION 13); exifr is the real package.
 import { mkdtemp, mkdir, writeFile, rm, symlink, utimes, readFile, readdir, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import exifr from 'exifr'
 import { scanMedia, PhotoLibrary, photoThumb, photoView, exifDate, type Photo, type PhotoEvent } from '../../src/main/photos'
@@ -185,4 +186,56 @@ test('photoThumb: made once into the Hub cache under a media name; no preview is
   await expect(photoThumb(media, '../a.jpg', thumbs, make)).rejects.toThrow('bad_path')
   expect((await stat(join(media, 'a.jpg'))).isFile()).toBe(true)
   expect(await readdir(media)).toEqual(['a.jpg', 'hỏng.jpg'])
+})
+
+// ---- Review T-367 optional items 2 to 4 ----
+
+test('a subfolder that cannot be read is skipped; the rest of the album is listed (icacls deny on a fake folder)', async () => {
+  const jpeg = await JPEG(), who = process.env.USERNAME!
+  await put('a.jpg', jpeg); await put('Album khoá/b.jpg', jpeg); await put('Album mở/c.jpg', jpeg)
+  const locked = join(media, 'Album khoá')
+  execFileSync('icacls', [locked, '/deny', `${who}:(RD)`])
+  try {
+    expect((await scanMedia(media, new Map())).map(p => p.rel)).toEqual(['Album mở/c.jpg', 'a.jpg'])
+  } finally { execFileSync('icacls', [locked, '/remove:d', who]) }
+})
+
+test('a hand-changed photos.json (a date that is not one, a path part that is empty, . or ..) is thrown away', async () => {
+  await put('Album/a.jpg', withDateTaken(await JPEG(), '2025:12:24 19:30:00'))
+  const file = join(hub, 'photos.json'), ev = events()
+  const lib = new PhotoLibrary(media, file, ev.send)
+  await lib.photos(); await ev.next('list'); lib.stop()
+  const good = JSON.parse(await readFile(file, 'utf8'))
+  const opened = async (change: (it: unknown[]) => void) => {
+    const c = structuredClone(good); change(c.items[0]); await writeFile(file, JSON.stringify(c))
+    const l = new PhotoLibrary(media, file, () => {}); const { list } = await l.photos(); l.stop(); return list
+  }
+  expect(await opened(() => {})).toHaveLength(1) // unchanged: the cache is used
+  for (const date of ['<b>không phải ngày</b>', '2025-12-24', '2025-12-24T19:30:00Z', ' 2025-12-24T19:30:00'])
+    expect(await opened(it => { it[3] = date })).toBeNull()
+  for (const rel of ['../../x.jpg', 'Album/./a.jpg', 'Album//a.jpg', '/a.jpg', 'Album/..'])
+    expect(await opened(it => { it[0] = rel })).toBeNull()
+})
+
+test('photoView and photoThumb refuse a photo reached through a junction inside the media folder', async () => {
+  const outside = join(root, 'ngoài'); await mkdir(outside); await writeFile(join(outside, 'd.jpg'), await JPEG())
+  await symlink(outside, join(media, 'nối'), 'junction')
+  const make = vi.fn(async () => new Uint8Array([1]))
+  await expect(photoView(media, 'nối/d.jpg')).rejects.toThrow('bad_path')
+  await expect(photoThumb(media, 'nối/d.jpg', join(hub, 'thumbs'), make)).rejects.toThrow('bad_path')
+  expect(make).not.toHaveBeenCalled()
+})
+
+test('Quét lại while a scan runs starts no second scan: each new file is read once', async () => {
+  const jpeg = await JPEG()
+  await Promise.all(Array.from({ length: 50 }, (_, i) => put(`Album/${i}.jpg`, jpeg)))
+  const spy = watched(), ev = events()
+  const lib = new PhotoLibrary(media, null, ev.send)
+  await lib.photos()
+  await lib.rescan(); await lib.rescan() // the first scan is still running
+  await ev.next('list')
+  await new Promise(r => setTimeout(r, 200))
+  expect(spy).toHaveBeenCalledTimes(50)
+  expect(ev.seen.filter(e => e.kind === 'list')).toHaveLength(0)
+  lib.stop()
 })
