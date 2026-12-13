@@ -24,6 +24,8 @@ import DocumentsPage from '../pages/DocumentsPage.svelte'
 import BienBanPage from '../pages/BienBanPage.svelte'
 import DecisionsPage from '../pages/DecisionsPage.svelte'
 import HistoryPage from '../pages/HistoryPage.svelte'
+import PhotosPage from '../pages/PhotosPage.svelte'
+import AlbumPage from '../pages/AlbumPage.svelte'
 
 export type Module = {
   id: string
@@ -68,6 +70,8 @@ registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: MoneyTi
 registerPage('documents', 'Tài liệu', 'documents', DocumentsPage)
 // Lịch sử Hội Thánh (plan 9 decisions 3, 6): arg none = the newest version; arg = a version's note name, read only.
 registerPage('history', 'Lịch sử Hội Thánh', 'history', HistoryPage)
+// Ảnh & Video (plan 9 decisions 13, 14): arg = a year (YYYY), default the newest year that has photos.
+registerPage('photos', 'Ảnh & Video', 'photos', PhotosPage)
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
 // Cài đặt (plan 6 decision 6): the open church's settings from the Hub; last in the rail.
 registerPage('settings', 'Cài đặt', 'settings', SettingsPage)
@@ -85,5 +89,7 @@ registerPage('bcs-history', 'Các đời Chấp sự', 'bcs', BcsHistoryPage, fa
 registerPage('money-report', 'Báo cáo năm', 'money', MoneyReportPage, false)
 // arg: YYYY-MM; none: the newest month that has a biên bản (plan-8 Bridge and pages).
 registerPage('bienban', 'Biên bản', 'documents', BienBanPage, false)
+// One album (plan 9 decision 14): arg = an album key; the viewer is a part of this page. The rail marks Ảnh & Video.
+registerPage('album', 'Ảnh & Video', 'photos', AlbumPage, false)
 // Quyết định lớn (plan-8 decision 16): every decision of every biên bản, oldest first; the rail marks Tài liệu.
 registerPage('decisions', 'Quyết định lớn', 'documents', DecisionsPage, false)

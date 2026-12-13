@@ -47,6 +47,8 @@
   --sea-soft: #e2e7eb;
   --deacon: var(--accent-deep); /* plan 5 decision 17: the deacon mark; design step D3 styles it */
   --g-trong: var(--sea); --g-ngoai: #c77151; --g-dang-den: var(--accent); --g-ket-thuc: #a59d92;
+  /* The photo viewer (plan 9): a night-navy room so the photo, not the paper, is what you see. */
+  --viewer: #0f1a24; --on-viewer: #f3ece2; --viewer-soft: rgba(243, 236, 226, 0.7); --viewer-line: rgba(243, 236, 226, 0.18); --viewer-hover: rgba(243, 236, 226, 0.12);
   font-family: var(--sans);
   font-size: 15px;
   color: var(--ink);
@@ -1544,3 +1546,67 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .article ::selection, .hist-title::selection { background: var(--accent-soft); color: var(--ink); }
 /* The one rail title too long for one line (plan 9): it wraps onto two short lines inside the rail, never past it. */
 .rail-item[data-module='history'] .rail-label { white-space: normal; text-wrap: balance; }
+
+/* Ảnh & Video (plan 9 Task D, decisions 13 and 14). The covers and the grid fill the page column at every width; the photos
+   are the colour, so the frames stay paper and sand. */
+.photos-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-5); }
+.photos-status { margin: 0; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.photos-bar .photos-rescan { margin-left: auto; }
+.photos-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-7) var(--sp-5); }
+.photos-empty p { margin: 0; max-width: 46ch; font-family: var(--serif); font-size: var(--fs-lg); line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.photo-covers { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); }
+.photo-cover { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; height: auto; padding: 0; overflow: hidden; text-align: left;
+  border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); transition: box-shadow 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+.photo-cover:hover:not(:disabled) { background: var(--card); transform: translateY(-2px); box-shadow: var(--lift), var(--shadow); }
+.photo-cover-pic { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sand); }
+.photo-cover-pic img, .photo-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.photo-cover:hover .photo-cover-pic img { transform: scale(1.03); }
+.photo-cover-text { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+.photo-cover-title { font-family: var(--serif); font-size: var(--fs-md); line-height: 1.3; color: var(--ink); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.photo-cover:hover .photo-cover-title { color: var(--accent-deep); }
+.photo-cover-meta { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.photo-none { padding: var(--sp-2) var(--sp-3); text-align: center; font-size: var(--fs-sm); color: var(--ink-soft); }
+
+.album-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.album-back { height: 34px; padding: 0 16px 0 12px; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-soft); }
+.album-back::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); margin: 0 2px 0 4px; }
+.album-title { flex-basis: 100%; margin: 0; font-family: var(--serif); font-size: var(--fs-xl); font-weight: 420; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
+.album-title::after { content: ''; display: block; width: 32px; height: 2px; margin-top: var(--sp-3); background: var(--accent); }
+.album-meta { margin: 0; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.photo-grid { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--sp-2); }
+/* Thousands of tiles: those off screen are not drawn until they come near (decision 14). */
+.photo-grid > li { content-visibility: auto; contain-intrinsic-size: auto 168px; }
+.photo-tile { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: var(--r-sm); background: var(--sand); }
+.photo-tile:hover:not(:disabled) { background: var(--sand-deep); }
+.photo-tile:hover img { transform: scale(1.04); }
+.photo-tile:focus-visible { outline-offset: 2px; }
+/* A play sign on a video: a paper disc with a navy triangle. */
+.photo-play { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); box-shadow: var(--lift); }
+.photo-play::after { content: ''; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%); border: 9px solid transparent; border-left: 14px solid var(--ink); border-right: 0; }
+
+/* The viewer: the whole window, night navy, the photo as large as it fits. */
+.viewer { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: var(--viewer); color: var(--on-viewer); }
+.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.viewer::backdrop { background: var(--viewer); }
+.viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding: var(--sp-4) var(--sp-6); border-bottom: 1px solid var(--viewer-line); }
+.viewer-text { min-width: 0; }
+.viewer-name { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); line-height: 1.25; overflow-wrap: anywhere; }
+.viewer-date { margin: var(--sp-1) 0 0; font-size: var(--fs-sm); color: var(--viewer-soft); font-variant-numeric: tabular-nums; }
+.viewer button { background: transparent; color: var(--on-viewer); box-shadow: inset 0 0 0 1px var(--viewer-line); }
+.viewer button:hover:not(:disabled) { background: var(--viewer-hover); color: var(--on-viewer); }
+.viewer button:focus-visible { outline-color: var(--on-viewer); }
+.viewer .viewer-close { flex: none; }
+.viewer-stage { display: grid; place-items: center; min-height: 0; padding: var(--sp-5) 104px var(--sp-6); }
+.viewer-stage img, .viewer-stage video { width: 100%; height: 100%; object-fit: contain; }
+.viewer-none { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); color: var(--viewer-soft); }
+.viewer .viewer-step { position: absolute; top: 50%; width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 50%; transform: translateY(-50%); }
+.viewer .viewer-step::before { content: ''; width: 12px; height: 12px; border: solid currentColor; border-width: 0 0 2px 2px; }
+.viewer-prev { left: var(--sp-5); }
+.viewer-prev::before { transform: translateX(2px) rotate(45deg); }
+.viewer-next { right: var(--sp-5); }
+.viewer-next::before { transform: translateX(-2px) rotate(-135deg); }
+.viewer .viewer-step:disabled { background: transparent; color: var(--on-viewer); box-shadow: inset 0 0 0 1px var(--viewer-line); opacity: 0.3; }
+.viewer ::selection { background: var(--viewer-hover); color: var(--on-viewer); }
+@media (prefers-reduced-motion: reduce) { .photo-cover, .photo-cover-pic img, .photo-tile img { transition: none; } }

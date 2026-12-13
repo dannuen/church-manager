@@ -127,9 +127,21 @@ What `tests/e2e/history-edit.spec.ts` checks on screen, on the same fake church:
 
 The year rule is `pickYear` in `src/core/history.ts` (`tests/core/history.test.ts`); the editor is `src/renderer/components/MarkdownEditor.svelte`.
 
-### Plan 9, US3: the photo scan and albums (built without a page, T-355)
+### Plan 9, US3: the Ảnh & Video pages (built, T-356)
 
-There is no `Ảnh & Video` page yet (Task D adds it), so nothing new shows on screen. What the tests check:
+What `tests/e2e/photos.spec.ts`, `photos-big.spec.ts` and `nav.spec.ts` assert on screen (fake church):
+
+1. Press `Ảnh & Video` in the rail (after `Lịch sử Hội Thánh`). The years show as a row of buttons, newest first, the newest pressed. Press `2025`: the cover `Giáng Sinh 2025` shows its first photo, its name and `2 ảnh`.
+2. Press the cover: the album page shows the title, `2 ảnh` and the two photos as a grid, oldest first; the rail still marks `Ảnh & Video`. `Các album` goes back to that year.
+3. Press a photo (or Enter on it): it opens over the whole window with its file name and `24/12/2025 19:30`. `◀ ▶` and the arrow keys go to the photo before and after (off at the ends); `Esc` or `Đóng` closes it and the focus is back on the tile of the photo shown last. The video `Sinh hoạt thiếu nhi.webm` (in today's day album) plays in the viewer.
+4. `ảnh hỏng.jpg` shows `Không mở được` in its box (and in the viewer, where `◀ ▶` still work); the other photos show.
+5. An empty `Ảnh & Video` says `Chưa có ảnh nào. Bỏ ảnh vào thư mục Ảnh & Video, rồi bấm Quét lại.` with `Quét lại`; after adding a photo, `Quét lại` shows its album.
+6. Opening, `Quét lại` and viewing change no file in `Ảnh & Video` (SHA-256 of every file the same); only `photos.json` and `thumbs\` appear in `<Hub>\cache\<church id>\`.
+7. 20,000 photos: the first open shows `Đang quét ảnh… <n> tệp` and the rail still works; after a restart the years show in under 1 second from the rail click (539 ms measured, T-356).
+
+### Plan 9, US3: the photo scan and albums (T-355)
+
+What the main-process tests check:
 
 1. The fake church now has photos in `Ảnh & Video`: the albums `Giáng Sinh 2025` (exactly two photos, taken 24/12/2025), `Lễ Phục Sinh 2026`, `Trại hè 2024` (with a folder `Ngày 2` inside) and `Lịch sử`; loose photos on 16/11/2025, 1/1/2026 and 22/2/2026; `ảnh không có ngày chụp.jpg` (no date taken: it goes to 8/3/2026, its file date); a broken `ảnh hỏng.jpg` and a video `Sinh hoạt thiếu nhi.webm` (`tests/main/fake-photos.test.ts`).
 2. In the real app (`tests/e2e/photos-bridge.spec.ts`), the first scan finds those albums with their dates taken, a second open gives the list at once from `<Hub>\cache\<church id>\photos.json`, previews go to `<Hub>\cache\<church id>\thumbs\`, and every file in `Ảnh & Video` has the same SHA-256 before and after.

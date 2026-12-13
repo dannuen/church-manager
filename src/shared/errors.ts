@@ -27,6 +27,8 @@ const CHURCH: Record<string, Plain> = {
   no_photo: { text: 'Hãy bấm Chọn ảnh… để chọn ít nhất một ảnh rồi bấm Tạo biên bản.', retry: false },
   // openWeb refused a link (plan 9 decision 5): not reachable by a normal click, so the any-other sentence.
   bad_link: OTHER,
+  // Ảnh & Video viewer (plan 9 decision 12, docs/plans/error-codes.md): a .heic that cannot be decoded; shown in place of the photo.
+  photo_unreadable: { text: 'Không mở được', retry: false },
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
@@ -143,6 +145,8 @@ export const VIDEO_TYPE = (v: string): Plain => ({ text: `Tệp ${v} không ph�
 export const VIDEO_FAILED = (v: string): Plain => ({ text: `Không mở được video ${v}. Hãy xem tệp có trong thư mục Ảnh & Video không, và có phải video mp4 hoặc webm không.`, retry: false })
 /** Viết bản mới / Viết bản đầu tiên: a version for that year is already there (plan 9 decision 3); nothing is written. */
 export const HIST_EXISTS = (year: number): Plain => ({ text: `Đã có bản lịch sử đến năm ${year}. Hãy chọn năm khác. Không có gì bị ghi đè.`, retry: false })
+/** Ảnh & Video: a scan failed (an onPhotos `error` event, plan 9 decision 9); shown above the last list, which stays. */
+export const PHOTO_SCAN: Plain = { text: 'Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.', retry: true }
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

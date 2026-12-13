@@ -183,7 +183,7 @@ test('every spec §6.2 field is editable; untouched and unknown keys stay', asyn
     ['Ngày đáng nhớ khác', 'Ngày cưới: 2015-06-01'], ['Chức vụ', 'Trưởng lão'], ['Người chăm sóc', 'Lê Thị Mai'], ['Cách gặp', 'Bạn đồng nghiệp'],
     ['Ghi chú chung', 'Thích hát.']
   ]
-  for (const [label, v] of fill) await win.getByLabel(label).fill(v)
+  for (const [label, v] of fill) await win.locator('main').getByLabel(label).fill(v) // main: the rail's Ảnh & Video also has Ảnh in its name (T-356)
   await win.getByLabel('Giới tính').selectOption('nam')
   await win.getByRole('button', { name: 'Lưu', exact: true }).click()
   await expect(win.getByRole('heading', { name: 'Anh Phan Văn Bạn' })).toBeVisible()

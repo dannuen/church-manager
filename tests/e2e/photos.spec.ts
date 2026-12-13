@@ -1,0 +1,185 @@
+// Ảnh & Video, the pages (plan 9 Task D; GOAL checks 8, 11, 12). The years, the album covers, the grid, the viewer with
+// ◀ ▶, ← →, Esc and a video; an empty folder and a broken photo; and no file in Ảnh & Video changed by opening, Quét lại
+// or viewing (SHA-256 of every file before and after; the list and the previews only in the Hub cache).
+// Run `npm run build` first. Fake church in a temp folder only (CONSTITUTION 13); every app is closed with app.close()
+// (CONSTITUTION 15).
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch, FAKE_PHOTO_BROKEN, FAKE_VIDEO } from '../../scripts/fake-church'
+import { withDateTaken } from './exif'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, hub: string, userData: string, media: string, id: string, app: ElectronApplication | null = null
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  const pkg = await makeFakeChurch(hub, { people: 20, name: 'Tam Dân' })
+  media = join(pkg, 'Ảnh & Video')
+  id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  await rm(root, { recursive: true, force: true })
+})
+
+// Every file under a folder with its SHA-256 (a folder is listed with '').
+async function prints(dir: string): Promise<Record<string, string>> {
+  const out: Record<string, string> = {}
+  for (const rel of await readdir(dir, { recursive: true })) {
+    const buf = await readFile(join(dir, rel)).catch(() => null)
+    out[rel] = buf ? createHash('sha256').update(buf).digest('hex') : ''
+  }
+  return out
+}
+
+async function open(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Ảnh & Video' }).click()
+  return win
+}
+const loaded = (img: ReturnType<Page['locator']>) => expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0)
+const today = () => { const d = new Date(); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}` }
+
+test('checks 8 and 12: years, covers, the grid, the viewer with ◀ ▶ ← → Esc; Ảnh & Video unchanged, cache only in the Hub', async () => {
+  const before = await prints(media)
+  const win = await open()
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  await expect(rail.getByRole('button', { name: 'Ảnh & Video' })).toHaveAttribute('aria-current', 'page')
+
+  // The years, newest first; the newest is shown.
+  const years = win.getByRole('group', { name: 'Năm' })
+  await expect(years.getByRole('button', { name: '2024' })).toBeVisible()
+  const names = await years.getByRole('button').allTextContents()
+  expect(names).toEqual([...names].sort().reverse())
+  await expect(years.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true')
+
+  // 2025: the Giáng Sinh 2025 cover with its first photo, its name and its count.
+  await years.getByRole('button', { name: '2025' }).click()
+  await expect(years.getByRole('button', { name: '2025' })).toHaveAttribute('aria-pressed', 'true')
+  const cover = win.getByRole('button', { name: 'Giáng Sinh 2025, 2 ảnh' })
+  await expect(cover).toContainText('Giáng Sinh 2025')
+  await expect(cover).toContainText('2 ảnh')
+  await loaded(cover.locator('img'))
+
+  // The album: its grid, oldest first; the rail still marks Ảnh & Video.
+  await cover.click()
+  await expect(win.getByRole('heading', { name: 'Giáng Sinh 2025' })).toBeVisible()
+  await expect(rail.getByRole('button', { name: 'Ảnh & Video' })).toHaveAttribute('aria-current', 'page')
+  const grid = win.getByRole('list', { name: 'Giáng Sinh 2025' })
+  await expect(grid.getByRole('button')).toHaveCount(2)
+  expect(await grid.getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')))).toEqual(['Lễ Giáng Sinh tối 24.jpg', 'Ca đoàn thiếu nhi.jpg'])
+  for (const img of await grid.locator('img').all()) await loaded(img)
+
+  // The viewer: Enter on a tile opens it; the name and date; ◀ ▶ off at the ends; ← → and the buttons; Esc closes it.
+  await grid.getByRole('button', { name: 'Lễ Giáng Sinh tối 24.jpg' }).focus()
+  await win.keyboard.press('Enter')
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer).toBeVisible()
+  await expect(viewer).toContainText('Lễ Giáng Sinh tối 24.jpg')
+  await expect(viewer).toContainText('24/12/2025 19:30')
+  await loaded(viewer.locator('img'))
+  const prev = viewer.getByRole('button', { name: 'Ảnh trước' }), next = viewer.getByRole('button', { name: 'Ảnh sau' })
+  await expect(prev).toBeDisabled()
+  await win.keyboard.press('ArrowRight')
+  await expect(viewer).toContainText('Ca đoàn thiếu nhi.jpg')
+  await expect(viewer).toContainText('24/12/2025 20:15')
+  await expect(next).toBeDisabled()
+  await win.keyboard.press('ArrowRight') // at the end: stays
+  await expect(viewer).toContainText('Ca đoàn thiếu nhi.jpg')
+  await win.keyboard.press('ArrowLeft')
+  await expect(viewer).toContainText('Lễ Giáng Sinh tối 24.jpg')
+  await next.click()
+  await expect(viewer).toContainText('Ca đoàn thiếu nhi.jpg')
+  // The image fills the window, kept whole.
+  const fit = await viewer.locator('img').evaluate((i: HTMLImageElement) => ({ fit: getComputedStyle(i).objectFit, w: i.getBoundingClientRect().width, win: window.innerWidth }))
+  expect(fit.fit).toBe('contain'); expect(fit.w).toBeGreaterThan(fit.win / 2)
+  await win.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
+  // The focus is on the tile of the photo shown last.
+  await expect(grid.getByRole('button', { name: 'Ca đoàn thiếu nhi.jpg' })).toBeFocused()
+  // Đóng closes it too.
+  await grid.getByRole('button', { name: 'Ca đoàn thiếu nhi.jpg' }).click()
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await expect(viewer).toHaveCount(0)
+
+  // Các album goes back to that year; Quét lại runs and the covers come back.
+  await win.getByRole('button', { name: 'Các album' }).click()
+  await expect(years.getByRole('button', { name: '2025' })).toHaveAttribute('aria-pressed', 'true')
+  await win.getByRole('button', { name: 'Quét lại' }).click()
+  await expect(win.getByRole('button', { name: 'Quét lại' })).toBeEnabled()
+  await expect(win.getByRole('button', { name: 'Giáng Sinh 2025, 2 ảnh' })).toBeVisible()
+
+  // A video plays in the viewer (the album of today holds the loose video and the broken photo).
+  const y = String(new Date().getFullYear())
+  await years.getByRole('button', { name: y }).click()
+  await win.getByRole('button', { name: new RegExp(`^${today().replace(/\//g, '\\/')}, \\d+ ảnh$`) }).click()
+  const day = win.getByRole('list', { name: today() })
+  await day.getByRole('button', { name: FAKE_VIDEO }).click()
+  const video = viewer.locator('video')
+  await expect(video).toBeVisible()
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState >= 1 && !v.error && v.duration > 0)).toBe(true)
+  await win.keyboard.press('Escape')
+  await expect(viewer).toHaveCount(0)
+
+  // Check 12: nothing in Ảnh & Video changed; the list and the previews are in <Hub>/cache/<id> only.
+  await app!.close(); app = null
+  expect(await prints(media)).toEqual(before)
+  const cache = join(hub, 'cache', id)
+  expect((await readdir(cache)).sort()).toEqual(['photos.json', 'thumbs'])
+  const thumbs = await readdir(join(cache, 'thumbs'))
+  expect(thumbs.length).toBeGreaterThan(2)
+  expect(thumbs.every(n => /^[0-9a-f]{40}\.png$/.test(n))).toBe(true)
+})
+
+test('check 11: a broken photo shows Không mở được in its box, the others show; the viewer says so and ◀ ▶ still work', async () => {
+  const win = await open()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: String(new Date().getFullYear()) }).click()
+  await win.getByRole('button', { name: new RegExp(`^${today().replace(/\//g, '\\/')}, \\d+ ảnh$`) }).click()
+  const day = win.getByRole('list', { name: today() })
+  const broken = day.getByRole('button', { name: FAKE_PHOTO_BROKEN })
+  await expect(broken).toContainText('Không mở được')
+  // The video has a play sign, not Không mở được.
+  await expect(day.getByRole('button', { name: FAKE_VIDEO }).locator('.photo-play')).toHaveCount(1)
+  await expect(day.getByRole('button', { name: FAKE_VIDEO })).not.toContainText('Không mở được')
+  // Another album's photos are fine.
+  await win.getByRole('button', { name: 'Các album' }).click()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2025' }).click()
+  await win.getByRole('button', { name: 'Giáng Sinh 2025, 2 ảnh' }).click()
+  for (const img of await win.getByRole('list', { name: 'Giáng Sinh 2025' }).locator('img').all()) await loaded(img)
+  // In the viewer: Không mở được, and the arrows go on.
+  await win.getByRole('button', { name: 'Các album' }).click()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: String(new Date().getFullYear()) }).click()
+  await win.getByRole('button', { name: new RegExp(`^${today().replace(/\//g, '\\/')}, \\d+ ảnh$`) }).click()
+  await win.getByRole('button', { name: FAKE_PHOTO_BROKEN }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await expect(viewer.getByText('Không mở được')).toBeVisible()
+  const i = await day.getByRole('button').evaluateAll((bs, n) => bs.findIndex(b => b.getAttribute('aria-label') === n), FAKE_PHOTO_BROKEN)
+  await win.keyboard.press(i === 0 ? 'ArrowRight' : 'ArrowLeft')
+  await expect(viewer).not.toContainText(FAKE_PHOTO_BROKEN)
+  await win.keyboard.press('Escape')
+})
+
+test('check 11: an empty Ảnh & Video says what to do; Quét lại then finds a new photo', async () => {
+  await rm(media, { recursive: true, force: true }); await mkdir(media)
+  const win = await open()
+  await expect(win.getByText('Chưa có ảnh nào. Bỏ ảnh vào thư mục Ảnh & Video, rồi bấm Quét lại.')).toBeVisible()
+  const again = win.getByRole('button', { name: 'Quét lại' })
+  await expect(again).toHaveCount(1)
+  await expect(again).toBeEnabled()
+  // The pastor drops a photo in, then presses Quét lại.
+  const jpeg = await readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
+  await mkdir(join(media, 'Tĩnh tâm'))
+  await writeFile(join(media, 'Tĩnh tâm', 'sáng.jpg'), withDateTaken(jpeg, '2025:05:10 08:00:00'))
+  await again.click()
+  await expect(win.getByRole('button', { name: 'Tĩnh tâm, 1 ảnh' })).toBeVisible()
+  await expect(win.getByText(/Chưa có ảnh nào/)).toHaveCount(0)
+})

@@ -6,6 +6,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
+import { withDateTaken } from './exif'
 
 // CM_MAIN: a build outside out/ (see npm run e2e:temp).
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
@@ -151,7 +152,22 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Lịch sử Hội Thánh', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Lịch sử Hội Thánh' }).click(); await expect(win.locator('article.article table')).toBeVisible(); await expect(win.locator('video.hist-video')).toBeVisible() }],
     // Sửa lịch sử (T-354): the text and its live preview in two columns that fill the width.
     ['Sửa lịch sử', async () => { await win.getByRole('button', { name: 'Sửa', exact: true }).click(); await expect(win.locator('.md-editor textarea')).toBeVisible(); await expect(win.locator('.md-preview table')).toBeVisible() }],
-    ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
+    // Ảnh & Video (plan 9, T-356): a year of many albums as covers, one album as a grid, and the viewer over it (closed
+    // with Escape by the next screen). A church with photos enough to fill a 3840 row: 16 day albums and one of 48 photos.
+    ['Ảnh & Video', async () => {
+      await win.keyboard.press('Escape'); await expect(win.locator('.md-editor')).toHaveCount(0)
+      const jpeg = await readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
+      const media = join(vault, '..', 'Ảnh & Video')
+      await mkdir(join(media, 'Tĩnh tâm mùa Thu 2026'), { recursive: true })
+      for (let i = 1; i <= 48; i++) await writeFile(join(media, 'Tĩnh tâm mùa Thu 2026', `Tĩnh tâm ${i}.jpg`), withDateTaken(jpeg, `2026:09:${String(10 + (i % 3)).padStart(2, '0')} 09:${String(i).padStart(2, '0')}:00`))
+      for (let d = 1; d <= 16; d++) await writeFile(join(media, `Ngày ${d}.jpg`), withDateTaken(jpeg, `2026:05:${String(d).padStart(2, '0')} 10:00:00`))
+      await rail.getByRole('button', { name: 'Ảnh & Video' }).click()
+      await expect(win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 48 ảnh' })).toBeVisible()
+      await expect(win.locator('.photo-cover img').first()).toBeVisible()
+    }],
+    ['Một album', async () => { await win.getByRole('button', { name: 'Tĩnh tâm mùa Thu 2026, 48 ảnh' }).click(); await expect(win.locator('.photo-tile img').first()).toBeVisible() }],
+    ['Xem ảnh', async () => { await win.locator('.photo-tile').first().click(); await expect(win.getByRole('dialog', { name: 'Xem ảnh' }).locator('img')).toBeVisible() }],
+    ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
 

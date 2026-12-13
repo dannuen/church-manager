@@ -1,0 +1,42 @@
+// The Ảnh & Video list for a page (docs/plans/plan-9.md decisions 9, 13): what main has at once (memory or the Hub cache),
+// then each new list, the scan count and a failed scan from onPhotos. Call in a component's setup; it stops on destroy.
+import { onDestroy } from 'svelte'
+import { plainError, PHOTO_SCAN, type Plain } from '../shared/errors'
+import type { Photo } from '../shared/api'
+import { Previews } from './photos'
+
+export function usePhotos() {
+  const s = $state<{ list: Photo[] | null; scanning: boolean; n: number; error: Plain | null; outside: Plain | null }>({ list: null, scanning: false, n: 0, error: null, outside: null })
+  const stop = window.church.onPhotos(e => {
+    if (e.kind === 'progress') { s.scanning = true; s.n = e.n }
+    else if (e.kind === 'list') { s.list = e.list; s.scanning = false; s.n = 0; s.error = null }
+    else { s.scanning = false; s.n = 0; s.error = PHOTO_SCAN }
+  })
+  onDestroy(stop)
+  // A media folder that is not allowed (media_outside) is the page's only sentence (decision 13).
+  // A list event that came first wins.
+  window.church.photos().then(r => { if (s.list === null) { s.list = r.list; s.scanning = r.scanning } }, e => { s.outside = plainError(e) })
+  return {
+    get state() { return s },
+    /** Quét lại: a scan unless one runs (main decides; the button is off while one runs). */
+    rescan() { s.error = null; s.scanning = true; s.n = 0; window.church.rescanPhotos().catch(e => { s.scanning = false; s.error = plainError(e) }) }
+  }
+}
+
+/** Previews for tiles on screen only (IntersectionObserver), 4 at a time (decision 11). `urls[key(p)]`: the address, null
+ *  for none (the tile shows Không mở được, or a video sign), missing while not asked yet. */
+export function usePreviews() {
+  const urls: Record<string, string | null> = $state({})
+  const key = (p: Photo) => `${p.rel}|${p.mtimeMs}|${p.size}`
+  const q = new Previews(4, rel => window.church.photoThumb(rel), (k, u) => { urls[k] = u })
+  function seen(el: HTMLElement, p: Photo) {
+    let photo = p
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !(key(photo) in urls)) q.want(key(photo), photo.rel) }, { rootMargin: '300px' })
+    io.observe(el)
+    return {
+      update(n: Photo) { photo = n; io.unobserve(el); io.observe(el) },
+      destroy() { io.disconnect(); q.drop(key(photo)) }
+    }
+  }
+  return { urls, key, seen }
+}

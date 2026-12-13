@@ -73,7 +73,16 @@ export function showArg(page: string, arg: string): void {
   if (nav.page === page) nav.arg = arg
 }
 
-/** Leaving the church: the next one starts on its dashboard. */
+/** The open page is gone (an album moved or deleted away): show `page` in its place with no history entry, so Quay lại
+ *  does not lead back to it (plan 9 decision 14). */
+export function goInstead(page: string, arg?: string): void {
+  nav.page = page
+  nav.arg = arg
+  nav.y = 0
+  nav.n++
+}
+
+/** Leaving the church:the next one starts on its dashboard. */
 export function reset(): void {
   history.length = 0
   guards.clear()
