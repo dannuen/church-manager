@@ -54,7 +54,8 @@
   const toggle = (rel: string) => { if (chosen.has(rel)) chosen.delete(rel); else chosen.add(rel) }
   const pickAll = () => { if (all) chosen.clear(); else for (const p of album!.photos) chosen.add(p.rel) }
   async function trash() {
-    const list = picked.map(p => p.rel), names = new Map(picked.map(p => [p.rel, p]))
+    // Each rel once: two files that fold to one name share a rel (T-370); main then answers photo_ambiguous for that one only.
+    const list = [...new Set(picked.map(p => p.rel))], names = new Map(picked.map(p => [p.rel, p]))
     busy = true
     try {
       const r = await window.church.trashPhotos(list)

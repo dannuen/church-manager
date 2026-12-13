@@ -113,19 +113,53 @@ test('no Recycle Bin (network or removable drive, or a \\\\ path): nothing is to
     lib.stop()
   }
   expect(await files()).toEqual(['a.jpg'])
-  // The guard itself: a UNC path never asks the drive; an answer that cannot be read counts as a local drive.
+  // The guard itself (fail closed, T-380): a UNC path never asks the drive; only a local fixed disk (3) passes; an answer
+  // that cannot be read is null (refused by the caller).
   const ask = vi.fn(async () => 3)
   expect(await recycleOk('\\\\server\\share\\Ảnh & Video', ask)).toBe(false)
   expect(ask).not.toHaveBeenCalled()
   expect(await recycleOk('F:\\Hội Thánh\\Ảnh & Video', async l => (l === 'F' ? 4 : 3))).toBe(false)
-  expect(await recycleOk('F:\\Hội Thánh\\Ảnh & Video', async () => null)).toBe(true)
+  expect(await recycleOk('F:\\x', async () => 5)).toBe(false) // a CD drive or any other type
+  expect(await recycleOk('F:\\Hội Thánh\\Ảnh & Video', async () => null)).toBe(null)
+  expect(await recycleOk('F:\\x', async () => { throw new Error('spawn powershell ENOENT') })).toBe(null)
   expect(await recycleOk('C:\\x', async () => 3)).toBe(true)
+})
+
+test('T-380: a drive type that cannot be read refuses the whole call and is asked again next time; then a local answer deletes', async () => {
+  await put('a.jpg'); await put('b.jpg')
+  let answer: number | null | 'throw' = null, asked = 0
+  const { lib, steps, d } = await ready()
+  d.driveType = async () => { asked++; if (answer === 'throw') throw new Error('spawn powershell ENOENT'); return answer }
+  await expect(lib.trash(['a.jpg', 'b.jpg'], d)).rejects.toThrow('no_recycle')
+  answer = 'throw'
+  await expect(lib.trash(['a.jpg'], d)).rejects.toThrow('no_recycle')
+  expect(steps).toEqual([]); expect(await files()).toEqual(['a.jpg', 'b.jpg'])
+  answer = 3
+  expect(await lib.trash(['a.jpg'], d)).toEqual({ done: ['a.jpg'], failed: [] })
+  expect(asked).toBe(3) // neither unreadable answer was kept
+  answer = 4 // a readable answer is kept for the session
+  expect(await lib.trash(['b.jpg'], d)).toEqual({ done: ['b.jpg'], failed: [] })
+  expect(asked).toBe(3)
+  lib.stop()
+})
+
+test('T-380: a twin rel beside other photos: the twin is photo_ambiguous and untouched, the rest go', async () => {
+  const nfc = 'Ảnh.jpg'
+  await writeFile(join(media, nfc), 'one'); await writeFile(join(media, nfc.normalize('NFD')), 'two'); await put('b.jpg')
+  const { lib, steps, d } = await ready()
+  // What AlbumPage sends after Chọn tất cả: each rel once.
+  const rels = [...new Set((await lib.photos()).list!.map(p => p.rel))]
+  expect(rels.sort()).toEqual(['b.jpg', 'Ảnh.jpg'])
+  expect(await lib.trash(rels, d)).toEqual({ done: ['b.jpg'], failed: [{ rel: 'Ảnh.jpg', code: 'photo_ambiguous' }] })
+  expect(steps).toEqual(['trash b.jpg', 'log Xoá ảnh: b.jpg'])
+  expect((await readdir(media)).length).toBe(2)
+  lib.stop()
 })
 
 test('bad input is refused before anything: not a list, a duplicate, not text, more than 20,000', async () => {
   await put('a.jpg')
   const { lib, steps, d } = await ready()
-  for (const bad of ['a.jpg', ['a.jpg', 'a.jpg'], [1], Array.from({ length: 20001 }, (_, i) => `${i}.jpg`)])
+  for (const bad of ['a.jpg', ['a.jpg', 'a.jpg'], ['Ảnh.jpg', 'Ảnh.jpg'.normalize('NFD')], [1], Array.from({ length: 20001 }, (_, i) => `${i}.jpg`)])
     await expect(lib.trash(bad as unknown, d)).rejects.toThrow('bad_path')
   expect(steps).toEqual([])
   lib.stop()
@@ -146,6 +180,34 @@ test('decision 17: a scan running while a photo is deleted never brings it back'
   expect((await lib.photos()).list).toHaveLength(398)
   lib.stop()
 })
+
+// Review T-378 finding 3 (its probe, evidence/T-378/trash.probe.ts): a scan that ended while a delete finished sent its own
+// older list once. 160 deletes, each started 0 to 7 ms into a rescan: no list sent after a delete may hold a deleted photo.
+test('T-380: a delete racing a rescan, 160 rounds: no list event after the delete holds a deleted photo; the cache matches the disk', async () => {
+  for (let i = 0; i < 300; i++) await put(`Trại hè/${String(i).padStart(3, '0')}.jpg`)
+  const { lib, events, d } = await ready()
+  const gone: string[] = []
+  let stale = 0
+  for (let round = 0; round < 160; round++) {
+    const rel = `Trại hè/${String(round).padStart(3, '0')}.jpg`
+    events.length = 0
+    void lib.rescan()
+    await new Promise(r => setTimeout(r, round % 8))
+    let mark = 0 // how many events had gone out when the file left the disk
+    const r = await lib.trash([rel], { ...d, trash: async abs => { await d.trash(abs); mark = events.length } })
+    expect(r.done).toEqual([rel]); gone.push(rel)
+    while ((await lib.photos()).scanning) await new Promise(res => setTimeout(res, 2))
+    await new Promise(res => setTimeout(res, 5))
+    const lists = events.slice(mark).filter(e => e.kind === 'list') as { list: Photo[] }[]
+    if (lists.some(l => l.list.some(p => gone.includes(p.rel)))) stale++
+    expect(lists.at(-1)!.list).toHaveLength(300 - gone.length)
+  }
+  expect(stale).toBe(0)
+  await new Promise(res => setTimeout(res, 50))
+  const cached = JSON.parse(await readFile(cache, 'utf8')).items.map((i: unknown[]) => i[0]).sort()
+  expect(cached).toEqual((await files()).filter(f => f.endsWith('.jpg')))
+  lib.stop()
+}, 120_000)
 
 test('two delete calls at once run one after the other through one chain', async () => {
   await put('a.jpg'); await put('b.jpg')

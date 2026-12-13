@@ -233,6 +233,27 @@ test('check 14: two chosen files with the same name in one album are named with 
   await expect(win.locator('.album').getByRole('status').filter({ hasText: 'Đã chọn 2 ảnh' })).toBeVisible()
 })
 
+test('T-380: Chọn tất cả in an album with a twin name (NFC and NFD): the twin is named and kept, the rest go', async () => {
+  const jpeg = await JPEG()
+  const dir = join(media, 'Đôi 2019')
+  await mkdir(dir, { recursive: true })
+  await writeFile(join(dir, 'Ảnh.jpg'), withDateTaken(jpeg, '2019:05:01 10:00:00'))
+  await writeFile(join(dir, 'Ảnh.jpg'.normalize('NFD')), withDateTaken(jpeg, '2019:05:02 10:00:00'))
+  await writeFile(join(dir, 'b.jpg'), withDateTaken(jpeg, '2019:05:03 10:00:00'))
+  const win = await open()
+  await albumOf(win, 'Đôi 2019', 3)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await bar.getByRole('button', { name: 'Xoá 3 ảnh' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 3 ảnh' }).click()
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible()
+  await expect(win.getByRole('alert')).toHaveText('Ứng dụng không xoá Đôi 2019/Ảnh.jpg vì trong thư mục có hai tệp cùng tên này, nên không biết bạn muốn xoá tệp nào. Không tệp nào trong hai tệp đó bị đụng tới. Hãy đổi tên một trong hai tệp trong File Explorer, rồi bấm Quét lại. Các ảnh khác đã được xoá.')
+  await expect(win.getByRole('alert')).not.toContainText('lưu')
+  expect(await files(dir)).toEqual(['Ảnh.jpg', 'Ảnh.jpg'])
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Đôi 2019/b.jpg'])
+})
+
 test('board note 5: deleting one photo in a 10,000-photo album does not freeze the window', async () => {
   test.setTimeout(170_000)
   const jpeg = withDateTaken(await JPEG(), '2020:08:01 09:00:00')

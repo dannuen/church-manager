@@ -40,6 +40,7 @@ The look (design steps D1 and D2): cream paper, navy ink, a terracotta accent, a
 | `--success` / `--success-soft` | `#4d6b4f` / `#e4eadf` | Done states (reserved). |
 | `--viewer` / `--on-viewer` | `#0f1a24` / `#f3ece2` | The photo viewer's night-navy room and its text (plan 9). |
 | `--viewer-soft` / `--viewer-line` / `--viewer-hover` | paper at 70 % / 18 % / 12 % | Viewer date, hairlines and button rings, button hover. |
+| `--viewer-warn` | `#f2c4b3` | A note in the viewer that a delete did not go (`.viewer-note.bad`): light terracotta on the navy room (T-380). |
 | `--g-trong`, `--g-ngoai`, `--g-dang-den`, `--g-ket-thuc` | sea, `#c77151`, accent, `#a59d92` | Status group dot. |
 
 ### Type

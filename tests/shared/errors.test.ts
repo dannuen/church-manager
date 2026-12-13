@@ -154,3 +154,11 @@ test("not_found on the Tài liệu page says 'tệp', never 'ghi chú'; elsewher
   expect(plainError(fromMain(new Error('bb_protected')), 'doc').text).toMatch(/^Biên bản không xoá ở đây/)
   expect(plainError(fromMain(new Error('not_found'))).text).toMatch(/ghi chú/)
 })
+
+test('T-380: a twin name says it was not deleted and why, never the bad_path "saving" sentence; the others keep their wording', async () => {
+  const { PHOTO_TRASH_SOME } = await import('../../src/shared/errors')
+  const t = PHOTO_TRASH_SOME([{ name: 'Ảnh.jpg', code: 'photo_ambiguous' }], true).text
+  expect(t).toBe('Ứng dụng không xoá Ảnh.jpg vì trong thư mục có hai tệp cùng tên này, nên không biết bạn muốn xoá tệp nào. Không tệp nào trong hai tệp đó bị đụng tới. Hãy đổi tên một trong hai tệp trong File Explorer, rồi bấm Quét lại. Các ảnh khác đã được xoá.')
+  expect(t).not.toContain(plainError(new Error('bad_path')).text)
+  expect(PHOTO_TRASH_SOME([{ name: 'b.jpg', code: 'photo_changed' }], false).text).toMatch(/^Ứng dụng không xoá 1 tệp vì tệp đã bị đổi/)
+})

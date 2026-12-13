@@ -150,13 +150,14 @@ async function saveCache(file: string, media: string, list: Photo[]): Promise<vo
 export type TrashDeps = { trash(abs: string): Promise<void>; log(lines: string[]): Promise<void>; driveType(letter: string): Promise<number | null> }
 const TRASH_CODES = new Set(['bad_path', 'not_found', 'photo_changed', 'photo_ambiguous', 'trash_failed'])
 
-/** Whether "move to the Recycle Bin" is safe on the drive of `real` (decision 15): not a \\ path, not a drive Windows calls
- *  removable (2) or network (4), where it may delete for good. An answer that cannot be read counts as a local drive. */
-export async function recycleOk(real: string, driveType: (letter: string) => Promise<number | null>): Promise<boolean> {
+/** Whether "move to the Recycle Bin" is safe on the drive of `real` (decision 15, fail closed since T-380): true only when
+ *  Windows calls the drive a local fixed disk (3); false for a \\ path or any other type; null when the type cannot be read
+ *  (PowerShell missing, an error, a timeout), which the caller refuses too and does not keep. */
+export async function recycleOk(real: string, driveType: (letter: string) => Promise<number | null>): Promise<boolean | null> {
   if (real.startsWith('\\\\')) return false
   const letter = /^([a-z]):/i.exec(real)?.[1]?.toUpperCase()
   const type = letter ? await driveType(letter).catch(() => null) : null
-  return type !== 2 && type !== 4
+  return type == null ? null : type === 3
 }
 
 /** Windows' DriveType of a drive letter (2 removable, 3 local, 4 network…), or null when it cannot be read. */
@@ -180,7 +181,7 @@ export class PhotoLibrary {
   private writes: Promise<unknown> = Promise.resolve() // deletes (and Task G's moves) one at a time (decision 17)
   private saving: Promise<void> = Promise.resolve()
   private gen = 0 // bumped by each delete; a scan that saw another gen walks again before it sends its list
-  private recycle: Promise<boolean> | null = null // the Recycle Bin guard, asked once per church
+  private recycle: Promise<boolean | null> | null = null // the Recycle Bin guard: a readable answer is kept per church
 
   constructor(private readonly media: string, private readonly cacheFile: string | null, private readonly send: (e: PhotoEvent) => void) {}
 
@@ -214,8 +215,9 @@ export class PhotoLibrary {
 
   private async trashNow(rels: string[], d: TrashDeps): Promise<{ done: string[]; failed: { rel: string; code: string }[] }> {
     await this.load()
-    this.recycle ??= recycleOk(this.realMedia, d.driveType)
-    if (!(await this.recycle)) throw new Error('no_recycle')
+    const ok = await (this.recycle ??= recycleOk(this.realMedia, d.driveType))
+    if (ok === null) this.recycle = null // unreadable: refuse now, ask Windows again next time
+    if (ok !== true) throw new Error('no_recycle')
     const done: string[] = [], failed: { rel: string; code: string }[] = []
     for (const raw of rels) {
       const rel = raw.normalize('NFC')
@@ -271,7 +273,8 @@ export class PhotoLibrary {
       this.list = list
       this.failed = false
       await this.persist() // a failed write is logged; the list still shows
-      if (alive()) this.send({ kind: 'list', list })
+      // The latest list, not `list`: a delete may have finished while the cache was written (review T-378 finding 3).
+      if (alive()) this.send({ kind: 'list', list: this.list! })
     } catch (e) {
       if (e !== STOPPED && alive()) { console.error('photo scan', e); this.failed = true; this.send({ kind: 'error', code: 'PHOTO_SCAN' }) }
     }
