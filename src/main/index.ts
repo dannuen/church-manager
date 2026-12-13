@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, screen, protocol, session, shell, 
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { readFile } from 'node:fs/promises'
-import { isLocalUrl, isAppPage } from './local-url'
+import { isLocalUrl, isAppPage, isWebLink } from './local-url'
 import { loadSettings, saveSettings, hubChurches, hubAddChurch, hubLayout, hubSaveLayout, hubChurchSettings, hubSaveChurchSettings, type Settings, type HubChurch } from './settings'
 import { openPackage, createPackage, mediaInside, type ChurchPackage } from './package'
 import { serveChurchFile, docFiles, thumb, openDoc, copyIn, trashDocument, makeBienBan, trashBienBan } from './files'
@@ -182,7 +182,13 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   },
   makeBienBan: (month: string, photos: string[]) => makeBienBan(needChurch().store, month, photos, pickedPhotos, photosToPdf),
   // Xoá biên bản (decision 15): shell.trashItem looked up at call time, so the e2e test can replace it.
-  trashBienBan: (month: string, confirm: string) => trashBienBan(needChurch().store, month, confirm, p => shell.trashItem(p))
+  trashBienBan: (month: string, confirm: string) => trashBienBan(needChurch().store, month, confirm, p => shell.trashItem(p)),
+  // A web video link (plan 9 decision 5): the pastor's own browser; the app itself opens no connection. shell.openExternal
+  // is looked up at call time, so the e2e test can replace it.
+  openWeb: async (url: unknown) => {
+    if (!isWebLink(url)) throw new Error('bad_link')
+    await shell.openExternal(url)
+  }
 }
 
 for (const [name, fn] of Object.entries(handlers))

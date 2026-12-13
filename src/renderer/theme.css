@@ -1241,7 +1241,9 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .rail-item { flex-shrink: 0; }
 @media (max-height: 800px) {
   .rail { padding: 10px 0; gap: 2px; }
-  .rail-item { padding: 5px 0 4px; gap: 3px; }
+  /* Plan 9 adds Lịch sử Hội Thánh (two-line label) and Ảnh & Video: smaller icons and padding keep every item whole at 680 high. */
+  .rail-item { padding: 3px 0 2px; gap: 2px; }
+  .rail-item .icon { width: 20px; height: 20px; }
 }
 
 /* Tài chính (plan 7 Task 2, T-205): the money page and the graph. Plain tokens; design step D3 styles them. */
@@ -1461,3 +1463,60 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .ministry-suggest-table :is(th, td):last-child { text-align: right; }
 .ministry-suggest-table th:last-child { padding-right: 48px; }
 .ministry-suggest-more { margin-top: var(--sp-3); }
+
+/* Lịch sử Hội Thánh (plan 9, T-353): a reading page. One centred column: the film on top, the title in the serif with its
+   actions, then the article at a book measure. The text column never runs past about 70 letters (CONSTITUTION 14). */
+.hist { --hist-col: 720px; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); padding-bottom: var(--sp-7); }
+.hist > * { width: min(100%, var(--hist-col)); }
+.hist > :is(.hist-head, .hist-old) { width: 100%; } /* the page's own bar spans the page, like every page's head */
+.hist > .hist-video { width: min(100%, 1040px); aspect-ratio: 16 / 9; height: auto; border-radius: var(--r-lg); background: var(--sea); box-shadow: var(--shadow); }
+.hist-video-note { margin: 0; }
+.hist-web { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.hist-url { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--muted); }
+.hist-old { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
+  border-radius: var(--r-pill); background: var(--sand); color: var(--ink-soft); }
+.hist-old p { margin: 0; font-size: var(--fs-sm); font-weight: 600; }
+.hist-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3) var(--sp-5); padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.hist-title { margin: 0; font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 420; line-height: 1.1; color: var(--ink); text-wrap: balance; }
+.hist-title::after { content: ''; display: block; width: 32px; height: 2px; margin-top: var(--sp-3); background: var(--accent); }
+.hist-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.hist-list { padding: var(--sp-2); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.hist-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.hist-list button { width: 100%; justify-content: flex-start; height: auto; min-height: 44px; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-md);
+  background: transparent; color: var(--ink); font-family: var(--serif); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.hist-list button:hover:not(:disabled) { background: var(--row-hover); color: var(--ink); }
+.hist-list button[aria-current='page'] { background: var(--accent-soft); color: var(--accent-deep); }
+.hist-newest { white-space: pre; font-family: var(--sans); font-size: var(--fs-sm); color: var(--muted); }
+.hist-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-7) var(--sp-5); }
+.hist-empty p { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); color: var(--ink); }
+
+/* The article: every note drawn by src/renderer/markdown.ts. Serif text at a book measure; tables, task lists, quotes and
+   photos in the app's paper colours. */
+.article { font-family: var(--serif); font-size: var(--fs-md); line-height: 1.7; color: var(--ink-soft); overflow-wrap: break-word; }
+.article > :first-child { margin-top: 0; }
+.article :is(h1, h2, h3, h4) { font-family: var(--serif); font-weight: 480; line-height: 1.2; color: var(--ink); text-wrap: balance; margin: 1.8em 0 0.5em; }
+.article h1 { font-size: var(--fs-xl); }
+.article h2 { font-size: var(--fs-lg); }
+.article h3 { font-size: var(--fs-md); font-weight: 600; }
+.article h4 { font-family: var(--sans); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--ink-soft); }
+.article p, .article ul, .article ol, .article blockquote, .article table, .article pre { margin: 0 0 1em; }
+.article ul, .article ol { padding-left: 1.4em; }
+.article li + li { margin-top: 0.25em; }
+.article li:has(> input[type='checkbox']) { list-style: none; margin-left: -1.4em; }
+.article input[type='checkbox'] { width: 1em; height: 1em; margin: 0 0.5em 0 0; vertical-align: -0.1em; accent-color: var(--accent); }
+.article blockquote { padding: var(--sp-3) var(--sp-5); border-radius: var(--r-md); background: var(--sand); color: var(--ink); font-style: italic; }
+.article blockquote > :last-child { margin-bottom: 0; }
+.article table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.5; }
+.article th { padding: var(--sp-2) var(--sp-3); text-align: left; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.article td { padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); overflow-wrap: anywhere; }
+.article td:first-child { font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.article img { display: block; max-width: 100%; height: auto; margin: var(--sp-2) auto; border-radius: var(--r-md); box-shadow: var(--shadow); }
+.article code { font-size: 0.9em; padding: 0.1em 0.35em; border-radius: var(--r-sm); background: var(--sand); }
+.article pre { overflow-x: auto; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--sand); white-space: pre-wrap; }
+.article hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.article a { color: var(--accent-deep); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.article a:hover { color: var(--accent); }
+.article .note-link.missing { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 0.2em; }
+.article ::selection, .hist-title::selection { background: var(--accent-soft); color: var(--ink); }
+/* The one rail title too long for one line (plan 9): it wraps onto two short lines inside the rail, never past it. */
+.rail-item[data-module='history'] .rail-label { white-space: normal; text-wrap: balance; }

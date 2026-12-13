@@ -73,6 +73,8 @@ export interface ChurchApi {
    *  Windows Recycle Bin, one log line `Xoá biên bản <YYYY-MM>`; not_found when neither is there; trash_failed;
    *  trash_half when the PDF went and the note did not (log line `Xoá bản PDF biên bản <YYYY-MM>`). */
   trashBienBan(month: string, confirm: string): Promise<void>
+  /** Opens an http(s) link in the pastor's own browser (plan 9 decision 5); bad_link for anything else. */
+  openWeb(url: string): Promise<void>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }

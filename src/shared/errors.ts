@@ -25,6 +25,8 @@ const CHURCH: Record<string, Plain> = {
   // Biên bản from photos (plan 8 decision 12; docs/plans/error-codes.md).
   bad_month: { text: 'Tháng chưa đúng. Hãy gõ năm và tháng, ví dụ 2025-01.', retry: false },
   no_photo: { text: 'Hãy bấm Chọn ảnh… để chọn ít nhất một ảnh rồi bấm Tạo biên bản.', retry: false },
+  // openWeb refused a link (plan 9 decision 5): not reachable by a normal click, so the any-other sentence.
+  bad_link: OTHER,
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
@@ -134,6 +136,11 @@ export const FUND: Record<string, Plain> = {
   bad_name: { text: GROUP_NAME.bad_name.text.replace('bấm Lưu lại', 'bấm Tạo quỹ lại'), retry: false },
   too_long: { text: GROUP_NAME.too_long.text.replace('bấm Lưu lại', 'bấm Tạo quỹ lại'), retry: false }
 }
+// Lịch sử Hội Thánh video (plan 9 decision 4; docs/plans/error-codes.md): shown in place of the video; the article still shows.
+export const VIDEO_OUTSIDE = (v: string): Plain => ({ text: `Video phải là tệp nằm trong thư mục Ảnh & Video. Đường dẫn ${v} đi ra ngoài thư mục đó nên không được mở. Hãy sửa ô video.`, retry: false })
+export const VIDEO_SCHEME = (v: string): Plain => ({ text: `Ô video chỉ nhận một tệp trong thư mục Ảnh & Video hoặc một link web bắt đầu bằng https://. ${v} không phải loại đó nên không được mở. Hãy sửa ô video.`, retry: false })
+export const VIDEO_TYPE = (v: string): Plain => ({ text: `Tệp ${v} không phải video mà ứng dụng chạy được (mp4, webm, mov, m4v). Hãy chọn một tệp video.`, retry: false })
+export const VIDEO_FAILED = (v: string): Plain => ({ text: `Không mở được video ${v}. Hãy xem tệp có trong thư mục Ảnh & Video không, và có phải video mp4 hoặc webm không.`, retry: false })
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

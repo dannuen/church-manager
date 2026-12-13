@@ -16,6 +16,9 @@ export type FileRoots = { vault: string; media: string | null; cache: string | n
 const TYPES: Record<string, string> = {
   pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp'
 }
+// Videos, from the media root only (docs/plans/plan-9.md decision 7).
+const VIDEOS: Record<string, string> = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' }
+const typeOf = (file: string) => { const e = extname(file).slice(1).toLowerCase(); return TYPES[e] ?? VIDEOS[e] }
 const SKIP = new Set(['.obsidian', '.git', '.trash'])
 const DOCS = 'Tài liệu'
 
@@ -40,7 +43,8 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
     parts.push(p)
   }
   const name = parts.at(-1)
-  if (!name || name.endsWith('.tmp') || !TYPES[extname(name).slice(1).toLowerCase()]) return null
+  const ext = extname(name ?? '').slice(1).toLowerCase()
+  if (!name || name.endsWith('.tmp') || !(TYPES[ext] || (u.host === 'media' && VIDEOS[ext]))) return null
   let root: string | null
   if (u.host === 'vault') {
     if (parts[0] !== DOCS || parts.length < 2) return null // only Tài liệu/ in this Goal
@@ -64,14 +68,22 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
 const inBound = (realBound: string, real: string) =>
   within(realBound, real) && real !== realBound && !relative(realBound, real).split(sep).some(s => SKIP.has(s.toLowerCase()))
 
-/** The church-file:// answer: GET only; a refused or missing file is 404 with an empty body. Never touches the network. */
+/** The church-file:// answer: GET only; a refused or missing file is 404 with an empty body. Never touches the network.
+ *  One `Range: bytes=a-b` (or `a-`) answers 206 with just those bytes, so a video can seek; outside the file is 416 (plan 9 decision 7). */
 export async function serveChurchFile(roots: FileRoots | null, req: Request): Promise<Response> {
   if (req.method !== 'GET') return new Response(null, { status: 405 })
   const file = roots && await resolveChurchFile(roots, req.url)
   if (!file) return new Response(null, { status: 404 })
-  return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
-    headers: { 'Content-Type': TYPES[extname(file).slice(1).toLowerCase()]!, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }
-  })
+  const headers: Record<string, string> = { 'Content-Type': typeOf(file)!, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' }
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('Range')?.trim() ?? '')
+  if (m) {
+    const size = (await stat(file)).size, start = Number(m[1]), end = m[2] ? Math.min(Number(m[2]), size - 1) : size - 1
+    if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } })
+    return new Response(Readable.toWeb(createReadStream(file, { start, end })) as ReadableStream, {
+      status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(end - start + 1) }
+    })
+  }
+  return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, { headers })
 }
 
 // ---- The Tài liệu page (docs/plans/plan-8.md decisions 6 to 9) ----

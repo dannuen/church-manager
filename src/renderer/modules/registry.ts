@@ -23,6 +23,7 @@ import MoneyTile from './MoneyTile.svelte'
 import DocumentsPage from '../pages/DocumentsPage.svelte'
 import BienBanPage from '../pages/BienBanPage.svelte'
 import DecisionsPage from '../pages/DecisionsPage.svelte'
+import HistoryPage from '../pages/HistoryPage.svelte'
 
 export type Module = {
   id: string
@@ -65,6 +66,8 @@ registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Place
 registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: MoneyTile, page: MoneyPage })
 // Tài liệu (plan 8): its own rail item, no tile (GOAL Assumptions).
 registerPage('documents', 'Tài liệu', 'documents', DocumentsPage)
+// Lịch sử Hội Thánh (plan 9 decisions 3, 6): arg none = the newest version; arg = a version's note name, read only.
+registerPage('history', 'Lịch sử Hội Thánh', 'history', HistoryPage)
 registerPage('lists', 'Danh sách', 'lists', ListsPage)
 // Cài đặt (plan 6 decision 6): the open church's settings from the Hub; last in the rail.
 registerPage('settings', 'Cài đặt', 'settings', SettingsPage)

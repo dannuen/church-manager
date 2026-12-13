@@ -390,6 +390,9 @@ test('T-110: Chọn ảnh… opens the photo folder for images only, fills the p
   const media = join(pkg, 'Ảnh & Video'), photo = join(media, 'Người', 'Phan Văn Bạn.jpg'), outside = join(root, 'ngoài.jpg')
   await mkdir(join(media, 'Người'), { recursive: true })
   await writeFile(photo, 'ảnh thật'); await writeFile(outside, 'x')
+  // What the media folder holds before (the fake church puts its History film and photo there too, plan 9 T-353).
+  const before = (await readdir(media, { recursive: true })).map(String).sort()
+  expect(before).toContain(join('Người', 'Phan Văn Bạn.jpg'))
   const win = await launch()
   // The dialog is stubbed in the main process: each call answers the next path (null = cancel) and keeps the options it was given.
   const answer = (file: string | null) => app!.evaluate(({ dialog }, file) => {
@@ -425,7 +428,7 @@ test('T-110: Chọn ảnh… opens the photo folder for images only, fills the p
   expect((await data('Phan Văn Bạn.md')).anh).toBe('Người/Bạn tự gõ.jpg')
   expect(await readFile(photo, 'utf8')).toBe('ảnh thật') // never copied, moved or deleted
   expect(await readFile(outside, 'utf8')).toBe('x')
-  expect((await readdir(media, { recursive: true })).map(String).sort()).toEqual(['Người', join('Người', 'Phan Văn Bạn.jpg')])
+  expect((await readdir(media, { recursive: true })).map(String).sort()).toEqual(before) // nothing added or removed
 })
 
 test('T-136: Sửa on a person never overwrites an Obsidian edit made while the form was open, also after a failed Lưu', async () => {

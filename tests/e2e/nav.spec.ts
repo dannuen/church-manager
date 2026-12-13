@@ -60,9 +60,16 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   // Tài liệu (T-290) has its own rail item, after Tài chính and before Danh sách, and is marked while its page is open.
   const names = await rail.getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label') ?? b.textContent!.trim()))
   expect(names.indexOf('Tài liệu')).toBe(names.indexOf('Tài chính') + 1)
-  expect(names.indexOf('Danh sách')).toBe(names.indexOf('Tài liệu') + 1)
+  // Plan 9 (T-353): Lịch sử Hội Thánh comes after Tài liệu and before Danh sách (decision Bridge and pages).
+  expect(names.indexOf('Lịch sử Hội Thánh')).toBe(names.indexOf('Tài liệu') + 1)
+  expect(names.indexOf('Danh sách')).toBe(names.indexOf('Lịch sử Hội Thánh') + 1)
   await rail.getByRole('button', { name: 'Tài liệu' }).click()
   await expect(rail.getByRole('button', { name: 'Tài liệu' })).toHaveAttribute('aria-current', 'page')
+  await win.getByRole('button', { name: 'Quay lại' }).click()
+  await expect(win.locator('.grid')).toBeVisible()
+  await rail.getByRole('button', { name: 'Lịch sử Hội Thánh' }).click()
+  await expect(rail.getByRole('button', { name: 'Lịch sử Hội Thánh' })).toHaveAttribute('aria-current', 'page')
+  await expect(win.getByRole('heading', { name: 'Lịch sử Hội Thánh', exact: true })).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()
   await expect(win.locator('.grid')).toBeVisible()
 

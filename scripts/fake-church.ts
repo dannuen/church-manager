@@ -1,5 +1,5 @@
 // Makes a fake church package for tests and demos. Never point it at real church folders.
-import { mkdir, writeFile, readFile, stat, realpath, utimes } from 'node:fs/promises'
+import { mkdir, writeFile, readFile, stat, realpath, utimes, copyFile } from 'node:fs/promises'
 import { deflateSync, crc32 } from 'node:zlib'
 import { join, resolve, dirname, basename } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -13,6 +13,7 @@ import { newYear, setMonth } from '../src/core/money'
 import { newFund, addEntry, MAIN, FUND_DIR } from '../src/core/funds'
 import type { NoteRec } from '../src/core/records'
 import { BB_DIR, bbBase, newBBNote, setBBSection } from '../src/core/bienban'
+import { HIST_DIR, histRel } from '../src/core/history'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -278,6 +279,52 @@ async function fakeBienBan(vault: string): Promise<void> {
   }
 }
 
+// Plan 9 History (docs/plans/plan-9.md decision 18), its own stream: two versions, đến 2020 (no video) and đến 2025 (a video
+// file in Ảnh & Video), each with headings, a table, a task list, a quote, links to three fake people and one name with no
+// note, and an embedded photo. The media files are copies of tests/fixtures/media (run from the project folder).
+const HIST_EVENTS = ['Nhóm thờ phượng đầu tiên trong nhà một tín hữu', 'Mua được miếng đất xây nhà thờ', 'Khánh thành nhà thờ mới', 'Mở lớp Trường Chúa Nhật cho thiếu nhi', 'Lập Ban Thanh niên', 'Tổ chức trại hè đầu tiên', 'Sửa lại mái nhà thờ sau bão', 'Mở điểm nhóm mới ở xã bên']
+export const FAKE_HIST_MISSING = 'Ông Giả Không Có'
+
+async function fakeHistory(vault: string, pkg: string, people: string[]): Promise<void> {
+  const r = mulberry32(20261214)
+  const media = join(pkg, 'Ảnh & Video', HIST_DIR)
+  await mkdir(media, { recursive: true })
+  const fixtures = resolve('tests', 'fixtures', 'media')
+  await copyFile(join(fixtures, 'nha-tho-1995.jpg'), join(media, 'nhà thờ 1995.jpg'))
+  await copyFile(join(fixtures, 'phim.webm'), join(media, 'phim.webm'))
+  const who = [0, 1, 2].map(i => people[i] ?? `Người ${i + 1}`)
+  const body = (upTo: number) => {
+    const years = Array.from({ length: 5 }, (_, i) => 1990 + i * 6 + Math.floor(r() * 5)).filter(y => y <= upTo)
+    const rows = years.map((y, i) => `| ${y} | ${HIST_EVENTS[(i * 3 + Math.floor(r() * 3)) % HIST_EVENTS.length]} |`).join('\n')
+    return [
+      `Hội Thánh bắt đầu từ một nhóm nhỏ nhóm lại trong nhà [[${who[0]}]]. Nhờ ơn Chúa, sau nhiều năm Hội Thánh đã có nhà thờ riêng và các ban ngành sinh hoạt đều đặn.`,
+      '',
+      '![[Lịch sử/nhà thờ 1995.jpg]]',
+      '',
+      '## Những mốc chính',
+      '',
+      '| Năm | Việc |',
+      '|---|---|',
+      rows,
+      '',
+      '## Những người phục vụ đầu tiên',
+      '',
+      `Anh [[${who[1]}|${who[1].split(' ').at(-1)}]] dạy lớp Trường Chúa Nhật, chị [[${who[2]}]] lo phần âm nhạc, và ông [[${FAKE_HIST_MISSING}]] giúp xây nhà thờ.`,
+      '',
+      '> Hãy nhớ lại những ngày xưa, suy xét những năm của các đời trước. (Phục-truyền 32:7)',
+      '',
+      '## Việc còn phải làm',
+      '',
+      `- [x] Chép lại sổ tay của các ông bà đời trước`,
+      `- [ ] Hỏi thêm các cụ về những năm ${upTo - 30 + Math.floor(r() * 5)} trở về trước`,
+      `- [ ] Tìm thêm ảnh cũ`,
+      ''
+    ].join('\n')
+  }
+  for (const [upTo, video] of [[2020, ''], [2025, `${HIST_DIR}/phim.webm`]] as const)
+    await writeFile(join(vault, histRel(upTo)), serializeNote(null, { up_to: upTo, video }, body(upTo)), 'utf8')
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -382,6 +429,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   await fakeMoney(vault)
   await fakeDocuments(vault)
   await fakeBienBan(vault)
+  await fakeHistory(vault, pkg, files.map(f => f[0]))
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {

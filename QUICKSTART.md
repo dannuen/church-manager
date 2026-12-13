@@ -99,6 +99,18 @@ Plan 8 (Tài liệu + Biên bản) is built (`docs/plans/plan-8.md`). T-273 buil
 
 The money rules (T-204) in `src/core/money.ts`. `npm test` (`tests/core/money.test.ts`) checks that `52.400.000`, `52 400 000` and `52400000` read as 52400000 and `52,4tr`, `-5`, `1.5` are refused; a value `52400000.5` typed in the year file is warned and left out of the totals; the averages count only months with a number; saving one month changes only that month's entry and the lines under its `## Tháng N` heading (a CRLF file stays CRLF); and the report text has "So với năm <năm trước>" only when last year has numbers.
 
+### Plan 9, US1: Lịch sử Hội Thánh, reading (built, T-353)
+
+What `tests/e2e/history.spec.ts` checks on screen, on a fake church (the fake church has `Lịch sử\Lịch sử - đến 2020.md` and `Lịch sử - đến 2025.md`, and `Ảnh & Video\Lịch sử\phim.webm` and `nhà thờ 1995.jpg`):
+
+1. Click `Lịch sử Hội Thánh` in the left bar (after `Tài liệu`). The page shows the newest version: the film on top (it plays in the page and can jump ahead), then the title `Lịch sử Hội Thánh đến 2025`, then the article with its headings, a table, a list of things to do with ticks that cannot be clicked, a quote and the photo `nhà thờ 1995.jpg`. Nothing from the 2020 version shows. A name in the article that has a note (a person) is a link; Enter or a click opens that person's page. A name with no note shows dotted and grey and does nothing.
+2. A `video:` line that is a web link (`https://…`) shows the button `Xem video` and the address; the button opens your own browser (the test replaces the browser and checks the address). A path out of `Ảnh & Video` (`../../x.mp4`), a `javascript:` line, or a file that is not there shows one line saying why in place of the film; the article still shows and nothing runs.
+3. `<script>…</script>` or `<img src=x onerror=…>` typed in the note shows as plain text, word for word; no box opens and nothing runs.
+4. With no version at all (no `Lịch sử` folder), the page says `Chưa có bài lịch sử.` with the button `Viết bản đầu tiên`. (That button, `Sửa` and `Viết bản mới` do nothing yet: Task B builds them.)
+5. `Các bản cũ` opens the list `Đến 2025 (mới nhất)`, `Đến 2020`. Clicking `Đến 2020` shows that version with the line `Bản cũ, chỉ đọc.` and `Về bản mới nhất`, and no `Sửa`, `Viết bản mới` or any delete button. There is no delete anywhere on this page.
+
+The markdown rules are in `src/renderer/markdown.ts` (`tests/renderer/markdown.test.ts`), the version and video rules in `src/core/history.ts` (`tests/core/history.test.ts`), the film serving with jumps (`Range`) in `src/main/files.ts` (`tests/main/files.test.ts`).
+
 ### Plan 8, US1/US2: Tài liệu (built, T-290)
 
 What `tests/e2e/documents.spec.ts` checks on screen, on a fake church:
