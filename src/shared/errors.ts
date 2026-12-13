@@ -141,6 +141,8 @@ export const VIDEO_OUTSIDE = (v: string): Plain => ({ text: `Video phải là t�
 export const VIDEO_SCHEME = (v: string): Plain => ({ text: `Ô video chỉ nhận một tệp trong thư mục Ảnh & Video hoặc một link web bắt đầu bằng https://. ${v} không phải loại đó nên không được mở. Hãy sửa ô video.`, retry: false })
 export const VIDEO_TYPE = (v: string): Plain => ({ text: `Tệp ${v} không phải video mà ứng dụng chạy được (mp4, webm, mov, m4v). Hãy chọn một tệp video.`, retry: false })
 export const VIDEO_FAILED = (v: string): Plain => ({ text: `Không mở được video ${v}. Hãy xem tệp có trong thư mục Ảnh & Video không, và có phải video mp4 hoặc webm không.`, retry: false })
+/** Viết bản mới / Viết bản đầu tiên: a version for that year is already there (plan 9 decision 3); nothing is written. */
+export const HIST_EXISTS = (year: number): Plain => ({ text: `Đã có bản lịch sử đến năm ${year}. Hãy chọn năm khác. Không có gì bị ghi đè.`, retry: false })
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

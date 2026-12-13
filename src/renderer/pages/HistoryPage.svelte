@@ -1,12 +1,19 @@
 <script lang="ts">
   // Lịch sử Hội Thánh (docs/plans/plan-9.md decisions 3, 4, 6): the newest version as an article with its video on top, or an
-  // older version by arg, read only. Nothing on this page deletes a version. Sửa and Viết bản mới are wired in Task B.
-  import { useNotes } from '../data.svelte'
+  // older version by arg, read only. Nothing on this page deletes a version. Sửa, Viết bản mới and Viết bản đầu tiên (Task B):
+  // the editor and the year form live on the page, so Alt+← leaves them through LeaveAsk like every edit form (decision 6).
+  import { tick } from 'svelte'
+  import { useNotes, saveNote, createNote } from '../data.svelte'
   import { go } from '../nav.svelte'
-  import { HIST_DIR, versions, videoSource, type HistoryVersion } from '../../core/history'
+  import { clock } from '../clock.svelte'
+  import { refocus } from '../refocus'
+  import { nfc } from '../../core/links'
+  import { linkTo } from '../../core/records'
+  import { HIST_DIR, histRel, versions, newVersion, pickYear, videoSource, type HistoryVersion } from '../../core/history'
   import { renderMarkdown, mediaImage } from '../markdown'
   import { fileUrl } from '../../shared/file-url'
-  import { plainError, VIDEO_OUTSIDE, VIDEO_SCHEME, VIDEO_TYPE, VIDEO_FAILED, type Plain } from '../../shared/errors'
+  import { plainError, changed, HIST_EXISTS, MONEY_YEAR, VIDEO_OUTSIDE, VIDEO_SCHEME, VIDEO_TYPE, VIDEO_FAILED, type Plain } from '../../shared/errors'
+  import MarkdownEditor from '../components/MarkdownEditor.svelte'
 
   let { arg }: { arg?: string } = $props()
 
@@ -30,7 +37,8 @@
   const old = $derived(!!shown && shown !== newest)
   const title = (v: HistoryVersion) => (v.upTo ? `Lịch sử Hội Thánh đến ${v.upTo}` : v.rec.name)
 
-  const html = $derived(shown && !shown.rec.error ? renderMarkdown(shown.rec.body, { link, image: p => (media ? mediaImage(p) : null) }) : '')
+  const render = (text: string) => renderMarkdown(text, { link, image: p => (media ? mediaImage(p) : null) })
+  const html = $derived(shown && !shown.rec.error ? render(shown.rec.body) : '')
   const video = $derived(shown ? videoSource(shown.video) : { kind: 'none' as const })
   const videoBad = $derived.by((): Plain | null => {
     if (video.kind !== 'bad' || !shown) return null
@@ -44,7 +52,56 @@
 
   let listOpen = $state(false)
 
+  // Task B. `mode`: the year form of Viết bản mới ('new') or of Viết bản đầu tiên ('first'), or an editor: Sửa ('edit'),
+  // or the first version ('write', its file made only by Lưu, so Huỷ leaves none).
+  let mode = $state<'' | 'new' | 'first' | 'edit' | 'write'>('')
+  let yearText = $state(''), year = $state(0), yearError = $state<Plain | null>(null), busy = $state(false)
+  let editing = $state.raw<HistoryVersion | null>(null), base: number | null = null
+  let opener: HTMLElement | null = null, actionsEl = $state<HTMLElement | null>(null)
+  const nameOf = (y: number) => `Lịch sử - đến ${y}`
+
+  function openForm(e: MouseEvent, m: 'new' | 'first' | 'edit') {
+    opener = e.currentTarget as HTMLElement; yearError = null; listOpen = false
+    if (m === 'edit') { editing = shown ?? null; base = shown?.rec.mtimeMs ?? null } else yearText = String(clock.now.getFullYear())
+    mode = m
+  }
+  async function shut() { mode = ''; yearError = null; await tick(); refocus(opener, actionsEl ?? document.querySelector('.hist')) }
+
+  // Tạo bản mới: the year rule first; a year that has a version is refused and nothing is written (check 6).
+  async function pickedYear(e: SubmitEvent) {
+    e.preventDefault()
+    const r = pickYear(yearText, all)
+    if ('error' in r) { yearError = r.error === 'year' ? MONEY_YEAR : HIST_EXISTS(r.year); return }
+    yearError = null
+    if (mode === 'first') { year = r.year; mode = 'write'; return }
+    const latest = newest ?? null
+    const n = newVersion(latest, r.year)
+    busy = true
+    try { await createNote(n.rel, n.data, n.body, `Viết bản lịch sử mới ${linkTo(nameOf(r.year))}`) }
+    catch (err) { yearError = /cm:exists(\||$)/.test(err instanceof Error ? err.message : '') ? HIST_EXISTS(r.year) : plainError(err, 'note'); return }
+    finally { busy = false }
+    // The newest shows with no arg; an older year opens by its name (decision 3).
+    const newer = !latest?.upTo || r.year > latest.upTo
+    await shut()
+    if (!newer) go('history', nameOf(r.year))
+  }
+
+  // Lưu of Sửa: the video key keeps its place; an outside edit is refused (note_changed), then the next Lưu saves over the copy now read (T-136).
+  async function saveEdit(text: string, video: string): Promise<Plain | null> {
+    const rec = notes.list.find(r => nfc(r.rel) === nfc(editing!.rec.rel)) ?? editing!.rec
+    try { await saveNote(rec.rel, { ...rec.data, video }, text, `Sửa lịch sử ${linkTo(rec.name)}`, base) }
+    catch (e) { if (changed(e)) base = notes.list.find(r => nfc(r.rel) === nfc(rec.rel))?.mtimeMs ?? base; return plainError(e, 'edit') }
+    await shut(); return null
+  }
+  async function saveFirst(text: string, video: string): Promise<Plain | null> {
+    try { await createNote(histRel(year), { up_to: year, video }, text, `Viết bản lịch sử mới ${linkTo(nameOf(year))}`) }
+    catch (e) { return /cm:exists(\||$)/.test(e instanceof Error ? e.message : '') ? HIST_EXISTS(year) : plainError(e, 'note') }
+    await shut(); return null
+  }
+
   // One handler for the article: note links move inside the app, web links open the pastor's browser (decision 1).
+  const focusIt = (el: HTMLElement) => { el.focus(); (el as HTMLInputElement).select?.() }
+
   function onArticle(e: MouseEvent) {
     const a = (e.target as HTMLElement).closest('a')
     if (!a) return
@@ -53,13 +110,29 @@
   }
 </script>
 
+{#snippet yearForm()}
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape bubbles up from the year box) -->
+  <form class="hist-year" aria-label={mode === 'first' ? 'Viết bản đầu tiên' : 'Viết bản mới'} onsubmit={pickedYear}
+    onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); shut() } }}>
+    <label><span>Đến năm</span><input type="number" inputmode="numeric" bind:value={() => yearText, v => (yearText = String(v ?? ''))} use:focusIt /></label>
+    <button type="submit" class="primary" disabled={busy}>Tạo bản mới</button>
+    <button type="button" onclick={shut} disabled={busy}>Huỷ</button>
+    <p class="hist-year-note">{mode === 'first' ? 'Năm cuối cùng bài lịch sử kể tới.' : 'Bản mới chép bài và video của bản mới nhất.'}</p>
+    {#if yearError}<div role="alert" class="alert">{yearError.text}</div>{/if}
+  </form>
+{/snippet}
+
 <div class="hist">
-  {#if notes.loading && !all.length}
+  {#if mode === 'edit' && editing}
+    <MarkdownEditor title="Sửa {title(editing)}" text={editing.rec.body} video={editing.video} {render} onSave={saveEdit} onCancel={shut} />
+  {:else if mode === 'write'}
+    <MarkdownEditor title="Lịch sử Hội Thánh đến {year}" text="" video="" {render} onSave={saveFirst} onCancel={shut} />
+  {:else if notes.loading && !all.length}
     <p class="docs-status">Đang đọc…</p>
   {:else if !shown}
-    <div class="people-none hist-empty">
+    <div class="people-none hist-empty" bind:this={actionsEl}>
       <p>Chưa có bài lịch sử.</p>
-      <button class="primary">Viết bản đầu tiên</button>
+      {#if mode === 'first'}{@render yearForm()}{:else}<button class="primary" onclick={e => openForm(e, 'first')}>Viết bản đầu tiên</button>{/if}
     </div>
   {:else}
     {#if old}
@@ -90,14 +163,16 @@
 
     <header class="hist-head">
       <h3 class="hist-title">{title(shown)}</h3>
-      <div class="hist-actions">
+      <div class="hist-actions" bind:this={actionsEl}>
         {#if !old}
-          <button>Sửa</button>
-          <button>Viết bản mới</button>
+          <button onclick={e => openForm(e, 'edit')} disabled={!!shown.rec.error}>Sửa</button>
+          <button aria-expanded={mode === 'new'} onclick={e => (mode === 'new' ? shut() : openForm(e, 'new'))}>Viết bản mới</button>
         {/if}
         <button aria-expanded={listOpen} onclick={() => (listOpen = !listOpen)}>Các bản cũ</button>
       </div>
     </header>
+
+    {#if mode === 'new'}{@render yearForm()}{/if}
 
     {#if listOpen}
       <section class="hist-list" aria-label="Các bản cũ">
@@ -116,8 +191,8 @@
     {#if shown.rec.error}
       <div role="alert" class="alert">{plainError(new Error('cm:note_has_error')).text}</div>
     {:else}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions: the links inside are real <a href>; Enter on them fires this click -->
       {#if webError?.at === 'article'}<div role="alert" class="alert">{webError.e.text}</div>{/if}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions: the links inside are real <a href>; Enter on them fires this click -->
       <article class="article" onclick={onArticle}>{@html html}</article>
     {/if}
   {/if}

@@ -30,6 +30,15 @@ export function newVersion(latest: HistoryVersion | null, year: number): { rel: 
   return { rel: histRel(year), data: { up_to: year, video: latest?.video ?? '' }, body: latest?.rec.body ?? '' }
 }
 
+/** The year box of Viết bản mới / Viết bản đầu tiên (decision 3): 4 digits 1900–2100, and no version may have it already
+ *  (by its `upTo`, or its file `Lịch sử - đến <year>.md` taken), so nothing is ever written over. */
+export function pickYear(text: string, all: HistoryVersion[]): { year: number } | { error: 'year' } | { error: 'exists'; year: number } {
+  const t = text.trim()
+  const year = /^\d{4}$/.test(t) ? Number(t) : NaN
+  if (!okYear(year)) return { error: 'year' }
+  return all.some(v => v.upTo === year || nfc(v.rec.rel) === histRel(year)) ? { error: 'exists', year } : { year }
+}
+
 /** A path inside the media folder, `/` between parts, NFC; null when it is empty, leaves the folder or names a hidden part. */
 export function mediaRel(p: string): string | null {
   const r = nfc(p.replace(/\\/g, '/'))

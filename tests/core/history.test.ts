@@ -1,5 +1,5 @@
 // History versions and the video rule (docs/plans/plan-9.md decision 2). Pure core.
-import { versions, newVersion, videoSource, mediaRel, histRel, HIST_DIR } from '../../src/core/history'
+import { versions, newVersion, videoSource, mediaRel, histRel, pickYear, HIST_DIR } from '../../src/core/history'
 import type { NoteRec } from '../../src/core/records'
 
 const note = (name: string, data: Record<string, unknown> = {}, body = '', dir = HIST_DIR): NoteRec =>
@@ -54,4 +54,16 @@ test('videoSource refuses a web link with a user name or password, as openWeb wo
 test('mediaRel cleans a path inside the media folder or refuses it', () => {
   expect(mediaRel('Lịch sử/nhà thờ 1995.jpg'.normalize('NFD'))).toBe('Lịch sử/nhà thờ 1995.jpg')
   for (const bad of ['', '../x.jpg', 'a//b.jpg', './a.jpg', 'a/.hidden.jpg', '/a.jpg', 'a/\u0001.jpg']) expect(mediaRel(bad)).toBeNull()
+})
+
+test('pickYear (T-354): 4 digits 1900–2100, not a year a version already has (by up_to or by its file name)', () => {
+  const all = versions([note('Lịch sử - đến 2025', { up_to: 2025 }), note('Lịch sử - đến 2019', { up_to: 'x' }), note('Lịch sử - đến 2030', { up_to: 2010 })])
+  expect(pickYear('2026', all)).toEqual({ year: 2026 })
+  expect(pickYear(' 2026 ', all)).toEqual({ year: 2026 })
+  for (const bad of ['', '26', '20266', '1899', '2101', '2026.5', 'abc']) expect(pickYear(bad, all)).toEqual({ error: 'year' })
+  expect(pickYear('2025', all)).toEqual({ error: 'exists', year: 2025 }) // by up_to
+  expect(pickYear('2019', all)).toEqual({ error: 'exists', year: 2019 }) // up_to unreadable: the name's year
+  expect(pickYear('2030', all)).toEqual({ error: 'exists', year: 2030 }) // up_to says 2010, but the file Lịch sử - đến 2030.md is taken
+  expect(pickYear('2010', all)).toEqual({ error: 'exists', year: 2010 })
+  expect(pickYear('2026', [])).toEqual({ year: 2026 })
 })

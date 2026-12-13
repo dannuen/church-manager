@@ -149,6 +149,8 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Quyết định lớn', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await win.locator('.bb-actions').getByRole('button', { name: 'Quyết định lớn' }).click(); await expect(win.locator('.dec-row').first()).toBeVisible() }],
     // Lịch sử Hội Thánh (plan 9, T-353): the film on top, then the article in a centred reading column.
     ['Lịch sử Hội Thánh', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Lịch sử Hội Thánh' }).click(); await expect(win.locator('article.article table')).toBeVisible(); await expect(win.locator('video.hist-video')).toBeVisible() }],
+    // Sửa lịch sử (T-354): the text and its live preview in two columns that fill the width.
+    ['Sửa lịch sử', async () => { await win.getByRole('button', { name: 'Sửa', exact: true }).click(); await expect(win.locator('.md-editor textarea')).toBeVisible(); await expect(win.locator('.md-preview table')).toBeVisible() }],
     ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]

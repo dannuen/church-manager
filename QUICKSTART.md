@@ -106,12 +106,26 @@ What `tests/e2e/history.spec.ts` checks on screen, on a fake church (the fake ch
 1. Click `Lịch sử Hội Thánh` in the left bar (after `Tài liệu`). The page shows the newest version: the film on top (it plays in the page and can jump ahead), then the title `Lịch sử Hội Thánh đến 2025`, then the article with its headings, a table, a list of things to do with ticks that cannot be clicked, a quote and the photo `nhà thờ 1995.jpg`. Nothing from the 2020 version shows. A name in the article that has a note (a person) is a link; Enter or a click opens that person's page. A name with no note shows dotted and grey and does nothing.
 2. A `video:` line that is a web link (`https://…`) shows the button `Xem video` and the address; the button opens your own browser (the test replaces the browser and checks the address). A path out of `Ảnh & Video` (`../../x.mp4`), a `javascript:` line, or a file that is not there shows one line saying why in place of the film; the article still shows and nothing runs.
 3. `<script>…</script>` or `<img src=x onerror=…>` typed in the note shows as plain text, word for word; no box opens and nothing runs.
-4. With no version at all (no `Lịch sử` folder), the page says `Chưa có bài lịch sử.` with the button `Viết bản đầu tiên`. (That button, `Sửa` and `Viết bản mới` do nothing yet: Task B builds them.)
+4. With no version at all (no `Lịch sử` folder), the page says `Chưa có bài lịch sử.` with the button `Viết bản đầu tiên` (what it does: see US2 below).
 5. `Các bản cũ` opens the list `Đến 2025 (mới nhất)`, `Đến 2020`. Clicking `Đến 2020` shows that version with the line `Bản cũ, chỉ đọc.` and `Về bản mới nhất`, and no `Sửa`, `Viết bản mới` or any delete button. There is no delete anywhere on this page.
 
 (T-363) Unit tests only, not seen on screen: a tag left open after `<pre>`, `<code>`, `<kbd>` or `<script>` in a line (for example `a <kbd> <img src=x onerror=alert(1) b`) is also plain text; `&` shows once, not as `&amp;`; a web link with a user name or password (`https://u:p@example.org/`) is plain text in the article, and as a `video:` line it shows the "not a file or a https:// link" line instead of `Xem video`.
 
 The markdown rules are in `src/renderer/markdown.ts` (`tests/renderer/markdown.test.ts`), the version and video rules in `src/core/history.ts` (`tests/core/history.test.ts`), the film serving with jumps (`Range`) in `src/main/files.ts` (`tests/main/files.test.ts`).
+
+### Plan 9, US2: Lịch sử Hội Thánh, writing (built, T-354)
+
+What `tests/e2e/history-edit.spec.ts` checks on screen, on the same fake church:
+
+1. Click `Sửa` on the newest version. The page shows `Sửa Lịch sử Hội Thánh đến 2025` with `Lưu` and `Huỷ`, a `Video` box (holding `Lịch sử/phim.webm`), and two columns side by side: `Bài viết` (the note's text, the cursor already in it) and `Xem trước` (the article as it will read). Type a line `## Năm mới thêm`: the heading shows in `Xem trước` at once; the file is not changed yet.
+2. Click `Lưu`. The editor closes, the article shows the new heading, the focus is back on `Sửa`. The file `Lịch sử - đến 2025.md` holds the new text, its `video:` line stays where it was, and the log (`Vault\_log`) has one line `Sửa lịch sử [[Lịch sử - đến 2025]]`.
+3. `Sửa` again, type something, click `Huỷ` (or press Escape): the question `Bỏ chữ chưa lưu?` comes. `Ở lại` keeps the text; `Bỏ chữ đã gõ` closes the editor and the file is as it was. `Huỷ` with nothing typed closes at once. `Lưu` with nothing changed writes no log line. `Alt+←` with typed text asks the same question.
+4. A `Video` value `../../x.mp4`, `javascript:alert(1)` or `Lịch sử/a.txt` is refused with its sentence and nothing is saved. A web link `https://youtu.be/abc` is saved and the page then shows `Xem video`.
+5. If the note was changed outside the app (for example in Obsidian) after `Sửa` was opened, `Lưu` says `Ghi chú vừa được sửa bên ngoài ứng dụng…`, the typed text stays, and nothing is written; the next `Lưu` saves the typed text.
+6. Click `Viết bản mới`. A small form shows `Đến năm` with this year filled in. `Tạo bản mới` makes `Lịch sử - đến <năm>.md` with the same text and video as the newest version, the page shows `Lịch sử Hội Thánh đến <năm>`, and the log has one line `Viết bản lịch sử mới [[Lịch sử - đến <năm>]]`. The same year again, or `2025`, says `Đã có bản lịch sử đến năm <năm>. Hãy chọn năm khác. Không có gì bị ghi đè.` and no file changes. `26` says `Năm chưa đúng. Hãy gõ năm có 4 chữ số, ví dụ 2027.` An older year (`2022`) makes its file and opens it as `Bản cũ, chỉ đọc.`
+7. With no `Lịch sử` folder: `Viết bản đầu tiên` shows the same year form; `Tạo bản mới` opens the editor (empty). `Huỷ` there leaves no file. Type a video and a text, `Lưu`: the page shows the first version with its film, and the file has `up_to: <năm>` and `video:`.
+
+The year rule is `pickYear` in `src/core/history.ts` (`tests/core/history.test.ts`); the editor is `src/renderer/components/MarkdownEditor.svelte`.
 
 ### Plan 8, US1/US2: Tài liệu (built, T-290)
 
