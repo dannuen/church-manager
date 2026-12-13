@@ -5,6 +5,13 @@ const LINK = /\[\[([^\]|#]+)(#[^\]|]*)?(\|[^\]]*)?\]\]/g
 
 export const nfc = (s: string): string => s.normalize('NFC')
 
+/** openWeb (docs/plans/plan-9.md decision 5): an http(s) address with no user name or password may open the pastor's own
+ *  browser; anything else is bad_link. The article's links and the video rule use the same rule. */
+export function isWebLink(url: unknown): url is string {
+  if (typeof url !== 'string') return false
+  try { const u = new URL(url); return /^https?:$/.test(u.protocol) && !u.username && !u.password } catch { return false }
+}
+
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1)
 
 export function noteName(relPath: string): string {

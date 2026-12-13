@@ -38,8 +38,9 @@
   })
   let videoFailed = $state(false)
   $effect.pre(() => { void shown; videoFailed = false })
-  let webError = $state<Plain | null>(null)
-  const openWeb = (url: string) => { webError = null; window.church.openWeb(url).catch(e => (webError = plainError(e))) }
+  // Shown beside what was clicked: the Xem video button or the article (T-361 finding 2).
+  let webError = $state<{ at: 'video' | 'article'; e: Plain } | null>(null)
+  const openWeb = (url: string, at: 'video' | 'article') => { webError = null; window.church.openWeb(url).catch(e => (webError = { at, e: plainError(e) })) }
 
   let listOpen = $state(false)
 
@@ -48,7 +49,7 @@
     const a = (e.target as HTMLElement).closest('a')
     if (!a) return
     if (a.dataset['page']) { e.preventDefault(); go(a.dataset['page'], a.dataset['arg']) }
-    else if (a.hasAttribute('data-web')) { e.preventDefault(); openWeb(a.getAttribute('href')!) }
+    else if (a.hasAttribute('data-web')) { e.preventDefault(); openWeb(a.getAttribute('href')!, 'article') }
   }
 </script>
 
@@ -79,10 +80,10 @@
       {/if}
     {:else if video.kind === 'web'}
       <div class="hist-web">
-        <button class="primary" onclick={() => openWeb(video.url)}>Xem video</button>
+        <button class="primary" onclick={() => openWeb(video.url, 'video')}>Xem video</button>
         <span class="hist-url">{video.url}</span>
       </div>
-      {#if webError}<div role="alert" class="alert">{webError.text}</div>{/if}
+      {#if webError?.at === 'video'}<div role="alert" class="alert">{webError.e.text}</div>{/if}
     {:else if videoBad}
       <div role="alert" class="alert hist-video-note">{videoBad.text}</div>
     {/if}
@@ -116,6 +117,7 @@
       <div role="alert" class="alert">{plainError(new Error('cm:note_has_error')).text}</div>
     {:else}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions: the links inside are real <a href>; Enter on them fires this click -->
+      {#if webError?.at === 'article'}<div role="alert" class="alert">{webError.e.text}</div>{/if}
       <article class="article" onclick={onArticle}>{@html html}</article>
     {/if}
   {/if}

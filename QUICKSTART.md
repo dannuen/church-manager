@@ -109,6 +109,8 @@ What `tests/e2e/history.spec.ts` checks on screen, on a fake church (the fake ch
 4. With no version at all (no `Lịch sử` folder), the page says `Chưa có bài lịch sử.` with the button `Viết bản đầu tiên`. (That button, `Sửa` and `Viết bản mới` do nothing yet: Task B builds them.)
 5. `Các bản cũ` opens the list `Đến 2025 (mới nhất)`, `Đến 2020`. Clicking `Đến 2020` shows that version with the line `Bản cũ, chỉ đọc.` and `Về bản mới nhất`, and no `Sửa`, `Viết bản mới` or any delete button. There is no delete anywhere on this page.
 
+(T-363) Unit tests only, not seen on screen: a tag left open after `<pre>`, `<code>`, `<kbd>` or `<script>` in a line (for example `a <kbd> <img src=x onerror=alert(1) b`) is also plain text; `&` shows once, not as `&amp;`; a web link with a user name or password (`https://u:p@example.org/`) is plain text in the article, and as a `video:` line it shows the "not a file or a https:// link" line instead of `Xem video`.
+
 The markdown rules are in `src/renderer/markdown.ts` (`tests/renderer/markdown.test.ts`), the version and video rules in `src/core/history.ts` (`tests/core/history.test.ts`), the film serving with jumps (`Range`) in `src/main/files.ts` (`tests/main/files.test.ts`).
 
 ### Plan 8, US1/US2: Tài liệu (built, T-290)

@@ -117,7 +117,27 @@ test('a .webm in media serves 200, and a Range request 206 with the right bytes;
     expect(await resolveChurchFile(roots(), fileUrl('media', `Người/p.${ext}`))).toBe(join(media, 'Người', `p.${ext}`))
   }
   expect(await resolveChurchFile(roots(), fileUrl('vault', 'Tài liệu/phim.webm'))).toBeNull()
-  expect(await resolveChurchFile(roots(), 'church-file://media/../x.mp4')).toBeNull()
   expect(await resolveChurchFile(roots(), fileUrl('media', 'Người/ảnh.heic'))).toBeNull()
   expect(await resolveChurchFile(roots(), fileUrl('media', 'Người/trang.html'))).toBeNull()
+})
+
+// T-361 finding 3: real x.mp4 files wait where a traversal out of media would land, so these can fail if the guard breaks.
+test('a video beside the media folder, in the vault, in the cache or behind a junction is never served', async () => {
+  const { serveChurchFile } = await import('../../src/main/files')
+  const church = join(root, 'Hội Thánh Tam Dân')
+  for (const dir of [root, church, join(root, 'ngoài'), vault, join(vault, 'Tài liệu'), cache]) await writeFile(join(dir, 'x.mp4'), 'OUT')
+  await symlink(join(root, 'ngoài'), join(media, 'lối ra'), 'junction')
+  await writeFile(join(media, 'Người', 'x.mp4'), 'IN')
+  expect(await resolveChurchFile(roots(), 'church-file://media/Ng%C6%B0%E1%BB%9Di/x.mp4')).toBe(join(media, 'Người', 'x.mp4'))
+  for (const url of [
+    'church-file://media/Ng%C6%B0%E1%BB%9Di/../../x.mp4', 'church-file://media/%2e%2e/x.mp4', 'church-file://media/%2E%2E/%2e%2e/x.mp4',
+    'church-file://media/..%2fx.mp4', 'church-file://media/..%5cx.mp4', 'church-file://media/..%5c..%5cx.mp4', 'church-file://media/%252e%252e/x.mp4',
+    'church-file://media/l%E1%BB%91i%20ra/x.mp4', 'church-file://media/C%3A/x.mp4', 'church-file://vault/x.mp4',
+    'church-file://vault/T%C3%A0i%20li%E1%BB%87u/x.mp4', 'church-file://cache/x.mp4'
+  ]) {
+    expect(await resolveChurchFile(roots(), url), url).toBeNull()
+    const r = await serveChurchFile(roots(), new Request(url))
+    expect(r.status, url).toBe(404)
+    expect((await r.arrayBuffer()).byteLength, url).toBe(0)
+  }
 })

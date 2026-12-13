@@ -59,3 +59,38 @@ test('images load only from the media folder and only image types', () => {
 test('attribute values are escaped', () => {
   expect(md('[a](https://x.org/"onmouseover="a)')).not.toMatch(/"onmouseover="/)
 })
+
+// T-361 finding 1: after an inline <pre>, <code>, <kbd> or <script> marked hands the rest of the line over as raw text.
+// Copied from evidence/T-361/markdown-probe.test.ts.
+const tags = (html: string) => [...html.matchAll(/<([a-zA-Z][a-zA-Z0-9]*)/g)].map(m => m[1]!.toLowerCase())
+const SAFE = new Set(['p', 'h1', 'h2', 'h3', 'em', 'strong', 'a', 'span', 'ul', 'ol', 'li', 'input', 'code', 'pre', 'blockquote', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br', 'hr', 'del'])
+const bad = (html: string) => tags(html).filter(t => !SAFE.has(t))
+test.each([
+  'a <pre> <img src=x onerror=alert(1) b',
+  'a <code> <img src=x onerror=alert(1) b',
+  'a <kbd> <img src=x onerror=alert(1) b',
+  'a <script> <img src=x onerror=alert(1) b',
+  'a <pre> <div style=position:fixed;inset:0;background:red b'
+])('an unclosed tag after an inline raw-block tag is text: %j', c => {
+  const out = md(c)
+  expect(bad(out)).toEqual([])
+  expect(out).not.toMatch(/<(img|div)\b/i)
+})
+
+test('raw-block text keeps its words once-escaped; markdown in it still works', () => {
+  expect(md('a <kbd> b *c* <x d')).toBe('<p>a &lt;kbd&gt; b <em>c</em> &lt;x d</p>\n')
+  expect(md('a <pre> AT&amp;T & "q"')).toBe('<p>a &lt;pre&gt; AT&amp;T &amp; &quot;q&quot;</p>\n')
+})
+
+test('& < > and quotes show once-escaped in text, links and autolinks', () => {
+  expect(md('a & b < c > d " e \' f')).toBe('<p>a &amp; b &lt; c &gt; d &quot; e &#39; f</p>\n')
+  expect(md('AT&amp;T &#38; &copy; \\& \\<')).toBe('<p>AT&amp;T &amp; &copy; &amp; &lt;</p>\n')
+  expect(md('[a & b](https://x.org/?a=1&b=2)')).toBe('<p><a href="https://x.org/?a=1&amp;b=2" class="web-link" data-web>a &amp; b</a></p>\n')
+  expect(md('<https://x.org/?a=1&b=2>')).toBe('<p><a href="https://x.org/?a=1&amp;b=2" class="web-link" data-web>https://x.org/?a=1&amp;b=2</a></p>\n')
+  expect(md('https://x.org/?a=1&b=2')).toBe('<p><a href="https://x.org/?a=1&amp;b=2" class="web-link" data-web>https://x.org/?a=1&amp;b=2</a></p>\n')
+})
+
+test('a web link main would refuse (user name or password) is drawn as text, not as a link that fails (T-361 finding 2)', () => {
+  for (const c of ['[x](https://u:p@example.org/)', '[x](https://u@example.org/)', '<https://u:p@example.org/>'])
+    expect(md(c)).not.toContain('<a')
+})

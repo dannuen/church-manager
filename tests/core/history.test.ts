@@ -46,6 +46,11 @@ test('videoSource: file, outside, scheme, web, type, none', () => {
   expect(videoSource('   ')).toEqual({ kind: 'none' })
 })
 
+test('videoSource refuses a web link with a user name or password, as openWeb would (T-361 finding 6)', () => {
+  for (const v of ['https://user:pw@example.org/', 'https://user@example.org/x', 'http://:pw@example.org/'])
+    expect(videoSource(v)).toEqual({ kind: 'bad', why: 'scheme' })
+})
+
 test('mediaRel cleans a path inside the media folder or refuses it', () => {
   expect(mediaRel('Lịch sử/nhà thờ 1995.jpg'.normalize('NFD'))).toBe('Lịch sử/nhà thờ 1995.jpg')
   for (const bad of ['', '../x.jpg', 'a//b.jpg', './a.jpg', 'a/.hidden.jpg', '/a.jpg', 'a/\u0001.jpg']) expect(mediaRel(bad)).toBeNull()

@@ -1,6 +1,6 @@
 // Lịch sử Hội Thánh: the versions in Lịch sử/ and the video rule (docs/plans/plan-9.md decision 2). Pure core (CONSTITUTION 11).
 import { type NoteRec, str } from './records'
-import { nfc } from './links'
+import { nfc, isWebLink } from './links'
 
 export const HIST_DIR = 'Lịch sử'
 export const histRel = (year: number): string => `${HIST_DIR}/Lịch sử - đến ${year}.md`
@@ -45,13 +45,8 @@ export type VideoSource = { kind: 'none' } | { kind: 'file'; rel: string } | { k
 export function videoSource(v: string): VideoSource {
   const t = v.trim()
   if (!t) return { kind: 'none' }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(t)) {
-    try {
-      const u = new URL(t)
-      if (u.protocol === 'http:' || u.protocol === 'https:') return { kind: 'web', url: t }
-    } catch { /* not a web address */ }
-    return { kind: 'bad', why: 'scheme' }
-  }
+  // The same rule openWeb uses: a link with a user name or password would only fail later at the button.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return isWebLink(t) ? { kind: 'web', url: t } : { kind: 'bad', why: 'scheme' }
   const rel = mediaRel(t)
   if (!rel) return { kind: 'bad', why: 'outside' }
   return VIDEO.test(rel) ? { kind: 'file', rel } : { kind: 'bad', why: 'type' }

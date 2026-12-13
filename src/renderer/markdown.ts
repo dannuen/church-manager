@@ -1,7 +1,7 @@
 // The only place markdown becomes HTML (docs/plans/plan-9.md decision 1). Raw HTML in a note is shown as text; links and
 // images go only where the rules below allow. Pages put the result in {@html} inside `.article` and nowhere else.
 import { Marked, type Tokens } from 'marked'
-import { nfc } from '../core/links'
+import { nfc, isWebLink } from '../core/links'
 import { mediaRel } from '../core/history'
 import { fileUrl } from '../shared/file-url'
 
@@ -12,7 +12,10 @@ export type MarkdownOpts = {
   image(path: string): string | null
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ESC[c]!)
+// marked's own text escape: an `&` that starts an entity stays, so `&amp;` in a note shows once as `&`, not as `&amp;`.
+const escText = (s: string) => s.replace(/&(?!#?\w+;)|[<>"']/g, c => ESC[c]!)
 
 const IMG = /\.(jpe?g|png|gif|webp|bmp)$/i
 /** The image rule pages use: a path inside Ảnh & Video (decision 4's path rule) of an image type. */
@@ -54,12 +57,14 @@ const md = new Marked({
   }],
   renderer: {
     html({ text, block }) { return block ? `<p>${esc(text)}</p>\n` : esc(text) },
+    // After an inline <pre>, <code>, <kbd> or <script> marked hands the rest of the paragraph over as raw text marked
+    // `escaped` (T-361 finding 1). Escape it here; other text goes to marked's own renderer, which escapes it.
+    text(t) { return !('tokens' in t && t.tokens) && 'escaped' in t && t.escaped ? escText(t.text) : false },
     link({ href, tokens }) {
       const inner = this.parser.parseInline(tokens)
       if (href.startsWith('#')) return `<a href="${esc(href)}">${inner}</a>`
-      let ok = false
-      try { const p = new URL(href).protocol; ok = p === 'http:' || p === 'https:' } catch { /* not a web address */ }
-      return ok ? `<a href="${esc(href)}" class="web-link" data-web>${inner}</a>` : inner
+      // openWeb's own rule, so every web link drawn here is one main will open.
+      return isWebLink(href) ? `<a href="${esc(href)}" class="web-link" data-web>${inner}</a>` : inner
     },
     image({ href, text }) { return img(href, text) }
   }
