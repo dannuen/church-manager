@@ -12,6 +12,7 @@ import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
 import { pickPhoto } from './photo'
+import { PhotoLibrary, photoThumb, photoView } from './photos'
 import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
@@ -35,6 +36,8 @@ let settings: Settings = { hubDir: null, lastChurch: null }
 // (docs/plans/plan-8.md decision 3): then nothing there is shown or picked.
 let current: { pkg: ChurchPackage; store: VaultStore; stop: () => void; media: string | null } | null = null
 let creating: Promise<HubChurch | null> | null = null
+// The open church's album (docs/plans/plan-9.md decision 9), made on the first photos call; dropped when the church changes.
+let photoLib: PhotoLibrary | null = null
 
 // Where a first church goes without asking for any folder: the user's own folder, because Documents is often inside OneDrive.
 // End-to-end runs set their own (CONSTITUTION 13).
@@ -97,6 +100,7 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const store = new VaultStore(pkg.vaultDir)
     await store.load()
     if (current) { current.stop(); await flushLog(current.store) }
+    photoLib?.stop(); photoLib = null // its running scan stops at the next file and sends nothing
     const stop = watchVault(store, diff => win?.webContents.send('church:vault-change', diff))
     current = { pkg, store, stop, media }
     await setSettings({ lastChurch: id })
@@ -188,7 +192,32 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   openWeb: async (url: unknown) => {
     if (!isWebLink(url)) throw new Error('bad_link')
     await shell.openExternal(url)
+  },
+  // Ảnh & Video (plan 9 decisions 9 and 11): read only there; the list and the previews live in the Hub cache.
+  photos: async () => photoLibrary().photos(),
+  rescanPhotos: async () => photoLibrary().rescan(),
+  photoThumb: async (rel: unknown) => photoThumb(needMedia(), rel, fileRoots()?.cache ?? null, async abs => {
+    const img = await nativeImage.createThumbnailFromPath(abs, { width: 320, height: 320 })
+    return img.isEmpty() ? null : img.toPNG()
+  }),
+  photoView: async (rel: unknown) => photoView(needMedia(), rel)
+}
+
+function needMedia(): string {
+  const { media } = needChurch()
+  if (!media) throw new Error('media_outside')
+  return media
+}
+
+function photoLibrary(): PhotoLibrary {
+  const media = needMedia()
+  if (!photoLib) {
+    const dir = hubCache(), lib: PhotoLibrary = new PhotoLibrary(media, dir && join(dir, 'photos.json'), e => {
+      if (photoLib === lib) win?.webContents.send('church:photos', e)
+    })
+    photoLib = lib
   }
+  return photoLib
 }
 
 for (const [name, fn] of Object.entries(handlers))
@@ -251,9 +280,14 @@ const PDF_VIEWER = 'chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/'
 // The roots church-file:// may serve from: Tài liệu/ in the vault, the media folder when inside, the Hub thumbnails.
 function fileRoots() {
   if (!current) return null
-  const id = current.pkg.info.id
-  const cache = settings.hubDir && /^[\w-]+$/.test(id) ? join(settings.hubDir, 'cache', id, 'thumbs') : null
-  return { vault: current.pkg.vaultDir, media: current.media, cache }
+  const dir = hubCache()
+  return { vault: current.pkg.vaultDir, media: current.media, cache: dir && join(dir, 'thumbs') }
+}
+
+// The open church's folder in the Hub cache (<Hub>/cache/<church id>): thumbnails, previews and photos.json. Null without a Hub.
+function hubCache(): string | null {
+  const id = current?.pkg.info.id
+  return settings.hubDir && id && /^[\w-]+$/.test(id) ? join(settings.hubDir, 'cache', id) : null
 }
 
 app.whenReady().then(async () => {
@@ -273,6 +307,7 @@ app.on('will-quit', e => {
   e.preventDefault()
   const { store, stop } = current
   current = null
+  photoLib?.stop(); photoLib = null
   stop()
   flushLog(store).finally(() => setImmediate(() => app.quit())) // a quit() called before this event is over is ignored
 })

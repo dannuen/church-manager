@@ -5,8 +5,9 @@ import type { ChurchInfo } from '../main/package'
 import type { VaultDiff } from '../main/watch'
 import type { NoteRec } from '../core/records'
 import type { DocFile } from '../main/files'
+import type { Photo, PhotoEvent } from '../main/photos'
 
-export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec, DocFile }
+export type { Layout, Settings, HubChurch, ChurchInfo, VaultDiff, NoteRec, DocFile, Photo, PhotoEvent }
 
 /** `mtimeMs`: of the copy the screen holds (`NoteRec.mtimeMs`), null when it saw no file. A newer file is refused with note_changed. */
 export type NoteItem = { rel: string; data: Record<string, unknown>; body: string; mtimeMs: number | null }
@@ -75,6 +76,17 @@ export interface ChurchApi {
   trashBienBan(month: string, confirm: string): Promise<void>
   /** Opens an http(s) link in the pastor's own browser (plan 9 decision 5); bad_link for anything else. */
   openWeb(url: string): Promise<void>
+  /** The album list from memory or the Hub cache at once (null before the first scan); the first call for this church in
+   *  this session also starts a check scan (plan 9 decision 9). media_outside when the media folder is not allowed. */
+  photos(): Promise<{ list: Photo[] | null; scanning: boolean }>
+  /** Quét lại: starts a scan unless one is running. */
+  rescanPhotos(): Promise<void>
+  /** Scan progress (`n` files looked at), a new list, or a failed scan (`PHOTO_SCAN`; the old list stays). Channel church:photos. */
+  onPhotos(cb: (e: PhotoEvent) => void): () => void
+  /** A church-file://cache address of a small preview (made once in the Hub), or null: the tile shows Không mở được (images) or a video sign. */
+  photoThumb(rel: string): Promise<string | null>
+  /** The address the viewer shows: church-file://media/<rel> for an image or a video; photo_unreadable for a .heic (until plan 9 Task F). */
+  photoView(rel: string): Promise<string>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }

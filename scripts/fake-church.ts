@@ -14,6 +14,7 @@ import { newFund, addEntry, MAIN, FUND_DIR } from '../src/core/funds'
 import type { NoteRec } from '../src/core/records'
 import { BB_DIR, bbBase, newBBNote, setBBSection } from '../src/core/bienban'
 import { HIST_DIR, histRel } from '../src/core/history'
+import { withDateTaken } from '../tests/e2e/exif'
 
 const FOLDERS = ['Người', 'Gia đình', 'Chi phái', 'Ban ngành', 'Ban Chấp sự', 'Thăm viếng', 'Tài chính', 'Tài liệu/Biên bản', 'Lịch sử', 'Roster', 'Danh sách', '_log', '_app']
 const HO = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Huỳnh', 'Phan', 'Vũ', 'Võ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ', 'Ngô', 'Dương', 'Lý']
@@ -325,6 +326,37 @@ async function fakeHistory(vault: string, pkg: string, people: string[]): Promis
     await writeFile(join(vault, histRel(upTo)), serializeNote(null, { up_to: upTo, video }, body(upTo)), 'utf8')
 }
 
+// Plan 9 photos (docs/plans/plan-9.md decision 18), their own stream: three folder albums (Giáng Sinh 2025 exactly two
+// photos; Trại hè 2024 with a nested Ngày 2), loose photos on three days, one photo with no date taken (its file date is
+// 2026-03-08 10:00), one broken photo and one video. The JPEGs are the History fixture photo with an EXIF date added.
+export const FAKE_PHOTO_NO_EXIF = 'ảnh không có ngày chụp.jpg', FAKE_PHOTO_BROKEN = 'ảnh hỏng.jpg', FAKE_VIDEO = 'Sinh hoạt thiếu nhi.webm'
+export const FAKE_PHOTO_LONG = 'Buổi nhóm cầu nguyện đặc biệt cho các gia đình trong Hội Thánh và cho công tác truyền giáo vùng cao năm nay.jpg'
+
+async function fakePhotos(pkg: string): Promise<void> {
+  const r = mulberry32(20261215)
+  const media = join(pkg, 'Ảnh & Video'), fixtures = resolve('tests', 'fixtures', 'media')
+  const jpeg = await readFile(join(fixtures, 'nha-tho-1995.jpg'))
+  const two = (n: number) => String(n).padStart(2, '0')
+  const put = async (rel: string, bytes: Buffer) => {
+    const abs = join(media, rel)
+    await mkdir(dirname(abs), { recursive: true })
+    await writeFile(abs, bytes)
+  }
+  const shot = (y: number, m: number, d: number) => withDateTaken(jpeg, `${y}:${two(m)}:${two(d)} ${two(8 + Math.floor(r() * 12))}:${two(Math.floor(r() * 60))}:${two(Math.floor(r() * 60))}`)
+  await put('Giáng Sinh 2025/Lễ Giáng Sinh tối 24.jpg', withDateTaken(jpeg, '2025:12:24 19:30:00'))
+  await put('Giáng Sinh 2025/Ca đoàn thiếu nhi.jpg', withDateTaken(jpeg, '2025:12:24 20:15:00'))
+  for (let i = 1, n = 5 + Math.floor(r() * 11); i <= n; i++) await put(`Lễ Phục Sinh 2026/Phục Sinh ${i}.jpg`, shot(2026, 4, 5))
+  for (let i = 1, n = 5 + Math.floor(r() * 11); i <= n; i++)
+    await put(i % 3 === 0 ? `Trại hè 2024/Ngày 2/Trại hè ${i}.jpg` : `Trại hè 2024/Trại hè ${i}.jpg`, shot(2024, 7, i % 3 === 0 ? 2 : 1))
+  const days: [number, number, number][] = [[2025, 11, 16], [2026, 1, 1], [2026, 2, 22]]
+  for (let i = 0; i < 6; i++) { const [y, m, d] = days[Math.floor(i / 2)]!; await put(i === 5 ? FAKE_PHOTO_LONG : `Ảnh lẻ ${i + 1}.jpg`, shot(y, m, d)) }
+  await put(FAKE_PHOTO_NO_EXIF, jpeg)
+  const t = new Date(2026, 2, 8, 10, 0, 0)
+  await utimes(join(media, FAKE_PHOTO_NO_EXIF), t, t) // no date taken: the album uses this file date
+  await put(FAKE_PHOTO_BROKEN, Buffer.from(Array.from({ length: 2048 }, () => Math.floor(r() * 256))))
+  await copyFile(join(fixtures, 'phim.webm'), join(media, FAKE_VIDEO))
+}
+
 // Checks the text of the path and the real path of its nearest existing folder, so a junction or link into OneDrive is refused too.
 export async function refuseOneDrive(path: string): Promise<void> {
   let p = resolve(path), rest = ''
@@ -430,6 +462,7 @@ export async function makeFakeChurch(dir: string, opts: { people?: number; name?
   await fakeDocuments(vault)
   await fakeBienBan(vault)
   await fakeHistory(vault, pkg, files.map(f => f[0]))
+  await fakePhotos(pkg)
   for (const [f, data] of files) await writeFile(join(vault, 'Người', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [f, data] of fams) await writeFile(join(vault, 'Gia đình', `${f}.md`), serializeNote(null, data, ''), 'utf8')
   for (const [k, ten] of CP.entries()) {

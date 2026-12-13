@@ -1,0 +1,232 @@
+// The Ảnh & Video album (docs/plans/plan-9.md decisions 8, 9 and 11): the scan of the media folder, its cache in the Hub,
+// grid previews and viewer addresses. Nothing here writes into the media folder; previews and photos.json live in the Hub.
+import { open, opendir, stat, readFile, writeFile, rename, rm, mkdir, realpath } from 'node:fs/promises'
+import { join, dirname } from 'node:path'
+import { createHash, randomUUID } from 'node:crypto'
+import exifr from 'exifr'
+import { mediaPath } from './files'
+import { fileUrl } from '../shared/file-url'
+
+export type Photo = { rel: string; name: string; album: string; date: string; dated: 'exif' | 'file'; kind: 'image' | 'heic' | 'video'; size: number; mtimeMs: number }
+export type PhotoEvent = { kind: 'progress'; n: number } | { kind: 'list'; list: Photo[] } | { kind: 'error'; code: string }
+
+const KINDS: Record<string, Photo['kind']> = {
+  jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', gif: 'image', bmp: 'image', heic: 'heic', heif: 'heic', mp4: 'video', m4v: 'video', webm: 'video', mov: 'video'
+}
+const EXIF = /\.(jpe?g|heic|heif)$/i
+const extOf = (name: string) => name.slice(name.lastIndexOf('.') + 1).toLowerCase()
+export const photoKind = (name: string): Photo['kind'] | null => (name.includes('.') ? KINDS[extOf(name)] ?? null : null)
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const localIso = (ms: number) => {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+}
+
+/** The raw EXIF text `YYYY:MM:DD HH:mm:ss` as local wall-clock time, or null when it is not a possible date (1900 to next year). */
+export function exifDate(raw: unknown, now = new Date()): string | null {
+  const m = typeof raw === 'string' ? /^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(raw.trim()) : null
+  if (!m) return null
+  const [y, mo, d, h, mi, s] = m.slice(1).map(Number) as [number, number, number, number, number, number]
+  const t = new Date(y, mo - 1, d, h, mi, s)
+  if (y < 1900 || y > now.getFullYear() + 1 || t.getMonth() !== mo - 1 || t.getDate() !== d || h > 23 || mi > 59 || s > 59) return null
+  return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`
+}
+
+// The first `n` bytes of a file, through a handle that is always closed.
+async function readHead(abs: string, n: number): Promise<Buffer> {
+  const fh = await open(abs, 'r')
+  try {
+    const buf = Buffer.alloc(n)
+    const { bytesRead } = await fh.read(buf, 0, n, 0)
+    return buf.subarray(0, bytesRead)
+  } finally { await fh.close() }
+}
+
+// Where a JPEG's Exif APP1 segment ends, from the segment lengths in `head` (null: none before the picture data).
+function jpegExifEnd(head: Buffer): number | null {
+  for (let i = 2; i + 4 <= head.length && head[i] === 0xff;) {
+    const marker = head[i + 1]!, len = head.readUInt16BE(i + 2)
+    if (marker === 0xe1 && head.toString('latin1', i + 4, i + 8) === 'Exif') return i + 2 + len
+    if (marker === 0xda || marker === 0xd9) return null // start of the picture: no EXIF
+    i += 2 + len
+  }
+  return null
+}
+
+const HEAD = 64 * 1024, MORE = 512 * 1024
+
+// Only the start of the file is read, never the pixels (decision 8). exifr gets bytes, not the path: with a path it leaves
+// file handles for the garbage collector, which Node now reports as an uncaught error (seen in T-355). Any error: the file date.
+async function dateOf(abs: string, name: string, size: number, mtimeMs: number): Promise<Pick<Photo, 'date' | 'dated'>> {
+  if (EXIF.test(name)) {
+    const taken = async (bytes: Buffer) => {
+      const t = await exifr.parse(bytes, { pick: ['DateTimeOriginal', 'CreateDate'], reviveValues: false }).catch(() => null)
+      return exifDate(t?.DateTimeOriginal) ?? exifDate(t?.CreateDate)
+    }
+    try {
+      let head = await readHead(abs, Math.min(size, HEAD))
+      // A JPEG's EXIF can run past the first 64 KB (a large embedded preview): read to the end of its segment.
+      const end = /\.jpe?g$/i.test(name) ? jpegExifEnd(head) : null
+      if (end && end > head.length) head = await readHead(abs, Math.min(size, end, MORE))
+      let date = await taken(head)
+      // A .heic keeps EXIF in its item data, usually near the start; when it is not in the first 64 KB, look a little further.
+      if (!date && /\.hei[cf]$/i.test(name) && size > head.length) date = await taken(await readHead(abs, Math.min(size, MORE)))
+      if (date) return { date, dated: 'exif' }
+    } catch { /* a broken or unreadable file is still listed, by its file date */ }
+  }
+  return { date: localIso(mtimeMs), dated: 'file' }
+}
+
+const STOPPED = new Error('stopped')
+
+/** Every photo and video under `media`, rel with `/` (NFC). A file whose rel, size and mtimeMs are in `known` keeps its date
+ *  without being read. Every 100 files: a pause for the main process and `progress`. `alive` false stops it at the next file. */
+export async function scanMedia(media: string, known: ReadonlyMap<string, Photo>, o: { progress?(n: number): void; alive?(): boolean } = {}): Promise<Photo[]> {
+  const out: Photo[] = [], dirs: [string, string][] = [[media, '']]
+  let n = 0, batch: Promise<Photo | null>[] = []
+  const one = async (abs: string, rel: string, name: string, kind: Photo['kind']): Promise<Photo | null> => {
+    const st = await stat(abs).catch(() => null)
+    if (!st) return null // gone meanwhile
+    const old = known.get(rel)
+    const dated = old && old.size === st.size && old.mtimeMs === st.mtimeMs ? { date: old.date, dated: old.dated } : await dateOf(abs, name, st.size, st.mtimeMs)
+    return { rel, name, album: rel.includes('/') ? rel.split('/')[0]! : '', ...dated, kind, size: st.size, mtimeMs: st.mtimeMs }
+  }
+  // Up to 100 files are read side by side, then main gets a turn and the page the count.
+  const flush = async () => { for (const p of await Promise.all(batch)) if (p) out.push(p); batch = [] }
+  while (dirs.length) {
+    const [dir, dirRel] = dirs.pop()!
+    for await (const e of await opendir(dir)) {
+      if (o.alive && !o.alive()) { await flush().catch(() => {}); throw STOPPED }
+      const name = e.name.normalize('NFC')
+      // Hidden names, symlinks and junctions are never followed or listed: the walk cannot leave the folder or loop.
+      if (name.startsWith('.') || e.isSymbolicLink()) continue
+      const rel = dirRel ? `${dirRel}/${name}` : name, abs = join(dir, e.name)
+      if (e.isDirectory()) { dirs.push([abs, rel]); continue }
+      if (!e.isFile()) continue
+      const kind = photoKind(name)
+      if (kind && !name.toLowerCase().endsWith('.tmp')) batch.push(one(abs, rel, name, kind))
+      if (++n % 100 === 0) { await flush(); await new Promise(r => setImmediate(r)); o.progress?.(n) }
+    }
+  }
+  await flush()
+  return out.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0))
+}
+
+// ---- The cache file <Hub>/cache/<church id>/photos.json (decision 9) ----
+
+type Item = [string, number, number, string, 'exif' | 'file']
+
+async function loadCache(file: string, media: string): Promise<Photo[] | null> {
+  try {
+    const c = JSON.parse(await readFile(file, 'utf8'))
+    if (c?.v !== 1 || c.media !== media || !Array.isArray(c.items)) return null
+    const out: Photo[] = []
+    for (const it of c.items) {
+      const [rel, size, mtimeMs, date, dated] = Array.isArray(it) ? it : []
+      const name = typeof rel === 'string' ? rel.split('/').at(-1)! : '', kind = photoKind(name)
+      if (!kind || typeof size !== 'number' || typeof mtimeMs !== 'number' || typeof date !== 'string' || (dated !== 'exif' && dated !== 'file')) return null
+      out.push({ rel, name, album: rel.includes('/') ? rel.split('/')[0]! : '', date, dated, kind, size, mtimeMs })
+    }
+    return out
+  } catch { return null }
+}
+
+async function saveCache(file: string, media: string, list: Photo[]): Promise<void> {
+  const items: Item[] = list.map(p => [p.rel, p.size, p.mtimeMs, p.date, p.dated])
+  await mkdir(dirname(file), { recursive: true })
+  const tmp = `${file}.${randomUUID()}.tmp`
+  try { await writeFile(tmp, JSON.stringify({ v: 1, media, items })); await rename(tmp, file) } catch (e) { await rm(tmp, { force: true }); throw e }
+}
+
+/** One church's album for this session. `cacheFile` null (no Hub): memory only. `send`: the church:photos events. */
+export class PhotoLibrary {
+  private list: Photo[] | null = null
+  private ready: Promise<void> | null = null
+  private scan: Promise<void> | null = null
+  private stopped = false
+  private realMedia = ''
+
+  constructor(private readonly media: string, private readonly cacheFile: string | null, private readonly send: (e: PhotoEvent) => void) {}
+
+  /** The list at once (null before the first scan); the first call this session also starts a check scan. */
+  async photos(): Promise<{ list: Photo[] | null; scanning: boolean }> {
+    await this.load()
+    return { list: this.list, scanning: !!this.scan }
+  }
+
+  /** Quét lại: a scan unless one is running. */
+  async rescan(): Promise<void> {
+    await this.load()
+    this.start()
+  }
+
+  /** Church closed or switched: the running scan stops at its next file and its result is dropped. */
+  stop(): void { this.stopped = true }
+
+  private load(): Promise<void> {
+    return (this.ready ??= (async () => {
+      this.realMedia = await realpath(this.media).catch(() => this.media)
+      if (this.cacheFile) this.list = await loadCache(this.cacheFile, this.realMedia)
+      this.start()
+    })())
+  }
+
+  private start(): void {
+    if (this.scan || this.stopped) return
+    this.scan = this.run().finally(() => { this.scan = null })
+  }
+
+  private async run(): Promise<void> {
+    const alive = () => !this.stopped
+    try {
+      const known = new Map((this.list ?? []).map(p => [p.rel, p]))
+      const list = await scanMedia(this.media, known, { alive, progress: n => alive() && this.send({ kind: 'progress', n }) })
+      if (!alive()) return
+      this.list = list
+      if (this.cacheFile) await saveCache(this.cacheFile, this.realMedia, list).catch(e => console.error('photos.json', e)) // the list still shows
+      if (alive()) this.send({ kind: 'list', list })
+    } catch (e) {
+      if (e !== STOPPED && alive()) { console.error('photo scan', e); this.send({ kind: 'error', code: 'PHOTO_SCAN' }) }
+    }
+  }
+}
+
+// ---- Previews and the viewer (decision 11; .heic comes in Task F) ----
+
+// Files that gave no preview, by cache path: never tried again this session.
+const noThumb = new Set<string>()
+
+async function photoFile(media: string, rel: unknown): Promise<{ abs: string; rel: string; kind: Photo['kind'] }> {
+  const abs = await mediaPath(media, rel), r = (rel as string).normalize('NFC'), kind = photoKind(r.split('/').at(-1)!)
+  if (!kind) throw new Error('bad_path')
+  return { abs, rel: r, kind }
+}
+
+/** A church-file://cache address of the photo's preview, made once into the Hub cache (`cacheDir`); null when there is none.
+ *  `make`: nativeImage.createThumbnailFromPath as PNG bytes (null for an empty image).
+ *  shortcut: old previews are never cleaned up; add a sweep when the Hub cache grows too large. */
+export async function photoThumb(media: string, rel: unknown, cacheDir: string | null, make: (abs: string) => Promise<Uint8Array | null>): Promise<string | null> {
+  const f = await photoFile(media, rel)
+  if (!cacheDir || f.kind === 'heic') return null // .heic previews: Task F (decision 12)
+  const st = await stat(f.abs)
+  // 'media\0' keeps these names apart from plan 8's document thumbnails in the same folder.
+  const name = createHash('sha1').update(`media\0${f.rel}\0${st.mtimeMs}\0${st.size}`).digest('hex') + '.png'
+  const out = join(cacheDir, name)
+  if (noThumb.has(out)) return null
+  if (!(await stat(out).then(s => s.isFile(), () => false))) {
+    const png = await make(f.abs).catch(() => null)
+    if (!png?.length) { noThumb.add(out); return null }
+    await mkdir(cacheDir, { recursive: true })
+    const tmp = `${out}.${randomUUID()}.tmp`
+    try { await writeFile(tmp, png, { flag: 'wx' }); await rename(tmp, out) } catch (e) { await rm(tmp, { force: true }); throw e }
+  }
+  return fileUrl('cache', name)
+}
+
+/** The address the viewer shows: the media file itself for an image or a video. A .heic cannot be shown yet (Task F). */
+export async function photoView(media: string, rel: unknown): Promise<string> {
+  const f = await photoFile(media, rel)
+  if (f.kind === 'heic') throw new Error('photo_unreadable')
+  return fileUrl('media', f.rel)
+}

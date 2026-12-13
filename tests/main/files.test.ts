@@ -50,6 +50,13 @@ test('media and cache files are served from their own roots', async () => {
   expect(await resolveChurchFile({ vault, media: null, cache: null }, fileUrl('cache', 'a'.repeat(40) + '.png'))).toBeNull()
 })
 
+test('photo previews (.jpg, .view.jpg) are served from the cache; the scan list and other names are not (plan 9 decision 7)', async () => {
+  for (const n of ['b'.repeat(40) + '.jpg', 'c'.repeat(40) + '.view.jpg', 'photos.json', 'd'.repeat(40) + '.json', 'e'.repeat(39) + '.jpg']) await writeFile(join(cache, n), 'x')
+  expect(await resolveChurchFile(roots(), fileUrl('cache', 'b'.repeat(40) + '.jpg'))).toBe(join(cache, 'b'.repeat(40) + '.jpg'))
+  expect(await resolveChurchFile(roots(), fileUrl('cache', 'c'.repeat(40) + '.view.jpg'))).toBe(join(cache, 'c'.repeat(40) + '.view.jpg'))
+  for (const n of ['photos.json', 'd'.repeat(40) + '.json', 'e'.repeat(39) + '.jpg']) expect(await resolveChurchFile(roots(), fileUrl('cache', n))).toBeNull()
+})
+
 test.each([
   ['dot dot', 'church-file://vault/../x.png'],
   ['escaped dot dot', 'church-file://vault/%2e%2e/x.png'],

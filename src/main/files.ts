@@ -21,6 +21,8 @@ const VIDEOS: Record<string, string> = { mp4: 'video/mp4', m4v: 'video/mp4', web
 const typeOf = (file: string) => { const e = extname(file).slice(1).toLowerCase(); return TYPES[e] ?? VIDEOS[e] }
 const SKIP = new Set(['.obsidian', '.git', '.trash'])
 const DOCS = 'Tài liệu'
+// Hub cache names (plan 9 decision 7): plan 8's document thumbnails, photo previews and .heic viewer files. photos.json never.
+const CACHE_NAME = /^[0-9a-f]{40}(\.png|\.jpg|\.view\.jpg)$/
 
 /** True when `p` is `root` itself or inside it (by the text of the paths). */
 export const within = (root: string, p: string): boolean => {
@@ -50,7 +52,7 @@ export async function resolveChurchFile(roots: FileRoots, url: string): Promise<
     if (parts[0] !== DOCS || parts.length < 2) return null // only Tài liệu/ in this Goal
     root = join(roots.vault, DOCS); parts.shift()
   } else if (u.host === 'media') root = roots.media
-  else if (u.host === 'cache') root = parts.length === 1 && /^[0-9a-f]{40}\.png$/.test(name) ? roots.cache : null
+  else if (u.host === 'cache') root = parts.length === 1 && CACHE_NAME.test(name) ? roots.cache : null
   else return null
   if (!root) return null
   const p = join(root, ...parts)
@@ -99,6 +101,19 @@ function docsRel(rel: unknown, file: boolean): string {
   const r = rel.normalize('NFC'), parts = r.split('/')
   if (parts[0] !== DOCS || !parts.every(okPart) || (file && (parts.length < 2 || r.endsWith('.tmp')))) throw badPath()
   return r
+}
+
+/** The path of an ordinary file in the media folder (plan 9 decision 7), by the text of `rel` and by its real path.
+ *  Missing: not_found; anything else refused: bad_path. Used by photoThumb, photoView and the Task E/G writes. */
+export async function mediaPath(media: string, rel: unknown): Promise<string> {
+  if (typeof rel !== 'string') throw badPath()
+  const parts = rel.normalize('NFC').split('/')
+  if (!parts.every(p => okPart(p) && !p.startsWith('.')) || rel.toLowerCase().endsWith('.tmp')) throw badPath()
+  const abs = join(media, ...parts)
+  if (!within(media, abs) || abs === media) throw badPath()
+  const [realMedia, real] = await Promise.all([realpath(media), realpath(abs).catch((e: NodeJS.ErrnoException) => { throw e.code === 'ENOENT' ? new Error('not_found') : e })])
+  if (!inBound(realMedia, real) || !(await stat(real)).isFile()) throw badPath()
+  return abs
 }
 
 const realDocs = (store: VaultStore) => realpath(store.vaultDir).then(v => join(v, DOCS))

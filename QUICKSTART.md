@@ -22,7 +22,7 @@ Never try the app on your real church folders. Use a fake church in a temp folde
 
 1. `npx tsx scripts/fake-church.ts "$env:TEMP\cm-fake"`
    (add `--people 100` for a smaller church; the default is 1,000 people)
-2. This makes `$env:TEMP\cm-fake\Hội Thánh <tên>\` with a notes folder and `Ảnh & Video\` inside, and lists it in `$env:TEMP\cm-fake\_app\churches.json`, so `$env:TEMP\cm-fake` works as the Hub folder.
+2. This makes `$env:TEMP\cm-fake\Hội Thánh <tên>\` with a notes folder and `Ảnh & Video\` inside (with fake photos in albums), and lists it in `$env:TEMP\cm-fake\_app\churches.json`, so `$env:TEMP\cm-fake` works as the Hub folder.
 3. A folder path with `OneDrive` in it is refused with a message.
 
 ## Try each feature
@@ -126,6 +126,14 @@ What `tests/e2e/history-edit.spec.ts` checks on screen, on the same fake church:
 7. With no `Lịch sử` folder: `Viết bản đầu tiên` shows the same year form; `Tạo bản mới` opens the editor (empty). `Huỷ` there leaves no file. Type a video and a text, `Lưu`: the page shows the first version with its film, and the file has `up_to: <năm>` and `video:`.
 
 The year rule is `pickYear` in `src/core/history.ts` (`tests/core/history.test.ts`); the editor is `src/renderer/components/MarkdownEditor.svelte`.
+
+### Plan 9, US3: the photo scan and albums (built without a page, T-355)
+
+There is no `Ảnh & Video` page yet (Task D adds it), so nothing new shows on screen. What the tests check:
+
+1. The fake church now has photos in `Ảnh & Video`: the albums `Giáng Sinh 2025` (exactly two photos, taken 24/12/2025), `Lễ Phục Sinh 2026`, `Trại hè 2024` (with a folder `Ngày 2` inside) and `Lịch sử`; loose photos on 16/11/2025, 1/1/2026 and 22/2/2026; `ảnh không có ngày chụp.jpg` (no date taken: it goes to 8/3/2026, its file date); a broken `ảnh hỏng.jpg` and a video `Sinh hoạt thiếu nhi.webm` (`tests/main/fake-photos.test.ts`).
+2. In the real app (`tests/e2e/photos-bridge.spec.ts`), the first scan finds those albums with their dates taken, a second open gives the list at once from `<Hub>\cache\<church id>\photos.json`, previews go to `<Hub>\cache\<church id>\thumbs\`, and every file in `Ảnh & Video` has the same SHA-256 before and after.
+3. 20,000 photos (`tests/main/photos-speed.test.ts`): the first scan reports its count every 100 files and the app stays free; the second open has the list in under 1 second.
 
 ### Plan 8, US1/US2: Tài liệu (built, T-290)
 
