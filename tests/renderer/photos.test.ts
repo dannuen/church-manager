@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest'
 import { shotTime, findAlbum, pickYear, Previews } from '../../src/renderer/photos'
 import { groupAlbums } from '../../src/core/albums'
-import { encodeError, plainError, PHOTO_SCAN } from '../../src/shared/errors'
+import { encodeError, plainError, PHOTO_SCAN, PHOTO_SCAN_FIRST } from '../../src/shared/errors'
 
 const p = (rel: string, date: string, kind = 'image') => ({ rel, name: rel.split('/').at(-1)!, album: rel.includes('/') ? rel.split('/')[0]! : '', date, kind })
 
@@ -53,6 +53,22 @@ describe('Previews', () => {
     q.want('b', 'b') // answered: never again
     expect(calls).toHaveLength(3)
   })
+  it('a tile dropped before its turn is not asked, and is asked when it comes back on screen', async () => {
+    const calls: string[] = [], waits: Record<string, ReturnType<typeof later>> = {}
+    const got: Record<string, string | null> = {}
+    const q = new Previews(1, rel => { calls.push(rel); return (waits[rel] = later()).pr }, (k, u) => { got[k] = u })
+    q.want('a', 'a'); q.want('b', 'b')
+    await Promise.resolve()
+    expect(calls).toEqual(['b'])
+    q.drop('a') // scrolled away while waiting
+    q.drop('b') // already asked: its answer still comes
+    waits['b']!.done('url-b'); await new Promise(r => setTimeout(r, 0))
+    expect(calls).toEqual(['b'])
+    expect(got).toEqual({ b: 'url-b' })
+    q.want('a', 'a') // back on screen
+    await new Promise(r => setTimeout(r, 0))
+    expect(calls).toEqual(['b', 'a'])
+  })
   it('a failed request counts as no preview', async () => {
     const got: Record<string, string | null> = {}
     const q = new Previews(4, () => Promise.reject(new Error('x')), (k, u) => { got[k] = u })
@@ -66,7 +82,10 @@ describe('new sentences', () => {
   it('photo_unreadable passes main as a code and reads Không mở được', () => {
     expect(plainError(encodeError(new Error('photo_unreadable'))).text).toBe('Không mở được')
   })
-  it('PHOTO_SCAN says the last list stays and what to do', () => {
-    expect(PHOTO_SCAN.text).toMatch(/lần quét trước.*Quét lại/)
+  it('a failed first scan has no last list to speak of; a later one says the last list stays', () => {
+    // Both are shown word for word by tests/e2e/photos.spec.ts ("scan fails"); here: they differ only by that sentence.
+    expect(PHOTO_SCAN.text.replace(' Danh sách ảnh đang hiện là lần quét trước.', '')).toBe(PHOTO_SCAN_FIRST.text)
+    expect(PHOTO_SCAN_FIRST.text).not.toMatch(/lần quét trước/)
+    expect([PHOTO_SCAN.retry, PHOTO_SCAN_FIRST.retry]).toEqual([true, true])
   })
 })

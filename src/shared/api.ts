@@ -78,7 +78,7 @@ export interface ChurchApi {
   openWeb(url: string): Promise<void>
   /** The album list from memory or the Hub cache at once (null before the first scan); the first call for this church in
    *  this session also starts a check scan (plan 9 decision 9). media_outside when the media folder is not allowed. */
-  photos(): Promise<{ list: Photo[] | null; scanning: boolean }>
+  photos(): Promise<{ list: Photo[] | null; scanning: boolean; failed: boolean }>
   /** Quét lại: starts a scan unless one is running. */
   rescanPhotos(): Promise<void>
   /** Scan progress (`n` files looked at), a new list, or a failed scan (`PHOTO_SCAN`; the old list stays). Channel church:photos. */

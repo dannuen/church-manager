@@ -138,6 +138,9 @@ What `tests/e2e/photos.spec.ts`, `photos-big.spec.ts` and `nav.spec.ts` assert o
 5. An empty `Ảnh & Video` says `Chưa có ảnh nào. Bỏ ảnh vào thư mục Ảnh & Video, rồi bấm Quét lại.` with `Quét lại`; after adding a photo, `Quét lại` shows its album.
 6. Opening, `Quét lại` and viewing change no file in `Ảnh & Video` (SHA-256 of every file the same); only `photos.json` and `thumbs\` appear in `<Hub>\cache\<church id>\`.
 7. 20,000 photos: the first open shows `Đang quét ảnh… <n> tệp` and the rail still works; after a restart the years show in under 1 second from the rail click (539 ms measured, T-356).
+8. An album of photo, video, photo, photo (fix T-373): `←` and `→` both ways show every photo and play the video, never `Không mở được`. A check scan that ends while a video is shown does not start the video again.
+9. The `Ảnh & Video` folder gone, then `Quét lại`: `Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` above the last list; the sentence is still there after leaving the page and coming back. With no list ever made, only `Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.` and `Quét lại`, no `Đang quét ảnh…` line (fix T-373).
+10. A `media` line in `church.json` that points inside `Vault`: the page shows only the `media_outside` sentence, no years and no `Quét lại` (fix T-373).
 
 ### Plan 9, US3: the photo scan and albums (T-355)
 

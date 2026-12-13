@@ -41,13 +41,13 @@ test('photos: the albums from the scan, the list and previews only in the Hub ca
   app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
   const win = await app.firstWindow()
   await expect(win.locator('.grid')).toBeVisible()
-  const first = await win.evaluate(() => new Promise<{ start: { list: Photo[] | null; scanning: boolean }; events: PhotoEvent[] }>(res => {
+  const first = await win.evaluate(() => new Promise<{ start: { list: Photo[] | null; scanning: boolean; failed: boolean }; events: PhotoEvent[] }>(res => {
     const events: PhotoEvent[] = []
     const off = window.church.onPhotos(e => { events.push(e); if (e.kind !== 'progress') { off(); res({ start, events }) } })
-    let start: { list: Photo[] | null; scanning: boolean }
+    let start: { list: Photo[] | null; scanning: boolean; failed: boolean }
     void window.church.photos().then(s => { start = s })
   }))
-  expect(first.start).toEqual({ list: null, scanning: true }) // no cache yet
+  expect(first.start).toEqual({ list: null, scanning: true, failed: false }) // no cache yet
   const done = first.events.at(-1)!
   expect(done.kind).toBe('list')
   const list = (done as { list: Photo[] }).list

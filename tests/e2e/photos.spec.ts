@@ -183,3 +183,88 @@ test('check 11: an empty Ảnh & Video says what to do; Quét lại then finds a
   await expect(win.getByRole('button', { name: 'Tĩnh tâm, 1 ảnh' })).toBeVisible()
   await expect(win.getByText(/Chưa có ảnh nào/)).toHaveCount(0)
 })
+
+// An album of photo, video, photo, photo (review T-371): every photo shows, whichever way the arrows came to it.
+async function mixedAlbum(): Promise<Page> {
+  const jpeg = await readFile(join('tests', 'fixtures', 'media', 'nha-tho-1995.jpg'))
+  await rm(media, { recursive: true, force: true }); await mkdir(join(media, 'Trộn'), { recursive: true })
+  await writeFile(join(media, 'Trộn', '1 a.jpg'), withDateTaken(jpeg, '2022:05:01 10:00:00'))
+  await writeFile(join(media, 'Trộn', '2 phim.webm'), await readFile(join('tests', 'fixtures', 'media', 'phim.webm')))
+  // No usable date taken (2099): the file date, as the video has, so the name sets the order.
+  await writeFile(join(media, 'Trộn', '3 b.jpg'), withDateTaken(jpeg, '2099:01:01 10:00:00'))
+  await writeFile(join(media, 'Trộn', '4 c.jpg'), withDateTaken(jpeg, '2099:01:01 10:00:00'))
+  const win = await open()
+  await win.getByRole('button', { name: 'Trộn, 4 ảnh' }).click()
+  const grid = win.getByRole('list', { name: 'Trộn' })
+  expect(await grid.getByRole('button').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')))).toEqual(['1 a.jpg', '2 phim.webm', '3 b.jpg', '4 c.jpg'])
+  return win
+}
+
+test('check 8: in an album of photos and a video, ← → both ways show every photo and play the video', async () => {
+  const win = await mixedAlbum()
+  await win.getByRole('list', { name: 'Trộn' }).getByRole('button', { name: '1 a.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  const shows = async (name: string) => {
+    await expect(viewer.locator('.viewer-name')).toHaveText(name)
+    if (name.endsWith('.webm')) await expect.poll(() => viewer.locator('video').evaluate((v: HTMLVideoElement) => v.readyState >= 1 && !v.error)).toBe(true)
+    else await loaded(viewer.locator('img'))
+    await win.waitForTimeout(300) // a late error from the element left behind would land here
+    await expect(viewer.getByText('Không mở được')).toHaveCount(0)
+  }
+  await shows('1 a.jpg')
+  for (const name of ['2 phim.webm', '3 b.jpg', '4 c.jpg']) { await win.keyboard.press('ArrowRight'); await shows(name) }
+  for (const name of ['3 b.jpg', '2 phim.webm', '1 a.jpg']) { await win.keyboard.press('ArrowLeft'); await shows(name) }
+  await win.keyboard.press('Escape')
+})
+
+test('check 8: a new list while a video is shown does not make the video again or send it back to the start', async () => {
+  const win = await mixedAlbum()
+  await win.getByRole('list', { name: 'Trộn' }).getByRole('button', { name: '2 phim.webm' }).click()
+  const video = win.getByRole('dialog', { name: 'Xem ảnh' }).locator('video')
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState >= 1 && v.duration > 1)).toBe(true)
+  // Stopped at 1.5 s and marked; a check scan then sends a new list.
+  await video.evaluate(async (v: HTMLVideoElement) => { v.pause(); v.currentTime = 1.5; (v as any).mark = 'same'; await new Promise(r => v.addEventListener('seeked', r, { once: true })) })
+  await win.evaluate(() => new Promise<void>(res => { const stop = window.church.onPhotos(e => { if (e.kind === 'list') { stop(); setTimeout(res, 300) } }); void window.church.rescanPhotos() }))
+  expect(await video.evaluate((v: HTMLVideoElement) => ({ mark: (v as any).mark, t: v.currentTime }))).toEqual({ mark: 'same', t: 1.5 })
+})
+
+test('check 11: a scan that fails says so; with no list yet, only that a scan failed; the sentence stays when the page is opened again', async () => {
+  const rail = (win: Page) => win.getByRole('navigation', { name: 'Các mục' })
+  const LAST = 'Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.'
+  const FIRST = 'Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.'
+  // A list on screen, then the folder is gone and Quét lại fails: the sentence above the last list.
+  const win = await open()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Quét lại' })).toBeEnabled()
+  await rm(media, { recursive: true, force: true })
+  await win.getByRole('button', { name: 'Quét lại' }).click()
+  await expect(win.getByRole('alert')).toHaveText(LAST)
+  await expect(win.locator('.photo-cover').first()).toBeVisible()
+  await expect(win.locator('.photos-status')).not.toContainText('Đang quét')
+  // Away and back: still said.
+  await rail(win).getByRole('button', { name: 'Người' }).click()
+  await rail(win).getByRole('button', { name: 'Ảnh & Video' }).click()
+  await expect(win.getByRole('alert')).toHaveText(LAST)
+  await app!.close(); app = null
+
+  // A new start with no list cached and the folder still gone: only that the scan failed, no count, Quét lại there.
+  await rm(join(hub, 'cache'), { recursive: true, force: true })
+  const win2 = await open()
+  await expect(win2.getByRole('alert')).toHaveText(FIRST)
+  await expect(win2.locator('.photos-status')).toHaveText('')
+  await expect(win2.getByRole('button', { name: 'Quét lại' })).toBeEnabled()
+  await rail(win2).getByRole('button', { name: 'Người' }).click()
+  await rail(win2).getByRole('button', { name: 'Ảnh & Video' }).click()
+  await expect(win2.getByRole('alert')).toHaveText(FIRST)
+})
+
+test('check 11: a media folder that is not allowed (inside Vault) is the page\'s only sentence', async () => {
+  const file = join(media, '..', 'Vault', '_app', 'church.json')
+  await writeFile(file, JSON.stringify({ ...JSON.parse(await readFile(file, 'utf8')), media: 'Ảnh' }, null, 2) + '\n')
+  const win = await open()
+  await expect(win.getByRole('alert')).toContainText('Thư mục ảnh của Hội Thánh này')
+  await expect(win.getByRole('alert')).toHaveCount(1)
+  await expect(win.getByRole('button', { name: 'Quét lại' })).toHaveCount(0)
+  await expect(win.getByRole('group', { name: 'Năm' })).toHaveCount(0)
+  await expect(win.getByText('Đang quét ảnh', { exact: false })).toHaveCount(0)
+})

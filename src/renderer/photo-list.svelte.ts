@@ -1,7 +1,7 @@
 // The Ảnh & Video list for a page (docs/plans/plan-9.md decisions 9, 13): what main has at once (memory or the Hub cache),
 // then each new list, the scan count and a failed scan from onPhotos. Call in a component's setup; it stops on destroy.
 import { onDestroy } from 'svelte'
-import { plainError, PHOTO_SCAN, type Plain } from '../shared/errors'
+import { plainError, PHOTO_SCAN, PHOTO_SCAN_FIRST, type Plain } from '../shared/errors'
 import type { Photo } from '../shared/api'
 import { Previews } from './photos'
 
@@ -10,12 +10,16 @@ export function usePhotos() {
   const stop = window.church.onPhotos(e => {
     if (e.kind === 'progress') { s.scanning = true; s.n = e.n }
     else if (e.kind === 'list') { s.list = e.list; s.scanning = false; s.n = 0; s.error = null }
-    else { s.scanning = false; s.n = 0; s.error = PHOTO_SCAN }
+    else { s.scanning = false; s.n = 0; s.error = s.list ? PHOTO_SCAN : PHOTO_SCAN_FIRST }
   })
   onDestroy(stop)
   // A media folder that is not allowed (media_outside) is the page's only sentence (decision 13).
-  // A list event that came first wins.
-  window.church.photos().then(r => { if (s.list === null) { s.list = r.list; s.scanning = r.scanning } }, e => { s.outside = plainError(e) })
+  // A list event that came first wins. A last scan that failed keeps its sentence when the page is opened again.
+  window.church.photos().then(r => {
+    if (s.list !== null) return
+    s.list = r.list; s.scanning = r.scanning
+    if (r.failed && !r.scanning) s.error = r.list ? PHOTO_SCAN : PHOTO_SCAN_FIRST
+  }, e => { s.outside = plainError(e) })
   return {
     get state() { return s },
     /** Quét lại: a scan unless one runs (main decides; the button is off while one runs). */
@@ -31,10 +35,14 @@ export function usePreviews() {
   const q = new Previews(4, rel => window.church.photoThumb(rel), (k, u) => { urls[k] = u })
   function seen(el: HTMLElement, p: Photo) {
     let photo = p
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !(key(photo) in urls)) q.want(key(photo), photo.rel) }, { rootMargin: '300px' })
+    // On screen: asked (unless answered). Off screen before its turn: dropped, so it may be asked again (review T-371).
+    const io = new IntersectionObserver(es => {
+      if (!es.at(-1)!.isIntersecting) q.drop(key(photo))
+      else if (!(key(photo) in urls)) q.want(key(photo), photo.rel)
+    }, { rootMargin: '300px' })
     io.observe(el)
     return {
-      update(n: Photo) { photo = n; io.unobserve(el); io.observe(el) },
+      update(n: Photo) { q.drop(key(photo)); photo = n; io.unobserve(el); io.observe(el) },
       destroy() { io.disconnect(); q.drop(key(photo)) }
     }
   }

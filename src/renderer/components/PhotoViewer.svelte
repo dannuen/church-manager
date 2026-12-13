@@ -2,7 +2,7 @@
   // The photo viewer (docs/plans/plan-9.md decision 14): one photo or video in the whole window, in a modal <dialog> so the
   // page behind is inert. ◀ ▶ and ← → go through the album; Esc and Đóng close it. A photo that cannot be shown says
   // Không mở được, and ◀ ▶ still work. No Xoá yet (Task E).
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import type { Photo } from '../../shared/api'
   import { shotTime } from '../photos'
 
@@ -15,16 +15,24 @@
   const at = $derived(Math.min(i, photos.length - 1))
   const p = $derived(photos[at])
 
-  // The address of the photo shown; `failed` when it cannot be shown. A late answer for a photo left behind is dropped.
-  let url = $state<string | null>(null), failed = $state(false)
+  // The photo shown, kept with its own address and state (review T-371): the <img>/<video> is drawn only for the photo
+  // it belongs to, and an element whose photo is gone cannot mark the new one as failed. A late answer for a photo left
+  // behind is dropped. The effect hangs on the rel only, so a new list (a check scan ending) does not re-make the photo
+  // or restart a playing video.
+  const rel = $derived(p?.rel)
+  let shown = $state<{ rel: string; url: string | null; failed: boolean } | null>(null)
   $effect(() => {
-    const rel = p?.rel
-    url = null; failed = false
-    if (!rel) return
+    const r = rel
+    if (!r) { shown = null; return }
+    shown = { rel: r, url: null, failed: false }
+    const s = untrack(() => shown)! // the state proxy, so the answer below redraws; untracked, so no loop
     let live = true
-    window.church.photoView(rel).then(u => { if (live) url = u }, () => { if (live) failed = true })
+    window.church.photoView(r).then(u => { if (live) s.url = u }, () => { if (live) s.failed = true })
     return () => { live = false }
   })
+  const cur = $derived(shown && shown.rel === p?.rel ? shown : null)
+  // Only the element showing the current address may say it failed.
+  const fail = (e: Event) => { if (cur && (e.currentTarget as HTMLElement).getAttribute('src') === cur.url) cur.failed = true }
 
   onMount(() => {
     box.showModal()
@@ -50,15 +58,15 @@
       <button class="viewer-close" onclick={close}>Đóng</button>
     </header>
     <div class="viewer-stage">
-      {#if failed}
+      {#if cur?.failed}
         <p class="viewer-none" role="status">Không mở được</p>
-      {:else if !url}
+      {:else if !cur?.url}
         <p class="viewer-none viewer-wait" role="status">Đang mở ảnh…</p>
       {:else if p.kind === 'video'}
         <!-- svelte-ignore a11y_media_has_caption: the church's own film; there is no caption file to give -->
-        {#key url}<video src={url} controls autoplay onerror={() => (failed = true)}></video>{/key}
+        {#key cur.url}<video src={cur.url} controls autoplay onerror={fail}></video>{/key}
       {:else}
-        {#key url}<img src={url} alt={p.name} onerror={() => (failed = true)} />{/key}
+        {#key cur.url}<img src={cur.url} alt={p.name} onerror={fail} />{/key}
       {/if}
     </div>
     <button class="viewer-step viewer-prev" aria-label="Ảnh trước" onclick={() => move(-1)} disabled={at === 0}></button>

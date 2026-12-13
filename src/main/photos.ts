@@ -152,13 +152,15 @@ export class PhotoLibrary {
   private scan: Promise<void> | null = null
   private stopped = false
   private realMedia = ''
+  private failed = false // the last scan failed (a page opened again shows PHOTO_SCAN; review T-371)
 
   constructor(private readonly media: string, private readonly cacheFile: string | null, private readonly send: (e: PhotoEvent) => void) {}
 
-  /** The list at once (null before the first scan); the first call this session also starts a check scan. */
-  async photos(): Promise<{ list: Photo[] | null; scanning: boolean }> {
+  /** The list at once (null before the first scan), whether a scan runs and whether the last one failed; the first call
+   *  this session also starts a check scan. */
+  async photos(): Promise<{ list: Photo[] | null; scanning: boolean; failed: boolean }> {
     await this.load()
-    return { list: this.list, scanning: !!this.scan }
+    return { list: this.list, scanning: !!this.scan, failed: this.failed }
   }
 
   /** Quét lại: a scan unless one is running. */
@@ -190,10 +192,11 @@ export class PhotoLibrary {
       const list = await scanMedia(this.media, known, { alive, progress: n => alive() && this.send({ kind: 'progress', n }) })
       if (!alive()) return
       this.list = list
+      this.failed = false
       if (this.cacheFile) await saveCache(this.cacheFile, this.realMedia, list).catch(e => console.error('photos.json', e)) // the list still shows
       if (alive()) this.send({ kind: 'list', list })
     } catch (e) {
-      if (e !== STOPPED && alive()) { console.error('photo scan', e); this.send({ kind: 'error', code: 'PHOTO_SCAN' }) }
+      if (e !== STOPPED && alive()) { console.error('photo scan', e); this.failed = true; this.send({ kind: 'error', code: 'PHOTO_SCAN' }) }
     }
   }
 }

@@ -147,6 +147,8 @@ export const VIDEO_FAILED = (v: string): Plain => ({ text: `Không mở được
 export const HIST_EXISTS = (year: number): Plain => ({ text: `Đã có bản lịch sử đến năm ${year}. Hãy chọn năm khác. Không có gì bị ghi đè.`, retry: false })
 /** Ảnh & Video: a scan failed (an onPhotos `error` event, plan 9 decision 9); shown above the last list, which stays. */
 export const PHOTO_SCAN: Plain = { text: 'Không quét được thư mục Ảnh & Video lúc này. Danh sách ảnh đang hiện là lần quét trước. Hãy xem thư mục còn đó không, rồi bấm Quét lại.', retry: true }
+/** The same when no list was ever made, so there is no last list to speak of (review T-371). */
+export const PHOTO_SCAN_FIRST: Plain = { text: 'Không quét được thư mục Ảnh & Video lúc này. Hãy xem thư mục còn đó không, rồi bấm Quét lại.', retry: true }
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

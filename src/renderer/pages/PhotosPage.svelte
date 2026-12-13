@@ -32,7 +32,7 @@
         </div>
       {/if}
       <p class="photos-status" role="status">
-        {#if s.scanning || s.list === null}Đang quét ảnh… {s.n} tệp{:else if shown.length}{shown.length} album · {shown.reduce((n, a) => n + a.photos.length, 0)} ảnh trong năm {year}{/if}
+        {#if s.scanning}Đang quét ảnh… {s.n} tệp{:else if shown.length}{shown.length} album · {shown.reduce((n, a) => n + a.photos.length, 0)} ảnh trong năm {year}{/if}
       </p>
       {#if s.list?.length !== 0}<button class="photos-rescan" onclick={photos.rescan} disabled={s.scanning}>Quét lại</button>{/if}
     </div>

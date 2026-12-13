@@ -107,10 +107,10 @@ test('the library: no cache gives null at once and scans; the list is cached in 
   const file = join(hub, 'photos.json')
   const ev = events()
   const lib = new PhotoLibrary(media, file, ev.send)
-  expect(await lib.photos()).toEqual({ list: null, scanning: true })
+  expect(await lib.photos()).toEqual({ list: null, scanning: true, failed: false })
   const done = await ev.next('list')
   expect(done.kind === 'list' && done.list.map(p => p.rel)).toEqual(['Giáng Sinh 2025/a.jpg', 'Giáng Sinh 2025/b.jpg'])
-  expect(await lib.photos()).toEqual({ list: (done as any).list, scanning: false }) // later calls start nothing
+  expect(await lib.photos()).toEqual({ list: (done as any).list, scanning: false, failed: false }) // later calls start nothing
   const saved = JSON.parse(await readFile(file, 'utf8'))
   expect(saved).toMatchObject({ v: 1, items: [['Giáng Sinh 2025/a.jpg', expect.any(Number), expect.any(Number), '2025-12-24T19:30:00', 'exif'], expect.any(Array)] })
   expect(await readdir(hub)).toEqual(['photos.json']) // no temp file left; nothing written in Ảnh & Video
@@ -153,6 +153,13 @@ test('Quét lại while a scan runs starts nothing; a scan error keeps the old l
   await lib.rescan()
   expect(await ev.next('error')).toEqual({ kind: 'error', code: 'PHOTO_SCAN' })
   expect((await lib.photos()).list).toBe(before)
+  // A page opened again after the failed scan still learns it failed (review T-371); a good scan clears it.
+  expect((await lib.photos()).failed).toBe(true)
+  await mkdir(media); await put('b.jpg', await JPEG())
+  await lib.rescan()
+  await ev.next('list')
+  expect((await lib.photos()).failed).toBe(false)
+  await rm(media, { recursive: true })
 
   await mkdir(media); await put('b.jpg', await JPEG())
   const quiet = events()
