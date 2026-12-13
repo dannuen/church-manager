@@ -74,7 +74,12 @@
     busy = false
     if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.choose-bar button')?.focus()
   }
-  function keys(e: KeyboardEvent) { if (e.key === 'Escape' && choosing && !busy && asking === null && viewing === null) { e.preventDefault(); choose(false) } }
+  function keys(e: KeyboardEvent) {
+    // A held Enter (key repeat) acts once: after the question's Xoá its repeats would press the button the focus moved to,
+    // closing and reopening the viewer or ticking all photos (T-383 M2).
+    if (e.repeat && e.key === 'Enter') { e.preventDefault(); return }
+    if (e.key === 'Escape' && choosing && !busy && asking === null && viewing === null) { e.preventDefault(); choose(false) }
+  }
 </script>
 
 <svelte:window onkeydown={keys} />
@@ -135,5 +140,5 @@
 {/if}
 {#if asking !== null}
   <Ask title="Xoá {asking} ảnh?" text="{asking} tệp sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần."
-    safe="Huỷ" act="Xoá {asking} ảnh" {busy} onSafe={() => (asking = null)} onAct={trash} />
+    safe="Huỷ" act="Xoá {asking} ảnh" onSafe={() => (asking = null)} onAct={trash} />
 {/if}

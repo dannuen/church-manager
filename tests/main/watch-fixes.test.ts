@@ -44,12 +44,13 @@ test('P7 an outside change is seen within 2 s even when other files keep changin
   stop = watchVault(store, d => { calls.push(d); seenAt ||= Date.now() })
   const t0 = Date.now()
   await writeFile(join(dir, 'Người', 'Trần Thị Mai.md'), person('Trần Thị Mai'))
-  // another program keeps writing a non-note file in the vault every 150 ms for 4 s
-  while (Date.now() - t0 < 4000) { await writeFile(join(dir, 'busy.dat'), String(Date.now())); await sleep(150) }
+  // another program keeps writing a non-note file in the vault every 150 ms for 7 s (was 4 s: a busy PC saw the change at
+  // 4056 ms, T-384). A watcher that waits for quiet sees it only after the writes stop, at 7 s + 300 ms, so this still fails.
+  while (Date.now() - t0 < 7000) { await writeFile(join(dir, 'busy.dat'), String(Date.now())); await sleep(150) }
   await sleep(800)
   console.log(`P7 first onChange after ${seenAt ? seenAt - t0 : 'never'} ms`)
   expect(seenAt).toBeGreaterThan(0)
-  expect(seenAt - t0).toBeLessThan(4000) // seen while the other file was still changing
+  expect(seenAt - t0).toBeLessThan(7000) // seen while the other file was still changing
   expectFast(seenAt - t0, 2000, 'P7 outside change seen') // a busy PC took 2007 and 2056 ms
 })
 

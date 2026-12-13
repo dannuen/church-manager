@@ -54,13 +54,12 @@ test('an outside edit is logged; a delete is reported; .git and .tmp are ignored
   const calls: Diff[] = []
   stop = watchVault(store, d => calls.push(d))
   await writeFile(join(dir, 'Người', 'Lê Văn An.md'), '---\nho_ten: Lê Văn An\ngioi_tinh: nam\n---\n')
-  await sleep(800)
-  expect(calls).toEqual([{ added: [], changed: ['Người/Lê Văn An.md'], removed: [] }])
+  // Waits until seen, up to 5 s, not a fixed 800 ms: during the whole suite the delete below took longer (T-385).
+  await vi.waitFor(() => expect(calls).toEqual([{ added: [], changed: ['Người/Lê Văn An.md'], removed: [] }]), { timeout: 5000 })
   expect(await readFile(join(dir, logRel()), 'utf8')).toMatch(/Sửa ngoài ứng dụng: \[\[Lê Văn An\]\]/)
 
   await unlink(join(dir, 'Người', 'Lê Văn An.md'))
-  await sleep(800)
-  expect(calls[1]).toEqual({ added: [], changed: [], removed: ['Người/Lê Văn An.md'] })
+  await vi.waitFor(() => expect(calls[1]).toEqual({ added: [], changed: [], removed: ['Người/Lê Văn An.md'] }), { timeout: 5000 })
   expect(store.get('Người/Lê Văn An.md')).toBeUndefined()
 
   await writeFile(join(dir, '.git', 'index'), 'x')

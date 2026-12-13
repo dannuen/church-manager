@@ -46,7 +46,9 @@
     return () => { if (box.open) box.close() }
   })
   let shut = false
-  function close() { if (shut) return; shut = true; if (box.open) box.close(); onClose(at) }
+  // While a delete runs the viewer stays open (T-384 must-fix 1): its answer, a file held open, is told here, and the
+  // focus never falls to the page behind. Đóng, Escape and the dialog's cancel all come here.
+  function close() { if (shut || busy) return; shut = true; if (box.open) box.close(); onClose(at) }
   // ◀ ▶ also clear the last Xoá message: it was about the photo before.
   const move = (d: number) => { const n = at + d; if (n >= 0 && n < photos.length) { rel = photos[n]!.rel; note = null; done = '' } }
   function keys(e: KeyboardEvent) {
@@ -57,7 +59,7 @@
 
   // Xoá: the photo the pastor SEES, taken at the click; main checks it again against its own list (board note 3).
   let asking = $state<{ rel: string; name: string } | null>(null)
-  let busy = $state(false)
+  let busy = $state(false), moving = $state('') // moving: the name of the file being moved, for the sign
   let note = $state<Plain | null>(null), done = $state('')
   let closeBtn = $state<HTMLButtonElement>()
   // The question closes at once and the viewer says Đang chuyển vào Thùng rác… until main answers (the real Recycle Bin
@@ -65,7 +67,7 @@
   // set after the question is gone, as the viewer is inert while the question is open (T-379 finding 1).
   async function trash() {
     const it = asking!
-    busy = true; asking = null; note = null; done = ''
+    busy = true; moving = it.name; asking = null; note = null; done = ''
     await tick(); closeBtn?.focus()
     try {
       const r = await window.church.trashPhotos([it.rel])
@@ -84,7 +86,7 @@
       <div class="viewer-text">
         <p class="viewer-name">{p.name}</p>
         <p class="viewer-date">{shotTime(p.date)}<span aria-hidden="true">&nbsp;·&nbsp;</span>{at + 1} / {photos.length}</p>
-        {#if busy}<p class="viewer-note" role="status">Đang chuyển vào Thùng rác…</p>
+        {#if busy}<p class="viewer-note" role="status">Đang chuyển {moving} vào Thùng rác…</p>
         {:else if note}<p class="viewer-note bad" role="alert">{note.text}</p>{:else if done}<p class="viewer-note" role="status">{done}</p>{/if}
       </div>
       <div class="viewer-actions">
@@ -110,6 +112,6 @@
   {/if}
   {#if asking}
     <Ask title="Xoá ảnh?" text="Tệp {asking.name} sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần."
-      safe="Huỷ" act="Xoá" {busy} onSafe={() => (asking = null)} onAct={trash} />
+      safe="Huỷ" act="Xoá" onSafe={() => (asking = null)} onAct={trash} />
   {/if}
 </dialog>

@@ -298,7 +298,7 @@ test('T-379 finding 1: after the delete question closes the keyboard stays in th
   await expect(viewer).toHaveCount(0)
 })
 
-test('T-379 minor 3: while the Recycle Bin works the viewer says Đang chuyển vào Thùng rác… and Xoá waits', async () => {
+test('T-379 minor 3: while the Recycle Bin works the viewer says Đang chuyển p1.jpg vào Thùng rác… and Xoá waits', async () => {
   await four('Chậm 2024')
   const win = await open('', 1500)
   const grid = await albumOf(win, 'Chậm 2024', 4)
@@ -306,8 +306,10 @@ test('T-379 minor 3: while the Recycle Bin works the viewer says Đang chuyển 
   const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
   await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
   await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
-  const sign = viewer.getByRole('status').filter({ hasText: 'Đang chuyển vào Thùng rác…' })
+  // The sign names the file (T-384 optional 4), so after → it never reads as being about the photo shown.
+  const sign = viewer.getByRole('status').filter({ hasText: 'Đang chuyển p1.jpg vào Thùng rác…' })
   await expect(sign).toBeVisible()
+  await expect(viewer.getByRole('button', { name: 'Đóng' })).toBeFocused() // set as the question closes (T-384 optional 3)
   await expect(viewer.getByRole('button', { name: 'Xoá', exact: true })).toBeDisabled()
   await expect(viewer.locator('.viewer-name')).toHaveText('p1.jpg')
   expect(await inViewer(win)).toBe(true)
@@ -343,6 +345,85 @@ test('T-379 minors 2 and 3: Chọn says Đang chuyển vào Thùng rác… while
   await win.evaluate(() => new Promise<void>(res => { const stop = window.church.onPhotos(e => { if (e.kind === 'list') { stop(); setTimeout(res, 200) } }); void window.church.rescanPhotos() }))
   await expect(grid.getByRole('checkbox', { name: 'p2.jpg' })).toHaveCount(0)
   await expect(bar.getByRole('status')).toHaveText('Đã chọn 1 ảnh')
+})
+
+test('T-384 must-fix 1: while a delete runs Escape and Đóng do nothing; a file held open is told in the viewer, the focus stays in it', async () => {
+  await four('Giữ 2024')
+  const win = await open('p2.jpg', 1500)
+  const grid = await albumOf(win, 'Giữ 2024', 4)
+  await grid.getByRole('button', { name: 'p2.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  const sign = viewer.getByRole('status').filter({ hasText: 'Đang chuyển p2.jpg vào Thùng rác…' })
+  await expect(sign).toBeVisible()
+  await win.keyboard.press('Escape')
+  await win.keyboard.press('Enter') // the focus is on Đóng
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await expect(viewer).toBeVisible()
+  expect(await inViewer(win)).toBe(true)
+  // Main answers: the file was held open. The viewer, still open, says so; nothing went to the Recycle Bin.
+  await expect(viewer.getByRole('alert')).toContainText('p2.jpg', { timeout: 15_000 })
+  await expect(sign).toHaveCount(0)
+  expect(await inViewer(win)).toBe(true)
+  expect(await focusedName(win)).not.toBe('BODY')
+  expect(await readdir(bin)).toEqual([])
+  expect(await files(join(media, 'Giữ 2024'))).toEqual(['p1.jpg', 'p2.jpg', 'p3.jpg', 'p4.jpg'])
+  // Once main has answered, Đóng closes again.
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await expect(viewer).toHaveCount(0)
+})
+
+test('T-383 M2: Enter held on the question\'s Xoá deletes once and the viewer stays open (no close and reopen)', async () => {
+  await four('Giữ phím 2024')
+  const win = await open('', 800)
+  const grid = await albumOf(win, 'Giữ phím 2024', 4)
+  await grid.getByRole('button', { name: 'p1.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  const ask = win.getByRole('alertdialog')
+  await ask.getByRole('button', { name: 'Xoá' }).focus()
+  // A real key hold: one keydown, then repeats (Playwright marks every later down() before the up() as repeat).
+  let closed = 0
+  await win.keyboard.down('Enter')
+  for (let k = 0; k < 40; k++) { await win.waitForTimeout(50); await win.keyboard.down('Enter'); if (!(await viewer.count())) closed++ }
+  await win.keyboard.up('Enter')
+  expect(closed, 'times the viewer was found closed while Enter was held').toBe(0)
+  await expect(viewer.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible()
+  await expect(viewer).toBeVisible()
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Giữ phím 2024/p1.jpg'])
+  // In Chọn too: a held Enter on the question's Xoá leaves the ticks alone.
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await grid.getByRole('checkbox', { name: 'p2.jpg' }).check()
+  await bar.getByRole('button', { name: 'Xoá 1 ảnh' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 1 ảnh' }).focus()
+  await win.keyboard.down('Enter')
+  for (let k = 0; k < 20; k++) { await win.waitForTimeout(50); await win.keyboard.down('Enter') }
+  await win.keyboard.up('Enter')
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toHaveLength(2)
+})
+
+test('T-384 optional 2: a ticked photo that left the list stays unticked when a file of the same name comes back', async () => {
+  const dir = await four('Về 2024')
+  const win = await open()
+  const grid = await albumOf(win, 'Về 2024', 4)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await grid.getByRole('checkbox', { name: 'p2.jpg' }).check()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 1 ảnh')
+  const rescan = () => win.evaluate(() => new Promise<void>(res => { const stop = window.church.onPhotos(e => { if (e.kind === 'list') { stop(); setTimeout(res, 200) } }); void window.church.rescanPhotos() }))
+  const p2 = await readFile(join(dir, 'p2.jpg'))
+  await rm(join(dir, 'p2.jpg')) // deleted in File Explorer
+  await rescan()
+  await expect(grid.getByRole('checkbox', { name: 'p2.jpg' })).toHaveCount(0)
+  await writeFile(join(dir, 'p2.jpg'), p2) // a file of the same name put back
+  await rescan()
+  await expect(grid.getByRole('checkbox', { name: 'p2.jpg' })).not.toBeChecked()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
 })
 
 test('board note 5: deleting one photo in a 10,000-photo album does not freeze the window', async () => {

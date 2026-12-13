@@ -23,7 +23,9 @@ beforeAll(async () => {
       writeFile(join(dir, `ảnh ${i}.jpg`), withDateTaken(jpeg, `${day} ${String(i % 24).padStart(2, '0')}:00:00`))))
   }
 }, 180_000)
-afterAll(() => rm(root, { recursive: true, force: true, maxRetries: 5 }))
+// 20,000 files take more than vitest's 10 s hook limit to delete on a busy disk (T-384: timed out in 3 of 5 runs and left
+// the folder behind), so this hook gets the same 180 s as the one that made them.
+afterAll(() => root ? rm(root, { recursive: true, force: true, maxRetries: 10 }) : undefined, 180_000)
 
 test('first scan: progress every 100 files and the main process stays free; second open from the cache under 1 s', async () => {
   const media = join(root, 'Ảnh & Video'), file = join(root, 'Hub', 'cache', 'id', 'photos.json')
