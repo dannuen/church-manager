@@ -1,7 +1,8 @@
 // GOAL check 10 (plan 9 decision 9): 20,000 photos. The first scan reports progress and never blocks the main process;
 // the second open reads only the cache and has the list in under 1 s. Fake files in a temp folder (CONSTITUTION 13).
-// Task F adds 100 .heic copies here (decision 9); until then all 20,000 are tiny JPEGs with EXIF dates.
-import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises'
+// 19,900 tiny JPEGs with EXIF dates and 100 copies of the smaller iPhone .heic fixture (decision 9, Task F): the scan reads
+// their dates with exifr and decodes none.
+import { mkdtemp, mkdir, writeFile, rm, readFile, copyFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
@@ -9,7 +10,7 @@ import { PhotoLibrary, type PhotoEvent } from '../../src/main/photos'
 import { withDateTaken } from '../e2e/exif'
 import { expectFast } from '../timing'
 
-const N = 20_000
+const N = 20_000, HEIC = 100
 let root: string
 beforeAll(async () => {
   root = await mkdtemp(join(tmpdir(), 'cm-photos-speed-'))
@@ -19,9 +20,12 @@ beforeAll(async () => {
     const dir = join(media, `Album ${a + 1}`)
     await mkdir(dir, { recursive: true })
     const day = `2025:${String(1 + (a % 12)).padStart(2, '0')}:${String(1 + (a % 28)).padStart(2, '0')}`
-    await Promise.all(Array.from({ length: N / 40 }, (_, i) =>
+    await Promise.all(Array.from({ length: a === 0 ? N / 40 - HEIC : N / 40 }, (_, i) =>
       writeFile(join(dir, `ảnh ${i}.jpg`), withDateTaken(jpeg, `${day} ${String(i % 24).padStart(2, '0')}:00:00`))))
   }
+  const iphone = join(media, 'iPhone')
+  await mkdir(iphone)
+  for (let i = 0; i < HEIC; i++) await copyFile(join('tests', 'fixtures', 'heic', 'heic-iphone7.heic'), join(iphone, `IMG_${i}.heic`))
 }, 180_000)
 // 20,000 files take more than vitest's 10 s hook limit to delete on a busy disk (T-384: timed out in 3 of 5 runs and left
 // the folder behind), so this hook gets the same 180 s as the one that made them.
@@ -33,7 +37,13 @@ test('first scan: progress every 100 files and the main process stays free; seco
   const finished = new Promise<void>(r => { done = r })
   const send = (e: PhotoEvent) => {
     if (e.kind === 'progress') progress++
-    else if (e.kind === 'list') { expect(e.list).toHaveLength(N); done() }
+    else if (e.kind === 'list') {
+      expect(e.list).toHaveLength(N)
+      const heic = e.list.filter(p => p.kind === 'heic')
+      expect(heic).toHaveLength(HEIC)
+      expect(heic.every(p => p.date === '2019-10-20T18:34:30' && p.dated === 'exif')).toBe(true)
+      done()
+    }
     else throw new Error(`scan failed: ${e.code}`)
   }
   // The event loop is watched for the whole scan, from photos() to the list event (review T-367). The pause itself is

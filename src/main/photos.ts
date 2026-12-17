@@ -4,6 +4,9 @@ import { open, opendir, stat, readFile, writeFile, rename, rm, mkdir, realpath }
 import { join, dirname, relative, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
+import { Worker } from 'node:worker_threads'
+import { availableParallelism } from 'node:os'
+import type { HeicJob, HeicAnswer } from './heic-worker'
 import exifr from 'exifr'
 import { mediaPath } from './files'
 import { fileUrl } from '../shared/file-url'
@@ -281,7 +284,71 @@ export class PhotoLibrary {
   }
 }
 
-// ---- Previews and the viewer (decision 11; .heic comes in Task F) ----
+// ---- .heic decoding (decision 12): a pool of worker threads running heic-worker.ts ----
+
+export type Bitmap = { width: number; height: number; pixels: Uint8Array }
+
+/** Workers started on the first job; the newest request is served first (the photos on screen before ones scrolled past).
+ *  A worker that dies fails its job and is replaced; `close()` ends them all (church closed). */
+export class HeicPool {
+  private idle: Worker[] = []
+  private all = new Set<Worker>()
+  private queue: { abs: string; max: number; ok(b: Bitmap): void; fail(e: Error): void }[] = []
+  private closed = false
+  private next = 0
+
+  constructor(private readonly path: string, private readonly size = Math.max(1, Math.min(4, availableParallelism() - 2))) {}
+
+  decode(abs: string, max: number): Promise<Bitmap> {
+    if (this.closed) return Promise.reject(new Error('closed'))
+    return new Promise((ok, fail) => { this.queue.push({ abs, max, ok, fail }); this.pump() })
+  }
+
+  close(): void {
+    this.closed = true
+    for (const j of this.queue.splice(0)) j.fail(new Error('closed'))
+    for (const w of this.all) void w.terminate()
+    this.all.clear(); this.idle = []
+  }
+
+  private pump(): void {
+    while (this.queue.length && !this.closed) {
+      const w = this.idle.pop() ?? (this.all.size < this.size ? this.spawn() : null)
+      if (!w) return
+      this.run(w, this.queue.pop()!) // newest first
+    }
+  }
+
+  private spawn(): Worker {
+    const w = new Worker(this.path, { workerData: { heic: true } })
+    this.all.add(w)
+    w.on('error', () => {}) // a worker that fails while idle must not take main down; 'exit' below drops it
+    w.on('exit', () => { this.all.delete(w); this.idle = this.idle.filter(x => x !== w) })
+    return w
+  }
+
+  private run(w: Worker, job: HeicPool['queue'][number]): void {
+    const id = ++this.next
+    const done = (e: Error | null, b?: Bitmap) => {
+      w.off('message', onMsg); w.off('error', onDead); w.off('exit', onDead)
+      if (e) job.fail(e); else job.ok(b!)
+    }
+    const onMsg = (m: HeicAnswer) => {
+      if (m.id !== id) return
+      done('error' in m ? new Error(m.error) : null, 'error' in m ? undefined : m)
+      this.idle.push(w); this.pump()
+    }
+    const onDead = () => { // a crash inside libheif: this job fails, a new worker takes the next one
+      done(new Error('worker died'))
+      this.all.delete(w); this.idle = this.idle.filter(x => x !== w); void w.terminate()
+      this.pump()
+    }
+    w.on('message', onMsg); w.once('error', onDead); w.once('exit', onDead)
+    w.postMessage({ id, abs: job.abs, max: job.max } satisfies HeicJob)
+  }
+}
+
+// ---- Previews and the viewer (decisions 11 and 12) ----
 
 // Files that gave no preview, by cache path: never tried again this session.
 const noThumb = new Set<string>()
@@ -292,30 +359,39 @@ async function photoFile(media: string, rel: unknown): Promise<{ abs: string; re
   return { abs, rel: r, kind }
 }
 
-/** A church-file://cache address of the photo's preview, made once into the Hub cache (`cacheDir`); null when there is none.
- *  `make`: nativeImage.createThumbnailFromPath as PNG bytes (null for an empty image).
- *  shortcut: old previews are never cleaned up; add a sweep when the Hub cache grows too large. */
-export async function photoThumb(media: string, rel: unknown, cacheDir: string | null, make: (abs: string) => Promise<Uint8Array | null>): Promise<string | null> {
-  const f = await photoFile(media, rel)
-  if (!cacheDir || f.kind === 'heic') return null // .heic previews: Task F (decision 12)
+// The cache file `<sha1><ext>` of a photo in `cacheDir`, made once by `make`; null when it gives nothing (remembered).
+// 'media\0' keeps these names apart from plan 8's document thumbnails in the same folder.
+// shortcut: old previews are never cleaned up; add a sweep when the Hub cache grows too large.
+async function cached(f: { abs: string; rel: string }, cacheDir: string, ext: string, make: () => Promise<Uint8Array | null>): Promise<string | null> {
   const st = await stat(f.abs)
-  // 'media\0' keeps these names apart from plan 8's document thumbnails in the same folder.
-  const name = createHash('sha1').update(`media\0${f.rel}\0${st.mtimeMs}\0${st.size}`).digest('hex') + '.png'
+  const name = createHash('sha1').update(`media\0${f.rel}\0${st.mtimeMs}\0${st.size}`).digest('hex') + ext
   const out = join(cacheDir, name)
   if (noThumb.has(out)) return null
   if (!(await stat(out).then(s => s.isFile(), () => false))) {
-    const png = await make(f.abs).catch(() => null)
-    if (!png?.length) { noThumb.add(out); return null }
+    const bytes = await make().catch(() => null)
+    if (!bytes?.length) { noThumb.add(out); return null }
     await mkdir(cacheDir, { recursive: true })
     const tmp = `${out}.${randomUUID()}.tmp`
-    try { await writeFile(tmp, png, { flag: 'wx' }); await rename(tmp, out) } catch (e) { await rm(tmp, { force: true }); throw e }
+    try { await writeFile(tmp, bytes, { flag: 'wx' }); await rename(tmp, out) } catch (e) { await rm(tmp, { force: true }); throw e }
   }
   return fileUrl('cache', name)
 }
 
-/** The address the viewer shows: the media file itself for an image or a video. A .heic cannot be shown yet (Task F). */
-export async function photoView(media: string, rel: unknown): Promise<string> {
+/** A church-file://cache address of the photo's preview, made once into the Hub cache (`cacheDir`); null when there is none.
+ *  `make`: for an image or video nativeImage.createThumbnailFromPath as PNG bytes, for a .heic a JPEG from the worker pool
+ *  (decision 12); null when there is no picture. */
+export async function photoThumb(media: string, rel: unknown, cacheDir: string | null, make: (abs: string, kind: Photo['kind']) => Promise<Uint8Array | null>): Promise<string | null> {
   const f = await photoFile(media, rel)
-  if (f.kind === 'heic') throw new Error('photo_unreadable')
-  return fileUrl('media', f.rel)
+  if (!cacheDir) return null
+  return cached(f, cacheDir, f.kind === 'heic' ? '.jpg' : '.png', () => make(f.abs, f.kind))
+}
+
+/** The address the viewer shows: the media file itself for an image or a video; for a .heic a large JPEG made on demand
+ *  into the Hub cache by `heic` (decision 12). A .heic with no Hub or no picture: photo_unreadable. */
+export async function photoView(media: string, rel: unknown, cacheDir: string | null = null, heic?: (abs: string) => Promise<Uint8Array | null>): Promise<string> {
+  const f = await photoFile(media, rel)
+  if (f.kind !== 'heic') return fileUrl('media', f.rel)
+  const url = cacheDir && heic ? await cached(f, cacheDir, '.view.jpg', () => heic(f.abs)) : null
+  if (!url) throw new Error('photo_unreadable')
+  return url
 }

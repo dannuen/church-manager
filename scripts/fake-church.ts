@@ -330,6 +330,9 @@ async function fakeHistory(vault: string, pkg: string, people: string[]): Promis
 // photos; Trại hè 2024 with a nested Ngày 2), loose photos on three days, one photo with no date taken (its file date is
 // 2026-03-08 10:00), one broken photo and one video. The JPEGs are the History fixture photo with an EXIF date added.
 export const FAKE_PHOTO_NO_EXIF = 'ảnh không có ngày chụp.jpg', FAKE_PHOTO_BROKEN = 'ảnh hỏng.jpg', FAKE_VIDEO = 'Sinh hoạt thiếu nhi.webm'
+// .heic (plan 9 decision 18, Task F): the two iPhone fixtures as loose photos (2019 day albums by their own EXIF dates)
+// and a broken one, the first 4 KB of a fixture.
+export const FAKE_HEIC = ['iPhone XS Max.heic', 'iPhone 7.heic'], FAKE_HEIC_BROKEN = 'ảnh hỏng.heic'
 export const FAKE_PHOTO_LONG = 'Buổi nhóm cầu nguyện đặc biệt cho các gia đình trong Hội Thánh và cho công tác truyền giáo vùng cao năm nay.jpg'
 
 async function fakePhotos(pkg: string): Promise<void> {
@@ -355,6 +358,10 @@ async function fakePhotos(pkg: string): Promise<void> {
   await utimes(join(media, FAKE_PHOTO_NO_EXIF), t, t) // no date taken: the album uses this file date
   await put(FAKE_PHOTO_BROKEN, Buffer.from(Array.from({ length: 2048 }, () => Math.floor(r() * 256))))
   await copyFile(join(fixtures, 'phim.webm'), join(media, FAKE_VIDEO))
+  const heic = resolve('tests', 'fixtures', 'heic')
+  await copyFile(join(heic, 'heic-iphone.heic'), join(media, FAKE_HEIC[0]!))
+  await copyFile(join(heic, 'heic-iphone7.heic'), join(media, FAKE_HEIC[1]!))
+  await put(FAKE_HEIC_BROKEN, (await readFile(join(heic, 'heic-iphone7.heic'))).subarray(0, 4096))
   const now = new Date()
   await utimes(join(media, FAKE_VIDEO), now, now) // Windows copyFile keeps the fixture's file date; the video's album is today (T-382)
 }

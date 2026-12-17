@@ -12,7 +12,8 @@ import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog, log } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
 import { pickPhoto } from './photo'
-import { PhotoLibrary, photoThumb, photoView, windowsDriveType } from './photos'
+import { PhotoLibrary, HeicPool, photoThumb, photoView, windowsDriveType } from './photos'
+import heicWorker from './heic-worker?modulePath'
 import { noteName } from '../core/links'
 import { validLayout, DEFAULT_LAYOUT, type Layout } from '../core/layout'
 import { encodeError } from '../shared/errors'
@@ -38,6 +39,8 @@ let current: { pkg: ChurchPackage; store: VaultStore; stop: () => void; media: s
 let creating: Promise<HubChurch | null> | null = null
 // The open church's album (docs/plans/plan-9.md decision 9), made on the first photos call; dropped when the church changes.
 let photoLib: PhotoLibrary | null = null
+// The .heic decoders (plan 9 decision 12): started on the first .heic job, ended when the church closes.
+let heicPool: HeicPool | null = null
 
 // Where a first church goes without asking for any folder: the user's own folder, because Documents is often inside OneDrive.
 // End-to-end runs set their own (CONSTITUTION 13).
@@ -101,6 +104,7 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     await store.load()
     if (current) { current.stop(); await flushLog(current.store) }
     photoLib?.stop(); photoLib = null // its running scan stops at the next file and sends nothing
+    heicPool?.close(); heicPool = null
     const stop = watchVault(store, diff => win?.webContents.send('church:vault-change', diff))
     current = { pkg, store, stop, media }
     await setSettings({ lastChurch: id })
@@ -196,11 +200,12 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   // Ảnh & Video (plan 9 decisions 9 and 11): read only there; the list and the previews live in the Hub cache.
   photos: async () => photoLibrary().photos(),
   rescanPhotos: async () => photoLibrary().rescan(),
-  photoThumb: async (rel: unknown) => photoThumb(needMedia(), rel, fileRoots()?.cache ?? null, async abs => {
+  photoThumb: async (rel: unknown) => photoThumb(needMedia(), rel, fileRoots()?.cache ?? null, async (abs, kind) => {
+    if (kind === 'heic') return heicJpeg(abs, 320, 80)
     const img = await nativeImage.createThumbnailFromPath(abs, { width: 320, height: 320 })
     return img.isEmpty() ? null : img.toPNG()
   }),
-  photoView: async (rel: unknown) => photoView(needMedia(), rel),
+  photoView: async (rel: unknown) => photoView(needMedia(), rel, fileRoots()?.cache ?? null, abs => heicJpeg(abs, 2560, 85)),
   // Xoá ảnh (plan 9 decision 15): shell.trashItem looked up at call time, so the e2e tests can replace it.
   trashPhotos: async (rels: unknown) => {
     const { store } = needChurch()
@@ -212,6 +217,14 @@ function needMedia(): string {
   const { media } = needChurch()
   if (!media) throw new Error('media_outside')
   return media
+}
+
+// A .heic decoded in a worker (never in main), then a JPEG of it by Electron; null when it cannot be decoded.
+async function heicJpeg(abs: string, max: number, quality: number): Promise<Uint8Array | null> {
+  const b = await (heicPool ??= new HeicPool(heicWorker)).decode(abs, max).catch(() => null)
+  if (!b) return null
+  const img = nativeImage.createFromBitmap(Buffer.from(b.pixels.buffer, b.pixels.byteOffset, b.pixels.byteLength), { width: b.width, height: b.height })
+  return img.isEmpty() ? null : img.toJPEG(quality)
 }
 
 function photoLibrary(): PhotoLibrary {
@@ -313,6 +326,7 @@ app.on('will-quit', e => {
   const { store, stop } = current
   current = null
   photoLib?.stop(); photoLib = null
+  heicPool?.close(); heicPool = null
   stop()
   flushLog(store).finally(() => setImmediate(() => app.quit())) // a quit() called before this event is over is ignored
 })

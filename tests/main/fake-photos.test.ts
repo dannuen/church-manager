@@ -3,7 +3,7 @@ import { inject } from 'vitest'
 import { join } from 'node:path'
 import { scanMedia } from '../../src/main/photos'
 import { groupAlbums, albumYears } from '../../src/core/albums'
-import { FAKE_PHOTO_NO_EXIF, FAKE_PHOTO_BROKEN, FAKE_VIDEO, FAKE_PHOTO_LONG } from '../../scripts/fake-church'
+import { FAKE_PHOTO_NO_EXIF, FAKE_PHOTO_BROKEN, FAKE_VIDEO, FAKE_PHOTO_LONG, FAKE_HEIC, FAKE_HEIC_BROKEN } from '../../scripts/fake-church'
 
 test('four folder albums (Giáng Sinh 2025 with two photos), loose photos by day, the undated photo on its file day', async () => {
   const list = await scanMedia(join(inject('fakeChurch'), 'Ảnh & Video'), new Map())
@@ -24,4 +24,14 @@ test('four folder albums (Giáng Sinh 2025 with two photos), loose photos by day
   expect(loose[FAKE_VIDEO]).toMatchObject({ kind: 'video', dated: 'file' })
   expect(FAKE_PHOTO_LONG.length).toBeGreaterThan(100)
   expect(albumYears(albums)).toEqual(expect.arrayContaining([2026, 2025, 2024]))
+})
+
+test('.heic (Task F): two iPhone photos in their 2019 day albums by their EXIF dates; a broken one listed by its file date', async () => {
+  const list = await scanMedia(join(inject('fakeChurch'), 'Ảnh & Video'), new Map())
+  const by = Object.fromEntries(list.map(p => [p.name, p]))
+  expect(by[FAKE_HEIC[0]!]).toMatchObject({ kind: 'heic', album: '', date: '2019-08-21T10:57:23', dated: 'exif' })
+  expect(by[FAKE_HEIC[1]!]).toMatchObject({ kind: 'heic', album: '', date: '2019-10-20T18:34:30', dated: 'exif' })
+  expect(by[FAKE_HEIC_BROKEN]).toMatchObject({ kind: 'heic', dated: 'file' })
+  const albums = groupAlbums(list)
+  expect(albums.filter(a => a.year === 2019).map(a => a.title).sort()).toEqual(['20/10/2019', '21/8/2019'])
 })

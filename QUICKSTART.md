@@ -159,6 +159,16 @@ What `tests/e2e/photos-delete.spec.ts` checks on screen, on a fake church (the R
 
 What `tests/main/photos-trash.test.ts` checks: one file at a time, a log line after each, a failure never stops the rest; a missing file, a `../` path, a changed file and a file not in the list are refused; two files whose names differ only by NFC/NFD form, or a listed name whose real file differs by letter case, are refused (nothing deleted); a network or removable drive, or a `\\` path, deletes nothing (`no_recycle`; tested with a stubbed drive type only); since T-380 only a drive Windows calls local (type 3) deletes: a drive type that cannot be read (or a check that throws) refuses the whole call with `no_recycle`, and Windows is asked again on the next delete; a scan running during a delete never brings the file back, and in 160 deletes raced against a rescan no list sent after a delete holds the deleted photo.
 
+### Plan 9, US5: iPhone .heic photos (built, T-358)
+
+The fake church now also has two real iPhone photos, `iPhone XS Max.heic` (taken 21/8/2019) and `iPhone 7.heic` (taken 20/10/2019), as loose photos, and a broken `ảnh hỏng.heic` (dated by its file, so it is in today's album). What `tests/e2e/photos-heic.spec.ts` checks on screen:
+
+1. `Ảnh & Video`, year `2019`: two albums `21/8/2019, 1 ảnh` and `20/10/2019, 1 ảnh` (the year of the date taken), each with its picture on the cover. In the album the tile shows the picture; a click opens the viewer with the large picture (2560 pixels on its longer side). Afterwards every file in `Ảnh & Video` has the same SHA-256 as before and no file was added there; the pictures are `.jpg` and `.view.jpg` files in `<Hub>\cache\<church id>\thumbs\`.
+2. In today's album the tile of `ảnh hỏng.heic` says `Không mở được`, and so does the viewer; the iPhone photos in 2019 still show.
+3. `Xoá` on `iPhone 7.heic` in the viewer asks `Tệp iPhone 7.heic sẽ được chuyển vào Thùng rác của Windows.…`; `Xoá` moves it out (the test's stand-in Recycle Bin), the log gets `Xoá ảnh: iPhone 7.heic`, and its album, now empty, is gone from the list.
+
+What the main-process tests check: a .heic is decoded only in a worker thread, never in the app's main process; a broken file or a worker that crashes gives `Không mở được` and the next photo still works (`tests/main/heic.test.ts`); 20,000 photos with 100 .heic among them still scan with progress and reopen in under 1 second, and the .heic dates come from their EXIF without decoding any picture (`tests/main/photos-speed.test.ts`). Opening a large .heic takes about 1 to 2 seconds the first time (`Đang mở ảnh…` shows meanwhile) and is instant after that.
+
 ### Plan 9, US3: the photo scan and albums (T-355)
 
 What the main-process tests check:
