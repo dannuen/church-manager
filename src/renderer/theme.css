@@ -1584,7 +1584,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* The li's content-visibility clips anything outside it (T-391), so the focus ring is drawn inside the tile, over the
    photo: a thin paper edge, then the focus colour. It reads on dark and light photos, and its paper edge sets it apart
    from a chosen tile, whose accent ring sits at the very edge. */
-.photo-tile:focus-visible, .photo-tile.choosable:has(input:focus-visible) { outline: none; }
+/* The outline is transparent, not none: Windows contrast themes drop the box-shadow and paint the outline (T-395 finding 3). */
+.photo-tile:focus-visible, .photo-tile.choosable:has(input:focus-visible) { outline: 3px solid transparent; outline-offset: -5px; }
 .photo-tile:focus-visible::after, .photo-tile.choosable:has(input:focus-visible)::after { content: ''; position: absolute; inset: 0; z-index: 2;
   border-radius: inherit; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 5px var(--focus); pointer-events: none; }
 /* A play sign on a video: a paper disc with a navy triangle. */

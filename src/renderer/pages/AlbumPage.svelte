@@ -7,7 +7,6 @@
   import { usePhotos, usePreviews } from '../photo-list.svelte'
   import { findAlbum, shotTime, trashWait } from '../photos'
   import { go, goInstead, holdLeave } from '../nav.svelte'
-  import { SvelteSet } from 'svelte/reactivity'
   import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, type Plain } from '../../shared/errors'
   import PhotoViewer from '../components/PhotoViewer.svelte'
   import Ask from '../components/Ask.svelte'
@@ -41,10 +40,12 @@
 
   // Choose mode: the chosen rels. Only photos still in this album count (a new list may have taken some away).
   let choosing = $state(false)
-  const chosen = new SvelteSet<string>()
+  // One plain Set, replaced whole on each change: a SvelteSet filled one add at a time froze the window and broke off part
+  // way past about 8,000 photos (T-395 finding 1).
+  let chosen = $state.raw(new Set<string>())
   const picked = $derived(album ? album.photos.filter(p => chosen.has(p.rel)) : [])
   // A photo that left the list (a scan after it was deleted outside the app) leaves the ticks too (T-379 minor 2).
-  $effect(() => { if (album) { const here = new Set(album.photos.map(p => p.rel)); for (const r of [...chosen]) if (!here.has(r)) chosen.delete(r) } })
+  $effect(() => { if (album) { const here = new Set(album.photos.map(p => p.rel)); if ([...chosen].some(r => !here.has(r))) chosen = new Set([...chosen].filter(r => here.has(r))) } })
   const all = $derived(!!album && picked.length === album.photos.length)
   let asking = $state<number | null>(null), busy = $state(false) // asking: the count the question names
   let done = $state(''), note = $state<Plain | null>(null)
@@ -53,11 +54,13 @@
   $effect(() => holdLeave(() => busy, () => {}, false))
   let run = 0 // the latest Xoá; see trash()
   function choose(on: boolean) {
-    choosing = on; chosen.clear(); done = ''; note = null
+    choosing = on; chosen = new Set(); done = ''; note = null
     if (!on) void tick().then(() => chooseBtn?.focus())
   }
-  const toggle = (rel: string) => { if (chosen.has(rel)) chosen.delete(rel); else chosen.add(rel) }
-  const pickAll = () => { if (all) chosen.clear(); else for (const p of album!.photos) chosen.add(p.rel) }
+  const toggle = (rel: string) => { const n = new Set(chosen); if (!n.delete(rel)) n.add(rel); chosen = n }
+  // Tab scrolls only the checkbox into view; the whole tile and its ring should show (T-395 finding 2). Not on a click.
+  const scrollTile = (e: FocusEvent) => { const i = e.currentTarget as HTMLElement; if (i.matches(':focus-visible')) i.closest('label')?.scrollIntoView({ block: 'nearest' }) }
+  const pickAll = () => { chosen = all ? new Set() : new Set(album!.photos.map(p => p.rel)) }
   async function trash() {
     // Each rel once: two files that fold to one name share a rel (T-370); main then answers photo_ambiguous for that one only.
     const was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
@@ -82,8 +85,8 @@
       }
       // The ones still there stay chosen (held open, or a twin name); one gone or changed outside the app does not (T-379 minor 2).
       const keep = (code: string) => code === 'trash_failed' || code === 'photo_ambiguous'
-      if (late) { for (const rel of r.done) chosen.delete(rel); for (const f of r.failed) if (!keep(f.code)) chosen.delete(f.rel) }
-      else { chosen.clear(); for (const f of r.failed) if (keep(f.code)) chosen.add(f.rel) }
+      if (late) { const n = new Set(chosen); for (const rel of r.done) n.delete(rel); for (const f of r.failed) if (!keep(f.code)) n.delete(f.rel); chosen = n }
+      else chosen = new Set(r.failed.filter(f => keep(f.code)).map(f => f.rel))
       if (stale) return
     } catch (e) { clearTimeout(slow); if (run !== mine) return; done = ''; note = plainError(e) }
     busy = false
@@ -137,7 +140,8 @@
         <li>
           {#if choosing}
             <label class="photo-tile choosable" class:video={p.kind === 'video'} class:on={chosen.has(p.rel)} use:seen={p}>
-              <input type="checkbox" aria-label={label} checked={chosen.has(p.rel)} onchange={() => toggle(p.rel)} />
+              <input type="checkbox" aria-label={label} checked={chosen.has(p.rel)} onchange={() => toggle(p.rel)}
+                onfocus={scrollTile} />
               {@render face()}
             </label>
           {:else}

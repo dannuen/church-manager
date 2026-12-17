@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { withDateTaken } from './exif'
+import { expectFast } from '../timing'
 
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 let root: string, hub: string, userData: string, vault: string, media: string, bin: string, app: ElectronApplication | null = null
@@ -570,4 +571,62 @@ test('board note 5: deleting one photo in a 10,000-photo album does not freeze t
   console.log(`longest frame gap around one delete in 10,000: ${Math.round(gap)} ms`)
   expect(gap).toBeLessThan(300)
   expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Lớn 2020/ảnh 00000.jpg'])
+})
+
+// T-395 finding 1: one Chọn tất cả in 10,000 photos used to freeze the window 8-10 s, stop at 6710 and throw
+// RangeError (the selection grew one add at a time). Now: all 10,000 in one click, no page error, no long freeze.
+test('T-396: Chọn tất cả in a 10,000-photo album chooses all 10,000 at once; Xoá asks for 10000; Bỏ chọn tất cả clears', async () => {
+  test.setTimeout(170_000)
+  const jpeg = withDateTaken(await JPEG(), '2020:08:01 09:00:00')
+  const dir = join(media, 'Lớn 2020')
+  await mkdir(dir, { recursive: true })
+  for (let i = 0; i < 10_000; i += 500) await Promise.all(Array.from({ length: 500 }, (_, k) => writeFile(join(dir, `ảnh ${String(i + k).padStart(5, '0')}.jpg`), jpeg)))
+  const win = await open()
+  const errors: string[] = []
+  win.on('pageerror', e => errors.push(e.message))
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2020' }).click({ timeout: 120_000 })
+  await albumOf(win, 'Lớn 2020', 10_000)
+  await win.locator('.album-choose').click() // by class: a role query over 10,000 tiles is too slow
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
+  await win.waitForTimeout(500)
+  await win.evaluate(() => {
+    const w = window as any
+    w.__gap = 0; w.__stop = false; let last = performance.now()
+    const tick = (t: number) => { w.__gap = Math.max(w.__gap, t - last); last = t; if (!w.__stop) requestAnimationFrame(tick) }
+    requestAnimationFrame(tick)
+  })
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 10000 ảnh')
+  await expect(bar.getByRole('button', { name: 'Bỏ chọn tất cả' })).toBeVisible()
+  await win.waitForTimeout(500)
+  const gap = await win.evaluate(() => { (window as any).__stop = true; return (window as any).__gap as number })
+  expectFast(gap, 1000, 'longest frame gap around Chọn tất cả in 10,000')
+  expect(gap).toBeLessThan(2500) // was 8-10 s; the tight limit is under test:timing
+  await expect(win.locator('.photo-tile.choosable.on')).toHaveCount(10_000)
+
+  // The question names all 10,000; Huỷ keeps them chosen (deleting 10,000 is the job of the main-side tests).
+  await bar.getByRole('button', { name: 'Xoá 10000 ảnh' }).click()
+  const ask = win.locator('dialog[open]')
+  await expect(ask).toContainText('Xoá 10000 ảnh?')
+  await ask.getByRole('button', { name: 'Huỷ' }).click()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 10000 ảnh')
+
+  await bar.getByRole('button', { name: 'Bỏ chọn tất cả' }).click()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 0 ảnh')
+  await expect(win.locator('.photo-tile.choosable.on')).toHaveCount(0)
+  await expect(bar.getByRole('button', { name: 'Chọn tất cả' })).toBeVisible()
+
+  // T-395 finding 2: Tab through the tiles shows each whole tile, not only its checkbox.
+  await win.setViewportSize({ width: 720, height: 800 })
+  await bar.getByRole('button', { name: 'Xong' }).focus()
+  for (let k = 0; k < 30; k++) {
+    await win.keyboard.press('Tab')
+    const out = await win.evaluate(() => {
+      const r = document.activeElement!.closest('label')!.getBoundingClientRect()
+      return Math.max(0, r.bottom - innerHeight, -r.top)
+    })
+    expect(out, `tile ${k + 1} out of the window by`).toBeLessThanOrEqual(1)
+  }
+  expect(errors).toEqual([])
 })
