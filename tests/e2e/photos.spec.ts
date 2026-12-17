@@ -147,6 +147,12 @@ test('check 11: a broken photo shows Không mở được in its box, the others
   const day = win.getByRole('list', { name: today() })
   const broken = day.getByRole('button', { name: FAKE_PHOTO_BROKEN })
   await expect(broken).toContainText('Không mở được')
+  // A screen reader hears it too (T-391 finding 2): the label is the name and the same words.
+  await expect(broken).toHaveAccessibleName(`${FAKE_PHOTO_BROKEN}, Không mở được`)
+  await expect(day.getByRole('button', { name: FAKE_VIDEO })).toHaveAccessibleName(FAKE_VIDEO)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  await expect(day.getByRole('checkbox', { name: FAKE_PHOTO_BROKEN })).toHaveAccessibleName(`${FAKE_PHOTO_BROKEN}, Không mở được`)
+  await win.getByRole('button', { name: 'Xong', exact: true }).click()
   // The video has a play sign, not Không mở được.
   await expect(day.getByRole('button', { name: FAKE_VIDEO }).locator('.photo-play')).toHaveCount(1)
   await expect(day.getByRole('button', { name: FAKE_VIDEO })).not.toContainText('Không mở được')
@@ -162,7 +168,7 @@ test('check 11: a broken photo shows Không mở được in its box, the others
   await win.getByRole('button', { name: FAKE_PHOTO_BROKEN }).click()
   const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
   await expect(viewer.getByText('Không mở được')).toBeVisible()
-  const i = await day.getByRole('button').evaluateAll((bs, n) => bs.findIndex(b => b.getAttribute('aria-label') === n), FAKE_PHOTO_BROKEN)
+  const i = await day.getByRole('button').evaluateAll((bs, n) => bs.findIndex(b => b.getAttribute('aria-label')!.startsWith(n)), FAKE_PHOTO_BROKEN)
   await win.keyboard.press(i === 0 ? 'ArrowRight' : 'ArrowLeft')
   await expect(viewer).not.toContainText(FAKE_PHOTO_BROKEN)
   await win.keyboard.press('Escape')
@@ -345,4 +351,54 @@ test('check 11: covers that said Không mở được while the folder was gone 
   await win.getByRole('button', { name: 'Quét lại' }).click()
   await loaded(cover.locator('img'))
   await expect(cover).not.toContainText('Không mở được')
+})
+
+// How many of the pixels in a 3-pixel column band at x (CSS px from the window's left), down the middle of the box, are
+// the focus colour. Read from the window itself (Electron's capturePage), so what is clipped or covered does not count. An
+// off-screen window can hand back the last frame for a moment, so callers poll.
+async function ringPixels(win: Page, x: number, box: { y: number; height: number }): Promise<number> {
+  const focus = await win.evaluate(() => {
+    const s = document.createElement('i'); s.style.color = 'var(--focus)'; document.body.append(s)
+    const c = getComputedStyle(s).color.match(/\d+/g)!.map(Number); s.remove(); return c
+  })
+  return app!.evaluate(async ({ BrowserWindow }, [x, y, h, focus]) => {
+    const img = await BrowserWindow.getAllWindows()[0]!.webContents.capturePage({ x: Math.round(x) - 1, y: Math.round(y), width: 3, height: Math.round(h) })
+    const bmp = img.toBitmap(), { width, height } = img.getSize(); let n = 0
+    for (let r = Math.round(height * 0.3); r < Math.round(height * 0.7); r++) for (let c = 0; c < width; c++) {
+      const i = (r * width + c) * 4 // BGRA
+      if (Math.abs(bmp[i + 2]! - focus[0]!) < 24 && Math.abs(bmp[i + 1]! - focus[1]!) < 24 && Math.abs(bmp[i]! - focus[2]!) < 24) n++
+    }
+    return n
+  }, [x, box.y, box.height, focus] as const)
+}
+// Focus by keys (Shift+Tab, Tab) so :focus-visible shows as it does for a person on the keyboard.
+async function keyFocus(win: Page, el: ReturnType<Page['locator']>): Promise<void> {
+  await el.focus(); await win.keyboard.press('Shift+Tab'); await win.keyboard.press('Tab')
+  await expect(el).toBeFocused()
+}
+
+test('check 11: the keyboard focus ring on an album cover and on a photo tile (plain and in Chọn) is drawn and seen', async () => {
+  const win = await open()
+  await win.getByRole('group', { name: 'Năm' }).getByRole('button', { name: '2025' }).click()
+  const cover = win.getByRole('button', { name: 'Giáng Sinh 2025, 2 ảnh' })
+  await loaded(cover.locator('img'))
+  await keyFocus(win, cover)
+  const cb = (await cover.boundingBox())!
+  await expect.poll(() => ringPixels(win, cb.x - 4, cb), { message: 'ring left of the cover' }).toBeGreaterThan(0)
+
+  await cover.click()
+  const grid = win.getByRole('list', { name: 'Giáng Sinh 2025' })
+  for (const img of await grid.locator('img').all()) await loaded(img)
+  // The tile's li has content-visibility: auto, which clips anything outside it (T-391 finding 1): the ring is inside.
+  const tile = grid.getByRole('button').first()
+  await keyFocus(win, tile)
+  const tb = (await tile.boundingBox())!
+  await expect.poll(() => ringPixels(win, tb.x + 3.5, tb), { message: 'ring just inside the tile\'s left edge' }).toBeGreaterThan(0)
+  await win.mouse.move(0, 0); await win.keyboard.press('Tab')
+  await expect.poll(() => ringPixels(win, tb.x + 3.5, tb), { message: 'no ring once focus moved on' }).toBe(0)
+
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const box = grid.getByRole('checkbox').first()
+  await keyFocus(win, box)
+  await expect.poll(() => ringPixels(win, tb.x + 3.5, tb), { message: 'ring on the tile whose checkbox has focus' }).toBeGreaterThan(0)
 })

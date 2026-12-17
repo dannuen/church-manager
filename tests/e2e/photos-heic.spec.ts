@@ -94,6 +94,7 @@ test('check 11: a broken .heic shows Không mở được in its box and in the 
   const day = win.getByRole('list', { name: today() })
   const broken = day.getByRole('button', { name: FAKE_HEIC_BROKEN })
   await expect(broken).toContainText('Không mở được', { timeout: 20_000 })
+  await expect(broken).toHaveAccessibleName(`${FAKE_HEIC_BROKEN}, Không mở được`)
   await broken.click()
   const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
   await expect(viewer.locator('.viewer-name')).toHaveText(FAKE_HEIC_BROKEN)

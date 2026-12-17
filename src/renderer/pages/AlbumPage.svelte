@@ -128,6 +128,7 @@
     <ul class="photo-grid" aria-label={album.title} bind:this={grid}>
       {#each album.photos as p, i (tileKeys[i])}
         {@const url = urls[key(p)]}
+        {@const label = /* the label replaces the tile's text for a screen reader: a broken photo says so there too (T-391) */ url === null && p.kind !== 'video' ? `${p.name}, Không mở được` : p.name}
         {#snippet face()}
           {#if url}<img src={url} alt="" onerror={() => { urls[key(p)] = null }} />
           {:else if url === null && p.kind !== 'video'}<span class="photo-none">Không mở được</span>{/if}
@@ -136,11 +137,11 @@
         <li>
           {#if choosing}
             <label class="photo-tile choosable" class:video={p.kind === 'video'} class:on={chosen.has(p.rel)} use:seen={p}>
-              <input type="checkbox" aria-label={p.name} checked={chosen.has(p.rel)} onchange={() => toggle(p.rel)} />
+              <input type="checkbox" aria-label={label} checked={chosen.has(p.rel)} onchange={() => toggle(p.rel)} />
               {@render face()}
             </label>
           {:else}
-            <button class="photo-tile" class:video={p.kind === 'video'} data-i={i} aria-label={p.name} onclick={() => (viewing = i)} use:seen={p}>
+            <button class="photo-tile" class:video={p.kind === 'video'} data-i={i} aria-label={label} onclick={() => (viewing = i)} use:seen={p}>
               {@render face()}
             </button>
           {/if}

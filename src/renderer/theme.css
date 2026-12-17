@@ -1581,7 +1581,12 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .photo-tile { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: var(--r-sm); background: var(--sand); }
 .photo-tile:hover:not(:disabled) { background: var(--sand-deep); }
 .photo-tile:hover img { transform: scale(1.04); }
-.photo-tile:focus-visible { outline-offset: 2px; }
+/* The li's content-visibility clips anything outside it (T-391), so the focus ring is drawn inside the tile, over the
+   photo: a thin paper edge, then the focus colour. It reads on dark and light photos, and its paper edge sets it apart
+   from a chosen tile, whose accent ring sits at the very edge. */
+.photo-tile:focus-visible, .photo-tile.choosable:has(input:focus-visible) { outline: none; }
+.photo-tile:focus-visible::after, .photo-tile.choosable:has(input:focus-visible)::after { content: ''; position: absolute; inset: 0; z-index: 2;
+  border-radius: inherit; box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 5px var(--focus); pointer-events: none; }
 /* A play sign on a video: a paper disc with a navy triangle. */
 .photo-play { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); box-shadow: var(--lift); }
 .photo-play::after { content: ''; position: absolute; top: 50%; left: 54%; transform: translate(-50%, -50%); border: 9px solid transparent; border-left: 14px solid var(--ink); border-right: 0; }
@@ -1599,7 +1604,6 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .photo-tile.choosable::before { content: ''; position: absolute; top: calc(var(--sp-2) - 5px); left: calc(var(--sp-2) - 5px); z-index: 1; width: 32px; height: 32px; border-radius: 50%; background: var(--paper); box-shadow: var(--lift); }
 .photo-tile.choosable.on { box-shadow: inset 0 0 0 3px var(--accent); }
 .photo-tile.choosable.on img { opacity: 0.82; transform: scale(0.94); }
-.photo-tile.choosable:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .photo-tile.choosable input:focus-visible { outline: none; }
 
 /* The viewer: the whole window, night navy, the photo as large as it fits. */
