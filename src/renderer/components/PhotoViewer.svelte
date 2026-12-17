@@ -4,8 +4,9 @@
   // says Không mở được, and ◀ ▶ still work. Xoá asks once and sends that one file to the Recycle Bin.
   import { onMount, tick, untrack } from 'svelte'
   import type { Photo } from '../../shared/api'
-  import { plainError, PHOTO_TRASH_SOME, type Plain } from '../../shared/errors'
-  import { shotTime } from '../photos'
+  import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, type Plain } from '../../shared/errors'
+  import { shotTime, trashWait } from '../photos'
+  import { holdLeave } from '../nav.svelte'
   import Ask from './Ask.svelte'
 
   let { photos, start, onClose }: { photos: Photo[]; start: number; onClose: (i: number) => void } = $props()
@@ -53,7 +54,8 @@
   const move = (d: number) => { const n = at + d; if (n >= 0 && n < photos.length) { rel = photos[n]!.rel; note = null; done = '' } }
   function keys(e: KeyboardEvent) {
     if (asking) return // the question is on top: its keys are its own
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1) }
+    // Alt+← is Quay lại (held while Xoá runs, T-388), never ◀: the photo stays the one the answer is about.
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey) { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1) }
     else if (e.key === 'Escape') { e.preventDefault(); close() }
   }
 
@@ -62,18 +64,27 @@
   let busy = $state(false), moving = $state('') // moving: the name of the file being moved, for the sign
   let note = $state<Plain | null>(null), done = $state('')
   let closeBtn = $state<HTMLButtonElement>()
+  // Quay lại (Alt+←) and every other move away wait too, so the answer is told here (T-388); closing the window does not.
+  $effect(() => holdLeave(() => busy, () => {}, false))
+  let run = 0 // the latest Xoá: an answer for an older one (after the time limit) changes nothing here
   // The question closes at once and the viewer says Đang chuyển vào Thùng rác… until main answers (the real Recycle Bin
   // takes about 2 s, T-379); Xoá waits meanwhile. The focus goes to Đóng, the safe button the viewer opens on: it must be
   // set after the question is gone, as the viewer is inert while the question is open (T-379 finding 1).
   async function trash() {
-    const it = asking!
+    const it = asking!, mine = ++run
     busy = true; moving = it.name; asking = null; note = null; done = ''
+    // Windows silent past the limit: let the pastor go on. Main's call is not cancelled; its late answer still shows below.
+    const slow = setTimeout(() => { if (run === mine && busy) { busy = false; note = PHOTO_TRASH_SLOW } }, trashWait())
     await tick(); closeBtn?.focus()
     try {
       const r = await window.church.trashPhotos([it.rel])
-      done = r.done.length ? 'Đã xoá 1 ảnh.' : ''
-      note = r.failed.length ? PHOTO_TRASH_SOME([{ name: it.name, code: r.failed[0]!.code }], false) : null
-    } catch (e) { done = ''; note = plainError(e) }
+      if (run === mine) {
+        done = r.done.length ? 'Đã xoá 1 ảnh.' : ''
+        note = r.failed.length ? PHOTO_TRASH_SOME([{ name: it.name, code: r.failed[0]!.code }], false) : null
+      }
+    } catch (e) { if (run === mine) { done = ''; note = plainError(e) } }
+    clearTimeout(slow)
+    if (run !== mine) return
     busy = false
     if (box?.isConnected && !box.contains(document.activeElement)) closeBtn?.focus() // never left on the page behind
   }

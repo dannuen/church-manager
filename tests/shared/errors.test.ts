@@ -162,3 +162,13 @@ test('T-380: a twin name says it was not deleted and why, never the bad_path "sa
   expect(t).not.toContain(plainError(new Error('bad_path')).text)
   expect(PHOTO_TRASH_SOME([{ name: 'b.jpg', code: 'photo_changed' }], false).text).toMatch(/^Ứng dụng không xoá 1 tệp vì tệp đã bị đổi/)
 })
+
+test('T-388: one held or changed file is "tệp đó", many are "các tệp đó"; the slow-Windows sentence never says the file is still there', async () => {
+  const { PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW } = await import('../../src/shared/errors')
+  expect(PHOTO_TRASH_SOME([{ name: 'a.jpg', code: 'trash_failed' }], false).text).toBe('Không chuyển được 1 tệp vào Thùng rác nên tệp đó vẫn còn nguyên: a.jpg. Hãy đóng chương trình đang mở tệp đó rồi thử lại.')
+  expect(PHOTO_TRASH_SOME([{ name: 'a.jpg', code: 'trash_failed' }, { name: 'b.jpg', code: 'trash_failed' }], false).text).toBe('Không chuyển được 2 tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: a.jpg, b.jpg. Hãy đóng chương trình đang mở các tệp đó rồi thử lại.')
+  expect(PHOTO_TRASH_SOME([{ name: 'b.jpg', code: 'photo_changed' }], false).text).toContain(': b.jpg. Tệp đó không bị đụng tới.')
+  expect(PHOTO_TRASH_SOME([{ name: 'b.jpg', code: 'photo_changed' }, { name: 'c.jpg', code: 'photo_gone' }], false).text).toContain('Các tệp đó không bị đụng tới.')
+  expect(PHOTO_TRASH_SLOW.text).not.toMatch(/còn nguyên/)
+  expect(PHOTO_TRASH_SLOW.text).toMatch(/Quét lại/)
+})

@@ -155,17 +155,20 @@ export const PHOTO_SCAN_FIRST: Plain = { text: 'Không quét được thư mục
  *  (held by another program); any other code: the file is gone, changed, or not the one listed (board notes of T-357), so
  *  it was not touched. `photo_ambiguous`: two files in one folder carry that name (they differ only in how the accents are
  *  stored, review T-370), so neither is touched (T-380). `some`: other photos of the same click were deleted. */
+const those = (names: string[], cap = false): string => (names.length === 1 ? (cap ? 'Tệp đó' : 'tệp đó') : (cap ? 'Các tệp đó' : 'các tệp đó'))
 export function PHOTO_TRASH_SOME(failed: { name: string; code: string }[], some: boolean): Plain {
   const of = (c: (code: string) => boolean) => failed.filter(f => c(f.code)).map(f => f.name)
   const held = of(c => c === 'trash_failed'), twin = of(c => c === 'photo_ambiguous'), odd = of(c => c !== 'trash_failed' && c !== 'photo_ambiguous')
   const parts = [
-    held.length ? `Không chuyển được ${held.length} tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: ${held.join(', ')}. Hãy đóng chương trình đang mở các tệp đó rồi thử lại.` : '',
+    held.length ? `Không chuyển được ${held.length} tệp vào Thùng rác nên ${those(held)} vẫn còn nguyên: ${held.join(', ')}. Hãy đóng chương trình đang mở ${those(held)} rồi thử lại.` : '',
     twin.length ? `Ứng dụng không xoá ${twin.join(', ')} vì trong thư mục có hai tệp cùng tên này, nên không biết bạn muốn xoá tệp nào. Không tệp nào trong hai tệp đó bị đụng tới. Hãy đổi tên một trong hai tệp trong File Explorer, rồi bấm Quét lại.` : '',
-    odd.length ? `Ứng dụng không xoá ${odd.length} tệp vì tệp đã bị đổi, chuyển đi, hoặc trùng tên với tệp khác: ${odd.join(', ')}. Các tệp đó không bị đụng tới. Hãy bấm Quét lại rồi xem lại.` : '',
+    odd.length ? `Ứng dụng không xoá ${odd.length} tệp vì tệp đã bị đổi, chuyển đi, hoặc trùng tên với tệp khác: ${odd.join(', ')}. ${those(odd, true)} không bị đụng tới. Hãy bấm Quét lại rồi xem lại.` : '',
     some ? 'Các ảnh khác đã được xoá.' : ''
   ]
   return { text: parts.filter(Boolean).join(' '), retry: held.length > 0 }
 }
+/** Xoá ảnh: Windows gave no answer within the limit (T-388). The delete may still finish, so never say "still there". */
+export const PHOTO_TRASH_SLOW: Plain = { text: 'Windows chưa trả lời sau 60 giây, nên chưa biết ảnh đã vào Thùng rác chưa. Việc xoá có thể vẫn xong sau đó. Bạn có thể rời trang này; lát nữa hãy bấm Quét lại ở trang Ảnh & Video rồi xem lại.', retry: false }
 export const MONEY_SHAPE =(year: number | string): Plain => ({ text: `Tệp Tài chính/${year}.md có phần số liệu không đúng dạng nên ứng dụng không ghi vào để khỏi làm mất chữ. Hãy sửa tệp này trong Obsidian.`, retry: false })
 
 const WITH_NOTES:Record<string, (n: string | null, k?: number) => Plain> = {

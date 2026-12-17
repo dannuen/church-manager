@@ -52,3 +52,7 @@ export class Previews {
     }
   }
 }
+
+/** How long Xoá waits for Windows before it lets the pastor go on (T-388: 60 s). The e2e tests shorten it through
+ *  `window.cmTrashWait`; nothing in the app sets it. */
+export const trashWait = (): number => (window as { cmTrashWait?: number }).cmTrashWait ?? 60_000

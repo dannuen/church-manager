@@ -202,7 +202,7 @@ test('check 14: Chọn, the count, Chọn tất cả, one question for many; a f
 
   // Four went, each with its line; the one held open is named, stays, and stays chosen.
   await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 4 ảnh.' })).toBeVisible()
-  await expect(win.getByRole('alert')).toHaveText('Không chuyển được 1 tệp vào Thùng rác nên các tệp đó vẫn còn nguyên: Ảnh đang mở.jpg. Hãy đóng chương trình đang mở các tệp đó rồi thử lại. Các ảnh khác đã được xoá.')
+  await expect(win.getByRole('alert')).toHaveText('Không chuyển được 1 tệp vào Thùng rác nên tệp đó vẫn còn nguyên: Ảnh đang mở.jpg. Hãy đóng chương trình đang mở tệp đó rồi thử lại. Các ảnh khác đã được xoá.')
   expect(await files(dir)).toEqual(['Ảnh đang mở.jpg'])
   expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(names.slice(0, 4).map(n => `· Xoá ảnh: Thánh ca 2024/${n}`))
   await expect(bar.getByRole('status')).toHaveText('Đã chọn 1 ảnh')
@@ -372,6 +372,121 @@ test('T-384 must-fix 1: while a delete runs Escape and Đóng do nothing; a file
   // Once main has answered, Đóng closes again.
   await viewer.getByRole('button', { name: 'Đóng' }).click()
   await expect(viewer).toHaveCount(0)
+})
+
+test('T-388: while a delete runs Alt+← (Quay lại) leaves neither the viewer nor the album; a held file is told in the viewer', async () => {
+  await four('Giữ 2024')
+  const win = await open('p2.jpg', 1500)
+  const grid = await albumOf(win, 'Giữ 2024', 4)
+  await grid.getByRole('button', { name: 'p2.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.getByRole('status').filter({ hasText: 'Đang chuyển p2.jpg vào Thùng rác…' })).toBeVisible()
+  await win.keyboard.press('Alt+ArrowLeft')
+  await expect(viewer).toBeVisible()
+  await expect(grid).toBeAttached()
+  await expect(viewer.getByRole('alert')).toHaveText('Không chuyển được 1 tệp vào Thùng rác nên tệp đó vẫn còn nguyên: p2.jpg. Hãy đóng chương trình đang mở tệp đó rồi thử lại.', { timeout: 15_000 })
+  expect(await inViewer(win)).toBe(true)
+  await expect(viewer.locator('.viewer-name')).toHaveText('p2.jpg') // Alt+← is not ◀: the photo the answer is about stays
+  // The delete has answered: Quay lại works again.
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await win.keyboard.press('Alt+ArrowLeft')
+  await expect(grid).toHaveCount(0)
+})
+
+test('T-388: in Chọn the rail, Các album and Alt+← do not leave while a delete runs; the held file is told on the album page', async () => {
+  await four('Giữ 2024')
+  const win = await open('p2.jpg', 1500)
+  const grid = await albumOf(win, 'Giữ 2024', 4)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  for (const how of ['rail', 'Các album', 'Alt+←'] as const) {
+    await grid.getByRole('checkbox', { name: 'p2.jpg' }).check()
+    await bar.getByRole('button', { name: 'Xoá 1 ảnh' }).click()
+    await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 1 ảnh' }).click()
+    const sign = win.locator('.album').getByRole('status').filter({ hasText: 'Đang chuyển vào Thùng rác…' })
+    await expect(sign).toBeVisible()
+    if (how === 'rail') await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
+    else if (how === 'Các album') await win.getByRole('button', { name: 'Các album' }).click()
+    else await win.keyboard.press('Alt+ArrowLeft')
+    await expect(bar, how).toBeVisible()
+    await expect(win.getByRole('alert'), how).toHaveText('Không chuyển được 1 tệp vào Thùng rác nên tệp đó vẫn còn nguyên: p2.jpg. Hãy đóng chương trình đang mở tệp đó rồi thử lại.', { timeout: 15_000 })
+    await expect(sign).toHaveCount(0)
+    await expect(grid.getByRole('checkbox', { name: 'p2.jpg' })).toBeChecked()
+    await grid.getByRole('checkbox', { name: 'p2.jpg' }).uncheck()
+  }
+  expect(await readdir(bin)).toEqual([])
+  // Answered: the rail leaves again.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
+  await expect(grid).toHaveCount(0)
+})
+
+test('T-388: closing the window during a delete asks nothing (no "Bỏ thay đổi chưa lưu?") and the window closes', async () => {
+  await four('Giữ 2024')
+  const win = await open('', 5000)
+  const grid = await albumOf(win, 'Giữ 2024', 4)
+  await grid.getByRole('button', { name: 'p2.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  await expect(viewer.getByRole('status').filter({ hasText: 'Đang chuyển p2.jpg vào Thùng rác…' })).toBeVisible()
+  expect(await win.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented })).toBe(false)
+  const gone = win.waitForEvent('close', { timeout: 5000 })
+  await app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close())
+  await gone
+})
+
+test('T-388: Windows silent past the time limit: the viewer lets go with one plain sentence; the late answer still shows, one call only', async () => {
+  await four('Chậm 2024')
+  const win = await open('', 6000)
+  await win.evaluate(() => { (window as { cmTrashWait?: number }).cmTrashWait = 1500 })
+  const grid = await albumOf(win, 'Chậm 2024', 4)
+  await grid.getByRole('button', { name: 'p2.jpg' }).click()
+  const viewer = win.getByRole('dialog', { name: 'Xem ảnh' })
+  await viewer.getByRole('button', { name: 'Xoá', exact: true }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá' }).click()
+  const sign = viewer.getByRole('status').filter({ hasText: 'Đang chuyển p2.jpg vào Thùng rác…' })
+  await expect(sign).toBeVisible()
+  await expect(viewer.getByRole('alert')).toHaveText('Windows chưa trả lời sau 60 giây, nên chưa biết ảnh đã vào Thùng rác chưa. Việc xoá có thể vẫn xong sau đó. Bạn có thể rời trang này; lát nữa hãy bấm Quét lại ở trang Ảnh & Video rồi xem lại.')
+  await expect(sign).toHaveCount(0)
+  await expect(viewer.getByRole('button', { name: 'Xoá', exact: true })).toBeEnabled()
+  // Main's call goes on: its answer still shows, the file went once, one log line.
+  await expect(viewer.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible({ timeout: 15_000 })
+  expect(await readdir(bin)).toHaveLength(1)
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Chậm 2024/p2.jpg'])
+  // And after the limit the viewer closes, and Quay lại leaves.
+  await viewer.getByRole('button', { name: 'Đóng' }).click()
+  await expect(viewer).toHaveCount(0)
+  await win.keyboard.press('Alt+ArrowLeft')
+  await expect(grid).toHaveCount(0)
+})
+
+test('T-388: Chọn, Windows silent past the time limit: the page lets go; the late answer unticks only what it settled and updates the list', async () => {
+  const dir = await four('Chậm 2024')
+  const win = await open('p4.jpg', 6000)
+  await win.evaluate(() => { (window as { cmTrashWait?: number }).cmTrashWait = 1500 })
+  const grid = await albumOf(win, 'Chậm 2024', 4)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await grid.getByRole('checkbox', { name: 'p1.jpg' }).check()
+  await grid.getByRole('checkbox', { name: 'p4.jpg' }).check()
+  await bar.getByRole('button', { name: 'Xoá 2 ảnh' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 2 ảnh' }).click()
+  await expect(win.getByRole('alert')).toContainText('Windows chưa trả lời sau 60 giây')
+  await expect(win.locator('.album').getByRole('status').filter({ hasText: 'Đang chuyển vào Thùng rác…' })).toHaveCount(0)
+  await expect(bar.getByRole('button', { name: 'Xong' })).toBeEnabled()
+  // The pastor ticks one more meanwhile: the late answer must leave it ticked.
+  await grid.getByRole('checkbox', { name: 'p3.jpg' }).check()
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 1 ảnh.' })).toBeVisible({ timeout: 15_000 })
+  await expect(win.getByRole('alert')).toContainText('nên tệp đó vẫn còn nguyên: p4.jpg.')
+  await expect(grid.getByRole('checkbox', { name: 'p1.jpg' })).toHaveCount(0)
+  await expect(grid.getByRole('checkbox', { name: 'p3.jpg' })).toBeChecked()
+  await expect(grid.getByRole('checkbox', { name: 'p4.jpg' })).toBeChecked()
+  await expect(bar.getByRole('status')).toHaveText('Đã chọn 2 ảnh')
+  expect(await readdir(bin)).toHaveLength(1)
+  expect(await files(dir)).toEqual(['p2.jpg', 'p3.jpg', 'p4.jpg'])
+  expect((await log()).match(/· Xoá ảnh: .*$/gm)).toEqual(['· Xoá ảnh: Chậm 2024/p1.jpg'])
 })
 
 test('T-383 M2: Enter held on the question\'s Xoá deletes once and the viewer stays open (no close and reopen)', async () => {

@@ -14,18 +14,19 @@ const history: { page: string; arg?: string; y: number }[] = []
 const scrollY = () => document.querySelector('.page')?.scrollTop ?? 0
 
 // Each part with typed text holds the way out while `dirty()`; `ask` shows its question and gets the move to run on a yes.
-type Guard = { dirty: () => boolean; ask: (proceed: () => void) => void }
+// quit: closing the window asks too (typed text); false for a running Xoá, which must not hold the window (T-388).
+type Guard = { dirty: () => boolean; ask: (proceed: () => void) => void; quit: boolean }
 const guards = new Set<Guard>()
 
 /** Set by a page (or a part of it) that can hold unsaved edits; returns the remover (call it when the page goes away). */
-export function holdLeave(dirty: Guard['dirty'], ask: Guard['ask']): () => void {
-  const g = { dirty, ask }
+export function holdLeave(dirty: Guard['dirty'], ask: Guard['ask'], quit = true): () => void {
+  const g = { dirty, ask, quit }
   guards.add(g)
   return () => { guards.delete(g) }
 }
 
 /** True while the open page holds typed text not yet saved (closing the window asks then). */
-export const unsaved = (): boolean => [...guards].some(g => g.dirty())
+export const unsaved = (): boolean => [...guards].some(g => g.quit && g.dirty())
 
 /** Runs `fn` (a move away from the page) unless the page asks first; then the page runs it when the pastor agrees. */
 export function leave(fn: () => void): void {

@@ -5,10 +5,10 @@
   import { tick } from 'svelte'
   import { groupAlbums } from '../../core/albums'
   import { usePhotos, usePreviews } from '../photo-list.svelte'
-  import { findAlbum, shotTime } from '../photos'
-  import { go, goInstead } from '../nav.svelte'
+  import { findAlbum, shotTime, trashWait } from '../photos'
+  import { go, goInstead, holdLeave } from '../nav.svelte'
   import { SvelteSet } from 'svelte/reactivity'
-  import { plainError, PHOTO_TRASH_SOME, type Plain } from '../../shared/errors'
+  import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, type Plain } from '../../shared/errors'
   import PhotoViewer from '../components/PhotoViewer.svelte'
   import Ask from '../components/Ask.svelte'
 
@@ -49,6 +49,9 @@
   let asking = $state<number | null>(null), busy = $state(false) // asking: the count the question names
   let done = $state(''), note = $state<Plain | null>(null)
   let chooseBtn = $state<HTMLButtonElement>()
+  // While Xoá runs the page stays (rail, Các album, Alt+←), so its answer is told here (T-388); closing the window does not wait.
+  $effect(() => holdLeave(() => busy, () => {}, false))
+  let run = 0 // the latest Xoá; see trash()
   function choose(on: boolean) {
     choosing = on; chosen.clear(); done = ''; note = null
     if (!on) void tick().then(() => chooseBtn?.focus())
@@ -57,20 +60,32 @@
   const pickAll = () => { if (all) chosen.clear(); else for (const p of album!.photos) chosen.add(p.rel) }
   async function trash() {
     // Each rel once: two files that fold to one name share a rel (T-370); main then answers photo_ambiguous for that one only.
-    const list = [...new Set(picked.map(p => p.rel))], names = new Map(picked.map(p => [p.rel, p]))
+    const was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
     // The question closes at once; under the bar it says Đang chuyển vào Thùng rác… and Xoá waits until main answers (T-379 minor 3).
+    const mine = ++run
     busy = true; asking = null; done = ''; note = null
+    // Windows silent past the limit: the page lets go; main's call goes on (never a second call) and its answer still counts.
+    const slow = setTimeout(() => { if (run === mine && busy) { busy = false; note = PHOTO_TRASH_SLOW } }, trashWait())
     await tick(); document.querySelector<HTMLElement>('.choose-bar button')?.focus() // the question is gone: back to the bar
     try {
       const r = await window.church.trashPhotos(list)
-      done = r.done.length ? `Đã xoá ${r.done.length} ảnh.` : ''
-      // A name shared by two chosen files also says its folder (decision 15).
-      const twice = (n: string) => picked.filter(p => p.name === n).length > 1
-      const named = r.failed.map(f => { const p = names.get(f.rel); return { name: p ? (twice(p.name) ? f.rel : p.name) : f.rel, code: f.code } })
-      note = named.length ? PHOTO_TRASH_SOME(named, r.done.length > 0) : null
+      clearTimeout(slow)
+      // stale: a newer Xoá runs or ran, it speaks for itself. late: this answer came after the time limit, the pastor may
+      // have ticked other photos since; then only what this Xoá settled is unticked (gone ones also leave with the list).
+      const stale = run !== mine, late = stale || !busy
+      if (!stale) {
+        done = r.done.length ? `Đã xoá ${r.done.length} ảnh.` : ''
+        // A name shared by two chosen files also says its folder (decision 15).
+        const twice = (n: string) => was.filter(p => p.name === n).length > 1
+        const named = r.failed.map(f => { const p = names.get(f.rel); return { name: p ? (twice(p.name) ? f.rel : p.name) : f.rel, code: f.code } })
+        note = named.length ? PHOTO_TRASH_SOME(named, r.done.length > 0) : null
+      }
       // The ones still there stay chosen (held open, or a twin name); one gone or changed outside the app does not (T-379 minor 2).
-      chosen.clear(); for (const f of r.failed) if (f.code === 'trash_failed' || f.code === 'photo_ambiguous') chosen.add(f.rel)
-    } catch (e) { done = ''; note = plainError(e) }
+      const keep = (code: string) => code === 'trash_failed' || code === 'photo_ambiguous'
+      if (late) { for (const rel of r.done) chosen.delete(rel); for (const f of r.failed) if (!keep(f.code)) chosen.delete(f.rel) }
+      else { chosen.clear(); for (const f of r.failed) if (keep(f.code)) chosen.add(f.rel) }
+      if (stale) return
+    } catch (e) { clearTimeout(slow); if (run !== mine) return; done = ''; note = plainError(e) }
     busy = false
     if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.choose-bar button')?.focus()
   }
