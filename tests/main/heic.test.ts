@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { shrinkToBgra } from '../../src/main/heic-worker'
 import { HeicPool, photoThumb, photoView } from '../../src/main/photos'
+import { checkSize, MAX_PIXELS } from '../../src/main/heic-worker'
 
 const WORKER = resolve('src/main/heic-worker.ts')
 const FIX = (f: string) => join('tests', 'fixtures', 'heic', f)
@@ -85,4 +86,35 @@ test('a .heic that cannot be decoded: no preview (not tried again) and the viewe
   await expect(photoView(media, 'hỏng.heic', thumbs, async () => { throw new Error('boom') })).rejects.toThrow('photo_unreadable')
   await expect(photoView(media, 'hỏng.heic', null, async () => new Uint8Array([1]))).rejects.toThrow('photo_unreadable') // no Hub
   expect(await readdir(media)).toEqual(['hỏng.heic'])
+})
+
+test('a good .heic whose decode is cut off by close() (church opened again) is not remembered as broken (review T-390 finding 1)', async () => {
+  await copyFile(FIX('heic-iphone7.heic'), join(media, 'a.heic'))
+  let p = pool()
+  // The shape of heicJpeg in src/main/index.ts: the pool's error goes through; the JPEG step is replaced by 3 bytes.
+  const make = async (abs: string) => { await p.decode(abs, 320); return new Uint8Array([1, 2, 3]) }
+  const first = photoThumb(media, 'a.heic', thumbs, make)
+  await new Promise(r => setTimeout(r, 100))
+  p.close() // what openChurch does while this decode runs
+  expect(await first).toBeNull()
+  p = pool() // heicPool ??= new HeicPool(...) on the next job
+  expect(await photoThumb(media, 'a.heic', thumbs, make)).toMatch(/\.jpg$/)
+}, 60_000)
+
+test('HeicPool: a decode that never answers is given up after the time limit; the next photo still decodes (review T-390 finding 2)', async () => {
+  const stuck = join(root, 'stuck.mjs')
+  await writeFile(stuck, `import { parentPort } from 'node:worker_threads'
+parentPort.on('message', m => { if (m.abs === 'bad') { for (;;) {} } parentPort.postMessage({ id: m.id, width: 1, height: 1, pixels: new Uint8Array(4) }) })`)
+  const p = new HeicPool(stuck, 1, 1000); pools.push(p)
+  const bad = p.decode('bad', 320), good = p.decode('good', 320)
+  await expect(bad).rejects.toThrow('timeout')
+  await expect(good).resolves.toMatchObject({ width: 1, height: 1 })
+}, 20_000)
+
+test('checkSize: a picture over MAX_PIXELS is refused before any memory is asked for (review T-390 finding 3)', () => {
+  expect(MAX_PIXELS).toBe(100_000_000)
+  expect(() => checkSize(8064, 6048)).not.toThrow() // a 48 MP iPhone photo
+  expect(() => checkSize(10_000, 10_000)).not.toThrow() // exactly the limit
+  expect(() => checkSize(10_000, 10_001)).toThrow('too large')
+  expect(() => checkSize(32768, 32768)).toThrow('too large')
 })

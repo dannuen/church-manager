@@ -288,8 +288,12 @@ export class PhotoLibrary {
 
 export type Bitmap = { width: number; height: number; pixels: Uint8Array }
 
+/** A job cut off because the pool was closed (church changed): not a broken file, so it is not remembered (review T-390). */
+export class HeicClosed extends Error { constructor() { super('closed') } }
+
 /** Workers started on the first job; the newest request is served first (the photos on screen before ones scrolled past).
- *  A worker that dies fails its job and is replaced; `close()` ends them all (church closed). */
+ *  A worker that dies, or gives no answer within `limitMs`, fails its job and is replaced; `close()` ends them all (church
+ *  closed) and fails every waiting and running job with HeicClosed. */
 export class HeicPool {
   private idle: Worker[] = []
   private all = new Set<Worker>()
@@ -297,16 +301,16 @@ export class HeicPool {
   private closed = false
   private next = 0
 
-  constructor(private readonly path: string, private readonly size = Math.max(1, Math.min(4, availableParallelism() - 2))) {}
+  constructor(private readonly path: string, private readonly size = Math.max(1, Math.min(4, availableParallelism() - 2)), private readonly limitMs = 60_000) {}
 
   decode(abs: string, max: number): Promise<Bitmap> {
-    if (this.closed) return Promise.reject(new Error('closed'))
+    if (this.closed) return Promise.reject(new HeicClosed())
     return new Promise((ok, fail) => { this.queue.push({ abs, max, ok, fail }); this.pump() })
   }
 
   close(): void {
     this.closed = true
-    for (const j of this.queue.splice(0)) j.fail(new Error('closed'))
+    for (const j of this.queue.splice(0)) j.fail(new HeicClosed())
     for (const w of this.all) void w.terminate()
     this.all.clear(); this.idle = []
   }
@@ -330,6 +334,7 @@ export class HeicPool {
   private run(w: Worker, job: HeicPool['queue'][number]): void {
     const id = ++this.next
     const done = (e: Error | null, b?: Bitmap) => {
+      clearTimeout(timer)
       w.off('message', onMsg); w.off('error', onDead); w.off('exit', onDead)
       if (e) job.fail(e); else job.ok(b!)
     }
@@ -338,11 +343,14 @@ export class HeicPool {
       done('error' in m ? new Error(m.error) : null, 'error' in m ? undefined : m)
       this.idle.push(w); this.pump()
     }
-    const onDead = () => { // a crash inside libheif: this job fails, a new worker takes the next one
-      done(new Error('worker died'))
+    // A crash inside libheif (or no answer in time): this job fails, a new worker takes the next one. A worker ended by
+    // close() is not a crash.
+    const onDead = (why: unknown) => {
+      done(this.closed ? new HeicClosed() : new Error(why === 'timeout' ? 'timeout' : 'worker died'))
       this.all.delete(w); this.idle = this.idle.filter(x => x !== w); void w.terminate()
       this.pump()
     }
+    const timer = setTimeout(onDead, this.limitMs, 'timeout')
     w.on('message', onMsg); w.once('error', onDead); w.once('exit', onDead)
     w.postMessage({ id, abs: job.abs, max: job.max } satisfies HeicJob)
   }
@@ -359,7 +367,8 @@ async function photoFile(media: string, rel: unknown): Promise<{ abs: string; re
   return { abs, rel: r, kind }
 }
 
-// The cache file `<sha1><ext>` of a photo in `cacheDir`, made once by `make`; null when it gives nothing (remembered).
+// The cache file `<sha1><ext>` of a photo in `cacheDir`, made once by `make`; null when it gives nothing or throws
+// (remembered), except a HeicClosed: that photo is tried again on the next request.
 // 'media\0' keeps these names apart from plan 8's document thumbnails in the same folder.
 // shortcut: old previews are never cleaned up; add a sweep when the Hub cache grows too large.
 async function cached(f: { abs: string; rel: string }, cacheDir: string, ext: string, make: () => Promise<Uint8Array | null>): Promise<string | null> {
@@ -368,7 +377,7 @@ async function cached(f: { abs: string; rel: string }, cacheDir: string, ext: st
   const out = join(cacheDir, name)
   if (noThumb.has(out)) return null
   if (!(await stat(out).then(s => s.isFile(), () => false))) {
-    const bytes = await make().catch(() => null)
+    const bytes = await make().catch(e => { if (e instanceof HeicClosed) throw e; return null })
     if (!bytes?.length) { noThumb.add(out); return null }
     await mkdir(cacheDir, { recursive: true })
     const tmp = `${out}.${randomUUID()}.tmp`
@@ -383,7 +392,7 @@ async function cached(f: { abs: string; rel: string }, cacheDir: string, ext: st
 export async function photoThumb(media: string, rel: unknown, cacheDir: string | null, make: (abs: string, kind: Photo['kind']) => Promise<Uint8Array | null>): Promise<string | null> {
   const f = await photoFile(media, rel)
   if (!cacheDir) return null
-  return cached(f, cacheDir, f.kind === 'heic' ? '.jpg' : '.png', () => make(f.abs, f.kind))
+  return cached(f, cacheDir, f.kind === 'heic' ? '.jpg' : '.png', () => make(f.abs, f.kind)).catch(e => { if (e instanceof HeicClosed) return null; throw e })
 }
 
 /** The address the viewer shows: the media file itself for an image or a video; for a .heic a large JPEG made on demand
@@ -391,7 +400,7 @@ export async function photoThumb(media: string, rel: unknown, cacheDir: string |
 export async function photoView(media: string, rel: unknown, cacheDir: string | null = null, heic?: (abs: string) => Promise<Uint8Array | null>): Promise<string> {
   const f = await photoFile(media, rel)
   if (f.kind !== 'heic') return fileUrl('media', f.rel)
-  const url = cacheDir && heic ? await cached(f, cacheDir, '.view.jpg', () => heic(f.abs)) : null
+  const url = cacheDir && heic ? await cached(f, cacheDir, '.view.jpg', () => heic(f.abs)).catch(e => { if (e instanceof HeicClosed) return null; throw e }) : null
   if (!url) throw new Error('photo_unreadable')
   return url
 }

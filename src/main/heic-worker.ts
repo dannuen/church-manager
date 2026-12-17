@@ -31,12 +31,20 @@ export function shrinkToBgra(rgba: Uint8Array | Uint8ClampedArray, w: number, h:
   return { width: ow, height: oh, pixels: out }
 }
 
+/** The most pixels a picture may claim (a 48 MP iPhone photo is about half): a file claiming more is refused before its
+ *  memory is asked for, as each of up to 4 workers would need w × h × 4 bytes (review T-390 finding 3). */
+export const MAX_PIXELS = 100_000_000
+export function checkSize(w: number, h: number): void {
+  if (!(w > 0 && h > 0 && w * h <= MAX_PIXELS)) throw new Error('too large')
+}
+
 async function decode(abs: string, max: number): Promise<{ width: number; height: number; pixels: Uint8Array }> {
   const images = new libheif.HeifDecoder().decode(await readFile(abs))
   try {
     const img = images.find(i => i.is_primary()) ?? images[0]
     if (!img) throw new Error('no picture')
     const w = img.get_width(), h = img.get_height()
+    checkSize(w, h)
     const rgba = await new Promise<Uint8ClampedArray>((ok, fail) =>
       img.display({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }, d => d ? ok(d.data) : fail(new Error('decode failed'))))
     return shrinkToBgra(rgba, w, h, max)

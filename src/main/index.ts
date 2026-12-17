@@ -219,10 +219,10 @@ function needMedia(): string {
   return media
 }
 
-// A .heic decoded in a worker (never in main), then a JPEG of it by Electron; null when it cannot be decoded.
+// A .heic decoded in a worker (never in main), then a JPEG of it by Electron; null when there is no picture. A decode
+// error throws: photos.ts remembers it as broken, except HeicClosed (the church changed meanwhile; review T-390).
 async function heicJpeg(abs: string, max: number, quality: number): Promise<Uint8Array | null> {
-  const b = await (heicPool ??= new HeicPool(heicWorker)).decode(abs, max).catch(() => null)
-  if (!b) return null
+  const b = await (heicPool ??= new HeicPool(heicWorker)).decode(abs, max)
   const img = nativeImage.createFromBitmap(Buffer.from(b.pixels.buffer, b.pixels.byteOffset, b.pixels.byteLength), { width: b.width, height: b.height })
   return img.isEmpty() ? null : img.toJPEG(quality)
 }
