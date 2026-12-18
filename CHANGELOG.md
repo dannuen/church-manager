@@ -49,7 +49,7 @@ Những gì mới từ bản 0.1.1.
 ### Chưa thử
 
 - Chưa thử với thư mục Hội Thánh nằm trên ổ mạng, trên USB, hay trong OneDrive.
-- Bộ cài cho máy Mac chỉ được dựng trên GitHub; team chưa mở thử trên máy Mac.
+- Bản 0.2.0 chưa có bộ cài cho máy Mac. Trên Mac, tạm dùng bản 0.1.1.
 
 ## Bộ cài Windows và Mac (0.1.1, bản thử)
 
