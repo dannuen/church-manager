@@ -44,6 +44,7 @@ test('purity check catches every forbidden import (self-check)', () => {
 test('src/core imports no node, electron or renderer code (all sub-folders)', () => {
   const files = readdirSync(CORE, { recursive: true, encoding: 'utf8' }).filter(f => /\.(ts|js|mjs|cjs|svelte)$/.test(f))
   expect(files.length).toBeGreaterThan(0)
+  expect(files).toEqual(expect.arrayContaining(['roster.ts', 'roster-dates.ts'])) // plan 10a core (T-407)
   const found: Record<string, string[]> = {}
   for (const f of files) {
     const path = join(CORE, f)
