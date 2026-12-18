@@ -1,4 +1,4 @@
-import { readYear, writeYear, yearTables, slotToMd, mdToSlot, isLocked, lostCells, cellKey, offKey, type Cells, type OffDays } from '../../src/core/roster-file'
+import { readYear, writeYear, yearTables, slotToMd, mdToSlot, isLocked, lostCells, droppedRows, cellKey, offKey, type Cells, type OffDays } from '../../src/core/roster-file'
 import { readSetup, changeFrom, type RosterSetup } from '../../src/core/roster'
 import { parseNote, serializeNote } from '../../src/core/note'
 
@@ -384,5 +384,110 @@ describe('T-419 findings', () => {
     r.cells[cellKey('b2', '2027-01-02', 'l9:t9:*')] = [S('Ảo E')]
     const a = text.split('\n'), b = save(note, WEEKLY, r.cells, r.offDays).text.split('\n')
     expect(b.filter((l, i) => l !== a[i])).toEqual(['| 02/01 | **Ảo E** |'])
+  })
+})
+
+describe('T-421 findings', () => {
+  // One weekly service, two items: one table of width 3 for the whole year (probe2 WEEK).
+  const WEEK = setupOf(`loai: lich-phuc-vu
+phien:
+  - tu: 2027-01-01
+    buoi:
+      - id: b1
+        ten: Nhóm sáng
+        ngay: { kieu: tuan, thu: [0], cach: 1 }
+        le: [{ id: l1, ten: Lễ 1 }]
+        tiet_muc:
+          - { id: t1, ten: Người dẫn }
+          - { id: t2, ten: Đón khách, so_nguoi: 2 }
+danh_sach: []
+luat: []
+nhap: []`)
+  type V = RosterSetup['phien'][number]
+  const addItem = (v: V) => { v.buoi[0].tiet_muc.push({ id: 't3', ten: 'Đàn', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }) }
+  const popItem = (v: V) => { v.buoi[0].tiet_muc.pop() }
+  const k1 = (day: string) => cellKey('b1', day, 'l1:t1:*')
+  const NOTE = '| ghi chú | họp ban sau lễ | |', ODD = '| 24.01 | **Lê Ảo** | **Hồ Bịa** |'
+  // Probe N6: the pastor typed a note row without a date and a row dated "24.01" (not read) with two names.
+  const typed = () => {
+    const text = save(null, WEEK, { [k1('2027-01-03')]: [S('Trần Giả')] }).text
+      .replace('| 10/01 | | |\n', `| 10/01 | | |\n${NOTE}\n`).replace('| 24/01 | | |', ODD)
+    const note = parseNote(text)
+    return { text, note, r: readYear(note, WEEK, 2027) }
+  }
+
+  test('6a: same setup, one cell typed: the unread rows stay, nothing is dropped', () => {
+    const { note, r } = typed()
+    expect(r.problems).toEqual([])
+    expect(droppedRows(note, WEEK, 2027)).toEqual([])
+    const out = save(note, WEEK, { ...r.cells, [k1('2027-12-26')]: [S('Vũ Hư')] }, r.offDays).text
+    expect(out).toContain(NOTE + '\n')
+    expect(out).toContain(ODD + '\n')
+  })
+
+  test('6b: a column added (table rewritten whole): the unread rows fit, so they stay in place', () => {
+    const { note, r } = typed()
+    const wider = changeFrom(WEEK, '2027-01-01', addItem)
+    expect(droppedRows(note, wider, 2027)).toEqual([])
+    const out = save(note, wider, r.cells, r.offDays)
+    const lines = out.text.split('\n')
+    expect(lines[lines.indexOf(NOTE) - 1]).toBe('| 10/01 | | | |')
+    expect(lines[lines.indexOf(ODD) - 1]).toBe('| 17/01 | | | |')
+    const again = readYear(out.note, wider, 2027)
+    expect(again.problems).toEqual([])
+    expect(again.cells[k1('2027-01-03')]).toEqual([S('Trần Giả')])
+    expect(lostCells(r.cells, again.cells)).toEqual([])
+  })
+
+  test('6c: a column removed: rows wider than the new header are reported by droppedRows before the write drops them', () => {
+    const { note, r } = typed()
+    const fewer = changeFrom(WEEK, '2027-01-01', popItem)
+    expect(droppedRows(note, fewer, 2027)).toEqual([{ where: 'Nhóm sáng', buoi: 'b1', row: NOTE }, { where: 'Nhóm sáng', buoi: 'b1', row: ODD }])
+    const out = save(note, fewer, r.cells, r.offDays)
+    expect(out.text).not.toContain('họp ban')
+    expect(readYear(out.note, fewer, 2027).problems).toEqual([])
+  })
+
+  test('6d: a table that goes away: its unread rows are reported', () => {
+    const two = changeFrom(WEEK, '2027-07-04', addItem)
+    const row = '| ghi chú | **Lê Ảo** đi vắng | | |'
+    const note = parseNote(save(null, two, {}).text.replace('| 11/07 | | | |\n', `| 11/07 | | | |\n${row}\n`))
+    expect(droppedRows(note, WEEK, 2027)).toEqual([{ where: 'Nhóm sáng', buoi: 'b1', row }])
+    expect(droppedRows(note, two, 2027)).toEqual([])
+    const r = readYear(note, WEEK, 2027)
+    expect(save(note, WEEK, r.cells, r.offDays).text).not.toContain('đi vắng')
+  })
+
+  test('a dated row outside its table\'s range, table rewritten whole: kept when it fits, else reported', () => {
+    const two = changeFrom(WEEK, '2027-07-04', addItem) // table 0: 01/01..03/07, 3 cells
+    const narrow = changeFrom(two, '2027-01-01', popItem) // table 0 now 2 cells, table 1 3 cells
+    const make = (row: string) => parseNote(save(null, two, {}).text.replace('| 27/06 | | |\n', `| 27/06 | | |\n${row}\n`))
+    const wide = make('| 11/07 | **Lê Ảo** | x |')
+    expect(droppedRows(wide, narrow, 2027)).toEqual([{ where: 'Nhóm sáng', buoi: 'b1', row: '| 11/07 | **Lê Ảo** | x |' }])
+    const fits = make('| 11/07 | **Lê Ảo** |')
+    expect(droppedRows(fits, narrow, 2027)).toEqual([])
+    const r = readYear(fits, two, 2027)
+    const out = save(fits, narrow, r.cells, r.offDays)
+    expect(out.text).toContain('| 27/06 | |\n| 11/07 | **Lê Ảo** |\n')
+    expect(readYear(out.note, narrow, 2027).problems).toEqual([])
+  })
+
+  // Finding 3 (probe N2 d, e, f): the pastor's own lines after the last table, one blank line between.
+  test.each([
+    ['a dated line wider than the table', '| 03/01 | việc riêng | xong |'],
+    ['a fraction, not a day', '1/2 ngày | nghỉ bù']
+  ])('the blank-line rule does not fire on %s', (_, extra) => {
+    const text = save(null, WEEKLY, {}).text + '\n' + extra + '\n'
+    const note = parseNote(text), r = readYear(note, WEEKLY, 2027)
+    expect(r.problems).toEqual([])
+    expect(save(note, WEEKLY, r.cells, r.offDays).text).toBe(text)
+  })
+
+  // Finding 4 (probe N2 h): a blank line, then an undated row, then the dated rows of the same table.
+  test('a blank line then an undated row inside a table: ROSTER_TABLE for that table, bytes kept', () => {
+    const text = save(null, WEEKLY, {}).text.replace('| 10/01 | | |\n', '| 10/01 | | |\n\n| ghi chú | | |\n')
+    const note = parseNote(text), r = readYear(note, WEEKLY, 2027)
+    expect(r.problems).toEqual([{ code: 'ROSTER_TABLE', where: 'Nhóm sáng', buoi: 'b1', table: 0 }])
+    expect(save(note, WEEKLY, r.cells, r.offDays).text).toBe(text)
   })
 })

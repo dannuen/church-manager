@@ -234,3 +234,33 @@ nhap: []
     expect(after.phien[1].buoi[0].ngay).toEqual({ kieu: 'tuan', thu: [0], cach: 2, moc: '2027-01-10' })
   })
 })
+
+describe('T-421 findings', () => {
+  // Finding 2 (probe N4): a service that meets every week has no count to keep, so it gets no moc.
+  const weekly = () => read(`---
+loai: lich-phuc-vu
+phien:
+  - tu: 2027-01-01
+    buoi:
+      - id: b1
+        ten: Nhóm sáng
+        ngay: { kieu: tuan, thu: [0], cach: 1 }
+        le: [{ id: l1, ten: Lễ 1 }]
+        tiet_muc: [{ id: t1, ten: Người dẫn }]
+danh_sach: []
+luat: []
+nhap: []
+---
+`).setup!
+  test('a weekly service (cach 1) keeps no moc in the new version', () => {
+    const after = changeFrom(weekly(), '2027-03-21', v => { v.buoi[0].tiet_muc[0].ten = 'Chủ lễ' })
+    expect(after.phien[1].buoi[0].ngay).toEqual({ kieu: 'tuan', thu: [0], cach: 1 })
+  })
+  test.each([
+    ['the edit sets ngay.cach = 2', (v: RosterSetup['phien'][number]) => { (v.buoi[0].ngay as { cach: number }).cach = 2 }],
+    ['the edit puts a new ngay object', (v: RosterSetup['phien'][number]) => { v.buoi[0].ngay = { kieu: 'tuan', thu: [0], cach: 2 } }]
+  ])('"from 21/03 every 2 weeks" starts on 21/03 when %s', (_, edit) => {
+    const v = changeFrom(weekly(), '2027-03-21', edit).phien[1]
+    expect(meetingDays(v.buoi[0], v, '2027-03-21', '2027-04-30')).toEqual(['2027-03-21', '2027-04-04', '2027-04-18'])
+  })
+})

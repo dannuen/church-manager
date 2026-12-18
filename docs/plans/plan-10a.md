@@ -93,7 +93,7 @@ A slot is **the pastor's** (locked) when it is bold in the file, or when its tex
 |---|---|---|
 | `roster.ts` | the setup: read and check the frontmatter into types, write it back as data, version lookup, add a version from a day, column keys and headers | `RosterSetup`, `readSetup(data) → { setup, problems }`, `setupData(setup)`, `versionOn(setup, day)`, `changeFrom(setup, day, edit)`, `columnsOf(service, version)`, `columnTitle(...)`, `SUGGESTED_ITEMS` |
 | `roster-dates.ts` | days of a service in a year, `khi` days, week and quarter maths; date-only strings, UTC arithmetic | `meetingDays(service, version, from, to)`, `itemDays(...)`, `isSparse(khi)`, `weekOfDay` |
-| `roster-file.ts` | the year file: build the body from setup and cells, read tables into cells, rewrite only changed rows, the escapes, the lock, cells lost by a change | `readYear(note, setup, year) → { cells, offDays, problems }`, `writeYear(oldNote, setup, year, cells, offDays) → { data, body }`, `slotToMd`, `mdToSlot`, `isLocked`, `lostCells(before, after)` |
+| `roster-file.ts` | the year file: build the body from setup and cells, read tables into cells, rewrite only changed rows, the escapes, the lock, cells lost by a change | `readYear(note, setup, year) → { cells, offDays, problems }`, `writeYear(oldNote, setup, year, cells, offDays) → { data, body }`, `slotToMd`, `mdToSlot`, `isLocked`, `lostCells(before, after)`, `droppedRows(oldNote, setup, year) → { where, buoi, row }[]` |
 | `roster-import.ts` | markdown tables to a proposed setup plus cells, and the list of problems | `readImport(text, fileName) → { tables, problems }`, `proposeSetup(tables, answers)`, `fnv1a(text)` |
 | `roster-week.ts` | what the `Tuần này` tile shows for a day | `weekRoster(setup, years, day)` |
 
@@ -166,3 +166,4 @@ None. GOAL.md settles every choice the pastor sees; this file settles the shapes
 
 - 2026-12-18 T-406: written.
 - 2026-12-19 T-420: text only, no shape change. Ids unique across services (Ids, decision 9); `readYear` takes the year and refuses a file whose `nam` differs; a change from a day writes `moc` (the old version's `tu`) on an every-N-weeks service without one, so its days do not move.
+- 2026-12-19 T-422: text only, no shape change. `moc` is written only when `cach` > 1. A table whose columns change keeps the pastor's unread rows that fit its new header; the rows any save would drop are listed by the new `droppedRows`, and the page asks about them as it does for `lostCells`.

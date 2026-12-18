@@ -217,7 +217,8 @@ export function changeFrom(setup: RosterSetup, day: Day, edit: (v: Version) => v
     if (at.tu !== day) {
       const copy = { ...structuredClone(at), tu: day }
       // "every N weeks" counts from moc, else from the version's tu: pin it to the old count so no meeting day moves.
-      for (const s of copy.buoi) if (s.ngay.kieu === 'tuan' && !s.ngay.moc) s.ngay.moc = at.tu
+      // A service that meets every week has no count to keep: no moc, so a later "every 2 weeks from D" starts on D.
+      for (const s of copy.buoi) if (s.ngay.kieu === 'tuan' && s.ngay.cach > 1 && !s.ngay.moc) s.ngay.moc = at.tu
       next.phien.push(copy)
     }
     next.phien.sort((a, b) => (a.tu < b.tu ? -1 : 1))

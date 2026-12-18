@@ -178,11 +178,12 @@ const tableLines = (t: YearTable, cells: Cells, off: OffDays) =>
 
 // ---- the body as text and tables ----
 
-type Chunk = { text: string } | { k: number; lines: string[]; gap?: true }
+type TableChunk = { k: number; lines: string[]; next: string[] }
+type Chunk = { text: string } | TableChunk
 const blank = (l: string) => strip(l).trim() === ''
 /**
  * The body split into the pastor's text and the app's tables (a table whose first header cell is `Ngày`), lines with endings.
- * `gap`: the table ends at a blank line and a dated row comes after it (a blank line typed inside the table).
+ * `next`: when the table ends at blank lines, the `|` lines right after them (`readYear` checks for a blank line typed inside the table).
  */
 function chunksOf(body: string): Chunk[] {
   const lines = body.match(/[^\n]*\n|[^\n]+$/g) ?? []
@@ -194,8 +195,9 @@ function chunksOf(body: string): Chunk[] {
       while (j < lines.length && !blank(lines[j]) && lines[j].includes('|')) j++
       let n = j
       while (n < lines.length && blank(lines[n])) n++
-      const gap = n > j && n < lines.length && lines[n].includes('|') && /^\d{1,2}\/\d{1,2}/.test(mdToSlot(cellsOf(lines[n])[0] ?? '').text)
-      out.push({ text }, { k: k++, lines: lines.slice(i, j), ...(gap ? { gap: true as const } : {}) })
+      const next: string[] = []
+      if (n > j) for (let q = n; q < lines.length && !blank(lines[q]) && lines[q].includes('|'); q++) next.push(lines[q])
+      out.push({ text }, { k: k++, lines: lines.slice(i, j), next })
       text = ''
       i = j
     } else text += lines[i++]
@@ -203,7 +205,31 @@ function chunksOf(body: string): Chunk[] {
   out.push({ text })
   return out
 }
-const tablesOf = (body: string) => chunksOf(body).filter((c): c is { k: number; lines: string[]; gap?: true } => 'k' in c)
+const tablesOf = (body: string) => chunksOf(body).filter((c): c is TableChunk => 'k' in c)
+
+/**
+ * A blank line typed inside table `t`: after the blank lines, the first dated row (undated rows before it are skipped, a
+ * separator line ends the look) has no more cells than the table and its day is inside the table's own tu..den.
+ */
+function gapIn(next: string[], t: Table, year: number): boolean {
+  for (const l of next) {
+    if (isSep(l)) return false
+    const r = readRow(l, year)
+    if (r.day) return cellsOf(l).length <= t.cot.length + 1 && r.day >= t.tu && r.day <= t.den
+  }
+  return false
+}
+
+/** Per body row of a table: was it read into cells by `readYear`? Only the first row of a day inside the table's own range is. */
+function readFlags(rows: string[], was: Table, year: number): boolean[] {
+  const seen = new Set<Day>()
+  return rows.map(l => {
+    const d = readRow(l, year).day
+    if (!d || d < was.tu || d > was.den || seen.has(d)) return false
+    seen.add(d)
+    return true
+  })
+}
 
 const readBang = (x: unknown): Table[] | null =>
   Array.isArray(x) && x.every(t => typeof t === 'object' && t !== null && typeof t.buoi === 'string' && isDay(t.tu) && isDay(t.den) &&
@@ -230,9 +256,9 @@ export function readYear(note: Note, setup: RosterSetup, year: number): { cells:
   if (typeof may !== 'object' || Array.isArray(may)) return done('ROSTER_BROKEN', 'may_xep')
   const tables = tablesOf(note.body)
   if (tables.length !== bang.length) return done('ROSTER_BROKEN', 'bang')
-  tables.forEach(({ lines, gap }, k) => {
+  tables.forEach(({ lines, next }, k) => {
     const t = bang[k], width = t.cot.length + 1
-    if (gap || cellsOf(lines[0]).length !== width || lines.slice(2).some(l => cellsOf(l).length > width))
+    if (gapIn(next, t, year) || cellsOf(lines[0]).length !== width || lines.slice(2).some(l => cellsOf(l).length > width))
       return void problems.push({ code: 'ROSTER_TABLE', where: nameOf(setup, t.buoi), buoi: t.buoi, table: k })
     for (const l of lines.slice(2)) {
       const r = readRow(l, year)
@@ -256,16 +282,37 @@ const ident = (t: Table, loose: boolean) => [t.buoi, t.tiet_muc ?? '', t.tu, loo
  * The year file to save, as `{ data, body }` for `serializeNote(old, data, body)`. A new file is built from the setup. An
  * old file keeps every line it can: the pastor's text between tables byte for byte, a table's header and separator, and
  * every row whose day, off reason and slots (with their locks) are unchanged; only changed rows are written again, with
- * the line's own ending. A table the setup no longer has goes (its cells too: ask first with `lostCells`); a new one goes
- * after the table before it. A ROSTER_TABLE table is kept as it is. Throws on a file `readYear` refuses.
+ * the line's own ending. A table whose columns changed is rewritten row by row too (header and separator new). A table the
+ * setup no longer has goes (its cells too: ask first with `lostCells`); a new one goes after the table before it. A
+ * ROSTER_TABLE table is kept as it is. The pastor's rows `readYear` did not read stay as text when they fit the table's
+ * header; the ones that go are what `droppedRows` reports (ask first). Throws on a file `readYear` refuses.
  */
 export function writeYear(old: Note | null, setup: RosterSetup, year: number, cells: Cells, offDays: OffDays): { data: Record<string, unknown>; body: string } {
+  const { data, body } = build(old, setup, year, cells, offDays)
+  return { data, body }
+}
+
+/** One row of the pastor's that `readYear` did not read and a `writeYear` with this setup would drop: ask before saving. */
+export type DroppedRow = { where: string; buoi: string; row: string }
+
+/**
+ * The pastor's rows (text in them, not read into cells: no date, a date outside the table's range, a day twice) that saving
+ * `old` with `setup` would drop: in a table the setup no longer has, or wider than a table's new header. `[]` when `old` is
+ * null or `readYear` refuses it (nothing is written then). Names in rows that were read are `lostCells`' job.
+ */
+export function droppedRows(old: Note | null, setup: RosterSetup, year: number): DroppedRow[] {
+  if (!old || readYear(old, setup, year).problems.some(p => p.code !== 'ROSTER_TABLE')) return []
+  return build(old, setup, year, {}, {}).dropped
+}
+
+function build(old: Note | null, setup: RosterSetup, year: number, cells: Cells, offDays: OffDays): { data: Record<string, unknown>; body: string; dropped: DroppedRow[] } {
   const want = yearTables(setup, year)
   const eol = old?.eol ?? '\n'
   const unit = (t: YearTable, head = t.head) => [...head.flatMap(h => [h, '']), ...tableLines(t, cells, offDays)].map(l => l + eol).join('')
   if (!old) return {
     data: { loai: YEAR_MARKER, nam: year, bang: want.map(bangOf), may_xep: {}, khong_xep: [] },
-    body: want.map(t => unit(t)).join(eol)
+    body: want.map(t => unit(t)).join(eol),
+    dropped: []
   }
   const { problems } = readYear(old, setup, year)
   const fatal = problems.find(p => p.code !== 'ROSTER_TABLE')
@@ -286,7 +333,10 @@ export function writeYear(old: Note | null, setup: RosterSetup, year: number, ce
   const seen = new Set([...match.values()].map(m => want[m.j].buoi))
 
   let out = ''
-  const bang: Table[] = []
+  const bang: Table[] = [], dropped: DroppedRow[] = []
+  const drop = (t: Table) => (l: string) => {
+    if (cellsOf(l).some(c => c !== '')) dropped.push({ where: nameOf(setup, t.buoi), buoi: t.buoi, row: strip(l) })
+  }
   const insert = (j: number, lead: boolean) => {
     const t = want[j]
     const text = unit(t, t.head.filter(h => !(h.startsWith('## ') && seen.has(t.buoi))))
@@ -304,42 +354,52 @@ export function writeYear(old: Note | null, setup: RosterSetup, year: number, ce
     if (broken.has(ch.k)) {
       out += ch.lines.join('')
       bang.push(oldBang[ch.k])
-    } else if (!m) continue
-    else {
+    } else if (!m) {
+      // The table goes: its read rows' names are lostCells' job, the rows it did not read are reported here.
+      const rows = ch.lines.slice(2), read = readFlags(rows, oldBang[ch.k], year)
+      rows.forEach((l, i) => { if (!read[i]) drop(oldBang[ch.k])(l) })
+      continue
+    } else {
       const t = want[m.j]
-      out += m.exact ? mergeRows(ch.lines, t, oldBang[ch.k], year, cells, offDays, may, eol) : tableLines(t, cells, offDays).map(l => l + eol).join('')
+      out += mergeRows(ch.lines, t, oldBang[ch.k], year, cells, offDays, may, eol, !m.exact, drop(oldBang[ch.k]))
       bang.push(bangOf(t))
     }
     if (m) for (const c of after.get(m.j) ?? []) insert(c, false)
   }
-  return { data: { ...old.data, bang }, body: out }
+  return { data: { ...old.data, bang }, body: out, dropped }
 }
 
 /**
  * One table rewritten row by row: an unchanged row keeps its bytes; the pastor's rows the setup does not know are kept.
- * Only rows inside the old table's own range were read into cells; a row outside it is the pastor's text and is kept. A row
- * goes only when it was inside the old range and is outside the new one (its names: ask first with `lostCells`).
+ * Only the first row of a day inside the old table's own range was read into cells. A read row goes when it is outside the
+ * new range, or when the columns changed (`whole`) and its day is not wanted (its names: ask first with `lostCells`). A row
+ * that was not read is the pastor's text: kept when it has no more cells than the new header, else `drop` (ask first).
  */
-function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cells: Cells, off: OffDays, may: Record<string, unknown>, eol: string): string {
-  const head = cellsOf(lines[0]).map(c => mdToSlot(c).text).join('|') === ['Ngày', ...t.titles].join('|') ? lines[0] : headMd(t) + (ending(lines[0]) || eol)
+function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cells: Cells, off: OffDays, may: Record<string, unknown>, eol: string,
+  whole: boolean, drop: (l: string) => void): string {
+  const head = !whole && cellsOf(lines[0]).map(c => mdToSlot(c).text).join('|') === ['Ngày', ...t.titles].join('|') ? lines[0] : headMd(t) + (ending(lines[0]) || eol)
+  const sep = whole ? line(['---', ...t.cot.map(() => '---')]) + (ending(lines[1]) || eol) : lines[1]
   const want = new Map(t.days.map(d => [d, rowMd(t, d, cells, off)]))
   const used = new Set<Day>()
   const rows: { day: Day; text: string; end: string }[] = []
-  for (const l of lines.slice(2)) {
+  const body = lines.slice(2), read = readFlags(body, was, year)
+  body.forEach((l, i) => {
     const r = readRow(l, year), end = ending(l) || eol
     const day = r.day ?? rows[rows.length - 1]?.day ?? ''
-    const d = r.day !== null && r.day >= was.tu && r.day <= was.den ? r.day : null // set only when the row was read
-    if (d && want.has(d) && !used.has(d)) {
+    const d = read[i] ? r.day! : null
+    if (d && want.has(d)) {
       used.add(d)
-      const now = line([dateMd(d, r.off), ...t.cot.map((c, i) => cellMd(slotsOf(r.cells[i] ?? '', d, c, may)))])
+      const now = whole ? '' : line([dateMd(d, r.off), ...t.cot.map((c, i) => cellMd(slotsOf(r.cells[i] ?? '', d, c, may)))])
       rows.push({ day, text: now === want.get(d) ? strip(l) : want.get(d)!, end })
-    } else if (!d || (d >= t.tu && d <= t.den)) rows.push({ day, text: strip(l), end })
-  }
+    } else if (d) { if (!whole && d >= t.tu && d <= t.den) rows.push({ day, text: strip(l), end }) }
+    else if (cellsOf(l).length <= t.cot.length + 1) rows.push({ day, text: strip(l), end })
+    else drop(l)
+  })
   for (const d of t.days) if (!used.has(d)) rows.push({ day: d, text: want.get(d)!, end: eol })
   rows.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
   // The table's last line keeps the old last line's ending (none at the very end of a body); every other line has one.
-  const out = [strip(head), strip(lines[1]), ...rows.map(r => r.text)]
-  const ends = [ending(head) || eol, ending(lines[1]) || eol, ...rows.map(r => r.end)]
+  const out = [strip(head), strip(sep), ...rows.map(r => r.text)]
+  const ends = [ending(head) || eol, ending(sep) || eol, ...rows.map(r => r.end)]
   ends[out.length - 1] = ending(lines[lines.length - 1])
   return out.map((l, i) => l + ends[i]).join('')
 }
