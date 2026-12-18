@@ -131,7 +131,7 @@ test('T-322: a note renamed outside from NFD to NFC (same letters) stays one not
   expect((await readdir(join(dir, 'Người'))).length).toBe(3)
 })
 
-test('T-324: two files whose names differ only in NFC/NFD are one note, and refresh with no change reports nothing', async () => {
+test.skipIf(process.platform !== 'win32')('T-324: two files whose names differ only in NFC/NFD are one note, and refresh with no change reports nothing', async () => {
   // A Mac sync or Unikey can leave both spellings in one folder; NTFS keeps them apart, the store keys both under one NFC name.
   // Before T-324 each refresh read "the other one" and reported it changed, so the watcher logged and looped without end.
   const nfdName = 'Lê Thị B.md'.normalize('NFD')

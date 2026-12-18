@@ -126,7 +126,7 @@ test('Tài liệu/link -> a folder outside the vault but in the church: still re
 // Review T-297, finding 2: a hidden folder reached under another name (Windows short name, junction) is refused too.
 const shortName = (p: string) => execSync(`cmd /c for %I in ("${p}") do @echo %~sI`, { encoding: 'utf8' }).trim().split(/[\\/]/).pop()!
 
-test('the Windows short (8.3) name of .git is refused (vault and media)', async () => {
+test.skipIf(process.platform !== 'win32')('the Windows short (8.3) name of .git is refused (vault and media)', async () => {
   for (const [dir, url] of [[join(vault, 'Tài liệu', '.git'), `church-file://vault/${D}/`], [join(media, '.git'), 'church-file://media/']] as const) {
     const s = shortName(dir)
     if (s.toLowerCase() === '.git') continue // short names are off on this drive: nothing to refuse

@@ -197,7 +197,7 @@ test('photoThumb: made once into the Hub cache under a media name; no preview is
 
 // ---- Review T-367 optional items 2 to 4 ----
 
-test('a subfolder that cannot be read is skipped; the rest of the album is listed (icacls deny on a fake folder)', async () => {
+test.skipIf(process.platform !== 'win32')('a subfolder that cannot be read is skipped; the rest of the album is listed (icacls deny on a fake folder)', async () => {
   const jpeg = await JPEG(), who = process.env.USERNAME!
   await put('a.jpg', jpeg); await put('Album khoá/b.jpg', jpeg); await put('Album mở/c.jpg', jpeg)
   const locked = join(media, 'Album khoá')

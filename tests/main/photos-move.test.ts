@@ -103,7 +103,7 @@ test('a bad album name creates nothing and moves nothing', async () => {
   lib.stop()
 })
 
-test('a ../ rel, a missing file, a changed file, a file not in the list and a twin rel are refused, untouched', async () => {
+test.skipIf(process.platform !== 'win32')('a ../ rel, a missing file, a changed file, a file not in the list and a twin rel are refused, untouched', async () => {
   await put('a.jpg'); await put('b.jpg'); await put('c.jpg')
   const nfc = 'Ảnh.jpg'
   await writeFile(join(media, nfc), 'one'); await writeFile(join(media, nfc.normalize('NFD')), 'two') // both rels are 'Ảnh.jpg'
