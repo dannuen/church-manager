@@ -99,7 +99,7 @@ Mục sư quyết ngày 2026-12-18 cho Hướng dẫn chương trình (HDCT). M�
 | Một vòng chung | 5 đến 6 | **0 đến 4** |
 | Vòng riêng đầu tháng | 5 đến 6 | **1 đến 2** |
 
-- **Khác v24:** v24 có hai vòng riêng nhưng không trừ lượt. Vì vậy HDCT của bản mới sẽ không khớp v24 từng ô khi bật luật này; bài kiểm tra khớp v24 chạy với luật này tắt.
+- **Khác v24:** v24 có hai vòng riêng nhưng không trừ lượt, nên HDCT của bản mới không giống v24 từng ô.
 - **Việc của 10b:** nối năm. Hai tuần cuối tháng 12 và đầu tháng 1 phải xét cùng nhau. Qua nhiều năm, phần chênh 1 lượt có thể dồn vào cùng một người (9 người: tới 11 lượt sau 40 năm), nên năm mới cần ưu tiên người đang thiếu.
 - Trang lịch có bảng **"Số lượt cả năm"** cho từng tiết mục, để Mục sư tự thấy có đều không.
 - Thử lại: `node docs/research/roster-thu-nghiem/first-sunday.cjs`.
@@ -279,8 +279,8 @@ Không nên làm trong một Goal. Mỗi phần dưới đây dùng được nga
 | Phần | Làm gì | Xong khi |
 |---|---|---|
 | **10a. Lịch trong app** | Tạo lịch từ trang trắng: bước 1, 2, 4 và 7 ở mục 0 (gồm câu hỏi "Có vào khi nào?"); gõ tay, khoá, ngày nghỉ; trang lịch đẹp cho mọi kiểu ở mục 0; nhập `.roster` và bảng markdown; trang Roster và ô "Tuần này" | Mọi kiểu ở mục 0 dựng được và hiện ra gọn, không cột trống; cả năm lịch thật mở được, đúng từng ô |
-| **10b. Bộ xếp lịch** | Khối luật, ba cách chia người giữa các lễ, xếp, xếp lại, xem trước, kiểm tra, nối năm. Luật là dữ liệu, không có luật của Hội Thánh nào trong mã | Xếp đúng luật cho mọi kiểu ở mục 0; khớp v24 trên dữ liệu giả, kể cả những phần chưa thử ở mục 9 |
-| **10c. Màn hình đặt luật** | Bước 3, 5 và 6 ở mục 0; Mục sư tự tạo và đổi luật bằng câu; mẫu lặp | Dựng được mọi kiểu ở mục 0 từ trang trắng, không đụng mã |
+| **10b. Bộ xếp lịch** | Xếp, xếp lại, xem trước, giữ ô gõ tay, "Vì sao?", số lượt cả năm, nối năm; màn hình cho bước 3, 5 và 6 như trong mẫu. Bản nháp Goal: `goals/2026-12-18-plan-10b-draft/GOAL.md` | Không phạm luật "không bao giờ" trên 2.000 lịch ngẫu nhiên; mọi người đều lượt; mọi kiểu ở mục 0 |
+| **10c. Cách chia hiếm hơn** | Đổi nguồn và người thay (MSQN/TĐPT), nối tiếp việc khác, người chỉ phục vụ đầu tháng, giãn cách tự đặt, cùng người ở vài lễ | Dựng lại lịch Chia sẻ Lễ 2, Hát Dẫn và Tam Dân 2027 từ màn hình, không đụng mã |
 | **10d. Xuất và in** | Word, JPG theo người, bảng công bằng | Thay hẳn được công cụ cũ |
 
 "Cả năm lịch" ở 10a là: Trường Xuân, Tam Dân 2026, Tam Dân 2027, Ban Đàn, Truyền Thông. Mục sư tự kiểm bản thật; các agent chỉ dùng bản đã đổi tên.
@@ -310,5 +310,5 @@ Mã thử nằm ở `docs/research/roster-thu-nghiem/`. Đây là mã bỏ đi, 
 ## 10. Mục sư cần quyết định
 
 1. Chia thành 10a đến 10d như trên không? Đề xuất: có.
-2. Lỗi "vòng không khép khi có người nghỉ" của v24: sửa hay giữ y hệt? Đề xuất: khớp v24 trước, rồi sửa.
+2. Cách xoay vòng: **"ai lâu nhất chưa làm thì trước"**, không chép vòng của v24. Thử cùng luật Trường Xuân trên 300 năm ngẫu nhiên (`pick.cjs`): Dâng hiến Nam chênh trung bình 1,10 lượt thay vì 1,66, Tiệc thánh 0,98 thay vì 1,76, Dâng hiến Nữ 1,92 thay vì 2,19; HDCT tuần gần như bằng nhau (1,08 và 1,03). Không cần luật giãn cách riêng, và không còn lỗi "vòng không khép khi có người nghỉ". Vì vậy 10b không còn phải khớp v24 từng ô.
 3. Một người có tên trong hai lịch cùng một ngày (ví dụ Hát Dẫn và Truyền Thông): cấm, cảnh báo, hay bỏ qua? Đề xuất: cảnh báo.

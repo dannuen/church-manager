@@ -272,7 +272,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 - Mỗi Hội Thánh có một lịch phục vụ, gồm nhiều buổi, hiện trên một trang. Tam Dân là một Hội Thánh riêng trong app nên có lịch riêng.
 - Ban Đàn và Ban Truyền Thông vào app như hai buổi "Chúa nhật" có tên riêng, mỗi buổi một bảng.
 - Tệp lịch nằm trong `Roster/` của vault, là markdown đọc được, một tệp cho cách đặt lịch và một tệp cho mỗi năm. Hình dạng chính xác do Task Plan quyết, trước khi viết mã.
-- In đậm là ô khoá, "-" là để trống, như công cụ cũ. Ở 10a ô khoá chỉ được giữ và hiện; nó có tác dụng từ 10b.
+- In đậm là ô khoá, "-" là để trống, như công cụ cũ. Chữ Mục sư gõ tay được lưu là ô khoá, để 10b không đổi nó. Ở 10a ô khoá chỉ được giữ và hiện; nó có tác dụng từ 10b. Ô của công cụ cũ không in đậm thì nhập vào là ô không khoá.
 - Gợi ý tiết mục (Hướng dẫn chương trình, Dâng hiến, Tiệc thánh...) chỉ là chữ gợi ý. Số người gợi ý: Tiệc thánh 5, Dâng hiến 2, còn lại 1; sửa được.
 - Không cần gói mới.
 
@@ -281,10 +281,10 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 Để cho 10b (bộ xếp lịch):
 - Tự xếp người, xếp lại, bảng "Số lượt cả năm", "Vì sao người này?", báo thiếu người.
 - Vòng riêng Chúa nhật đầu tháng; người hướng dẫn chương trình không làm việc khác cùng ngày; mọi luật khác.
-- Ba cách chia người giữa các lễ (bước `Người giữa các lễ`).
+- Ba cách chia người giữa các lễ (bước `Người giữa các lễ`); bước `Cách chia`, bước `Luật`, mẫu lặp.
 
 Để cho 10c và 10d:
-- Bước `Cách chia` và bước `Luật`; mẫu lặp.
+- Cách chia hiếm hơn: đổi nguồn và người thay (MSQN/TĐPT), nối tiếp việc khác, người chỉ phục vụ đầu tháng.
 - Xuất Word, ảnh JPG, in.
 
 Không làm: gửi lịch qua Zalo hay email; trang Lịch (Calendar) của plan sau; sửa công cụ Church Roster hay plugin Obsidian cũ.
@@ -332,3 +332,4 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 ## Changes
 
 - 2026-12-18: soạn bản nháp.
+- 2026-12-18: thêm giả định "chữ gõ tay là ô khoá" khi soạn Goal 10b.
