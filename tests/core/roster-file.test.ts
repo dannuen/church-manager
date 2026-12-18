@@ -25,7 +25,7 @@ danh_sach: []
 luat: []
 nhap: []`)
 
-// Weekly Sundays with a first-of-month item (its own table), plus a daily service sharing the ids l1 and t1.
+// Weekly Sundays with a first-of-month item (its own table), plus a daily service with its own ids.
 const WEEKLY = setupOf(`loai: lich-phuc-vu
 phien:
   - tu: 2027-01-01
@@ -41,8 +41,8 @@ phien:
       - id: b2
         ten: Cầu nguyện
         ngay: { kieu: hang_ngay, tru: [] }
-        le: [{ id: l1, ten: Lễ 1 }]
-        tiet_muc: [{ id: t1, ten: Người cầu nguyện }]
+        le: [{ id: l9, ten: Lễ 1 }]
+        tiet_muc: [{ id: t9, ten: Người cầu nguyện }]
 danh_sach: []
 luat: []
 nhap: []`)
@@ -130,7 +130,7 @@ describe('a new year file', () => {
     }
     const off = { [offKey('b1', '2027-12-25')]: 'Bão (cấp 9)' }
     const { note } = save(null, SMALL, cells, off)
-    expect(readYear(note, SMALL)).toEqual({ cells, offDays: off, problems: [] })
+    expect(readYear(note, SMALL, 2027)).toEqual({ cells, offDays: off, problems: [] })
   })
   test('only what the church made: no table for a service with no item, no empty table', () => {
     const s = setupOf(`loai: lich-phuc-vu
@@ -138,7 +138,7 @@ phien:
   - tu: 2027-01-01
     buoi:
       - { id: b1, ten: Trống, ngay: { kieu: tuan, thu: [3] }, le: [{ id: l1, ten: Lễ 1 }], tiet_muc: [] }
-      - { id: b2, ten: Ngày khác năm, ngay: { kieu: rieng, ngay: [2028-01-02] }, le: [{ id: l1, ten: Lễ 1 }], tiet_muc: [{ id: t1, ten: Đàn }] }
+      - { id: b2, ten: Ngày khác năm, ngay: { kieu: rieng, ngay: [2028-01-02] }, le: [{ id: l2, ten: Lễ 1 }], tiet_muc: [{ id: t2, ten: Đàn }] }
 danh_sach: []
 luat: []
 nhap: []`)
@@ -150,25 +150,25 @@ describe('sparse items, many days, two services', () => {
   const { text, note } = save(null, WEEKLY, {
     [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [S('Giả A')],
     [cellKey('b1', '2027-01-03', 'l1:t3:*')]: [S('Giả B'), S('Giả C')],
-    [cellKey('b2', '2027-01-03', 'l1:t1:*')]: [S('Ảo D')]
+    [cellKey('b2', '2027-01-03', 'l9:t9:*')]: [S('Ảo D')]
   })
   test('a first-of-month item has its own table under its service, and no column in the main table', () => {
     const tables = yearTables(WEEKLY, 2027)
     expect(tables.map(t => [t.buoi, t.tiet_muc, t.cot, t.days.length])).toEqual([
       ['b1', undefined, ['l1:t1:*', 'l1:t2:*'], 52],
       ['b1', 't3', ['l1:t3:*'], 12],
-      ['b2', undefined, ['l1:t1:*'], 365]
+      ['b2', undefined, ['l9:t9:*'], 365]
     ])
     expect(text).toContain('## Nhóm sáng\n\n| Ngày | Người dẫn | Dâng hiến |')
     expect(text).toContain('### Bàn tiệc\n\n| Ngày | Bàn tiệc |\n| --- | --- |\n| 03/01 | **Giả B**, **Giả C** |\n| 07/02 | |')
     expect(text).toContain('## Cầu nguyện\n\n| Ngày | Người cầu nguyện |')
   })
-  test('two services on one day with the same ids do not mix', () => {
-    const { cells } = readYear(note, WEEKLY)
+  test('two services on one day do not mix', () => {
+    const { cells } = readYear(note, WEEKLY, 2027)
     expect(cells).toEqual({
       [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [S('Giả A')],
       [cellKey('b1', '2027-01-03', 'l1:t3:*')]: [S('Giả B'), S('Giả C')],
-      [cellKey('b2', '2027-01-03', 'l1:t1:*')]: [S('Ảo D')]
+      [cellKey('b2', '2027-01-03', 'l9:t9:*')]: [S('Ảo D')]
     })
   })
 })
@@ -183,12 +183,12 @@ describe('rewriting only what changed', () => {
   const old = parseNote(crlf)
 
   test('no change writes the same bytes', () => {
-    const { cells, offDays, problems } = readYear(old, WEEKLY)
+    const { cells, offDays, problems } = readYear(old, WEEKLY, 2027)
     expect(problems).toEqual([])
     expect(save(old, WEEKLY, cells, offDays).text).toBe(crlf)
   })
   test('one cell: one line changes, CRLF and the pastor text kept', () => {
-    const { cells, offDays } = readYear(old, WEEKLY)
+    const { cells, offDays } = readYear(old, WEEKLY, 2027)
     cells[cellKey('b1', '2027-01-17', 'l1:t2:*')] = [S('Ảo E'), S('Ảo F')]
     const text = save(old, WEEKLY, cells, offDays).text
     const a = crlf.split('\r\n'), b = text.split('\r\n')
@@ -199,25 +199,25 @@ describe('rewriting only what changed', () => {
     expect(text).toContain('| 11/01 | Giả riêng | |\r\n') // a day the setup does not have stays
   })
   test('a day off keeps its names; meeting again brings them back', () => {
-    const r = readYear(old, WEEKLY)
+    const r = readYear(old, WEEKLY, 2027)
     const offText = save(old, WEEKLY, r.cells, { [offKey('b1', '2027-01-03')]: 'Mưa bão' }).text
     expect(offText).toContain('| 03/01 (nghỉ: Mưa bão) | **Giả A** | |\r\n')
     const offNote = parseNote(offText)
-    const back = readYear(offNote, WEEKLY)
+    const back = readYear(offNote, WEEKLY, 2027)
     expect(back.offDays).toEqual({ [offKey('b1', '2027-01-03')]: 'Mưa bão' })
     expect(back.cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Giả A')])
     expect(save(offNote, WEEKLY, back.cells, {}).text).toBe(crlf)
   })
   test('an off day reads on the first-of-month table too', () => {
-    const text = save(old, WEEKLY, readYear(old, WEEKLY).cells, { [offKey('b1', '2027-01-03')]: '' }).text
+    const text = save(old, WEEKLY, readYear(old, WEEKLY, 2027).cells, { [offKey('b1', '2027-01-03')]: '' }).text
     expect(text).toContain('| 03/01 (nghỉ: ) | **Giả A** | |\r\n')
     expect(text).toContain('### Bàn tiệc\r\n\r\n| Ngày | Bàn tiệc |\r\n| --- | --- |\r\n| 03/01 (nghỉ: ) | |\r\n')
-    expect(readYear(parseNote(text), WEEKLY).offDays).toEqual({ [offKey('b1', '2027-01-03')]: '' })
+    expect(readYear(parseNote(text), WEEKLY, 2027).offDays).toEqual({ [offKey('b1', '2027-01-03')]: '' })
   })
   test('a renamed item rewrites only the header line', () => {
     const renamed = structuredClone(WEEKLY)
     renamed.phien[0].buoi[0].tiet_muc[1].ten = 'Dâng hiến | quỹ'
-    const { cells, offDays } = readYear(old, WEEKLY)
+    const { cells, offDays } = readYear(old, WEEKLY, 2027)
     const text = save(old, renamed, cells, offDays).text
     const a = crlf.split('\r\n'), b = text.split('\r\n')
     expect(b.filter((l, i) => l !== a[i])).toEqual(['| Ngày | Người dẫn | Dâng hiến \\| quỹ |'])
@@ -229,18 +229,18 @@ describe('edits made outside the app', () => {
   // Changed in Obsidian, not bold: one while the app was open, one while it was closed (the file is all the app sees).
   const edited = app.replace('| 03/01 | **Giả A** |', '| 03/01 | Ảo X |').replace('| 10/01 | **Giả B** |', '| **10/01** | Ảo Y — mới |')
   test('become the pastor\'s (locked) cells', () => {
-    const { cells } = readYear(parseNote(edited), WEEKLY)
+    const { cells } = readYear(parseNote(edited), WEEKLY, 2027)
     expect(cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Ảo X', true)])
     expect(cells[cellKey('b1', '2027-01-10', 'l1:t1:*')]).toEqual([S('Ảo Y — mới', true)])
   })
   test('a plain slot is the machine\'s only while it is what the machine put', () => {
     const withMay = (v: string) => parseNote(edited.replace('may_xep: {}', `may_xep: { "2027-01-03|l1:t1:*|0": ${v} }`))
-    expect(readYear(withMay('Ảo X'), WEEKLY).cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Ảo X', false)])
-    expect(readYear(withMay('Giả A'), WEEKLY).cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Ảo X', true)])
+    expect(readYear(withMay('Ảo X'), WEEKLY, 2027).cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Ảo X', false)])
+    expect(readYear(withMay('Giả A'), WEEKLY, 2027).cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([S('Ảo X', true)])
   })
   test('the next save keeps those rows as they are, and writes a changed row with the pastor\'s slots bold', () => {
     const note = parseNote(edited)
-    const { cells, offDays } = readYear(note, WEEKLY)
+    const { cells, offDays } = readYear(note, WEEKLY, 2027)
     cells[cellKey('b1', '2027-01-03', 'l1:t2:*')] = [S('Giả C')]
     const text = save(note, WEEKLY, cells, offDays).text
     expect(text).toContain('| 03/01 | **Ảo X** | **Giả C** |\n')
@@ -251,37 +251,37 @@ describe('edits made outside the app', () => {
 describe('broken files and tables', () => {
   const good = save(null, SMALL, { [cellKey('b1', '2027-12-24', 'l1:t1:*')]: [S('Giả A')] }).text
   test('a header with another number of cells: ROSTER_TABLE, read only, kept byte for byte', () => {
-    const twoTables = save(null, WEEKLY, { [cellKey('b2', '2027-01-01', 'l1:t1:*')]: [S('Ảo D')] }).text
+    const twoTables = save(null, WEEKLY, { [cellKey('b2', '2027-01-01', 'l9:t9:*')]: [S('Ảo D')] }).text
     const bad = twoTables.replace('| Ngày | Người dẫn | Dâng hiến |', '| Ngày | Người dẫn | Dâng hiến | Thêm |')
     const note = parseNote(bad)
-    const r = readYear(note, WEEKLY)
+    const r = readYear(note, WEEKLY, 2027)
     expect(r.problems).toEqual([{ code: 'ROSTER_TABLE', where: 'Nhóm sáng', buoi: 'b1', table: 0 }])
-    expect(r.cells).toEqual({ [cellKey('b2', '2027-01-01', 'l1:t1:*')]: [S('Ảo D')] })
-    r.cells[cellKey('b2', '2027-01-02', 'l1:t1:*')] = [S('Ảo E')]
+    expect(r.cells).toEqual({ [cellKey('b2', '2027-01-01', 'l9:t9:*')]: [S('Ảo D')] })
+    r.cells[cellKey('b2', '2027-01-02', 'l9:t9:*')] = [S('Ảo E')]
     const text = save(note, WEEKLY, r.cells, r.offDays).text
     const a = bad.split('\n'), b = text.split('\n')
     expect(b.filter((l, i) => l !== a[i])).toEqual(['| 02/01 | **Ảo E** |'])
   })
   test('a row with more cells than the header is ROSTER_TABLE too', () => {
-    expect(readYear(parseNote(good.replace('| 24/12 | **Giả A** | | |', '| 24/12 | **Giả A** | | | x |')), SMALL).problems)
+    expect(readYear(parseNote(good.replace('| 24/12 | **Giả A** | | |', '| 24/12 | **Giả A** | | | x |')), SMALL, 2027).problems)
       .toEqual([{ code: 'ROSTER_TABLE', where: 'Đêm Giáng Sinh', buoi: 'b1', table: 0 }])
   })
   test('a broken front part: ROSTER_BROKEN, nothing read, writeYear refuses', () => {
     const note = parseNote(good.replace('nam: 2027', 'nam: [2027'))
-    expect(readYear(note, SMALL)).toEqual({ cells: {}, offDays: {}, problems: [{ code: 'ROSTER_BROKEN', where: '' }] })
+    expect(readYear(note, SMALL, 2027)).toEqual({ cells: {}, offDays: {}, problems: [{ code: 'ROSTER_BROKEN', where: '' }] })
     expect(() => writeYear(note, SMALL, 2027, {}, {})).toThrow('ROSTER_BROKEN')
   })
   test('tables and bang that do not agree: ROSTER_BROKEN', () => {
-    expect(readYear(parseNote(good.replace(/bang:[\s\S]*?may_xep/, 'bang: []\nmay_xep')), SMALL).problems).toEqual([{ code: 'ROSTER_BROKEN', where: 'bang' }])
+    expect(readYear(parseNote(good.replace(/bang:[\s\S]*?may_xep/, 'bang: []\nmay_xep')), SMALL, 2027).problems).toEqual([{ code: 'ROSTER_BROKEN', where: 'bang' }])
   })
   test('a file without the year marker is not ours', () => {
-    expect(readYear(parseNote(good.replace('lich-phuc-vu-nam', 'khac')), SMALL).problems).toEqual([{ code: 'ROSTER_NOT_OURS', where: '' }])
+    expect(readYear(parseNote(good.replace('lich-phuc-vu-nam', 'khac')), SMALL, 2027).problems).toEqual([{ code: 'ROSTER_NOT_OURS', where: '' }])
     expect(() => writeYear(parseNote(good.replace('lich-phuc-vu-nam', 'khac')), SMALL, 2027, {}, {})).toThrow('ROSTER_NOT_OURS')
   })
   test('the pastor\'s own table (no Ngày column) is text, kept byte for byte', () => {
     const withOwn = good.replace('## Đêm Giáng Sinh', '| Việc | Ai |\n| --- | --- |\n| Trang trí | Giả |\n\n## Đêm Giáng Sinh')
     const note = parseNote(withOwn)
-    const r = readYear(note, SMALL)
+    const r = readYear(note, SMALL, 2027)
     expect(r.problems).toEqual([])
     expect(save(note, SMALL, r.cells, r.offDays).text).toBe(withOwn)
   })
@@ -303,7 +303,7 @@ describe('a change from a day', () => {
     expect(tables).toEqual(['b1  2027-01-01 2027-06-30', 'b1 t3 2027-01-01 2027-06-30', 'b1  2027-07-01 2027-12-31', 'b1 t3 2027-07-01 2027-12-31', 'b2  2027-01-01 2027-12-31'])
     expect(text).toContain('| 27/06 | | **Giả A** |\n\n### Bàn tiệc') // the first period ends at June
     expect(text).toContain('### từ 01/07\n\n| Ngày | Người dẫn |\n| --- | --- |\n| 04/07 | **Giả C** |')
-    const after = readYear(note, later)
+    const after = readYear(note, later, 2027)
     expect(after.problems).toEqual([])
     expect(lostCells(cells, after.cells)).toEqual([cellKey('b1', '2027-07-04', 'l1:t2:*')]) // `-` is not a name
     expect(after.cells[cellKey('b1', '2027-06-27', 'l1:t2:*')]).toEqual([S('Giả A')])
@@ -311,5 +311,78 @@ describe('a change from a day', () => {
   test('lostCells is empty when nothing named goes', () => {
     expect(lostCells(cells, cells)).toEqual([])
     expect(lostCells(cells, { ...cells, [cellKey('b1', '2027-07-04', 'l1:t2:*')]: [S('Giả B'), S('Mới')] })).toEqual([])
+  })
+})
+
+describe('T-419 findings', () => {
+  // Finding 1 (probe section 5): a copy of 2027.md saved as 2028.md still says nam: 2027.
+  test('a file whose nam is not the year asked for: ROSTER_BROKEN nam, nothing read, writeYear refuses', () => {
+    const { note } = save(null, WEEKLY, { [cellKey('b2', '2027-01-01', 'l9:t9:*')]: [S('Trần Giả')] })
+    expect(readYear(note, WEEKLY, 2028)).toEqual({ cells: {}, offDays: {}, problems: [{ code: 'ROSTER_BROKEN', where: 'nam' }] })
+    expect(() => writeYear(note, WEEKLY, 2028, { [cellKey('b2', '2028-01-01', 'l9:t9:*')]: [S('Lê Ảo')] }, {})).toThrow('ROSTER_BROKEN')
+  })
+
+  // Finding 2 (probe section 4b): a hand-typed row whose day belongs to another period table.
+  test('a row outside its table\'s own tu..den is the pastor\'s text: not read, kept, never replaces a name', () => {
+    const two = changeFrom(WEEKLY, '2027-07-04', v => { v.buoi[0].tiet_muc.push({ id: 't4', ten: 'Đàn', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }) })
+    const cells: Cells = { [cellKey('b1', '2027-07-04', 'l1:t1:*')]: [S('Trần Giả')], [cellKey('b1', '2027-06-27', 'l1:t1:*')]: [S('Hồ Bịa')] }
+    const typed = save(null, two, cells).text.replace('| 27/06 | **Hồ Bịa** | |\n', '| 27/06 | **Hồ Bịa** | |\n| 04/07 | **Lê Ảo** | |\n')
+    expect(typed).toContain('| 04/07 | **Lê Ảo** | |\n')
+    const old = parseNote(typed), r = readYear(old, two, 2027)
+    expect(r.problems).toEqual([])
+    expect(r.cells[cellKey('b1', '2027-07-04', 'l1:t1:*')]).toEqual([S('Trần Giả')])
+    const w = save(old, two, { ...r.cells, [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [S('Vũ Hư')] }, r.offDays)
+    const a = typed.split('\n'), b = w.text.split('\n')
+    expect(b.length).toBe(a.length)
+    expect(b.filter((l, i) => l !== a[i])).toEqual(['| 03/01 | **Vũ Hư** | |']) // the typed row and Trần Giả stay
+    expect(readYear(w.note, two, 2027).cells[cellKey('b1', '2027-07-04', 'l1:t1:*')]).toEqual([S('Trần Giả')])
+  })
+
+  // Finding 5 (probe section 10): no regex that backtracks on a long line.
+  test.each([
+    ['a date cell "(nghỉ:" with 5,000 spaces and no closing bracket', (t: string) => t.replace('| 03/01 |', `| 03/01 (nghỉ:${' '.repeat(5000)}x |`)],
+    ['a line of 80,000 spaces after a line with |', (t: string) => t + `\na | b\n${' '.repeat(80000)}x\n`],
+    ['a separator-like line with 80,000 spaces', (t: string) => t + `\na | b\n---${' '.repeat(80000)}x\n`]
+  ])('%s reads in well under one second', (_, edit) => {
+    const text = edit(save(null, WEEKLY, {}).text)
+    const t0 = performance.now()
+    readYear(parseNote(text), WEEKLY, 2027)
+    expect(performance.now() - t0).toBeLessThan(500)
+  })
+  test('the off-day reason still reads the same way', () => {
+    const base = save(null, SMALL, {}).text
+    const off = (date: string) => readYear(parseNote(base.replace('| 24/12 |', `| ${date} |`)), SMALL, 2027).offDays[offKey('b1', '2027-12-24')]
+    expect(off('24/12 (nghỉ: Mưa (to) )')).toBe('Mưa (to)')
+    expect(off('24/12 (nghỉ)')).toBe('')
+    expect(off('24/12 (nghỉ:)')).toBe('')
+    expect(off('24/12  (nghỉ:  a  )')).toBe('a')
+    expect(off('24/12 (nghỉ: a')).toBeUndefined()
+    expect(off('24/12 x')).toBeUndefined()
+  })
+
+  // Finding 6 (probe section 3): Ctrl+B on a whole cell of two names in Obsidian.
+  test('a cell wholly wrapped in ** is unwrapped first: every slot is the pastor\'s', () => {
+    const base = save(null, SMALL, {}).text
+    const note = parseNote(base.replace('| 24/12 | |', '| 24/12 | **Trần Giả, Lê Ảo** |'))
+    const r = readYear(note, SMALL, 2027)
+    expect(r.cells[cellKey('b1', '2027-12-24', 'l1:t1:*')]).toEqual([S('Trần Giả'), S('Lê Ảo')])
+    r.cells[cellKey('b1', '2027-12-25', 'l1:t1:*')] = [S('Hồ Bịa')]
+    const out = save(note, SMALL, r.cells, r.offDays).text
+    expect(out).toContain('| 24/12 | **Trần Giả, Lê Ảo** |') // that row is unchanged, so its bytes stay
+    expect(readYear(parseNote(out), SMALL, 2027).cells[cellKey('b1', '2027-12-24', 'l1:t1:*')]).toEqual([S('Trần Giả'), S('Lê Ảo')])
+    // two bold slots as the app writes them are still two slots
+    expect(readYear(parseNote(base.replace('| 24/12 | |', '| 24/12 | **Trần Giả**, **Lê Ảo** |')), SMALL, 2027).cells[cellKey('b1', '2027-12-24', 'l1:t1:*')])
+      .toEqual([S('Trần Giả'), S('Lê Ảo')])
+  })
+
+  // Finding 7 (probe section 9): a blank line typed in the middle of a table.
+  test('a blank line inside a table: ROSTER_TABLE for that table, read only, its bytes kept', () => {
+    const text = save(null, WEEKLY, { [cellKey('b1', '2027-01-17', 'l1:t1:*')]: [S('Trần Giả')] }).text.replace('| 10/01 | | |\n', '| 10/01 | | |\n\n')
+    const note = parseNote(text), r = readYear(note, WEEKLY, 2027)
+    expect(r.problems).toEqual([{ code: 'ROSTER_TABLE', where: 'Nhóm sáng', buoi: 'b1', table: 0 }])
+    expect(save(note, WEEKLY, r.cells, r.offDays).text).toBe(text)
+    r.cells[cellKey('b2', '2027-01-02', 'l9:t9:*')] = [S('Ảo E')]
+    const a = text.split('\n'), b = save(note, WEEKLY, r.cells, r.offDays).text.split('\n')
+    expect(b.filter((l, i) => l !== a[i])).toEqual(['| 02/01 | **Ảo E** |'])
   })
 })

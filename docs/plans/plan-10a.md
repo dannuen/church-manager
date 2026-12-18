@@ -26,7 +26,7 @@ A file in this folder without the right `loai` value is not the app's: the page 
 
 ### Ids
 
-Every service, sitting, item, part and list has a short `id` (text, `[a-z0-9-]`, 1 to 24 letters, unique in its kind within the file; the app makes them as `b1`, `l1`, `t1`, `p1`, `d1`…, never reused after a delete). Names may change; ids never do. Every cross-reference in both files uses ids, so a rename touches one line.
+Every service, sitting, item, part and list has a short `id` (text, `[a-z0-9-]`, 1 to 24 letters, unique in its kind within the file, so across services too (two services never share a sitting, item or part id; `readSetup` gives `ROSTER_BROKEN` for an id used twice in one version); the app makes them as `b1`, `l1`, `t1`, `p1`, `d1`…, never reused after a delete). Names may change; ids never do. Every cross-reference in both files uses ids, so a rename touches one line.
 
 A **column key** names one column of the roster: `<sitting id or *>:<item id>:<part id or *>`. `*` for the sitting means "one column for every sitting of the service" (the 10b choice "cùng người mọi lễ": a name used by every sitting is stored once). `*` for the part means the item is not split.
 
@@ -70,7 +70,7 @@ Frontmatter only; the body is free for the pastor's own notes and the app never 
 
 Frontmatter, keys in this order when the app creates the file:
 
-- `loai: lich-phuc-vu-nam` (marker), `nam: 1900..2100` (the same as the file name).
+- `loai: lich-phuc-vu-nam` (marker), `nam: 1900..2100` (the same as the file name; a file whose `nam` is not the year it is read for, such as a copied year file, is `ROSTER_BROKEN` `nam`, read only).
 - `bang:` the tables of the body, in body order: `[{ buoi: <id>, tiet_muc?: <id>, tu: YYYY-MM-DD, den: YYYY-MM-DD, cot: [<column key>, …] }]`. `tiet_muc` is set for the own list of a sparse item (below). The header row's text is for reading only: the columns are what `cot` says. A table whose header has another number of cells than `cot` is broken (`ROSTER_TABLE`): the page shows that service read only and names the table.
 - `may_xep:` (10b) `{ "<YYYY-MM-DD>|<column key>|<slot 0..>": "<text the machine put>" }`. `{}` in 10a. The import also writes `{}` (every imported name is the pastor's).
 - `khong_xep:` (10b) `[{ ngay: YYYY-MM-DD, nguoi: <text or [[link]]>, cot?: <column key> }]`: "do not place this person this day". `[]` in 10a.
@@ -93,7 +93,7 @@ A slot is **the pastor's** (locked) when it is bold in the file, or when its tex
 |---|---|---|
 | `roster.ts` | the setup: read and check the frontmatter into types, write it back as data, version lookup, add a version from a day, column keys and headers | `RosterSetup`, `readSetup(data) → { setup, problems }`, `setupData(setup)`, `versionOn(setup, day)`, `changeFrom(setup, day, edit)`, `columnsOf(service, version)`, `columnTitle(...)`, `SUGGESTED_ITEMS` |
 | `roster-dates.ts` | days of a service in a year, `khi` days, week and quarter maths; date-only strings, UTC arithmetic | `meetingDays(service, version, from, to)`, `itemDays(...)`, `isSparse(khi)`, `weekOfDay` |
-| `roster-file.ts` | the year file: build the body from setup and cells, read tables into cells, rewrite only changed rows, the escapes, the lock, cells lost by a change | `readYear(note, setup) → { cells, offDays, problems }`, `writeYear(oldNote, setup, year, cells, offDays) → { data, body }`, `slotToMd`, `mdToSlot`, `isLocked`, `lostCells(before, after)` |
+| `roster-file.ts` | the year file: build the body from setup and cells, read tables into cells, rewrite only changed rows, the escapes, the lock, cells lost by a change | `readYear(note, setup, year) → { cells, offDays, problems }`, `writeYear(oldNote, setup, year, cells, offDays) → { data, body }`, `slotToMd`, `mdToSlot`, `isLocked`, `lostCells(before, after)` |
 | `roster-import.ts` | markdown tables to a proposed setup plus cells, and the list of problems | `readImport(text, fileName) → { tables, problems }`, `proposeSetup(tables, answers)`, `fnv1a(text)` |
 | `roster-week.ts` | what the `Tuần này` tile shows for a day | `weekRoster(setup, years, day)` |
 
@@ -146,6 +146,7 @@ Fixtures: `tests/fixtures/roster/*.md`, four files with made-up names, the shape
 6. Sparse items get their own table in the file too: the file reads like the page, and the main table has no near-empty column.
 7. No `.roster` import (pastor, 2026-12-18). `Hát Dẫn` and every other item is an ordinary item.
 8. No new package. Dates use plain UTC arithmetic on `YYYY-MM-DD` text; the hash is a few lines of FNV-1a.
+9. Ids are unique in their kind across the whole file, services included, so a column key or a `may_xep` key (which carry no service id) never points at two services.
 
 ## Suggested Task order (the Orchestrator decides)
 
@@ -164,3 +165,4 @@ None. GOAL.md settles every choice the pastor sees; this file settles the shapes
 ## Plan changes (plan 10a)
 
 - 2026-12-18 T-406: written.
+- 2026-12-19 T-420: text only, no shape change. Ids unique across services (Ids, decision 9); `readYear` takes the year and refuses a file whose `nam` differs; a change from a day writes `moc` (the old version's `tu`) on an every-N-weeks service without one, so its days do not move.

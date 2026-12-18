@@ -168,6 +168,13 @@ export function readSetup(data: unknown): { setup: RosterSetup | null; problems:
     if (!buoi) { bad('ROSTER_BROKEN', `phien ${v.tu}`); continue }
     const services = buoi.filter(isObj).map(readService).filter((s): s is Service => s !== null)
     ids(services, `phien ${v.tu}`)
+    // Sittings, items and parts: each id unique in its kind across the whole version (plan 10a, Ids), so a cell or
+    // `may_xep` key built from them never points at two services.
+    for (const xs of [services.flatMap(s => s.le), services.flatMap(s => s.tiet_muc), services.flatMap(s => s.tiet_muc.flatMap(t => t.phan ?? []))]) {
+      const seen = new Set<string>(), twice = new Set<string>()
+      for (const x of xs) (seen.has(x.id) ? twice : seen).add(x.id)
+      for (const id of twice) bad('ROSTER_BROKEN', `phien ${v.tu} · id ${id}`)
+    }
     versions.push({ ...v, tu: v.tu, buoi: services })
   }
   versions.sort((a, b) => (a.tu < b.tu ? -1 : a.tu > b.tu ? 1 : 0))
@@ -207,7 +214,12 @@ export function changeFrom(setup: RosterSetup, day: Day, edit: (v: Version) => v
   const first = next.phien[0].tu
   if (day > first) {
     const at = versionOn(next, day)
-    if (at.tu !== day) next.phien.push({ ...structuredClone(at), tu: day })
+    if (at.tu !== day) {
+      const copy = { ...structuredClone(at), tu: day }
+      // "every N weeks" counts from moc, else from the version's tu: pin it to the old count so no meeting day moves.
+      for (const s of copy.buoi) if (s.ngay.kieu === 'tuan' && !s.ngay.moc) s.ngay.moc = at.tu
+      next.phien.push(copy)
+    }
     next.phien.sort((a, b) => (a.tu < b.tu ? -1 : 1))
   }
   for (const v of next.phien) if (v.tu >= (day > first ? day : first)) edit(v)

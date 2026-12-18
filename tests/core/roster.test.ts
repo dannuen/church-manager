@@ -1,5 +1,6 @@
 import { readSetup, setupData, emptySetup, versionOn, changeFrom, columnsOf, columnTitle, SUGGESTED_ITEMS, type RosterSetup, type Service } from '../../src/core/roster'
 import { parseNote } from '../../src/core/note'
+import { meetingDays } from '../../src/core/roster-dates'
 
 // Made-up setup (CONSTITUTION 13). Ids and words are the pastor's choice, not cases in code.
 const FILE = `---
@@ -27,9 +28,9 @@ phien:
       - id: b2
         ten: Cầu nguyện sáng
         ngay: { kieu: hang_ngay, tru: [0] }
-        le: [{ id: l1, ten: Lễ 1 }]
+        le: [{ id: l3, ten: Lễ 1 }]
         tu_nhap_het: true
-        tiet_muc: [{ id: t1, ten: Người cầu nguyện, cach_chia: { kieu: tu_nhap } }]
+        tiet_muc: [{ id: t5, ten: Người cầu nguyện, cach_chia: { kieu: tu_nhap } }]
 danh_sach:
   - id: d1
     ten: Ban giả
@@ -90,7 +91,7 @@ test('no version at all: nothing to show', () => {
 test.each([
   ['count above 50', 'so_nguoi: 5, khi', 'so_nguoi: 51, khi', 'ROSTER_COUNT'],
   ['count 0', 'so_nguoi: 5, khi', 'so_nguoi: 0, khi', 'ROSTER_COUNT'],
-  ['no sitting', 'le: [{ id: l1, ten: Lễ 1 }]', 'le: []', 'ROSTER_SITTINGS'],
+  ['no sitting', 'le: [{ id: l3, ten: Lễ 1 }]', 'le: []', 'ROSTER_SITTINGS'],
   ['empty name', 'ten: Người dẫn', 'ten: " "', 'ROSTER_NAME'],
   ['name too long', 'ten: Người dẫn', `ten: ${'a'.repeat(121)}`, 'ROSTER_NAME'],
   ['a 30 February', 'tu: 2027-07-01', 'tu: 2027-02-30', 'ROSTER_DAY'],
@@ -188,4 +189,48 @@ test('suggested items: counts and Tiệc thánh at the start of the month', () =
   expect(by['Tiệc thánh']).toEqual({ ten: 'Tiệc thánh', so_nguoi: 5, khi: { kieu: 'dau_thang' } })
   expect(by['Dâng hiến'].so_nguoi).toBe(2)
   expect(SUGGESTED_ITEMS.filter(i => i.ten !== 'Tiệc thánh' && i.ten !== 'Dâng hiến').every(i => i.so_nguoi === 1)).toBe(true)
+})
+
+describe('T-419 findings', () => {
+  // Finding 4: ids are unique in their kind across the whole version (plan 10a, Ids), not only inside one service.
+  test.each([
+    ['a sitting id in two services', 'le: [{ id: l3, ten: Lễ 1 }]', 'le: [{ id: l1, ten: Lễ 1 }]', 'phien 2027-01-01 · id l1'],
+    ['an item id in two services', 'tiet_muc: [{ id: t5,', 'tiet_muc: [{ id: t1,', 'phien 2027-01-01 · id t1'],
+    ['a part id in two items', 'tiet_muc: [{ id: t5, ten: Người cầu nguyện,', 'tiet_muc: [{ id: t5, ten: Người cầu nguyện, phan: [{ id: p1, ten: Nam }],', 'phien 2027-01-01 · id p1']
+  ])('%s is ROSTER_BROKEN', (_, from, to, where) => {
+    expect(FILE.includes(from)).toBe(true)
+    expect(read(FILE.replace(from, to)).problems).toContainEqual({ code: 'ROSTER_BROKEN', where })
+  })
+
+  // Finding 3 (probe section 7): every 2 weeks keeps its days after a change from a day.
+  const bi = () => read(`---
+loai: lich-phuc-vu
+phien:
+  - tu: 2027-01-01
+    buoi:
+      - id: b1
+        ten: Nhóm hai tuần
+        ngay: { kieu: tuan, thu: [0], cach: 2 }
+        le: [{ id: l1, ten: Lễ 1 }]
+        tiet_muc: [{ id: t1, ten: Người dẫn }]
+danh_sach: []
+luat: []
+nhap: []
+---
+`).setup!
+  test('a new version gets moc = the old version\'s tu, so every-N-weeks days do not move', () => {
+    const before = bi()
+    expect(meetingDays(before.phien[0].buoi[0], before.phien[0], '2027-03-21', '2027-04-30')).toEqual(['2027-03-28', '2027-04-11', '2027-04-25'])
+    const after = changeFrom(before, '2027-03-21', v => { v.buoi[0].tiet_muc[0].ten = 'Chủ lễ' })
+    const v = after.phien[1]
+    expect(v.buoi[0].ngay).toEqual({ kieu: 'tuan', thu: [0], cach: 2, moc: '2027-01-01' })
+    expect(meetingDays(v.buoi[0], v, '2027-03-21', '2027-04-30')).toEqual(['2027-03-28', '2027-04-11', '2027-04-25'])
+    expect(after.phien[0].buoi[0].ngay).toEqual({ kieu: 'tuan', thu: [0], cach: 2 }) // the old version is not changed
+  })
+  test('a moc already set is kept', () => {
+    const s = bi()
+    s.phien[0].buoi[0].ngay = { kieu: 'tuan', thu: [0], cach: 2, moc: '2027-01-10' }
+    const after = changeFrom(s, '2027-03-21', () => {})
+    expect(after.phien[1].buoi[0].ngay).toEqual({ kieu: 'tuan', thu: [0], cach: 2, moc: '2027-01-10' })
+  })
 })
