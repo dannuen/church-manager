@@ -162,8 +162,10 @@ const okRels = (rels: unknown): rels is string[] =>
 
 /** Whether "move to the Recycle Bin" is safe on the drive of `real` (decision 15, fail closed since T-380): true only when
  *  Windows calls the drive a local fixed disk (3); false for a \\ path or any other type; null when the type cannot be read
- *  (PowerShell missing, an error, a timeout), which the caller refuses too and does not keep. */
-export async function recycleOk(real: string, driveType: (letter: string) => Promise<number | null>): Promise<boolean | null> {
+ *  (PowerShell missing, an error, a timeout), which the caller refuses too and does not keep. On a Mac: true on the startup
+ *  disk, false under /Volumes (an external or network drive, whose Trash may be missing); null on any other system. */
+export async function recycleOk(real: string, driveType: (letter: string) => Promise<number | null>, platform: string = process.platform): Promise<boolean | null> {
+  if (real.startsWith('/')) return platform === 'darwin' ? !real.startsWith('/Volumes/') : null
   if (real.startsWith('\\\\')) return false
   const letter = /^([a-z]):/i.exec(real)?.[1]?.toUpperCase()
   const type = letter ? await driveType(letter).catch(() => null) : null

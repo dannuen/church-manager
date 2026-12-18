@@ -40,6 +40,8 @@ async function ready(o: { fail?: string; drive?: number | null } = {}) {
   }
   return { lib, events, steps, d }
 }
+// A Mac disk (APFS) cannot hold two names that differ only in NFC/NFD, and its drive guard reads the path, not the drive type.
+const win = process.platform === 'win32'
 const lastList = (events: PhotoEvent[]) => (events.filter(e => e.kind === 'list').at(-1) as { list: Photo[] } | undefined)?.list.map(p => p.rel)
 
 test('chosen photos go to the Recycle Bin one by one, a log line after each; the list and the cache follow', async () => {
@@ -80,7 +82,7 @@ test('a missing file, a ../ path, a changed file and a file not in the list are 
   lib.stop()
 })
 
-test('two files that fold to one name, or a listed NFD name beside another file differing only by letter case: refused (T-370)', async () => {
+test.skipIf(!win)('two files that fold to one name, or a listed NFD name beside another file differing only by letter case: refused (T-370)', async () => {
   const nfc = 'Ảnh.jpg', nfd = nfc.normalize('NFD')
   await writeFile(join(media, nfc), 'one'); await writeFile(join(media, nfd), 'two') // both rels are 'Ảnh.jpg'
   await mkdir(join(media, 'B')); await writeFile(join(media, 'B', 'Ảnh lễ.jpg'.normalize('NFD')), 'nfd'); await writeFile(join(media, 'B', 'ảnh lễ.jpg'), 'nfc')
@@ -106,7 +108,7 @@ test('an NFD name alone is deleted by its listed (NFC) rel', async () => {
 
 test('no Recycle Bin (network or removable drive, or a \\\\ path): nothing is touched', async () => {
   await put('a.jpg')
-  for (const drive of [4, 2]) {
+  for (const drive of win ? [4, 2] : []) {
     const { lib, steps, d } = await ready({ drive })
     await expect(lib.trash(['a.jpg'], d)).rejects.toThrow('no_recycle')
     expect(steps).toEqual([])
@@ -123,9 +125,14 @@ test('no Recycle Bin (network or removable drive, or a \\\\ path): nothing is to
   expect(await recycleOk('F:\\Hội Thánh\\Ảnh & Video', async () => null)).toBe(null)
   expect(await recycleOk('F:\\x', async () => { throw new Error('spawn powershell ENOENT') })).toBe(null)
   expect(await recycleOk('C:\\x', async () => 3)).toBe(true)
+  // A Mac: the startup disk has a Trash; an external or network drive under /Volumes is refused; another system: unknown.
+  expect(await recycleOk('/Users/an/Hội Thánh/Ảnh & Video', ask, 'darwin')).toBe(true)
+  expect(await recycleOk('/Volumes/USB/Hội Thánh/Ảnh & Video', ask, 'darwin')).toBe(false)
+  expect(await recycleOk('/home/an/Ảnh & Video', ask, 'linux')).toBe(null)
+  expect(ask).not.toHaveBeenCalled()
 })
 
-test('T-380: a drive type that cannot be read refuses the whole call and is asked again next time; then a local answer deletes', async () => {
+test.skipIf(!win)('T-380: a drive type that cannot be read refuses the whole call and is asked again next time; then a local answer deletes', async () => {
   await put('a.jpg'); await put('b.jpg')
   let answer: number | null | 'throw' = null, asked = 0
   const { lib, steps, d } = await ready()
@@ -143,7 +150,7 @@ test('T-380: a drive type that cannot be read refuses the whole call and is aske
   lib.stop()
 })
 
-test('T-380: a twin rel beside other photos: the twin is photo_ambiguous and untouched, the rest go', async () => {
+test.skipIf(!win)('T-380: a twin rel beside other photos: the twin is photo_ambiguous and untouched, the rest go', async () => {
   const nfc = 'Ảnh.jpg'
   await writeFile(join(media, nfc), 'one'); await writeFile(join(media, nfc.normalize('NFD')), 'two'); await put('b.jpg')
   const { lib, steps, d } = await ready()
