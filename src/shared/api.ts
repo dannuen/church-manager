@@ -89,6 +89,9 @@ export interface ChurchApi {
   photoView(rel: string): Promise<string>
   /** Xoá ảnh (plan 9 decision 15): to the Windows Recycle Bin, one log line per file; `no_recycle` when the drive has none. */
   trashPhotos(rels: string[]): Promise<{ done: string[]; failed: { rel: string; code: string }[] }>
+  /** Xếp vào album (plan 9 decision 16): the files into the top folder `album` of Ảnh & Video (made when new), never over a
+   *  file (`skipped`), one log line per moved file. bad_album when the name is refused (nothing made). */
+  movePhotos(rels: string[], album: string): Promise<{ moved: { from: string; to: string }[]; skipped: string[]; failed: { rel: string; code: string }[] }>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string
 }

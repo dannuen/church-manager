@@ -170,6 +170,18 @@ The fake church now also has two real iPhone photos, `iPhone XS Max.heic` (taken
 
 What the main-process tests check: a .heic is decoded only in a worker thread, never in the app's main process; a broken file or a worker that crashes gives `Không mở được` and the next photo still works (`tests/main/heic.test.ts`); 20,000 photos with 100 .heic among them still scan with progress and reopen in under 1 second, and the .heic dates come from their EXIF without decoding any picture (`tests/main/photos-speed.test.ts`). Opening a large .heic takes about 1 to 2 seconds the first time (`Đang mở ảnh…` shows meanwhile) and is instant after that.
 
+### Plan 9, US6: Xếp vào album (built, T-359)
+
+What `tests/e2e/photos-move.spec.ts` checks on screen (fake church, `Lễ Phục Sinh 2026`):
+
+1. `Chọn`: the bar has `Xếp vào album`, off while nothing is ticked. Tick three photos, press it: a box `Xếp 3 ảnh vào album` lists the other folder albums as radios (`Giáng Sinh 2025`, `Lịch sử`, `Trại hè 2024`; the album shown is left out), then `Album mới` with a box `Tên album mới`, and `Huỷ`, `Chuyển`. Escape closes it and the focus is back on `Xếp vào album`; the ticks stay.
+2. `Giáng Sinh 2025`, `Chuyển`: the question `Chuyển 3 ảnh vào album 'Giáng Sinh 2025'?` with `Các tệp sẽ được chuyển vào thư mục Giáng Sinh 2025 trong Ảnh & Video. Tệp nào trùng tên với tệp đã có trong album sẽ được giữ nguyên chỗ cũ và bỏ qua.`; `Huỷ` (focused) or Escape moves nothing. `Chuyển`: `Đã chuyển 3 ảnh vào album 'Giáng Sinh 2025'.`, the three tiles leave this album, the files are in `Ảnh & Video\Giáng Sinh 2025\` with the same bytes and modified time, and the log has one line each, `Chuyển ảnh: Lễ Phục Sinh 2026/<tên> → Giáng Sinh 2025/<tên>`. `Giáng Sinh 2025` then shows `5 ảnh`, still in 2025, running `24/12/2025 – 5/4/2026`.
+3. A new name: `Cảm tạ / 2026` or `CON` says `Tên album chưa dùng được. …` and makes nothing. `  Lễ   Cảm Tạ 2026 ` asks with `Thư mục Lễ Cảm Tạ 2026 sẽ được tạo mới.` added; then the folder `Lễ Cảm Tạ 2026` holds the two photos and its cover `Lễ Cảm Tạ 2026, 2 ảnh` shows in 2026.
+4. An album that already has `Phục Sinh 1.jpg`: moving `Phục Sinh 1.jpg` and `Phục Sinh 2.jpg` there moves only the second (`Đã chuyển 1 ảnh …`) and says `Album 'Giáng Sinh 2025' đã có tệp trùng tên nên 1 tệp này được giữ nguyên chỗ cũ, không ghi đè: Phục Sinh 1.jpg.`; both same-name files are unchanged.
+5. `iPhone 7.heic` (album `20/10/2019`) into a new album `Ảnh iPhone`: the file is byte for byte the same, the emptied day album sends the page to the album list, and `Ảnh iPhone, 1 ảnh` is in 2019.
+
+What `tests/main/photos-move.test.ts` checks: a hard link then the old name removed (never over a file; a file that appears meanwhile is skipped); a same-name file (letter case and NFC/NFD ignored) skipped; two same-name files from two folders: the first moves, the second is skipped; an existing folder found whatever its letter case keeps its own name; a photo already in that folder is left alone; bad names (`a/b`, `CON`, `x.`, empty) make nothing; a `../` path, a missing, changed or unlisted file, and two files that fold to one name are refused untouched; a folder that is a junction elsewhere moves nothing; an old name that cannot be removed takes the new one back (`move_failed`); a scan running meanwhile never shows a moved photo twice; a move and a delete run one after the other.
+
 ### Plan 9, US3: the photo scan and albums (T-355)
 
 What the main-process tests check:

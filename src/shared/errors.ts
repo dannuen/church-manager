@@ -31,6 +31,8 @@ const CHURCH: Record<string, Plain> = {
   photo_unreadable: { text: 'Không mở được', retry: false },
   // Xoá ảnh (plan 9 decision 15): the media folder is on a drive with no Recycle Bin; nothing was touched.
   no_recycle: { text: 'Ổ chứa thư mục Ảnh & Video không có Thùng rác của Windows (ổ mạng hoặc ổ rời), hoặc lúc này Windows chưa cho biết đó là loại ổ nào, nên ứng dụng không xoá ảnh ở đây để ảnh khỏi mất hẳn. Không có tệp nào bị xoá. Hãy thử lại sau một lát; nếu chắc chắn, hãy xoá trong File Explorer.', retry: false },
+  // Xếp vào album (plan 9 decision 16): the new album name is refused by albumName; nothing was made.
+  bad_album: { text: 'Tên album chưa dùng được. Tên không được trống, dài quá 120 chữ, có các dấu \\ / : * ? " < > |, bắt đầu bằng dấu chấm hay kết thúc bằng dấu chấm hoặc khoảng trắng, hay là tên Windows giữ riêng như CON, NUL. Hãy đặt tên khác. Chưa có thư mục nào được tạo.', retry: false },
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
@@ -166,6 +168,23 @@ export function PHOTO_TRASH_SOME(failed: { name: string; code: string }[], some:
     some ? 'Các ảnh khác đã được xoá.' : ''
   ]
   return { text: parts.filter(Boolean).join(' '), retry: held.length > 0 }
+}
+/** Xếp vào album (plan 9 decision 16): the picker's refusal of a new album name, the same sentence main's bad_album gives. */
+export const ALBUM_NAME: Plain = CHURCH.bad_album!
+/** Xếp vào album: files left in their old place because the album already has a file of that name (a notice). */
+export const PHOTO_MOVE_SKIPPED = (album: string, names: string[]): Plain =>
+  ({ text: `Album '${album}' đã có tệp trùng tên nên ${names.length} tệp này được giữ nguyên chỗ cũ, không ghi đè: ${names.join(', ')}.`, retry: false })
+/** Xếp vào album: files movePhotos did not move, by name. `move_failed`: held by another program, or the drive cannot
+ *  move it this way; `photo_ambiguous`: two files in one folder carry that name; any other code: the file is gone,
+ *  changed or not the one listed (board note of T-359). Every one of them stays in its old place. */
+export function PHOTO_MOVE_SOME(failed: { name: string; code: string }[]): Plain {
+  const of = (c: (code: string) => boolean) => failed.filter(f => c(f.code)).map(f => f.name)
+  const held = of(c => c === 'move_failed'), twin = of(c => c === 'photo_ambiguous'), odd = of(c => c !== 'move_failed' && c !== 'photo_ambiguous')
+  return { text: [
+    held.length ? `Không chuyển được ${held.length} tệp nên ${those(held)} vẫn ở chỗ cũ: ${held.join(', ')}. Hãy đóng chương trình đang mở ${those(held)} rồi thử lại.` : '',
+    twin.length ? `Ứng dụng không chuyển ${twin.join(', ')} vì trong thư mục có hai tệp cùng tên này, nên không biết bạn muốn chuyển tệp nào. Không tệp nào trong hai tệp đó bị đụng tới. Hãy đổi tên một trong hai tệp trong File Explorer, rồi bấm Quét lại.` : '',
+    odd.length ? `Ứng dụng không chuyển ${odd.length} tệp vì tệp đã bị đổi, chuyển đi, hoặc trùng tên với tệp khác: ${odd.join(', ')}. ${those(odd, true)} không bị đụng tới. Hãy bấm Quét lại rồi xem lại.` : ''
+  ].filter(Boolean).join(' '), retry: held.length > 0 }
 }
 /** Xoá ảnh: Windows gave no answer within the limit (T-388). The delete may still finish, so never say "still there". */
 export const PHOTO_TRASH_SLOW: Plain = { text: 'Windows chưa trả lời sau 60 giây, nên chưa biết ảnh đã vào Thùng rác chưa. Việc xoá có thể vẫn xong sau đó. Bạn có thể rời trang này; lát nữa hãy bấm Quét lại ở trang Ảnh & Video rồi xem lại.', retry: false }

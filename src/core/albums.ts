@@ -29,3 +29,14 @@ export const albumYears = (albums: readonly Album<AlbumPhoto>[]): number[] => [.
 /** That year's albums, newest `last` first, ties by title. */
 export const albumsOf = <P extends AlbumPhoto>(albums: readonly Album<P>[], year: number): Album<P>[] =>
   albums.filter(a => a.year === year).sort((a, b) => (a.last < b.last ? 1 : a.last > b.last ? -1 : a.title.localeCompare(b.title, 'vi')))
+
+const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i
+/** A new album's folder name (decision 16, the same rule on the page and in main): trimmed, NFC, runs of spaces made one;
+ *  null when it is empty, over 120 letters, holds \ / : * ? " < > | or a control character, starts with a dot, ends with
+ *  a dot or a space, or is a Windows reserved name (CON, NUL, COM1…, with or without an extension). */
+export function albumName(s: unknown): string | null {
+  if (typeof s !== 'string') return null
+  const n = s.normalize('NFC').trim().replace(/ {2,}/g, ' ')
+  if (!n || [...n].length > 120 || /[\\/:*?"<>|\u0000-\u001f\u007f]/.test(n) || n.startsWith('.') || /[. ]$/.test(n) || RESERVED.test(n)) return null
+  return n
+}

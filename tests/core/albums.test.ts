@@ -1,5 +1,5 @@
 // Plan 9 decision 10: albums from folders and from the day of loose photos.
-import { groupAlbums, albumYears, albumsOf, type AlbumPhoto } from '../../src/core/albums'
+import { groupAlbums, albumYears, albumsOf, albumName, type AlbumPhoto } from '../../src/core/albums'
 
 const p = (rel: string, date: string, kind = 'image'): AlbumPhoto => {
   const parts = rel.split('/')
@@ -35,4 +35,16 @@ test('years newest first; a year lists its albums newest first; the cover skips 
   expect(albumsOf(a, 2026).map(x => x.title)).toEqual(['Mới', 'Chỉ video', 'Giữa'])
   expect(a.find(x => x.title === 'Mới')!.cover.name).toBe('b.jpg')
   expect(a.find(x => x.title === 'Chỉ video')!.cover.name).toBe('v.mp4')
+})
+
+// Plan 9 decision 16: the album name rule, the same on the page and in main.
+test('albumName: trims, NFC, one space; refuses what Windows or the pastor would trip on', () => {
+  expect(albumName('  Lễ   Phục Sinh 2026 ')).toBe('Lễ Phục Sinh 2026')
+  expect(albumName('Lễ Phục Sinh'.normalize('NFD'))).toBe('Lễ Phục Sinh'.normalize('NFC'))
+  expect(albumName('a'.repeat(120))).toBe('a'.repeat(120))
+  expect(albumName('Ảnh cũ.2024')).toBe('Ảnh cũ.2024')
+  expect(albumName('CONCERT')).toBe('CONCERT')
+  for (const bad of ['', '   ', 'a'.repeat(121), 'a/b', 'a\\b', 'c:d', 'a*', 'a?', 'a"b', 'a<b', 'a>b', 'a|b', 'tab\there', '.ẩn', 'x.', 'x. ',
+    'CON', 'con', 'Nul.txt', 'COM1', 'lpt9', 'AUX', 'PRN.jpg', 1 as unknown as string, null as unknown as string])
+    expect(albumName(bad), JSON.stringify(bad)).toBeNull()
 })

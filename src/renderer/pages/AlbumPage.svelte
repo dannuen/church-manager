@@ -1,15 +1,17 @@
 <script lang="ts">
   // One album (docs/plans/plan-9.md decision 14): its photos as a grid, oldest first; a tile opens the viewer. An album that
   // is gone (moved or deleted away) sends the page to its year, or to the newest year. Chọn (decision 15): tick photos of
-  // this album and delete them with one question; there is no way to delete an album or a folder.
+  // this album and delete them with one question; there is no way to delete an album or a folder. Xếp vào album
+  // (decision 16): move the ticked photos into another folder album or a new one, after one question.
   import { tick } from 'svelte'
   import { groupAlbums } from '../../core/albums'
   import { usePhotos, usePreviews } from '../photo-list.svelte'
   import { findAlbum, shotTime, trashWait } from '../photos'
   import { go, goInstead, holdLeave } from '../nav.svelte'
-  import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, type Plain } from '../../shared/errors'
+  import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, PHOTO_MOVE_SKIPPED, PHOTO_MOVE_SOME, type Plain } from '../../shared/errors'
   import PhotoViewer from '../components/PhotoViewer.svelte'
   import Ask from '../components/Ask.svelte'
+  import AlbumPicker from '../components/AlbumPicker.svelte'
 
   let { arg }: { arg?: string } = $props()
 
@@ -48,6 +50,7 @@
   $effect(() => { if (album) { const here = new Set(album.photos.map(p => p.rel)); if ([...chosen].some(r => !here.has(r))) chosen = new Set([...chosen].filter(r => here.has(r))) } })
   const all = $derived(!!album && picked.length === album.photos.length)
   let asking = $state<number | null>(null), busy = $state(false) // asking: the count the question names
+  let busyText = $state('')
   let done = $state(''), note = $state<Plain | null>(null)
   let chooseBtn = $state<HTMLButtonElement>()
   // While Xoá runs the page stays (rail, Các album, Alt+←), so its answer is told here (T-388); closing the window does not wait.
@@ -66,7 +69,7 @@
     const was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
     // The question closes at once; under the bar it says Đang chuyển vào Thùng rác… and Xoá waits until main answers (T-379 minor 3).
     const mine = ++run
-    busy = true; asking = null; done = ''; note = null
+    busy = true; busyText = 'Đang chuyển vào Thùng rác…'; asking = null; done = ''; note = null
     // Windows silent past the limit: the page lets go; main's call goes on (never a second call) and its answer still counts.
     const slow = setTimeout(() => { if (run === mine && busy) { busy = false; note = PHOTO_TRASH_SLOW } }, trashWait())
     await tick(); document.querySelector<HTMLElement>('.choose-bar button')?.focus() // the question is gone: back to the bar
@@ -92,11 +95,41 @@
     busy = false
     if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.choose-bar button')?.focus()
   }
+  // Xếp vào album: the folder albums to choose from (the one shown left out), then the question, then movePhotos.
+  const folders = $derived(s.list ? [...new Set(s.list.filter(p => p.album).map(p => p.album))].sort((a, b) => a.localeCompare(b, 'vi')) : [])
+  let picking = $state(false), moveTo = $state<{ name: string; n: number; isNew: boolean } | null>(null)
+  let moveBtn = $state<HTMLButtonElement>()
+  function chooseAlbum(name: string) {
+    picking = false
+    moveBtn?.focus() // the question goes back here on Huỷ
+    const low = name.toLowerCase()
+    moveTo = { name, n: picked.length, isNew: !folders.some(f => f.toLowerCase() === low) }
+  }
+  async function move() {
+    const name = moveTo!.name, was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
+    ++run
+    busy = true; busyText = 'Đang chuyển ảnh…'; moveTo = null; done = ''; note = null
+    await tick(); moveBtn?.focus()
+    try {
+      const r = await window.church.movePhotos(list, name)
+      // The album keeps its own spelling when it was already there with other letter case.
+      const album = r.moved[0]?.to.split('/')[0] ?? name
+      done = `Đã chuyển ${r.moved.length} ảnh vào album '${album}'.`
+      // A name shared by two chosen files also says its folder (as Xoá).
+      const shown = (rel: string) => { const p = names.get(rel); return p ? (was.filter(q => q.name === p.name).length > 1 ? rel : p.name) : rel }
+      const notes = [r.skipped.length ? PHOTO_MOVE_SKIPPED(album, r.skipped.map(shown)) : null, r.failed.length ? PHOTO_MOVE_SOME(r.failed.map(f => ({ name: shown(f.rel), code: f.code }))) : null].filter(n => !!n)
+      note = notes.length ? { text: notes.map(n => n.text).join(' '), retry: notes.some(n => n.retry) } : null
+      // Only those still here that may go next time stay ticked (held open, or a twin name).
+      chosen = new Set(r.failed.filter(f => f.code === 'move_failed' || f.code === 'photo_ambiguous').map(f => f.rel))
+    } catch (e) { done = ''; note = plainError(e) }
+    busy = false
+    if (!document.activeElement || document.activeElement === document.body) document.querySelector<HTMLElement>('.choose-bar button')?.focus()
+  }
   function keys(e: KeyboardEvent) {
     // A held Enter (key repeat) acts once: after the question's Xoá its repeats would press the button the focus moved to,
     // closing and reopening the viewer or ticking all photos (T-383 M2).
     if (e.repeat && e.key === 'Enter') { e.preventDefault(); return }
-    if (e.key === 'Escape' && choosing && !busy && asking === null && viewing === null) { e.preventDefault(); choose(false) }
+    if (e.key === 'Escape' && choosing && !busy && asking === null && viewing === null && !picking && moveTo === null) { e.preventDefault(); choose(false) }
   }
 </script>
 
@@ -120,11 +153,12 @@
         <p class="choose-count" role="status">Đã chọn {picked.length} ảnh</p>
         <button onclick={pickAll}>{all ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}</button>
         <button class="choose-trash" disabled={!picked.length || busy} onclick={() => (asking = picked.length)}>Xoá {picked.length} ảnh</button>
+        <button class="choose-move" bind:this={moveBtn} disabled={!picked.length || busy} onclick={() => (picking = true)}>Xếp vào album</button>
         <button class="choose-done" disabled={busy} onclick={() => choose(false)}>Xong</button>
       </div>
     {/if}
     {#if note}<div role="alert" class="alert">{note.text}</div>{/if}
-    {#if busy}<p class="choose-done-note" role="status">Đang chuyển vào Thùng rác…</p>{:else if done}<p class="choose-done-note" role="status">{done}</p>{/if}
+    {#if busy}<p class="choose-done-note" role="status">{busyText}</p>{:else if done}<p class="choose-done-note" role="status">{done}</p>{/if}
 
     <!-- Two files that fold to one NFC name share a rel (review T-370), so the key adds which one of them it is; not the
          place in the list, which would re-make every tile after a deleted one (board note 5 of T-357). -->
@@ -161,4 +195,13 @@
 {#if asking !== null}
   <Ask title="Xoá {asking} ảnh?" text="{asking} tệp sẽ được chuyển vào Thùng rác của Windows. Bạn lấy lại được từ Thùng rác nếu cần."
     safe="Huỷ" act="Xoá {asking} ảnh" onSafe={() => (asking = null)} onAct={trash} />
+{/if}
+{#if picking && album}
+  <AlbumPicker count={picked.length} albums={folders.filter(f => `f:${f}` !== album.key)} onPick={chooseAlbum}
+    onCancel={() => { picking = false; moveBtn?.focus() }} />
+{/if}
+{#if moveTo}
+  <Ask title="Chuyển {moveTo.n} ảnh vào album '{moveTo.name}'?"
+    text="Các tệp sẽ được chuyển vào thư mục {moveTo.name} trong Ảnh & Video. Tệp nào trùng tên với tệp đã có trong album sẽ được giữ nguyên chỗ cũ và bỏ qua.{moveTo.isNew ? ` Thư mục ${moveTo.name} sẽ được tạo mới.` : ''}"
+    safe="Huỷ" act="Chuyển" onSafe={() => (moveTo = null)} onAct={move} />
 {/if}

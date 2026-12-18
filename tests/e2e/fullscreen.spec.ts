@@ -180,7 +180,12 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
       await expect(win.getByRole('toolbar', { name: 'Chọn ảnh' }).getByRole('status')).toHaveText('Đã chọn 3 ảnh')
     }],
     ['Câu hỏi xoá ảnh', async () => { await win.getByRole('button', { name: 'Xoá 3 ảnh' }).click(); await expect(win.getByRole('alertdialog')).toBeVisible() }],
-    ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0); await expect(win.getByRole('alertdialog')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
+    // Xếp vào album (T-359): the picker for the three ticked photos (closed by the next screen's Escape).
+    ['Xếp vào album', async () => {
+      await win.keyboard.press('Escape'); await expect(win.getByRole('alertdialog')).toHaveCount(0)
+      await win.getByRole('button', { name: 'Xếp vào album' }).click(); await expect(win.getByRole('dialog', { name: 'Xếp 3 ảnh vào album' })).toBeVisible()
+    }],
+    ['Danh sách', async () => { await win.keyboard.press('Escape'); await expect(win.getByRole('dialog', { name: 'Xem ảnh' })).toHaveCount(0); await expect(win.getByRole('alertdialog')).toHaveCount(0); await expect(win.locator('dialog.picker')).toHaveCount(0); await rail.getByRole('button', { name: 'Danh sách' }).click(); await expect(win.locator('.page[data-page="lists"]')).toBeVisible() }],
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
 

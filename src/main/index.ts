@@ -210,6 +210,11 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
   trashPhotos: async (rels: unknown) => {
     const { store } = needChurch()
     return photoLibrary().trash(rels, { trash: p => shell.trashItem(p), log: lines => log(store, lines, new Date()), driveType: windowsDriveType })
+  },
+  // Xếp vào album (plan 9 decision 16): only inside Ảnh & Video, never over a file, one log line per moved file.
+  movePhotos: async (rels: unknown, album: unknown) => {
+    const { store } = needChurch()
+    return photoLibrary().move(rels, album, { log: lines => log(store, lines, new Date()) })
   }
 }
 

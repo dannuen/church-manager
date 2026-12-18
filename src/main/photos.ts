@@ -1,7 +1,7 @@
 // The Ảnh & Video album (docs/plans/plan-9.md decisions 8, 9 and 11): the scan of the media folder, its cache in the Hub,
 // grid previews and viewer addresses. Nothing here writes into the media folder; previews and photos.json live in the Hub.
-import { open, opendir, stat, readFile, writeFile, rename, rm, mkdir, realpath } from 'node:fs/promises'
-import { join, dirname, relative, sep } from 'node:path'
+import { open, opendir, stat, lstat, readFile, readdir, writeFile, rename, rm, mkdir, realpath, link, unlink } from 'node:fs/promises'
+import { join, dirname, basename, relative, sep } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { Worker } from 'node:worker_threads'
@@ -10,6 +10,7 @@ import type { HeicJob, HeicAnswer } from './heic-worker'
 import exifr from 'exifr'
 import { mediaPath } from './files'
 import { fileUrl } from '../shared/file-url'
+import { albumName } from '../core/albums'
 
 export type Photo = { rel: string; name: string; album: string; date: string; dated: 'exif' | 'file'; kind: 'image' | 'heic' | 'video'; size: number; mtimeMs: number }
 export type PhotoEvent = { kind: 'progress'; n: number } | { kind: 'list'; list: Photo[] } | { kind: 'error'; code: string }
@@ -152,6 +153,12 @@ async function saveCache(file: string, media: string, list: Photo[]): Promise<vo
 /** What a delete needs from the app: the Recycle Bin (shell.trashItem), the change log, and Windows' type of a drive. */
 export type TrashDeps = { trash(abs: string): Promise<void>; log(lines: string[]): Promise<void>; driveType(letter: string): Promise<number | null> }
 const TRASH_CODES = new Set(['bad_path', 'not_found', 'photo_changed', 'photo_ambiguous', 'trash_failed'])
+/** What a move needs: the change log; `link` and `unlink` only so a test can make them fail (the real ones otherwise). */
+export type MoveDeps = { log(lines: string[]): Promise<void>; link?(src: string, dst: string): Promise<void>; unlink?(abs: string): Promise<void> }
+export type MoveResult = { moved: { from: string; to: string }[]; skipped: string[]; failed: { rel: string; code: string }[] }
+const MOVE_CODES = new Set(['bad_path', 'not_found', 'photo_changed', 'photo_ambiguous', 'move_failed'])
+const okRels = (rels: unknown): rels is string[] =>
+  Array.isArray(rels) && rels.length <= 20000 && rels.every(r => typeof r === 'string') && new Set(rels.map(r => r.normalize('NFC'))).size === rels.length
 
 /** Whether "move to the Recycle Bin" is safe on the drive of `real` (decision 15, fail closed since T-380): true only when
  *  Windows calls the drive a local fixed disk (3); false for a \\ path or any other type; null when the type cannot be read
@@ -181,9 +188,9 @@ export class PhotoLibrary {
   private stopped = false
   private realMedia = ''
   private failed = false // the last scan failed (a page opened again shows PHOTO_SCAN; review T-371)
-  private writes: Promise<unknown> = Promise.resolve() // deletes (and Task G's moves) one at a time (decision 17)
+  private writes: Promise<unknown> = Promise.resolve() // deletes and moves one at a time (decision 17)
   private saving: Promise<void> = Promise.resolve()
-  private gen = 0 // bumped by each delete; a scan that saw another gen walks again before it sends its list
+  private gen = 0 // bumped by each delete and move; a scan that saw another gen walks again before it sends its list
   private recycle: Promise<boolean | null> | null = null // the Recycle Bin guard: a readable answer is kept per church
 
   constructor(private readonly media: string, private readonly cacheFile: string | null, private readonly send: (e: PhotoEvent) => void) {}
@@ -210,8 +217,8 @@ export class PhotoLibrary {
    *  screen shows and the file on disk is that photo: the same real name (NFC/NFD aside), size and modified time (board
    *  notes of T-357). No Recycle Bin on the drive: no_recycle, nothing touched. */
   async trash(rels: unknown, d: TrashDeps): Promise<{ done: string[]; failed: { rel: string; code: string }[] }> {
-    if (!Array.isArray(rels) || rels.length > 20000 || !rels.every(r => typeof r === 'string') || new Set(rels.map(r => r.normalize('NFC'))).size !== rels.length) throw new Error('bad_path')
-    const job = this.writes.then(() => this.trashNow(rels as string[], d))
+    if (!okRels(rels)) throw new Error('bad_path')
+    const job = this.writes.then(() => this.trashNow(rels, d))
     this.writes = job.catch(() => {})
     return job
   }
@@ -225,11 +232,7 @@ export class PhotoLibrary {
     for (const raw of rels) {
       const rel = raw.normalize('NFC')
       try {
-        const abs = await mediaPath(this.media, rel)
-        const listed = (this.list ?? []).filter(p => p.rel === rel)
-        if (listed.length > 1) throw new Error('photo_ambiguous')
-        const real = relative(this.realMedia, await realpath(abs)).split(sep).join('/').normalize('NFC'), st = await stat(abs)
-        if (!listed[0] || real !== rel || st.size !== listed[0].size || st.mtimeMs !== listed[0].mtimeMs) throw new Error('photo_changed')
+        const { abs } = await this.listed(rel)
         try { await d.trash(abs) } catch { throw new Error('trash_failed') }
         // By rel, not by object: a scan may have put a new list in place meanwhile (decision 17).
         this.list = (this.list ?? []).filter(p => p.rel !== rel)
@@ -243,6 +246,77 @@ export class PhotoLibrary {
     }
     if (done.length) { await this.persist(); this.send({ kind: 'list', list: this.list! }) }
     return { done, failed }
+  }
+
+  /** A rel is acted on only when it names exactly one photo of the list the screen shows and the file on disk is that
+   *  photo: the same real name (NFC/NFD aside), size and modified time (board notes of T-357, T-359). `real`: the file's
+   *  real path. Throws bad_path, not_found, photo_ambiguous or photo_changed. */
+  private async listed(rel: string): Promise<{ abs: string; real: string; photo: Photo }> {
+    const abs = await mediaPath(this.media, rel)
+    const listed = (this.list ?? []).filter(p => p.rel === rel)
+    if (listed.length > 1) throw new Error('photo_ambiguous')
+    const real = await realpath(abs), st = await stat(abs)
+    if (!listed[0] || relative(this.realMedia, real).split(sep).join('/').normalize('NFC') !== rel || st.size !== listed[0].size || st.mtimeMs !== listed[0].mtimeMs) throw new Error('photo_changed')
+    return { abs, real, photo: listed[0] }
+  }
+
+  /** Xếp vào album (decisions 16 and 17): the chosen files into the top folder `album` (made when new, one level only),
+   *  one at a time through the one write chain. Never over a file: a same-name file there (letter case and NFC/NFD
+   *  ignored) is skipped. A hard link, then the old name removed, so it is the same file (its modified time and date
+   *  taken stay); when the old name cannot go, the new one is taken back. A log line after each moved file. */
+  async move(rels: unknown, album: unknown, d: MoveDeps): Promise<MoveResult> {
+    if (!okRels(rels)) throw new Error('bad_path')
+    const name = albumName(album)
+    if (!name) throw new Error('bad_album')
+    const job = this.writes.then(() => this.moveNow(rels, name, d))
+    this.writes = job.catch(() => {})
+    return job
+  }
+
+  private async moveNow(rels: string[], name: string, d: MoveDeps): Promise<MoveResult> {
+    await this.load()
+    const doLink = d.link ?? link, doUnlink = d.unlink ?? unlink
+    // An existing top folder of that name keeps its own spelling; else a new one (not recursive: top level only).
+    const top = await readdir(this.media, { withFileTypes: true })
+    const same = (n: string) => n.normalize('NFC').toLowerCase() === name.toLowerCase()
+    const found = top.find(e => same(e.name))
+    const dir = join(this.media, found?.name ?? name)
+    if (!found) await mkdir(dir)
+    // Never a junction or link to somewhere else: the folder must really be directly inside the media folder.
+    if ((await lstat(dir)).isSymbolicLink() || !(await stat(dir)).isDirectory() || dirname(await realpath(dir)) !== this.realMedia) throw new Error('bad_path')
+    const folder = (found?.name ?? name).normalize('NFC')
+    const taken = new Set((await readdir(dir)).map(n => n.normalize('NFC').toLowerCase()))
+    const out: MoveResult = { moved: [], skipped: [], failed: [] }
+    for (const raw of rels) {
+      const rel = raw.normalize('NFC')
+      try {
+        const { abs, real, photo } = await this.listed(rel)
+        if (rel === `${folder}/${photo.name}`) continue // already there: nothing to do, nothing to say
+        const base = basename(real), key = base.normalize('NFC').toLowerCase(), to = `${folder}/${base.normalize('NFC')}`
+        if (taken.has(key)) { out.skipped.push(rel); continue }
+        const dst = join(dir, base)
+        // link fails with EEXIST when a file appeared there meanwhile: nothing is ever overwritten.
+        try { await doLink(abs, dst) } catch (e) {
+          if ((e as NodeJS.ErrnoException)?.code === 'EEXIST') { out.skipped.push(rel); continue }
+          throw new Error('move_failed')
+        }
+        try { await doUnlink(abs) } catch {
+          await unlink(dst).catch(e => console.error('move: the new name stays beside the old', e))
+          throw new Error('move_failed')
+        }
+        taken.add(key)
+        // By rel, not by object: a scan may have put a new list in place meanwhile (decision 17).
+        this.list = (this.list ?? []).map(p => (p.rel === rel ? { ...p, rel: to, name: to.slice(folder.length + 1), album: folder } : p))
+        this.gen++
+        out.moved.push({ from: rel, to })
+        await d.log([`Chuyển ảnh: ${rel} → ${to}`]).catch(e => console.error('log', e))
+      } catch (e) {
+        const code = (e as Error)?.message
+        out.failed.push({ rel, code: MOVE_CODES.has(code) ? code : 'move_failed' })
+      }
+    }
+    if (out.moved.length) { await this.persist(); this.send({ kind: 'list', list: this.list! }) }
+    return out
   }
 
   // The cache file, one write at a time, always the newest list (a scan and a delete may both want to write it).
