@@ -1240,8 +1240,14 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 
 /* T-195 (CONSTITUTION 14): in a short window (1280 × 680) every rail item stays whole on screen.
    The rail packs tighter there; if it still runs out of room it scrolls instead of cutting items off. */
-.rail { overflow-y: auto; }
+.rail { overflow-y: auto; overflow-x: hidden; }
 .rail-item { flex-shrink: 0; }
+/* A Full HD window (about 1000 high) held all 15 items only with a scroll bar, which also pushed a sideways bar under the
+   rail (T-360): a little tighter there so every item fits. */
+@media (max-height: 1100px) {
+  .rail { padding: 20px 0; gap: 2px; }
+  .rail-item { padding: 6px 0 5px; gap: 4px; }
+}
 @media (max-height: 800px) {
   .rail { padding: 10px 0; gap: 2px; }
   /* Plan 9 adds Lịch sử Hội Thánh (two-line label) and Ảnh & Video: smaller icons and padding keep every item whole at 680 high. */
@@ -1472,7 +1478,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .hist { --hist-col: 720px; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); padding-bottom: var(--sp-7); }
 .hist > * { width: min(100%, var(--hist-col)); }
 .hist > :is(.hist-head, .hist-old) { width: 100%; } /* the page's own bar spans the page, like every page's head */
-.hist > .hist-video { width: min(100%, 1040px); aspect-ratio: 16 / 9; height: auto; border-radius: var(--r-lg); background: var(--sea); box-shadow: var(--shadow); }
+/* The film stays under about half the window's height, so the article starts on the first screen at 1280 (T-360). */
+.hist > .hist-video { width: min(100%, 1040px, calc(52vh * 16 / 9)); aspect-ratio: 16 / 9; height: auto; border-radius: var(--r-lg); background: var(--sea); box-shadow: var(--shadow); }
 .hist-video-note { margin: 0; }
 .hist-web { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
 .hist-url { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-sm); color: var(--muted); }
@@ -1555,7 +1562,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .photos-bar .photos-rescan { margin-left: auto; }
 .photos-empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-7) var(--sp-5); }
 .photos-empty p { margin: 0; max-width: 46ch; font-family: var(--serif); font-size: var(--fs-lg); line-height: 1.35; color: var(--ink); text-wrap: balance; }
-.photo-covers { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--gap); }
+/* At most five covers a row: a year of one or two albums shows them large, not one small card in a wide column (T-360). */
+.photo-covers { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 4 * var(--gap)) / 5)), 1fr)); gap: var(--gap); }
 .photo-cover { display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 100%; height: auto; padding: 0; overflow: hidden; text-align: left;
   border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); transition: box-shadow 0.2s, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
 .photo-cover:hover:not(:disabled) { background: var(--card); transform: translateY(-2px); box-shadow: var(--lift), var(--shadow); }
@@ -1575,7 +1583,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .album-title { flex-basis: 100%; margin: 0; font-family: var(--serif); font-size: var(--fs-xl); font-weight: 420; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere; text-wrap: balance; }
 .album-title::after { content: ''; display: block; width: 32px; height: 2px; margin-top: var(--sp-3); background: var(--accent); }
 .album-meta { margin: 0; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
-.photo-grid { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--sp-2); }
+/* At most eight tiles a row, so on a wide window the photos are a size worth looking at (T-360). */
+.photo-grid { list-style: none; margin: 0; padding: 0 0 var(--sp-7); display: grid; grid-template-columns: repeat(auto-fill, minmax(max(168px, calc((100% - 7 * var(--sp-2)) / 8)), 1fr)); gap: var(--sp-2); }
 /* Thousands of tiles: those off screen are not drawn until they come near (decision 14). */
 .photo-grid > li { content-visibility: auto; contain-intrinsic-size: auto 168px; }
 .photo-tile { position: relative; display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; padding: 0; overflow: hidden; border-radius: var(--r-sm); background: var(--sand); }
@@ -1603,7 +1612,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 /* Xếp vào album (decision 16): the question box with the folder albums as a list of radios that scrolls when long, then
    the new-name box. Long album names wrap. */
 .picker .picker-list { display: grid; gap: var(--sp-1); max-height: min(50vh, 420px); overflow-y: auto; margin: 0 0 var(--sp-3); padding: 2px; }
-.picker .picker-item { display: flex; flex-direction: row; justify-content: flex-start; text-align: left; gap: var(--sp-3); align-items: center; min-width: 0; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); overflow-wrap: anywhere; cursor: pointer; }
+.picker .picker-item { display: flex; flex-direction: row; justify-content: flex-start; text-align: left; gap: var(--sp-3); align-items: center; min-width: 0; min-height: 44px; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-sm); overflow-wrap: anywhere; cursor: pointer; }
 .picker .picker-item:hover { background: var(--ground); }
 .picker .picker-item input { flex: none; accent-color: var(--accent); }
 .picker .picker-new { width: 100%; margin: 0 0 var(--sp-4); }

@@ -5,6 +5,10 @@ import { plainError, PHOTO_SCAN, PHOTO_SCAN_FIRST, type Plain } from '../shared/
 import type { Photo } from '../shared/api'
 import { Previews } from './photos'
 
+/** What the album page said last when its own Xoá or Chuyển emptied it: the page then goes to the album list, which shows
+ *  this line until it is left (T-397: "Đã xoá N ảnh." was lost with the album). */
+export const left = $state({ text: '' })
+
 export function usePhotos() {
   const s = $state<{ scanning: boolean; n: number; error: Plain | null; outside: Plain | null }>({ scanning: false, n: 0, error: null, outside: null })
   // The list is raw (not a deep proxy of thousands of objects), and a new list keeps the objects of the photos that did not

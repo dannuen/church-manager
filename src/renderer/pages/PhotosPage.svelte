@@ -2,7 +2,8 @@
   // Ảnh & Video (docs/plans/plan-9.md decision 13): the years, then that year's albums as covers. The list comes at once
   // from main (memory or the Hub cache) while a check scan runs; nothing here writes anywhere.
   import { groupAlbums, albumYears, albumsOf } from '../../core/albums'
-  import { usePhotos, usePreviews } from '../photo-list.svelte'
+  import { onDestroy } from 'svelte'
+  import { usePhotos, usePreviews, left } from '../photo-list.svelte'
   import { pickYear, shotTime } from '../photos'
   import { go } from '../nav.svelte'
 
@@ -18,6 +19,7 @@
   const shown = $derived(year === null ? [] : albumsOf(albums, year))
   const day = (d: string) => shotTime(d).slice(0, -6)
   // A folder album says when it was; a day album's title already is its day.
+  onDestroy(() => { left.text = '' }) // said once, on the list the emptied album led to
   const when = (a: (typeof albums)[number]) => (a.key.startsWith('d:') ? '' : day(a.first) === day(a.last) ? day(a.first) : `${day(a.first)} – ${day(a.last)}`)
 </script>
 
@@ -38,6 +40,7 @@
     </div>
 
     {#if s.error}<div role="alert" class="alert">{s.error.text}</div>{/if}
+    {#if left.text}<p class="choose-done-note" role="status">{left.text}</p>{/if}
 
     {#if s.list && !s.list.length}
       <div class="people-none photos-empty">

@@ -5,7 +5,7 @@
   // (decision 16): move the ticked photos into another folder album or a new one, after one question.
   import { tick } from 'svelte'
   import { groupAlbums } from '../../core/albums'
-  import { usePhotos, usePreviews } from '../photo-list.svelte'
+  import { usePhotos, usePreviews, left } from '../photo-list.svelte'
   import { findAlbum, shotTime, trashWait } from '../photos'
   import { go, goInstead, holdLeave } from '../nav.svelte'
   import { plainError, PHOTO_TRASH_SOME, PHOTO_TRASH_SLOW, PHOTO_MOVE_SKIPPED, PHOTO_MOVE_SOME, type Plain } from '../../shared/errors'
@@ -66,7 +66,7 @@
   const pickAll = () => { chosen = all ? new Set() : new Set(album!.photos.map(p => p.rel)) }
   async function trash() {
     // Each rel once: two files that fold to one name share a rel (T-370); main then answers photo_ambiguous for that one only.
-    const was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
+    const was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p])), total = album!.photos.length
     // The question closes at once; under the bar it says Đang chuyển vào Thùng rác… and Xoá waits until main answers (T-379 minor 3).
     const mine = ++run
     busy = true; busyText = 'Đang chuyển vào Thùng rác…'; asking = null; done = ''; note = null
@@ -81,6 +81,7 @@
       const stale = run !== mine, late = stale || !busy
       if (!stale) {
         done = r.done.length ? `Đã xoá ${r.done.length} ảnh.` : ''
+        if (r.done.length >= total) left.text = done // the album is gone: the album list says it
         // A name shared by two chosen files also says its folder (decision 15).
         const twice = (n: string) => was.filter(p => p.name === n).length > 1
         const named = r.failed.map(f => { const p = names.get(f.rel); return { name: p ? (twice(p.name) ? f.rel : p.name) : f.rel, code: f.code } })
@@ -103,10 +104,14 @@
     picking = false
     moveBtn?.focus() // the question goes back here on Huỷ
     const low = name.toLowerCase()
+    // The album shown, typed again: nothing to move, so no question and no "Đã chuyển 0 ảnh" (T-400 finding 2).
+    if (album && album.key.toLowerCase() === `f:${low}`) { note = null; done = `Các ảnh đã chọn đã ở trong album '${album.title}'.`; return }
+    // isNew: no album with photos has this name. An empty folder of that name may still be there (the page cannot see
+    // folders), so the question says "if" (T-400 finding 1); main uses such a folder as it is.
     moveTo = { name, n: picked.length, isNew: !folders.some(f => f.toLowerCase() === low) }
   }
   async function move() {
-    const name = moveTo!.name, was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p]))
+    const name = moveTo!.name, was = picked, list = [...new Set(was.map(p => p.rel))], names = new Map(was.map(p => [p.rel, p])), total = album!.photos.length
     ++run
     busy = true; busyText = 'Đang chuyển ảnh…'; moveTo = null; done = ''; note = null
     await tick(); moveBtn?.focus()
@@ -115,6 +120,7 @@
       // The album keeps its own spelling when it was already there with other letter case.
       const album = r.moved[0]?.to.split('/')[0] ?? name
       done = `Đã chuyển ${r.moved.length} ảnh vào album '${album}'.`
+      if (r.moved.length >= total) left.text = done // the album is gone: the album list says it
       // A name shared by two chosen files also says its folder (as Xoá).
       const shown = (rel: string) => { const p = names.get(rel); return p ? (was.filter(q => q.name === p.name).length > 1 ? rel : p.name) : rel }
       const notes = [r.skipped.length ? PHOTO_MOVE_SKIPPED(album, r.skipped.map(shown)) : null, r.failed.length ? PHOTO_MOVE_SOME(r.failed.map(f => ({ name: shown(f.rel), code: f.code }))) : null].filter(n => !!n)
@@ -202,6 +208,6 @@
 {/if}
 {#if moveTo}
   <Ask title="Chuyển {moveTo.n} ảnh vào album '{moveTo.name}'?"
-    text="Các tệp sẽ được chuyển vào thư mục {moveTo.name} trong Ảnh & Video. Tệp nào trùng tên với tệp đã có trong album sẽ được giữ nguyên chỗ cũ và bỏ qua.{moveTo.isNew ? ` Thư mục ${moveTo.name} sẽ được tạo mới.` : ''}"
+    text="Các tệp sẽ được chuyển vào thư mục {moveTo.name} trong Ảnh & Video. Tệp nào trùng tên với tệp đã có trong album sẽ được giữ nguyên chỗ cũ và bỏ qua.{moveTo.isNew ? ` Nếu chưa có thư mục ${moveTo.name}, thư mục này sẽ được tạo mới.` : ''}"
     safe="Huỷ" act="Chuyển" onSafe={() => (moveTo = null)} onAct={move} />
 {/if}

@@ -217,6 +217,28 @@ test('check 14: Chọn, the count, Chọn tất cả, one question for many; a f
   await expect(grid.getByRole('button', { name: 'Ảnh đang mở.jpg' })).toBeVisible()
 })
 
+test('T-397: Chọn tất cả and Xoá empty the album: the album list it goes back to still says Đã xoá N ảnh.', async () => {
+  const jpeg = await JPEG()
+  const dir = join(media, 'Tĩnh tâm 2021')
+  await mkdir(dir, { recursive: true })
+  for (const n of [1, 2, 3]) await writeFile(join(dir, `t ${n}.jpg`), withDateTaken(jpeg, `2021:06:0${n} 10:00:00`))
+  const win = await open()
+  await albumOf(win, 'Tĩnh tâm 2021', 3)
+  await win.getByRole('button', { name: 'Chọn', exact: true }).click()
+  const bar = win.getByRole('toolbar', { name: 'Chọn ảnh' })
+  await bar.getByRole('button', { name: 'Chọn tất cả' }).click()
+  await bar.getByRole('button', { name: 'Xoá 3 ảnh' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Xoá 3 ảnh' }).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible() // the album list
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá 3 ảnh.' })).toBeVisible()
+  expect(await files(dir)).toEqual([])
+  // Said once: gone after the page is left and opened again.
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Trang chủ' }).click()
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Ảnh & Video' }).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  await expect(win.getByRole('status').filter({ hasText: 'Đã xoá' })).toHaveCount(0)
+})
+
 test('check 14: two chosen files with the same name in one album are named with their folder when they stay', async () => {
   const jpeg = await JPEG()
   const dir = join(media, 'Lễ 2021')
