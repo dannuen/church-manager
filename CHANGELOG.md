@@ -49,7 +49,7 @@ Những gì mới từ bản 0.1.1.
 ### Chưa thử
 
 - Chưa thử với thư mục Hội Thánh nằm trên ổ mạng, trên USB, hay trong OneDrive.
-- Bản 0.2.0 chưa có bộ cài cho máy Mac. Trên Mac, tạm dùng bản 0.1.1.
+- Bộ cài Mac mới được cài thử trên máy Mac của GitHub, chưa thử trên máy Mac thật. Trên Mac, Xoá ảnh chỉ làm được khi thư mục Ảnh & Video nằm trên ổ chính của máy, không nằm trên ổ gắn ngoài hay ổ mạng.
 
 ## Bộ cài Windows và Mac (0.1.1, bản thử)
 

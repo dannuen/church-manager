@@ -11,8 +11,7 @@ App trên máy tính để quản lý một Hội Thánh: tín hữu, gia đình
 ## Cài đặt
 
 - Windows: tải tệp `Church-Manager-Setup-<phiên bản>.exe`, nhấp đúp. Xem [hướng dẫn cài trên Windows](docs/huong-dan-cai-dat-windows.md).
-- Mac: tải tệp `Church-Manager-Mac-<phiên bản>.dmg`. Xem [hướng dẫn cài trên Mac](docs/huong-dan-cai-dat-mac.md). Bản 0.2.0 chưa có bộ cài Mac; trên Mac tạm dùng bản 0.1.1.
-
+- Mac: tải tệp `Church-Manager-Mac-<phiên bản>.dmg`. Xem [hướng dẫn cài trên Mac](docs/huong-dan-cai-dat-mac.md).
 Lần mở đầu tiên, app chỉ hỏi tên Hội Thánh. Dữ liệu nằm trong thư mục `Church Manager` trong thư mục người dùng. App không tự sao lưu: hãy thường xuyên chép thư mục này sang USB hoặc ổ cứng khác.
 
 Những gì mới trong từng bản: xem [CHANGELOG.md](CHANGELOG.md).
