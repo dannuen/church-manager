@@ -268,7 +268,7 @@ Vault/Roster/<Tên lịch>/Luật.md    luật và danh sách, ở phần đầu
 Vault/Roster/<Tên lịch>/2026.md    bảng lịch, mở được trong Obsidian
 ```
 
-- Giữ quy ước Mục sư đang dùng: in đậm là khoá, "-" là để trống.
+- Giữ quy ước Mục sư đang dùng: in đậm là khoá, "-" là để trống. Tên nào không do máy xếp thì là của Mục sư và được khoá, kể cả tên sửa trong Obsidian hay nhập từ lịch làm tay (chi tiết ở Goal 10a).
 - Danh sách nối với hồ sơ trong `Người` và `Ban ngành`, hoặc là chữ tự do (MSQN, TĐPT, khách). Nối theo người thì app biết hai tên ngắn là cùng một người.
 - Người nghỉ được giữ trong danh sách, không xoá.
 

@@ -31,9 +31,9 @@ Lời của Mục sư:
 
 ### US2 (P1) Không đụng tới điều Mục sư đã quyết
 - Why it matters: app chỉ giúp, không ghi đè ý Mục sư.
-- Given một ô Mục sư gõ tay, để trống, hoặc khoá, when xếp hay xếp lại, then ô đó không đổi, và các ô khác được xếp quanh nó.
+- Given một ô Mục sư gõ tay (trong app hay trong Obsidian), nhập từ lịch làm tay, để trống, hoặc khoá, when xếp hay xếp lại, then ô đó không đổi, và các ô khác được xếp quanh nó.
 - Given lịch đã chạy nửa năm, when bấm `Xếp lại`, then app chỉ xếp từ ngày Mục sư chọn trở đi; ngày trước đó không đổi.
-- Given một ô app đã xếp, when bấm `Khoá` hoặc gõ tên khác, then nó thành ô của Mục sư. Bấm `Trả lại cho app xếp` thì ngược lại.
+- Given một ô app đã xếp, when bấm `Khoá` hoặc gõ tên khác, then nó thành ô của Mục sư. Bấm `Trả lại cho app xếp` thì ngược lại; làm được cho một ô, hoặc cho cả một tiết mục từ một ngày trở đi (cần cho lịch nhập từ bảng làm tay).
 - Given một người bận một ngày, when bấm vào ô của họ và chọn `Không xếp người này ngày này`, then app tìm người khác cho ô đó và nhớ điều này ở những lần xếp sau.
 
 ### US3 (P1) Chia lượt công bằng
@@ -80,9 +80,9 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 2. Ô của Mục sư không bao giờ bị đổi
    - Story: US2
-   - How to check: gõ 5 tên, để trống 2 ô, cho nghỉ 1 ngày; xếp và xếp lại 10 lần, có đổi danh sách và luật ở giữa; một bài test làm điều này với 1.000 lịch ngẫu nhiên.
+   - How to check: gõ 5 tên, để trống 2 ô, cho nghỉ 1 ngày; xếp; đóng app và sửa 2 tên app đã xếp trong tệp lịch, không in đậm; mở lại và xếp lại 10 lần, có đổi danh sách và luật ở giữa; một bài test làm điều này với 1.000 lịch ngẫu nhiên.
    - Who checks: team
-   - You will see: 7 ô và ngày nghỉ y nguyên; các ô khác được xếp quanh đó.
+   - You will see: 9 ô và ngày nghỉ y nguyên; các ô khác được xếp quanh đó.
    - Status: not checked
    - Date:
    - Evidence:
@@ -197,7 +197,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 15. Đổi luật hay danh sách giữa năm
     - Story: US4
-    - How to check: từ 01/07 thêm một luật mà quý 1 đang trái, và cho một người `Nghỉ`; xếp lại từ 01/07.
+    - How to check: từ 01/07 thêm một luật mà quý 1 đang trái, và cho một người `Nghỉ` từ 01/07; xếp lại từ 01/07.
     - Who checks: team
     - You will see: ngày trước 01/07 không đổi và không bị đánh dấu trái luật; người nghỉ không còn được xếp từ 01/07.
     - Status: not checked
@@ -206,9 +206,9 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 16. Mười bốn kiểu Hội Thánh của 10a đều xếp được
     - Story: US1
-    - How to check: bấm `Xếp lịch` trên từng kiểu trong bảng của Goal 10a.
+    - How to check: bấm `Xếp lịch` trên từng kiểu trong bảng của Goal 10a; rồi trên lịch nhập từ tệp `.roster` mẫu và từ bảng markdown mẫu.
     - Who checks: team
-    - You will see: mỗi kiểu ra lịch đúng luật hoặc báo thiếu người; kiểu tự nhập hết thì nói không có gì để xếp.
+    - You will see: mỗi kiểu ra lịch đúng luật hoặc báo thiếu người; kiểu tự nhập hết thì nói không có gì để xếp; lịch từ `.roster` giữ nguyên Hát Dẫn và Chia sẻ Lễ 2; lịch từ markdown không đổi ô nào cho tới khi bấm `Trả lại cho app xếp`.
     - Status: not checked
     - Date:
     - Evidence:
@@ -257,12 +257,13 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 - Mục sư đã khoá một người vào ngày sắp tới: người đó không được xếp ngay trước ngày ấy, và ngày khoá tính là lượt của họ.
 - Một người đứng trong hai danh sách dưới hai tên ngắn: vẫn là một người.
 - Hai buổi cùng ngày, một buổi hàng ngày: luật "cùng ngày" tính cả hai.
+- Một tên bị xoá trắng, trong app hay trong Obsidian: ô đó lại do app xếp. Muốn giữ trống thì dùng `Để trống` hoặc "-".
 - Tên gõ tay không có trong danh sách nào: giữ nguyên, không tính vào vòng xoay.
 - Tệp lịch bị sửa ngoài app trong lúc đang xem trước: app báo bản xem trước đã cũ, không ghi.
 
 ## Assumptions
 
-- 10a đã có: tệp cách đặt lịch, tệp lịch mỗi năm, danh sách người, nam và nữ, ngày nghỉ, khoá, hoàn tác, chỗ cho luật có ngày hiệu lực. Chữ gõ tay ở 10a được lưu là ô khoá.
+- 10a đã có: tệp cách đặt lịch, tệp lịch mỗi năm, danh sách người, nam và nữ, ngày nghỉ, người nghỉ từ ngày nào, khoá, hoàn tác, và chỗ trong tệp cho mọi thứ 10b cần (danh sách ở phần Constraints của Goal 10a). Mọi tên không do máy xếp là ô khoá.
 - Xếp từng tiết mục một cho cả khoảng ngày, theo thứ tự ưu tiên Mục sư đặt; tiết mục sau thấy kết quả của tiết mục trước.
 - Vòng xoay là "ai lâu nhất chưa làm thì trước". Thử với luật Lễ 1 của Trường Xuân (300 năm ngẫu nhiên), cách này chia đều bằng hoặc hơn vòng của engine v24 ở gần như mọi việc, và không cần luật giãn cách riêng. Số đo: `docs/research/roster-thu-nghiem/pick.cjs`.
 - Không bắt buộc giống engine v24 từng ô: Mục sư đã đổi luật. Bộ xếp được chứng minh bằng luật và số lượt, không bằng v24.
@@ -271,7 +272,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 ## Out of scope
 
 Để cho 10c:
-- Đổi nguồn và người thay (chấp sự đổi lượt với MSQN/TĐPT, MSQN thay TĐPT Chúa nhật cuối tháng); vòng nối tiếp việc khác (Tam Dân 2027); người chỉ phục vụ Chúa nhật đầu tháng; giãn cách tối thiểu tự đặt; cùng người ở vài lễ thôi. Trong 10b những việc này gõ tay được như ở 10a.
+- Đổi nguồn và người thay (chấp sự đổi lượt với MSQN/TĐPT, MSQN thay TĐPT Chúa nhật cuối tháng); vòng nối tiếp việc khác (Tam Dân 2027); người chỉ phục vụ Chúa nhật đầu tháng; giãn cách tối thiểu tự đặt; cùng người ở vài lễ thôi. Trong 10b những việc này đặt cách chia là "Tự nhập" và gõ tay như ở 10a; app không xếp chúng, nhưng vẫn tính chúng khi xét luật cho việc khác.
 
 Để cho 10d: Word, ảnh JPG, in.
 
@@ -282,6 +283,7 @@ Không làm: gửi lịch cho người phục vụ; nhận báo bận từ ngư�
 - See CONSTITUTION.md for the rules every Task follows.
 - **Không luật nào của một Hội Thánh nằm trong mã.** Hai luật có sẵn là dữ liệu của lịch mới, sửa và xoá được. Reviewer coi vi phạm điều này là phải sửa.
 - Bộ xếp và bộ kiểm tra là hai phần riêng trong `src/core/`, không phụ thuộc màn hình (CONSTITUTION 11), không dùng số ngẫu nhiên.
+- Mỗi ô app xếp được ghi nhớ là do máy xếp, cùng tên đã xếp. Trước mỗi lần xếp, ô nào có tên khác với điều đã nhớ được coi là của Mục sư.
 - Không ghi tệp nào trước khi Mục sư bấm `Dùng kết quả này`. Mỗi lần dùng là một dòng nhật ký, nêu số ô đổi.
 - Chỉ dùng tên giả trong mã và bài kiểm tra. Không agent nào đọc lịch thật hay engine v24.
 - Đổi hình dạng tệp của 10a thì phải có Task "Plan change" trước, và lịch đã lưu vẫn mở được.
@@ -305,3 +307,4 @@ Không làm: gửi lịch cho người phục vụ; nhận báo bận từ ngư�
 ## Changes
 
 - 2026-12-18: soạn bản nháp.
+- 2026-12-18: sửa cho khớp Goal 10a, Mục sư đồng ý (checks 2, 15, 16; ô sửa ngoài app, lịch nhập, Hát Dẫn và Chia sẻ Lễ 2).

@@ -52,7 +52,7 @@ Lời của Mục sư:
 - Given một tiết mục, when mở bước `Danh sách`, then thêm người từ `Người`, `Ban Chấp sự`, `Ban ngành`, hoặc gõ tên tự do.
 - Given danh sách Ban Chấp sự, when chọn chia `Nam và nữ`, then app tách theo ô giới tính trong hồ sơ, hỏi những người chưa ghi, và mỗi bên có số người riêng.
 - Given cách chia khác, when chọn `Nhóm tự đặt`, then đặt được tên và số nhóm bất kỳ.
-- Given một người ngưng phục vụ, when đánh dấu `Nghỉ`, then người đó không còn được gợi ý, còn lịch cũ giữ nguyên tên.
+- Given một người ngưng phục vụ, when đánh dấu `Nghỉ` và chọn từ ngày nào (mặc định hôm nay), then từ ngày đó người ấy không còn được gợi ý, còn lịch giữ nguyên tên đã có. Cho phục vụ lại được.
 
 ### US5 (P2) Đổi cách đặt lịch giữa năm
 - Why it matters: lịch Ban Đàn đổi Organ thành Keyboard, Ban Truyền Thông đổi số người chụp hình giữa năm.
@@ -149,9 +149,9 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 9. Người nghỉ không làm mất lịch cũ
    - Story: US4
-   - How to check: đánh dấu `Nghỉ` một người đã có tên trong lịch; đổi tên một người khác trong `Người`.
+   - How to check: đánh dấu `Nghỉ` từ 01/07 một người đã có tên trong lịch; đổi tên một người khác trong `Người`.
    - Who checks: team
-   - You will see: người nghỉ không còn trong gợi ý nhưng tên vẫn ở các ngày cũ; người đổi tên vẫn nối đúng hồ sơ.
+   - You will see: người nghỉ không còn trong gợi ý từ 01/07, vẫn được gợi ý cho ngày trước đó, và tên đã có vẫn nguyên; người đổi tên vẫn nối đúng hồ sơ.
    - Status: not checked
    - Date:
    - Evidence:
@@ -169,7 +169,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
     - Story: US6
     - How to check: nhập một tệp `.roster` tên giả có Lễ 1, Lễ 2, Hát Dẫn, ô đậm, dòng X, "-", ghi chú "Không xếp", ngày đặc biệt, 24/12, 25/12 và một dòng không có ngày; một bài test so từng ô.
     - Who checks: team
-    - You will see: bảng xem trước, danh sách chỗ app không hiểu (dòng không có ngày), rồi lịch đúng từng ô; tệp gốc không đổi một byte.
+    - You will see: bảng xem trước, danh sách chỗ app không hiểu (dòng không có ngày), rồi lịch đúng từng ô; ô đậm và dòng X được giữ là ô khoá, ô thường thì không; Hát Dẫn và Chia sẻ Lễ 2 có cách chia "Tự nhập"; tệp gốc không đổi một byte.
     - Status: not checked
     - Date:
     - Evidence:
@@ -178,7 +178,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
     - Story: US6
     - How to check: nhập bốn tệp tên giả cùng hình dạng với: lịch hai ngày một hàng (Thứ Năm và Chúa nhật), lịch ban đàn đổi cột theo quý, lịch truyền thông, bản xuất của công cụ cũ.
     - Who checks: team
-    - You will see: đúng ngày, đúng cột, đúng tên; chữ gạch ngang và mũi tên "→" được giữ hoặc nêu ra để hỏi, không mất im lặng; tháng 12 sang tháng 1 thì năm tăng đúng.
+    - You will see: đúng ngày, đúng cột, đúng tên; chữ gạch ngang và mũi tên "→" được giữ hoặc nêu ra để hỏi, không mất im lặng; tháng 12 sang tháng 1 thì năm tăng đúng; mọi tên đều là ô khoá, dù trong tệp có in đậm hay không.
     - Status: not checked
     - Date:
     - Evidence:
@@ -194,9 +194,9 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 14. Tệp lịch đọc được trong Obsidian, sửa ngoài app thì app thấy
     - Story: US2, US3
-    - How to check: mở tệp lịch bằng trình soạn chữ; đổi một tên ngoài app; rồi làm hỏng phần đầu tệp; rồi sửa cùng một ô ở cả hai nơi.
+    - How to check: mở tệp lịch bằng trình soạn chữ; đổi một tên ngoài app lúc app đang mở, rồi một tên khác lúc app đang đóng, cả hai không in đậm; rồi làm hỏng phần đầu tệp; rồi sửa cùng một ô ở cả hai nơi.
     - Who checks: team
-    - You will see: bảng dễ đọc, ô khoá in đậm; app hiện tên mới trong 2 giây; tệp hỏng thì app báo và không ghi vào; sửa trùng nhau thì app hỏi, không đè.
+    - You will see: bảng dễ đọc, ô khoá in đậm; app hiện tên mới trong 2 giây; cả hai tên sửa ngoài app đều thành ô khoá; tệp hỏng thì app báo và không ghi vào; sửa trùng nhau thì app hỏi, không đè.
     - Status: not checked
     - Date:
     - Evidence:
@@ -272,7 +272,10 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 - Mỗi Hội Thánh có một lịch phục vụ, gồm nhiều buổi, hiện trên một trang. Tam Dân là một Hội Thánh riêng trong app nên có lịch riêng.
 - Ban Đàn và Ban Truyền Thông vào app như hai buổi "Chúa nhật" có tên riêng, mỗi buổi một bảng.
 - Tệp lịch nằm trong `Roster/` của vault, là markdown đọc được, một tệp cho cách đặt lịch và một tệp cho mỗi năm. Hình dạng chính xác do Task Plan quyết, trước khi viết mã.
-- In đậm là ô khoá, "-" là để trống, như công cụ cũ. Chữ Mục sư gõ tay được lưu là ô khoá, để 10b không đổi nó. Ở 10a ô khoá chỉ được giữ và hiện; nó có tác dụng từ 10b. Ô của công cụ cũ không in đậm thì nhập vào là ô không khoá.
+- **Ô nào là của Mục sư.** Mọi tên đều là của Mục sư, trừ ô do chính app (từ 10b) hoặc công cụ cũ tự xếp. App phải nhớ được ô nào do máy xếp và máy đã xếp tên gì; ô nào khác với điều đó là của Mục sư, kể cả khi sửa trong Obsidian lúc app đang đóng. Ô của Mục sư là ô khoá, và được ghi in đậm trong tệp khi app ghi tệp đó lần kế. "-" là để trống. Ở 10a việc khoá chỉ được giữ và hiện; nó có tác dụng từ 10b.
+- **Khi nhập tệp `.roster`:** ô in đậm và dòng có X là của Mục sư; ô không in đậm là do công cụ cũ xếp. Dấu `Nghỉ?` của công cụ cũ không có ngày, nên app hỏi nghỉ từ ngày nào, đề xuất ngày nhập.
+- **Khi nhập bảng markdown:** mọi tên đều là của Mục sư. In đậm trong các bảng đó không có nghĩa là khoá (ở Tam Dân, in đậm là Chúa nhật đầu tháng).
+- **Hát Dẫn và Chia sẻ của Lễ 2** nhập từ `.roster` thì cách chia được đặt là "Tự nhập", vì luật riêng của hai việc này chỉ có từ 10c. Ghi chú "Chỉ đầu tháng" và cột "Loại" vẫn được giữ trong dữ liệu cho 10c.
 - Gợi ý tiết mục (Hướng dẫn chương trình, Dâng hiến, Tiệc thánh...) chỉ là chữ gợi ý. Số người gợi ý: Tiệc thánh 5, Dâng hiến 2, còn lại 1; sửa được.
 - Không cần gói mới.
 
@@ -299,7 +302,14 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 - Phần đọc, ghi và tính ngày nằm trong `src/core/`, không phụ thuộc màn hình (CONSTITUTION 11).
 - App chỉ ghi vào tệp lịch do nó tạo. Tệp khác trong `Roster/` chỉ được đọc khi Mục sư bấm nhập.
 - Mọi chỗ xoá: hỏi lại, vào Thùng rác của Windows, một dòng nhật ký.
-- Dữ liệu phải đủ chỗ cho 10b đến 10d (danh sách, nam và nữ, luật có ngày hiệu lực) mà sau này không phải đổi hình dạng tệp.
+- Dữ liệu phải đủ chỗ cho 10b đến 10d mà sau này không phải đổi hình dạng tệp. Task Plan phải chỉ ra chỗ cho từng thứ sau, dù 10a chưa hiện chúng trên màn hình:
+  - danh sách của từng tiết mục, từng phần (nam, nữ, nhóm tự đặt) và từng lễ khi mỗi lễ có lịch riêng;
+  - người nghỉ từ ngày nào, và người chỉ phục vụ Chúa nhật đầu tháng;
+  - cách chia của từng tiết mục (xoay vòng, đổi người mỗi tuần hay tháng, mỗi thứ một người, mẫu lặp mỗi N lần, tự nhập), và thứ tự tiết mục nào xếp trước;
+  - Chúa nhật đầu tháng có vòng riêng hay không;
+  - người giữa các lễ: cùng người, người khác, lịch riêng; đặt chung cho buổi hoặc riêng từng tiết mục; một tên dùng cho mọi lễ chỉ ghi một lần;
+  - các luật, mỗi luật có ngày bắt đầu hiệu lực;
+  - ô nào do máy xếp, và "không xếp người này ngày này".
 - Dùng giao diện có sẵn trong `design/STYLE.md`.
 
 ### Hình dạng tệp cũ
@@ -325,11 +335,13 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 - Q: Chúa nhật đầu tháng của Hướng dẫn chương trình? (cho 10b) -> A: Vòng riêng, xếp trước; vòng thường bỏ qua người sắp làm đầu tháng và tính đó là lượt; không ai làm hai tuần liền; mọi người đều nhau.
 - Q: Luật mặc định? (cho 10b) -> A: Ai làm Hướng dẫn chương trình thì không bao giờ làm việc khác trong cùng ngày. Bỏ luật "một người không làm hai việc".
 
+- Q: Tên trên thanh bên trái? -> A: `Lịch phục vụ`, đứng sau `Thăm viếng`. (2026-12-18)
+
 ### Còn phải hỏi Mục sư khi duyệt Goal
-- Tên trên thanh bên trái: `Lịch phục vụ`, đứng sau `Thăm viếng`? Đề xuất: có.
 - Khi nhập lịch Trường Xuân, Hát Dẫn là tiết mục của Lễ 1 hay một buổi có bảng riêng? Đề xuất: bảng riêng, như công cụ cũ.
 
 ## Changes
 
 - 2026-12-18: soạn bản nháp.
 - 2026-12-18: thêm giả định "chữ gõ tay là ô khoá" khi soạn Goal 10b.
+- 2026-12-18: sửa cho khớp Goal 10b, Mục sư đồng ý: tên sửa ngoài app và tên nhập từ markdown là ô khoá; `Nghỉ` có ngày bắt đầu; Hát Dẫn và Chia sẻ Lễ 2 nhập vào là "Tự nhập"; liệt kê dữ liệu phải có chỗ (checks 9, 11, 12, 14).
