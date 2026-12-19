@@ -20,7 +20,7 @@
   import type { Note } from '../../core/note'
   import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, changed, type Plain } from '../../shared/errors'
   import { typedSlots, cellText, yearSave, suggestionsFor } from '../roster-edit'
-  import { yearDeleteText } from '../roster-change'
+  import { yearDeleteText, sayNow, ASK_AGAIN, type Said } from '../roster-change'
   import { hiddenIn } from '../roster-lists'
   import type { CellRef, RosterEdit } from '../roster-view'
   import RosterView from '../components/RosterView.svelte'
@@ -195,14 +195,37 @@
   // Xoá lịch năm: only the app's own year file with a front part that reads; a damaged table is said in the question (T-446).
   const canDelete = $derived(!!yearRec && !yearRec.error && yearRec.data.loai === 'lich-phuc-vu-nam')
   let delYear = $state<number | null>(null)
+  const delLive = $derived(delYear === null ? '' : yearDeleteText(delYear, yearRead.cells, yearRead.offDays, yearRead.problems.length > 0 || (!!yearRec && !yearRec.error && unreadText(yearRec, delYear))))
+  // The sentence on screen: a change from outside while it is open, or found at the press, is a new question (T-453 must-fix 1).
+  let delSaid = $state<Said | null>(null)
+  let delBtn = $state<HTMLButtonElement>()
+  $effect(() => {
+    const t = delLive, y = delYear
+    untrack(() => { delSaid = y === null ? null : saving ? delSaid : sayNow(delSaid, String(y), t) })
+  })
   async function deleteYear() {
-    const y = delYear, rec = yearRec
-    if (y === null || !rec || saving) return
+    const y = delYear
+    if (y === null || !yearRec || saving) return
+    const rel = yearRec.rel
     saving = true; editError = null
+    let done = false
+    /** The question made from the file as main has it now: a new sentence is a new question, and nothing moves. */
+    const askAgain = async () => { await refreshNotes([rel]); const said = sayNow(delSaid, String(y), delLive); const again = said !== delSaid; delSaid = said; return again }
     try {
+      if (await askAgain()) return // the file as it is now, not as the question counted it
+      const rec = yearRec
+      if (!rec || rec.error || rec.data.loai !== 'lich-phuc-vu-nam') { done = true; return }
       await window.church.trashRoster([rec.rel], 'move', `Xoá lịch phục vụ năm ${y}`)
+      done = true
       undos = undos.filter(u => !u.day.startsWith(`${y}-`)) // nothing left to take back in that year
-    } catch (e) { editError = plainError(e, 'roster') } finally { delYear = null; saving = false; await refreshNotes([rec.rel]) }
+    } catch (e) {
+      // Main saw an outside edit the screen had not seen yet: nothing was moved; the question is made again from it.
+      if (changed(e)) await askAgain().catch(() => {})
+      else { editError = plainError(e, 'roster'); done = true }
+    } finally {
+      saving = false
+      if (done) { delYear = null; await refreshNotes([rel]) }
+    }
   }
 
   const view = $derived(settingsStore.get<{ view?: string }>('roster', {}).view === 'tuan' ? 'tuan' : 'buoi')
@@ -238,9 +261,11 @@
     onSafe={() => { dropUndo(q.c); losing = null }} onAct={() => { const x = q; losing = null; void run(x.c, x.forced, true) }} />
 {/if}
 
-{#if delYear !== null}
-  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays, yearRead.problems.length > 0 || (!!yearRec && !yearRec.error && unreadText(yearRec, delYear)))} safe="Không xoá" act="Xoá lịch năm {delYear}"
-    busy={saving} onSafe={() => (delYear = null)} onAct={deleteYear} />
+{#if delYear !== null && delSaid}
+  {#key delSaid}<!-- a new sentence from outside is a new question: drawn again, focus back on Không xoá -->
+    <Ask title="Xoá lịch năm {delYear}?" text={delSaid.again ? `${ASK_AGAIN} ${delSaid.text}` : delSaid.text} safe="Không xoá" act="Xoá lịch năm {delYear}"
+      busy={saving} onSafe={() => (delYear = null)} onAct={deleteYear} back={() => delBtn} />
+  {/key}
 {/if}
 
 <section class="roster">
@@ -279,6 +304,6 @@
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
     {#if hidden}<p class="roster-note" role="status">Năm {year} còn kiểu cũ: {hidden} trong tệp {year}.md chưa hiện trên trang. Mở Đặt lịch rồi bấm Lưu thay đổi để làm nốt.</p>{/if}
     <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />
-    {#if canDelete}<div class="roster-foot"><button class="roster-quiet" disabled={saving} onclick={() => (delYear = year)}>Xoá lịch năm {year}</button></div>{/if}
+    {#if canDelete}<div class="roster-foot"><button class="roster-quiet" bind:this={delBtn} disabled={saving} onclick={() => (delYear = year)}>Xoá lịch năm {year}</button></div>{/if}
   {/if}
 </section>

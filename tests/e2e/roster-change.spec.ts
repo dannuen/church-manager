@@ -293,6 +293,68 @@ test('check 10: an outside edit while the retry question is open is not written 
   expect(await readFile(join(dir(), '2028.md'), 'utf8')).not.toContain('Đàn Ngoài Hai')
 })
 
+// T-454 (T-453 must-fix 1, optional 2): a delete question whose count changes after it was read is asked again, never sent.
+const AGAIN = 'Tệp vừa được sửa bên ngoài ứng dụng, nên câu hỏi đã đổi. Xin đọc lại trước khi trả lời.'
+async function roster2028() {
+  await roster()
+  await writeRoster(vault, setupData([
+    { ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Organ' }, { ten: 'Chụp hình', so_nguoi: 2 }, { ten: 'Hướng dẫn chương trình' }] },
+    { ten: 'Bồi linh Thứ Năm', ngay: { kieu: 'tuan', thu: [4], cach: 1 }, tiet_muc: [{ ten: 'Chia sẻ' }] }]), { 2028: { cells: { [k('2028-01-02', 't1')]: one('Đàn Năm Sau') } } })
+}
+
+test('check 14: Xoá lịch năm pressed right after an outside edit sends nothing and asks again with the new count (T-454, T-453 Q6)', async () => {
+  await roster2028()
+  const win = await launch()
+  await win.getByRole('button', { name: 'Năm sau' }).click()
+  await win.getByRole('button', { name: 'Xoá lịch năm 2028' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Xoá lịch năm 2028?' })
+  await expect(ask).toContainText('1 ô đã có tên của năm 2028')
+  await expect(ask).not.toContainText(AGAIN)
+  await typeOutside('09/01', 'Đàn Ngoài Một')
+  await ask.getByRole('button', { name: 'Xoá lịch năm 2028' }).click() // at once, before the app sees the change
+  await expect(ask).toContainText(AGAIN)
+  await expect(ask).toContainText('2 ô đã có tên của năm 2028')
+  await win.screenshot({ path: 'evidence/T-454/q6-asked-again.png' })
+  expect(existsSync(join(dir(), '2028.md'))).toBe(true)
+  expect(await binned()).toEqual([])
+  expect(await log()).not.toContain('Xoá lịch phục vụ năm 2028')
+  await win.waitForTimeout(1500) // the app sees the change too: the same count, no other question
+  await expect(ask).toContainText('2 ô đã có tên của năm 2028')
+  await ask.getByRole('button', { name: 'Xoá lịch năm 2028' }).click()
+  await expect.poll(() => existsSync(join(dir(), '2028.md'))).toBe(false)
+  expect(await readFile(join(bin, '2028.md'), 'utf8')).toContain('Đàn Ngoài Một')
+  expect((await log()).match(/Xoá lịch phục vụ năm 2028/g)).toHaveLength(1)
+})
+
+test('check 14: an open Xoá buổi question whose count changes from outside is asked again; a press right after an edit writes nothing (T-454, T-453 Q4, Q5)', async () => {
+  await roster2028()
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  await win.getByRole('navigation', { name: 'Các bước đặt lịch' }).getByRole('button', { name: /Các buổi nhóm/ }).click()
+  await win.locator('fieldset.roster-service').first().getByRole('button', { name: 'Xoá buổi' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Xoá buổi Chúa nhật?' })
+  await ask.getByLabel('Từ ngày').fill('2027-04-01')
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md') // the pastor's own day: no "asked again"
+  await expect(ask).not.toContainText(AGAIN)
+  const before = await Promise.all(['Cách đặt lịch.md', '2027.md', '2028.md'].map(f => readFile(join(dir(), f), 'utf8')))
+  // Q5: the app sees the outside edit while the question is open: a new question, not the old one with a new number.
+  await typeOutside('09/01', 'Đàn Ngoài Một')
+  await expect(ask).toContainText(AGAIN)
+  await expect(ask).toContainText('Sẽ mất 2 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md')
+  // Q4: pressed at once after a second edit: nothing written, nothing copied, asked again.
+  await typeOutside('16/01', 'Đàn Ngoài Hai')
+  await ask.getByRole('button', { name: 'Xoá buổi' }).click()
+  await expect(ask).toContainText('Sẽ mất 3 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md')
+  await expect(ask).toContainText(AGAIN)
+  expect(await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')).toBe(before[0])
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(before[1])
+  expect(await binned()).toEqual([])
+  await ask.getByRole('button', { name: 'Xoá buổi' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(async () => (await readFile(join(dir(), '2028.md'), 'utf8')).includes('Đàn Ngoài Hai')).toBe(false)
+  expect((await log()).match(/Xoá buổi Chúa nhật/g)).toHaveLength(1)
+})
+
 test('check 14: Xoá buổi asks what goes; Không xoá changes nothing; from a day, then the whole service; one log line each', async () => {
   await roster()
   const win = await launch()

@@ -5,7 +5,7 @@ import { readSetup, setupData, columnsOf, columnTitle, type RosterSetup } from '
 import { writeYear, readYear, cellKey, type Cells } from '../../src/core/roster-file'
 import { addTyped } from '../../src/renderer/roster-setup'
 import { setSplit, listsPlan, listsOfItem } from '../../src/renderer/roster-lists'
-import { workOf, fromDay, nextMeeting, dropPlan, yearDeleteText } from '../../src/renderer/roster-change'
+import { workOf, fromDay, nextMeeting, dropPlan, yearDeleteText, sayNow } from '../../src/renderer/roster-change'
 import { setupData as fakeData } from '../roster-fake'
 
 const SUN = { kieu: 'tuan', thu: [0], cach: 1 }
@@ -119,5 +119,17 @@ describe('Xoá lịch năm on a file read only in part (T-446)', () => {
     const named = { a: [{ text: 'Giả Một' }] }, mark = { b: [{ text: '-' }] }
     expect(yearDeleteText(2027, { ...named, ...mark } as never, {}, true)).toBe('Tệp 2027.md sẽ vào Thùng rác của Windows: 1 ô đã có tên và 1 ô có dấu - của năm 2027 sẽ không còn trong lịch. Tệp này đọc không hết, có thể còn chữ trong đó. Cách đặt lịch và các năm khác giữ nguyên.')
     expect(yearDeleteText(2027, mark as never, {})).toBe('Tệp 2027.md sẽ vào Thùng rác của Windows: 1 ô có dấu - của năm 2027 sẽ không còn trong lịch. Cách đặt lịch và các năm khác giữ nguyên.')
+  })
+})
+
+describe('sayNow: a delete question whose sentence changes from outside is asked again (T-454, T-453)', () => {
+  it('opens plain; the pastor changing the day is plain; the same day with a new sentence is asked again; the same sentence stays', () => {
+    const a = sayNow(null, '2027-04-01', 'Sẽ mất 1 ô')
+    expect(a).toEqual({ key: '2027-04-01', text: 'Sẽ mất 1 ô', again: false })
+    expect(sayNow(a, '2027-04-01', 'Sẽ mất 1 ô')).toBe(a) // nothing changed: no new question, no loop
+    const b = sayNow(a, '2027-04-01', 'Sẽ mất 2 ô')
+    expect(b).toEqual({ key: '2027-04-01', text: 'Sẽ mất 2 ô', again: true })
+    expect(sayNow(b, '2027-04-01', 'Sẽ mất 2 ô')).toBe(b)
+    expect(sayNow(b, '2027-05-01', 'Sẽ mất 3 ô')).toEqual({ key: '2027-05-01', text: 'Sẽ mất 3 ô', again: false })
   })
 })

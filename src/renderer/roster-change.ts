@@ -43,6 +43,16 @@ export function nextMeeting(setup: RosterSetup, today: Day): Day {
   return days[0] ?? from
 }
 
+/** A delete question as shown (Xoá buổi, Xoá lịch năm). `key`: what the pastor chose in it (the day); the same key with a new
+ *  sentence means the files changed from outside, so it is a new question (`again`), never the old one with a new number,
+ *  and the press that found it writes nothing (T-453 must-fix 1, optional 2). */
+export type Said = { key: string; text: string; again: boolean }
+export function sayNow(said: Said | null, key: string, text: string): Said {
+  if (!said || said.key !== key) return { key, text, again: false }
+  return said.text === text ? said : { key, text, again: true }
+}
+export const ASK_AGAIN = 'Tệp vừa được sửa bên ngoài ứng dụng, nên câu hỏi đã đổi. Xin đọc lại trước khi trả lời.'
+
 /** Xoá buổi: the service leaves every version from `day` (from the first version's `tu`: entirely), and what goes. */
 export function dropPlan(old: RosterSetup, id: string, day: Day, years: { year: number; note: Note }[]) {
   return listsPlan(old, changeFrom(old, day, v => { v.buoi = v.buoi.filter(s => s.id !== id) }), years)

@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { parseNote } from '../core/note'
 import { nfc } from '../core/links'
 import { VaultStore } from './vault'
-import { checkNotePath, log } from './writer'
+import { checkNotePath, log, markOutsideEdits } from './writer'
 import { recycleOk } from './photos'
 
 const DIR = 'Roster/Lịch phục vụ/'
@@ -31,6 +31,14 @@ export async function trashRoster(store: VaultStore, rels: unknown, mode: unknow
     const note = parseNote(raw)
     if (note.error || typeof note.data.loai !== 'string' || !MARKERS.has(note.data.loai)) throw new Error('bad_path')
     files.push({ rel, abs, raw })
+  }
+  // Edited outside the app since main read it (the watcher is behind): the question on screen counted the older text, so
+  // nothing is sent; the cache reads the edit at once, so the screen can ask again with it (T-454, like writer's checkOne).
+  const outside = files.filter(f => f.raw !== store.get(f.rel)?.note?.raw).map(f => f.rel)
+  if (outside.length) {
+    for (const rel of outside) await store.reread(rel)
+    await markOutsideEdits(store, outside, now)
+    throw new Error('note_changed')
   }
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}`
   if (mode === 'copy') {

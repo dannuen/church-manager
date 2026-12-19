@@ -11,7 +11,7 @@
   // naming which; a copy of each changed file goes to the Recycle Bin (trashRoster 'copy') before the write. `Xoá buổi` asks
   // from which day (or entirely) and names what goes. Arg: the step, `1`, `2`, `4` or `7`. Rail: Lịch phục vụ.
   import { untrack } from 'svelte'
-  import { useNotes, saveMany } from '../data.svelte'
+  import { useNotes, saveMany, refreshNotes } from '../data.svelte'
   import { back, goInstead, leave, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
@@ -19,12 +19,12 @@
   import { isDay, type Day } from '../../core/roster-dates'
   import { YEAR_MARKER } from '../../core/roster-file'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
-  import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, plainManyError, manyLeft, type Plain } from '../../shared/errors'
+  import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, plainManyError, manyLeft, changed, type Plain } from '../../shared/errors'
   import {
     newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, addDay, setSittings, setSame, isSame,
     toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText, seedIds, sameName,
   } from '../roster-setup'
-  import { workOf, fromDay, nextMeeting, dropPlan } from '../roster-change'
+  import { workOf, fromDay, nextMeeting, dropPlan, sayNow, ASK_AGAIN, type Said } from '../roster-change'
   import { DAYS, dm, ngayText } from '../roster-view'
   import { listsPlan, listProblems, outOfStep } from '../roster-lists'
   import RosterLists from '../components/RosterLists.svelte'
@@ -322,20 +322,37 @@
       return `${head} ${p.text ?? 'Không mất ô nào đã có tên.'} ${BIN}`
     } catch (e) { return plainError(e, 'note').text }
   })
+  // The sentence on screen. The pastor's own day keeps it one question; a change from outside while it is open, or found at
+  // the press, is a new question to answer again, and that press writes nothing (T-453 optional 2).
+  const delKey = $derived(delAll ? 'all' : delDay)
+  let delSaid = $state<Said | null>(null), delAgain = $state(0)
+  function delShow(next: Said) { if (next !== delSaid && next.again) delAgain++; delSaid = next }
+  $effect(() => {
+    const t = delText, key = delKey, open = !!delAsk
+    untrack(() => { if (!open) delSaid = null; else if (!saving) delShow(sayNow(delSaid, key, t)) })
+  })
   async function dropWrite() {
     if (!delAsk || !old?.setup || saving) return
     const q = delAsk
-    const o = $state.snapshot(old.setup), day = delAll ? o.phien[0].tu : delDay
-    if (!delAll && dayProblem(day)) return
     saving = true; saveError = null
+    /** The question made from the files as main has them now: a new sentence is a new question, and nothing is written. */
+    const askAgain = async () => { await refreshNotes([SETUP]); const said = sayNow(delSaid, delKey, delText); const again = said !== delSaid; delShow(said); return again }
     try {
+      if (await askAgain()) return // the files as they are now, not as the question counted them
+      if (!old?.setup) { delAsk = null; return }
+      const o = $state.snapshot(old.setup), day = delAll ? o.phien[0].tu : delDay
+      if (!delAll && dayProblem(day)) return
       const years = yearsOnDisk()
       const p = dropPlan(o, q.id, day, years)
       await binThenSave(p, years, `Xoá buổi ${q.ten}`, o)
       delAsk = null
       if (!workDirty) takeWork(p.setup)
       else { const s = work?.phien[0].buoi.find(x => x.id === q.id); if (work && s) removeService(work, s) }
-    } catch (e) { saveError = plainError(e, 'roster'); delAsk = null } finally { saving = false }
+    } catch (e) {
+      // Main saw an outside edit the screen had not seen yet (at the copy, before anything was written): asked again.
+      if (changed(e) && !partial) await askAgain().catch(() => {})
+      else { saveError = plainError(e, 'roster'); delAsk = null }
+    } finally { saving = false }
   }
 
   // Year files whose tables are not the setup's on disk: a save stopped part way and the page was left (T-451 M1). Lưu thay
@@ -362,14 +379,16 @@
     {#if bad}<p class="roster-ask-bad" role="alert">{bad}</p>{/if}
   </Ask>
 {/if}
-{#if delAsk}
+{#if delAsk && delSaid}
   {@const q = delAsk}
-  <Ask title="Xoá buổi {q.ten}?" text={delText} safe="Không xoá" act="Xoá buổi" busy={saving} onSafe={() => (delAsk = null)} onAct={dropWrite}>
-    <div class="roster-ask-day">
-      <label>Từ ngày<input type="date" bind:value={delDay} disabled={delAll} /></label>
-      <label class="roster-check"><input type="checkbox" bind:checked={delAll} /> Xoá cả những ngày đã qua</label>
-    </div>
-  </Ask>
+  {#key delAgain}<!-- a new sentence from outside is a new question: drawn again, focus back on Không xoá -->
+    <Ask title="Xoá buổi {q.ten}?" text={delSaid.again ? `${ASK_AGAIN} ${delSaid.text}` : delSaid.text} safe="Không xoá" act="Xoá buổi" busy={saving} onSafe={() => (delAsk = null)} onAct={dropWrite} back={() => saveBtn}>
+      <div class="roster-ask-day">
+        <label>Từ ngày<input type="date" bind:value={delDay} disabled={delAll} /></label>
+        <label class="roster-check"><input type="checkbox" bind:checked={delAll} /> Xoá cả những ngày đã qua</label>
+      </div>
+    </Ask>
+  {/key}
 {/if}
 
 {#snippet madeFoot()}

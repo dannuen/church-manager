@@ -11,17 +11,18 @@ const under = (rel: string, folder: string) => rel.normalize('NFC').startsWith(f
 function entry(folder: string): Entry {
   const old = cache.get(folder)
   if (old) return old
-  let run = 0
+  let run = 0, latest: Promise<void> = Promise.resolve()
   const e: Entry = $state({
     list: [],
     loading: true,
     load: () => {
-      const mine = ++run // a later load wins
+      const mine = ++run // a later load wins; an earlier one resolves only when the later one is in (T-454: a press right
+      // after an outside edit must see the list the watcher's load brings, not resolve on a read that was dropped)
       e.loading = true
-      return window.church.notes(folder).then(
-        list => { if (mine === run) { e.list = list; e.loading = false } },
-        () => { if (mine === run) e.loading = false }, // shortcut: a failed read keeps the last list; show an error when a page needs one
-      )
+      return (latest = window.church.notes(folder).then(
+        list => { if (mine === run) { e.list = list; e.loading = false } else return latest },
+        () => { if (mine === run) e.loading = false; else return latest }, // shortcut: a failed read keeps the last list; show an error when a page needs one
+      ))
     },
     stop: () => {},
   })

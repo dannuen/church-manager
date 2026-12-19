@@ -99,3 +99,14 @@ test('a copy the Recycle Bin refuses is not left in the temp folder (T-446)', as
   expect(await readdir(tmp)).toEqual([])
   expect(await logText()).toBe('')
 })
+
+test.each(['move', 'copy'] as const)('%s: a file edited outside since main read it is not sent: note_changed, nothing touched, the cache reads the edit (T-454)', async mode => {
+  const f = join(vault, ...DIR.split('/'), '2027.md'), edited = YEAR + '| 03/01 | Đàn Ngoài Một |\n'
+  await writeFile(f, edited) // as Obsidian would, before the watcher tells main
+  await expect(trashRoster(store, [`${DIR}/Cách đặt lịch.md`, `${DIR}/2027.md`], mode, 'x', deps())).rejects.toThrow('note_changed')
+  expect(binned).toEqual([])
+  expect(await readFile(f, 'utf8')).toBe(edited)
+  expect(store.get(`${DIR}/2027.md`)?.note?.raw).toBe(edited) // the next question counts the edit
+  await trashRoster(store, [`${DIR}/2027.md`], mode, 'x', deps()) // asked again and answered: it goes
+  expect(binned).toHaveLength(1)
+})
