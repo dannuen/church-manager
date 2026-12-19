@@ -112,3 +112,12 @@ describe('deletes (check 14)', () => {
     expect(yearDeleteText(2028, {}, {})).toBe('Tệp 2028.md sẽ vào Thùng rác của Windows. Năm 2028 chưa có ô nào có tên. Cách đặt lịch và các năm khác giữ nguyên.')
   })
 })
+
+describe('Xoá lịch năm on a file read only in part (T-446)', () => {
+  it('never says no cell has a name when the read was partial; counts "-" marks', () => {
+    expect(yearDeleteText(2027, {}, {}, true)).toBe('Tệp 2027.md sẽ vào Thùng rác của Windows. Tệp này đọc không hết, có thể còn chữ trong đó. Cách đặt lịch và các năm khác giữ nguyên.')
+    const named = { a: [{ text: 'Giả Một' }] }, mark = { b: [{ text: '-' }] }
+    expect(yearDeleteText(2027, { ...named, ...mark } as never, {}, true)).toBe('Tệp 2027.md sẽ vào Thùng rác của Windows: 1 ô đã có tên và 1 ô có dấu - của năm 2027 sẽ không còn trong lịch. Tệp này đọc không hết, có thể còn chữ trong đó. Cách đặt lịch và các năm khác giữ nguyên.')
+    expect(yearDeleteText(2027, mark as never, {})).toBe('Tệp 2027.md sẽ vào Thùng rác của Windows: 1 ô có dấu - của năm 2027 sẽ không còn trong lịch. Cách đặt lịch và các năm khác giữ nguyên.')
+  })
+})

@@ -126,7 +126,7 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   ;(data.phien as any)[0].buoi[0].tiet_muc[0].danh_sach = 'd1'
   const k = (d: string) => cellKey('b1', d, 'l1:t1:*')
   await writeRoster(vault, data, { 2027: { cells: { [k('2027-07-11')]: [{ text: 'Đinh Văn Giả', locked: true }], [k('2027-01-03')]: [{ text: 'Đinh Văn Giả', locked: true }] } } })
-  const yearBefore = await readFile(join(dir(), '2027.md'), 'utf8')
+  const yearBefore = await readFile(join(dir(), '2027.md'), 'utf8'), setupBefore = await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')
   const win = await launch()
   await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
   // A roster already made: steps 1, 2 and 4 on its last version (T-413), opened on step 4; no preview step.
@@ -146,6 +146,11 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
   expect(s.danh_sach[0].nguoi[0].nghi).toEqual([{ tu: '2027-07-01' }])
   expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(yearBefore) // a list change touches no year file
+  // A lists-only save sends a copy of the setup file to the Recycle Bin first, like every setup write (T-446).
+  const bins = (await readdir(join(root, 'bin'))).map(f => f.normalize('NFC'))
+  expect(bins).toEqual([expect.stringMatching(/^Cách đặt lịch \(trước khi đổi \d{4}-\d\d-\d\d \d{4}\)\.md$/)])
+  expect(await readFile(join(root, 'bin', (await readdir(join(root, 'bin')))[0]), 'utf8')).toBe(setupBefore)
+  expect(await log()).toContain('Lưu bản cũ vào Thùng rác: Cách đặt lịch.md')
   expect(await log()).toContain('Sửa cách đặt lịch')
 
   // On the roster page: suggested on 27/06, not on 04/07; the names already in the lịch stay.

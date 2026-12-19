@@ -48,11 +48,16 @@ export function dropPlan(old: RosterSetup, id: string, day: Day, years: { year: 
   return listsPlan(old, changeFrom(old, day, v => { v.buoi = v.buoi.filter(s => s.id !== id) }), years)
 }
 
-/** Xoá lịch năm: the question's sentence, naming the file and what of that year goes. */
-export function yearDeleteText(year: number, cells: Cells, offDays: OffDays): string {
-  const named = Object.values(cells).filter(c => c.some(x => x.text && x.text !== '-')).length
+/** Xoá lịch năm: the question's sentence, naming the file and what of that year goes. `partial`: the file was read only in
+ *  part (a damaged table), so the counts may be short and the sentence says so instead of a false zero (T-446). */
+export function yearDeleteText(year: number, cells: Cells, offDays: OffDays, partial = false): string {
+  const all = Object.values(cells)
+  const named = all.filter(c => c.some(x => x.text && x.text !== '-')).length
+  const marks = all.filter(c => c.some(x => x.text === '-') && !c.some(x => x.text && x.text !== '-')).length
   const offs = Object.keys(offDays).length
-  const what = [named && `${named} ô đã có tên`, offs && `${offs} ngày nghỉ`].filter(Boolean).join(' và ')
-  return what ? `Tệp ${year}.md sẽ vào Thùng rác của Windows: ${what} của năm ${year} sẽ không còn trong lịch. Cách đặt lịch và các năm khác giữ nguyên.`
-    : `Tệp ${year}.md sẽ vào Thùng rác của Windows. Năm ${year} chưa có ô nào có tên. Cách đặt lịch và các năm khác giữ nguyên.`
+  const xs = [named && `${named} ô đã có tên`, marks && `${marks} ô có dấu -`, offs && `${offs} ngày nghỉ`].filter(Boolean)
+  const what = xs.length > 1 ? `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}` : xs[0] || ''
+  const rest = `${partial ? 'Tệp này đọc không hết, có thể còn chữ trong đó. ' : ''}Cách đặt lịch và các năm khác giữ nguyên.`
+  return what ? `Tệp ${year}.md sẽ vào Thùng rác của Windows: ${what} của năm ${year} sẽ không còn trong lịch. ${rest}`
+    : `Tệp ${year}.md sẽ vào Thùng rác của Windows. ${partial ? '' : `Năm ${year} chưa có ô nào có tên. `}${rest}`
 }

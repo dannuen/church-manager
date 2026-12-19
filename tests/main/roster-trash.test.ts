@@ -86,3 +86,16 @@ test('trash_failed when the Recycle Bin refuses: the file stays, no log', async 
   expect(await readFile(join(vault, ...DIR.split('/'), '2027.md'), 'utf8')).toBe(YEAR)
   expect(await logText()).toBe('')
 })
+
+test('bad_path for loai as a one-item list (T-446)', async () => {
+  await writeFile(join(vault, ...DIR.split('/'), '2028.md'), '---\nloai: [lich-phuc-vu-nam]\n---\n')
+  await store.load()
+  for (const mode of ['move', 'copy'] as const) await expect(trashRoster(store, [`${DIR}/2028.md`], mode, 'x', deps())).rejects.toThrow('bad_path')
+  expect(binned).toEqual([])
+})
+
+test('a copy the Recycle Bin refuses is not left in the temp folder (T-446)', async () => {
+  await expect(trashRoster(store, [`${DIR}/2027.md`], 'copy', 'x', deps(3, true))).rejects.toThrow('trash_failed')
+  expect(await readdir(tmp)).toEqual([])
+  expect(await logText()).toBe('')
+})

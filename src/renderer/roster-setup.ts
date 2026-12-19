@@ -133,6 +133,13 @@ export function draftProblems(d: RosterSetup): string[] {
       if (!Number.isInteger(t.so_nguoi) || t.so_nguoi < 1 || t.so_nguoi > 50) out.push(`${where} · ${t.ten}: ${ROSTER_COUNT.text}`)
       if (t.khi.kieu === 'ngay' && !t.khi.ngay.length) out.push(`${where} · ${t.ten}: Hãy chọn ít nhất một ngày.`)
     }
+    // Each item is a column of the year table: two with one name would give two columns one title (T-446).
+    const seen = new Set<string>()
+    for (const t of s.tiet_muc) {
+      const k = t.ten.trim().normalize('NFC').toLocaleLowerCase('vi')
+      if (k && seen.has(k)) out.push(`${where}: Hai tiết mục cùng tên "${t.ten.trim()}". Hãy đổi tên một tiết mục.`)
+      seen.add(k)
+    }
   })
   // Anything else the file reader would refuse (it should never happen: the steps only make the plan's shapes).
   if (!out.length && readSetup(setupData(d)).problems.length) out.push('Cách đặt lịch chưa đọc lại được. Hãy kiểm tra từng bước.')

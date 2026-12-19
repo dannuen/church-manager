@@ -3,7 +3,7 @@
 // Bin (Xoá lịch năm); `copy` writes the current text to `<tmp>/<name> (trước khi đổi YYYY-MM-DD HHmm).md` and sends that copy
 // to the Recycle Bin, leaving the file (before a setup change). The drive check of plan 9 (no_recycle) runs before anything is
 // touched. One log line. `trash` is shell.trashItem, looked up at call time by index.ts so e2e can replace it.
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseNote } from '../core/note'
 import { nfc } from '../core/links'
@@ -29,7 +29,7 @@ export async function trashRoster(store: VaultStore, rels: unknown, mode: unknow
     const abs = await store.realAbs(rel)
     const raw = await store.read(abs).catch(() => { throw new Error('bad_path') })
     const note = parseNote(raw)
-    if (note.error || !MARKERS.has(String(note.data.loai))) throw new Error('bad_path')
+    if (note.error || typeof note.data.loai !== 'string' || !MARKERS.has(note.data.loai)) throw new Error('bad_path')
     files.push({ rel, abs, raw })
   }
   const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}${pad(now.getMinutes())}`
@@ -40,7 +40,8 @@ export async function trashRoster(store: VaultStore, rels: unknown, mode: unknow
       const stem = f.rel.slice(DIR.length, -3)
       const copy = join(d.tmp, `${stem} (trước khi đổi ${stamp}).md`)
       await writeFile(copy, f.raw)
-      try { await d.trash(copy) } catch { throw new Error('trash_failed') }
+      // A refused copy does not stay readable in the temp folder (T-446).
+      try { await d.trash(copy) } catch { await rm(copy, { force: true }); throw new Error('trash_failed') }
     }
   } else {
     for (const f of files) if ((await recycleOk(f.abs, d.driveType)) !== true) throw new Error('no_recycle')

@@ -223,10 +223,11 @@
     } catch (e) { saveError = plainError(e, 'note') }
   }
   /** Copies of the files about to change go to the Recycle Bin first (plan 10a); then one save. */
-  async function binThenSave(p: ReturnType<typeof listsPlan>, years: ReturnType<typeof yearsOnDisk>, logText: string, bin: boolean) {
+  async function binThenSave(p: ReturnType<typeof listsPlan>, years: ReturnType<typeof yearsOnDisk>, logText: string) {
     if (!setupRec) return
     const files = p.files.map(f => years.find(x => x.year === f.year)!)
-    if (bin) await window.church.trashRoster([SETUP, ...files.map(f => f.rec.rel)], 'copy', `Lưu bản cũ vào Thùng rác: ${['Cách đặt lịch.md', ...files.map(f => `${f.year}.md`)].join(', ')}`)
+    // Every setup write, a lists-only save too, sends its copy first (T-446, the pastor's call: data safety first).
+    await window.church.trashRoster([SETUP, ...files.map(f => f.rec.rel)], 'copy', `Lưu bản cũ vào Thùng rác: ${['Cách đặt lịch.md', ...files.map(f => `${f.year}.md`)].join(', ')}`)
     await saveMany([
       { rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs },
       ...p.files.map((f, i) => ({ rel: files[i].rec.rel, data: f.y.data, body: f.y.body, mtimeMs: files[i].rec.mtimeMs })),
@@ -240,9 +241,8 @@
       const o = $state.snapshot(old.setup), w = $state.snapshot(work), day = pending
       const years = yearsOnDisk()
       const p = listsPlan(o, fromDay(o, w, day), years)
-      const changed = JSON.stringify(w.phien[0].buoi) !== JSON.stringify(lastOf(o).buoi)
       const added = p.setup.phien.length > o.phien.length
-      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch', changed || p.files.length > 0)
+      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch')
       takeWork(p.setup)
     } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
   }
@@ -267,7 +267,7 @@
     try {
       const years = yearsOnDisk()
       const p = dropPlan(o, q.id, day, years)
-      await binThenSave(p, years, `Xoá buổi ${q.ten}`, true)
+      await binThenSave(p, years, `Xoá buổi ${q.ten}`)
       delAsk = null
       if (!workDirty) takeWork(p.setup)
       else { const s = work?.phien[0].buoi.find(x => x.id === q.id); if (work && s) removeService(work, s) }
@@ -468,7 +468,7 @@
                   <div class="roster-field">
                     {#if g.label}<b class="roster-sitting">{g.label}</b>{/if}
                     <div class="roster-chips" role="group" aria-label={g.label ? `Tiết mục của ${g.label}` : `Tiết mục của ${s.ten}`}>
-                      {#each chipNames(s) as n (n)}<button class="roster-chip" aria-pressed={hasItem(s, n, sit)} onclick={() => toggleItem(cur, s, n, sit)}>{n}</button>{/each}
+                      {#each chipNames(s) as n, j (`${j}:${n}`)}<button class="roster-chip" aria-pressed={hasItem(s, n, sit)} onclick={() => toggleItem(cur, s, n, sit)}>{n}</button>{/each}
                       <span class="roster-add">
                         <input aria-label={g.label ? `Tiết mục khác cho ${g.label}` : 'Tiết mục khác'} placeholder="Tiết mục khác…" maxlength="120" bind:value={typed[`${s.id}:${g.id}`]}
                           onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); addOwn(s, sit) } }} />

@@ -257,3 +257,15 @@ describe('save plan with files on disk', () => {
     expect(s.tiet_muc.map(t => [t.ten, t.so_nguoi, khiChoice(t)])).toEqual([['Tiệc thánh', 5, 'dau_thang']])
   })
 })
+
+describe('item names (T-446)', () => {
+  it('two items of one service cannot share a name (one column title each); the same name in two services is fine', () => {
+    const d = newDraft(2027)
+    const s = addService(d); s.ten = 'Thờ phượng'
+    const t = addService(d); t.ten = 'Cầu nguyện'
+    addTyped(d, s, 'Đàn'); addTyped(d, s, 'Hát'); addTyped(d, t, 'Đàn')
+    expect(draftProblems(d)).toEqual([])
+    s.tiet_muc[1].ten = ' đàn '
+    expect(draftProblems(d)).toEqual(['Thờ phượng: Hai tiết mục cùng tên "đàn". Hãy đổi tên một tiết mục.'])
+  })
+})

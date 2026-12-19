@@ -188,7 +188,7 @@
     return [...new Set([...out, ...yearRead.problems].map(n => n.text))]
   })
 
-  // Xoá lịch năm: only the app's own year file, read cleanly (a broken one is fixed in Obsidian first).
+  // Xoá lịch năm: only the app's own year file with a front part that reads; a damaged table is said in the question (T-446).
   const canDelete = $derived(!!yearRec && !yearRec.error && yearRec.data.loai === 'lich-phuc-vu-nam')
   let delYear = $state<number | null>(null)
   async function deleteYear() {
@@ -235,7 +235,7 @@
 {/if}
 
 {#if delYear !== null}
-  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays)} safe="Không xoá" act="Xoá lịch năm {delYear}"
+  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays, yearRead.problems.length > 0)} safe="Không xoá" act="Xoá lịch năm {delYear}"
     busy={saving} onSafe={() => (delYear = null)} onAct={deleteYear} />
 {/if}
 
