@@ -229,6 +229,23 @@ test('@fullscreen Đặt lịch phục vụ: every setup step fills a full-scree
       for (const sec2 of await win.locator('section.roster-service').all()) await sec2.locator('.roster-chip').first().click()
       await expect(win.locator('.roster-item').first()).toBeVisible()
     }],
+    ['Đặt lịch danh sách', async () => {
+      // Step 4 (T-412): a 200-letter free name, Nam và nữ with a question waiting, three groups, a leave form open.
+      await win.getByRole('button', { name: 'Tiếp: Danh sách' }).click()
+      const item = win.locator('.roster-list-item').first()
+      await item.getByLabel(/^Thêm người cho/).first().fill(LONG)
+      await item.getByLabel(/^Thêm người cho/).first().press('Enter')
+      await item.getByRole('button', { name: 'Nghỉ', exact: true }).first().click()
+      const second = win.locator('.roster-list-item').nth(1)
+      await second.getByRole('button', { name: 'Nam và nữ' }).click()
+      await second.getByLabel(/^Thêm người cho/).fill('Khách Không Hồ Sơ')
+      await second.getByLabel(/^Thêm người cho/).press('Enter')
+      await expect(second.locator('.roster-ask')).toBeVisible()
+      const third = win.locator('.roster-list-item').nth(2)
+      await third.getByRole('button', { name: 'Nhóm tự đặt' }).click()
+      await third.getByRole('button', { name: 'Thêm nhóm' }).click()
+      await expect(third.locator('.roster-list')).toHaveCount(3)
+    }],
     ['Đặt lịch xem trước', async () => {
       await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
       await expect(win.locator('.roster-sheet').first()).toBeVisible()

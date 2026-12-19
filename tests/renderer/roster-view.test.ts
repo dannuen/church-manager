@@ -123,3 +123,11 @@ describe('weekCards', () => {
     expect(w.days.find(d => d.sheet.ten === 'Chúa nhật')!.lines.map(l => [l.title, l.n])).toEqual([['Hướng dẫn chương trình', 1], ['Dâng hiến', 2], ['Tiệc thánh', 5]])
   })
 })
+
+describe('T-412 (T-411 note): an item name that starts with "từ " is the pastor\'s text, never the words of a mid-year table', () => {
+  it('a sparse item "từ thiện" shows no "từ" date over its list and the main table starts no mid-year', () => {
+    const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Hướng dẫn chương trình' }, { ten: 'từ thiện', khi: { kieu: 'dau_thang' } }] }])
+    const [s] = rosterSheets(readFake(data), 2027, Q1[0], Q1[1])
+    expect(s.tables.map(t => t.since)).toEqual([undefined, undefined])
+  })
+})

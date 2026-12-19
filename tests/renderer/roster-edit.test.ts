@@ -72,3 +72,14 @@ test('writeYear and yearSave agree (the save is writeYear itself)', () => {
   const cells = { [cellKey('b1', '2027-01-03', 'l1:t2:*')]: typedSlots(['An', 'Bình']) }
   expect(yearSave(null, setup, 2027, cells, {}).y).toEqual(writeYear(null, setup, 2027, cells, {}))
 })
+
+test('T-412 check 9: a person on leave in the column\'s list is not suggested from Người either from that day, and is before it', () => {
+  const s = readSetup({ ...setupData(CHECK3), danh_sach: [{ id: 'd1', nguoi: [
+    { nguoi: '[[Đinh Văn Giả]]', ten: 'Giả', nghi: [{ tu: '2027-07-01' }] }, { ten: 'Khách Tự Do', nghi: [{ tu: '2027-07-01' }] },
+  ] }] }).setup!
+  s.phien[0].buoi[0].tiet_muc[0].danh_sach = 'd1'
+  const people = [person('Đinh Văn Giả', { ho_ten: 'Đinh Văn Giả', ten_goi: 'Giả' }), person('Lâm Thị Mẫu', { ho_ten: 'Lâm Thị Mẫu' })]
+  const on = (day: string) => suggestionsFor(s, 'b1', day, 'l1:t1:*', people).list.map(x => x.text)
+  expect(on('2027-06-27')).toEqual(['Giả', 'Khách Tự Do', 'Lâm Thị Mẫu'])
+  expect(on('2027-07-04')).toEqual(['Lâm Thị Mẫu'])
+})

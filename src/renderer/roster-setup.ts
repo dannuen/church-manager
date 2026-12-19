@@ -9,11 +9,13 @@ import type { Note } from '../core/note'
 export const newDraft = (year: number): RosterSetup => emptySetup(`${year}-01-01`)
 const services = (d: RosterSetup): Service[] => d.phien[0].buoi
 
-// Ids are `b1`, `l1`, `t1`…, one more than the highest ever handed out in this draft, so a deleted id never comes back.
+// Ids are `b1`, `l1`, `t1`, `d1` (lists), `p1` (parts)…, one more than the highest ever handed out in this draft, so a
+// deleted id never comes back.
 const used: WeakMap<RosterSetup, Record<string, number>> = new WeakMap()
-function nextId(d: RosterSetup, p: 'b' | 'l' | 't'): string {
+export function nextId(d: RosterSetup, p: 'b' | 'l' | 't' | 'd' | 'p'): string {
   const seen = used.get(d) ?? {}
-  const ids = d.phien.flatMap(v => v.buoi.flatMap(s => [s.id, ...s.le.map(l => l.id), ...s.tiet_muc.map(t => t.id)]))
+  const ids = [...d.danh_sach.map(l => l.id), ...d.phien.flatMap(v => v.buoi.flatMap(s => [s.id, ...s.le.map(l => l.id),
+    ...s.tiet_muc.flatMap(t => [t.id, ...(t.phan ?? []).map(x => x.id)])]))]
   const top = Math.max(seen[p] ?? 0, ...ids.filter(x => x.startsWith(p)).map(x => Number(x.slice(1)) || 0))
   used.set(d, { ...seen, [p]: top + 1 })
   return `${p}${top + 1}`
@@ -142,9 +144,34 @@ export function savePlan(draft: RosterSetup, old: RosterSetup | null, oldYear: N
   const same = old?.phien.find(v => v.tu === tu) // keys the pastor typed in it stay (T-433)
   const mine = (v: { tu: string; buoi: unknown[] }) => v.buoi.length > 0 || Object.keys(v).some(k => k !== 'tu' && k !== 'buoi')
   const later = old ? old.phien.filter(v => v.tu > tu && mine(v)).length : 0 // a later version with something in it is asked about
-  const data = old ? { ...setupData(old), phien_ban: draft.phien_ban, phien: [...structuredClone(old.phien).filter(v => v.tu < tu),
-    { ...structuredClone(same ?? {}), ...structuredClone(draft.phien[0]) }, ...structuredClone(draft.phien.slice(1))] } : setupData(draft)
+  const lists = old ? joinLists(old.danh_sach, draft) : draft
+  const data = old ? { ...setupData(old), phien_ban: draft.phien_ban, danh_sach: lists.danh_sach, phien: [...structuredClone(old.phien).filter(v => v.tu < tu),
+    { ...structuredClone(same ?? {}), ...structuredClone(lists.phien[0]) }, ...structuredClone(lists.phien.slice(1))] } : setupData(draft)
   const setup = readSetup(data).setup!
+  return { data, setup, ...yearLoss(oldYear, setup, year), later }
+}
+
+/** The draft's lists after the old file's (T-412): a draft list id the old file already uses is renumbered, with its refs. */
+function joinLists(oldLists: RosterSetup['danh_sach'], draft: RosterSetup): RosterSetup {
+  const d = structuredClone(draft)
+  const taken = new Set(oldLists.map(l => l.id))
+  let top = Math.max(0, ...[...taken, ...d.danh_sach.map(l => l.id)].map(x => (/^d\d+$/.test(x) ? Number(x.slice(1)) : 0)))
+  const map: Record<string, string> = {}
+  for (const l of d.danh_sach) if (taken.has(l.id)) { map[l.id] = `d${++top}`; l.id = map[l.id] }
+  const re = (x?: string) => (x && map[x]) || x
+  for (const s of d.phien.flatMap(v => v.buoi)) for (const t of s.tiet_muc) {
+    if (t.danh_sach) t.danh_sach = re(t.danh_sach)
+    for (const p of t.phan ?? []) {
+      if (p.danh_sach) p.danh_sach = re(p.danh_sach)
+      if (p.danh_sach_le) for (const k of Object.keys(p.danh_sach_le)) p.danh_sach_le[k] = re(p.danh_sach_le[k])!
+    }
+  }
+  d.danh_sach = [...structuredClone(oldLists), ...d.danh_sach]
+  return d
+}
+
+/** One year file written for `setup`, keeping every cell and day off whose table stays, and what still goes (T-431, T-433). */
+export function yearLoss(oldYear: Note | null, setup: RosterSetup, year: number) {
   const before = oldYear ? readYear(oldYear, setup, year) : null
   if (before?.problems.some(p => p.code !== 'ROSTER_TABLE')) throw new Error('note_has_error')
   const y = writeYear(oldYear, setup, year, before?.cells ?? {}, before?.offDays ?? {})
@@ -154,7 +181,7 @@ export function savePlan(draft: RosterSetup, old: RosterSetup | null, oldYear: N
   const rows = oldYear ? droppedRows(oldYear, setup, year).length : 0
   const dash = (s: { text: string }[] = []) => s.some(x => x.text === '-')
   const marks = before ? Object.keys(before.cells).filter(k => dash(before.cells[k]) && !dash(after!.cells[k])).length : 0 // '-' = empty on purpose
-  return { data, setup, y, lost, offs, rows, marks, later }
+  return { y, lost, offs, rows, marks }
 }
 
 /** The question's sentence, or null when nothing goes ("Sẽ mất 2 ô đã có tên và 1 ngày nghỉ đã ghi trong tệp 2027.md"). */

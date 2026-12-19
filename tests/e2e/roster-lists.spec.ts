@@ -1,0 +1,211 @@
+// Đặt lịch phục vụ, step 4 `Danh sách` (T-412; GOAL US4, checks 8 and 9; plan 10a lists and parts). A fake church in a temp
+// folder with made-up people and a made-up Ban Chấp sự term (CONSTITUTION 13). Run `npm run build` first.
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { setupData, writeRoster } from '../roster-fake'
+import { parseNote, serializeNote } from '../../src/core/note'
+import { cellKey } from '../../src/core/roster-file'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, userData: string, vault: string, app: ElectronApplication | null = null
+let errors: string[] = []
+
+// Two men, two women, one with no gender written (check 8: the app asks, never guesses from the name).
+const BCS: [string, string | null][] = [['Đinh Văn Giả', 'nam'], ['Lâm Thị Thử', 'nữ'], ['Kha Minh Chưa', null], ['Hồ Văn Mẫu', 'nam'], ['Vũ Thị Nháp', 'nữ']]
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  const hub = join(root, 'Hub'); userData = join(root, 'userData')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  const pkg = await makeFakeChurch(hub, { people: 12, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  const id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+  for (const [n, g] of BCS) await writeFile(join(vault, 'Người', `${n}.md`), serializeNote(null, { ho_ten: n, ...(g ? { gioi_tinh: g } : {}) }, ''))
+  // The newest term (starts after any of the fake church's), so it is the current one on 2027-02-10.
+  await writeFile(join(vault, 'Ban Chấp sự', 'Nhiệm kỳ Giả 2027-2029.md'), serializeNote(null, {
+    ten: 'Nhiệm kỳ Giả 2027-2029', tu: '2027-02', den: '2029-02', thanh_vien: BCS.map(([n]) => ({ nguoi: `[[${n}]]`, vi_tri: 'Ủy viên' })) }, ''))
+  errors = []
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  expect(errors).toEqual([])
+  await rm(root, { recursive: true, force: true })
+})
+
+async function launch(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  win.on('pageerror', e => errors.push(e.message))
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(() => window.__setToday!('2027-02-10'))
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' }).click()
+  return win
+}
+const dir = () => join(vault, 'Roster', 'Lịch phục vụ')
+const readData = async (rel: string) => parseNote(await readFile(join(vault, rel), 'utf8')).data as Record<string, any>
+const log = async () => (await Promise.all((await readdir(join(vault, '_log')).catch(() => [] as string[])).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')
+const item = (win: Page, ten: string) => win.locator('.roster-list-item').filter({ has: win.locator('header b', { hasText: new RegExp(`^${ten}$`) }) })
+const names = (l: ReturnType<Page['locator']>) => l.locator('.roster-person b').allInnerTexts()
+
+test('check 8: Ban Chấp sự split Nam và nữ, 2 each; the one without a gender is asked and the answer saved on the note; columns Dâng hiến · Nam and · Nữ', async () => {
+  const win = await launch()
+  await win.getByRole('button', { name: 'Thêm buổi nhóm' }).click()
+  await win.locator('#add-service').click()
+  await win.getByLabel('Tên buổi').fill('Chúa nhật')
+  await win.getByRole('button', { name: 'Tiếp: Tiết mục' }).click()
+  await win.getByRole('group', { name: 'Tiết mục của Chúa nhật' }).getByRole('button', { name: 'Dâng hiến', exact: true }).click()
+  await win.getByRole('button', { name: 'Tiếp: Danh sách' }).click()
+  const steps = win.getByRole('navigation', { name: 'Các bước đặt lịch' })
+  expect(await steps.locator('b').allInnerTexts()).toEqual(['Các buổi nhóm', 'Tiết mục', 'Danh sách', 'Xem trước'])
+  const dh = item(win, 'Dâng hiến')
+  // The whole Ban Chấp sự into one list first, then split.
+  await dh.getByLabel('Thêm cả nhóm cho Dâng hiến').selectOption({ label: 'Ban Chấp sự (Nhiệm kỳ Giả 2027-2029)' })
+  await expect(dh.getByRole('status')).toHaveText('Đã thêm 5 người từ Ban Chấp sự (Nhiệm kỳ Giả 2027-2029).')
+  expect(await names(dh)).toEqual(BCS.map(([n]) => n))
+  await dh.getByRole('button', { name: 'Nam và nữ' }).click()
+  await expect(dh.getByRole('button', { name: 'Nam và nữ' })).toHaveAttribute('aria-pressed', 'true')
+  const lists = dh.locator('.roster-list')
+  await expect(lists).toHaveCount(2)
+  expect(await names(lists.nth(0))).toEqual(['Đinh Văn Giả', 'Hồ Văn Mẫu'])
+  expect(await names(lists.nth(1))).toEqual(['Lâm Thị Thử', 'Vũ Thị Nháp'])
+  // Asked, never guessed: Kha Minh Chưa is in no list until answered.
+  const ask = dh.getByRole('group', { name: 'Giới tính của Kha Minh Chưa' })
+  await expect(ask).toContainText('Kha Minh Chưa chưa ghi giới tính trong hồ sơ. Nam hay nữ?')
+  await win.screenshot({ path: 'evidence/T-412/check8-ask.png' })
+  await ask.getByRole('button', { name: 'Nữ', exact: true }).click()
+  await expect(ask).toHaveCount(0)
+  expect(await names(lists.nth(1))).toEqual(['Lâm Thị Thử', 'Vũ Thị Nháp', 'Kha Minh Chưa'])
+  await expect.poll(async () => (await readData('Người/Kha Minh Chưa.md')).gioi_tinh).toBe('nữ')
+  expect(await log()).toContain('Sửa giới tính [[Kha Minh Chưa]]: nữ')
+  // Each side its own count: 2 (from Dâng hiến's 2).
+  await expect(dh.getByRole('group', { name: 'Số người Dâng hiến · Nam mỗi lần' }).locator('output')).toHaveText('2')
+  await expect(dh.getByRole('group', { name: 'Số người Dâng hiến · Nữ mỗi lần' }).locator('output')).toHaveText('2')
+  await win.screenshot({ path: 'evidence/T-412/check8-lists.png' })
+  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  const heads = await win.locator('.roster-table thead th').allInnerTexts()
+  expect(heads.map(h => h.trim())).toEqual(['Ngày', 'Dâng hiến · Nam', 'Dâng hiến · Nữ'])
+  await win.getByRole('button', { name: 'Dùng lịch này' }).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  // The files: two parts with loc, each its own list.
+  const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
+  const t = s.phien[0].buoi[0].tiet_muc[0]
+  expect(t.phan.map((p: any) => [p.ten, p.so_nguoi, p.loc.gioi_tinh])).toEqual([['Nam', 2, 'nam'], ['Nữ', 2, 'nữ']])
+  const listOf = (id: string) => s.danh_sach.find((l: any) => l.id === id).nguoi.map((p: any) => [p.nguoi, p.nguon])
+  expect(listOf(t.phan[0].danh_sach)).toEqual([['[[Đinh Văn Giả]]', '[[Nhiệm kỳ Giả 2027-2029]]'], ['[[Hồ Văn Mẫu]]', '[[Nhiệm kỳ Giả 2027-2029]]']])
+  expect(listOf(t.phan[1].danh_sach).map((x: string[]) => x[0])).toEqual(['[[Lâm Thị Thử]]', '[[Vũ Thị Nháp]]', '[[Kha Minh Chưa]]'])
+  // The roster page: two columns, a cell has 2 places, and the Nữ cell suggests the Nữ list.
+  await expect(win.locator('.roster-table thead th').nth(1)).toHaveText('Dâng hiến · Nam')
+  const nu = win.locator(`[data-cell="${cellKey('b1', '2027-03-07', `l1:${t.id}:${t.phan[1].id}`)}"]`)
+  await nu.click()
+  const box = win.locator('dialog.roster-box')
+  await expect(box.getByRole('combobox')).toHaveCount(2)
+  const opts = await box.locator('datalist option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))
+  expect(opts.slice(0, 3)).toEqual(['Lâm Thị Thử', 'Vũ Thị Nháp', 'Kha Minh Chưa'])
+  await win.screenshot({ path: 'evidence/T-412/check8-roster.png' })
+  await box.getByRole('button', { name: 'Huỷ' }).click()
+})
+
+test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from that day, still before it, names kept; a renamed person stays linked', async () => {
+  const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Hướng dẫn chương trình' }] }])
+  data.danh_sach = [{ id: 'd1', ten: 'Hướng dẫn chương trình', nguoi: [{ nguoi: '[[Đinh Văn Giả]]', ten: 'Đinh Văn Giả' }, { nguoi: '[[Hồ Văn Mẫu]]', ten: 'Hồ Văn Mẫu' }] }]
+  ;(data.phien as any)[0].buoi[0].tiet_muc[0].danh_sach = 'd1'
+  const k = (d: string) => cellKey('b1', d, 'l1:t1:*')
+  await writeRoster(vault, data, { 2027: { cells: { [k('2027-07-11')]: [{ text: 'Đinh Văn Giả', locked: true }], [k('2027-01-03')]: [{ text: 'Đinh Văn Giả', locked: true }] } } })
+  const yearBefore = await readFile(join(dir(), '2027.md'), 'utf8')
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  // A roster already made: step 4 alone.
+  const steps = win.getByRole('navigation', { name: 'Các bước đặt lịch' })
+  expect(await steps.locator('b').allInnerTexts()).toEqual(['Danh sách'])
+  const hd = item(win, 'Hướng dẫn chương trình')
+  const giả = hd.locator('li').filter({ hasText: 'Đinh Văn Giả' })
+  await giả.getByRole('button', { name: 'Nghỉ', exact: true }).click()
+  const form = giả.getByRole('group', { name: 'Nghỉ: Đinh Văn Giả' })
+  await expect(form.getByLabel('Nghỉ từ ngày')).toHaveValue('2027-02-10') // default today
+  await form.getByLabel('Nghỉ từ ngày').fill('2027-07-01')
+  await form.getByRole('button', { name: 'Cho nghỉ' }).click()
+  await expect(giả).toContainText('Nghỉ từ 01/07/2027')
+  await win.screenshot({ path: 'evidence/T-412/check9-nghi.png' })
+  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
+  expect(s.danh_sach[0].nguoi[0].nghi).toEqual([{ tu: '2027-07-01' }])
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(yearBefore) // a list change touches no year file
+  expect(await log()).toContain('Sửa cách đặt lịch')
+
+  // On the roster page: suggested on 27/06, not on 04/07; the names already in the lịch stay.
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  const box = win.locator('dialog.roster-box')
+  const offered = async (d: string, q: number) => {
+    await win.getByRole('group', { name: 'Quý' }).getByRole('button', { name: `Quý ${q}` }).click()
+    await win.locator(`[data-cell="${k(d)}"]`).click()
+    const v = await box.locator('datalist option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))
+    await box.getByRole('button', { name: 'Huỷ' }).click()
+    return v
+  }
+  expect(await offered('2027-06-27', 2)).toContain('Đinh Văn Giả')
+  const july = await offered('2027-07-04', 3)
+  expect(july).not.toContain('Đinh Văn Giả')
+  expect(july).toContain('Hồ Văn Mẫu')
+  await expect(win.locator(`[data-cell="${k('2027-07-11')}"]`)).toContainText('Đinh Văn Giả')
+  await win.screenshot({ path: 'evidence/T-412/check9-roster-q3.png' })
+
+  // Cho phục vụ lại from 01/09: a dated end, the entry kept.
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const giả2 = item(win, 'Hướng dẫn chương trình').locator('li').filter({ hasText: 'Đinh Văn Giả' })
+  await giả2.getByRole('button', { name: 'Cho phục vụ lại' }).first().click()
+  const back = giả2.getByRole('group', { name: 'Cho phục vụ lại: Đinh Văn Giả' })
+  await back.getByLabel('Phục vụ lại từ ngày').fill('2027-06-01')
+  await back.getByRole('button', { name: 'Cho phục vụ lại' }).click()
+  await expect(back.getByRole('alert')).toHaveText('Ngày phục vụ lại phải sau ngày bắt đầu nghỉ.')
+  await back.getByLabel('Phục vụ lại từ ngày').fill('2027-09-05')
+  await back.getByRole('button', { name: 'Cho phục vụ lại' }).click()
+  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  expect((await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')).danh_sach[0].nguoi[0].nghi).toEqual([{ tu: '2027-07-01', den: '2027-09-05' }])
+
+  // Rename Hồ Văn Mẫu in Người (Sửa, Họ tên, Lưu: the note moves): the list's link follows (renameNote rewrites links).
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người' }).click()
+  await win.locator('.people-filters').getByRole('button', { name: 'Tất cả', exact: true }).click()
+  await win.getByRole('searchbox', { name: 'Tìm người' }).fill('ho van mau')
+  await win.locator('.people-table').getByRole('button', { name: 'Hồ Văn Mẫu', exact: true }).click()
+  await win.getByRole('button', { name: 'Sửa', exact: true }).click()
+  await win.getByLabel('Họ tên').fill('Hồ Văn Mẫu Mới')
+  await win.getByRole('button', { name: 'Lưu', exact: true }).click()
+  await expect(win.getByRole('heading', { name: 'Hồ Văn Mẫu Mới', exact: true })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible()
+  await expect.poll(async () => (await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')).danh_sach[0].nguoi[1].nguoi).toBe('[[Hồ Văn Mẫu Mới]]')
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' }).click()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const mau = item(win, 'Hướng dẫn chương trình').locator('li').filter({ hasText: 'Hồ Văn Mẫu' })
+  await expect(mau).toContainText('Hồ sơ: Hồ Văn Mẫu Mới')
+  await expect(mau).not.toContainText('Không thấy hồ sơ')
+  await win.screenshot({ path: 'evidence/T-412/check9-rename.png' })
+})
+
+test('a split on a roster already made that takes away a column with names asks first; Không ghi writes nothing', async () => {
+  const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Dâng hiến', so_nguoi: 2 }] }])
+  await writeRoster(vault, data, { 2027: { cells: { [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [{ text: 'Tên Đã Gõ', locked: true }] } } })
+  const before = await Promise.all(['Cách đặt lịch.md', '2027.md'].map(f => readFile(join(dir(), f), 'utf8')))
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByRole('button', { name: 'Nhóm tự đặt' }).click()
+  await dh.getByLabel('Tên nhóm').first().fill('Thanh niên')
+  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?')
+  await ask.getByRole('button', { name: 'Không ghi' }).click()
+  expect(await Promise.all(['Cách đặt lịch.md', '2027.md'].map(f => readFile(join(dir(), f), 'utf8')))).toEqual(before)
+  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  const y = parseNote(await readFile(join(dir(), '2027.md'), 'utf8'))
+  expect(y.body).toContain('| Ngày | Dâng hiến · Thanh niên | Dâng hiến · Nhóm 2 |')
+  expect(y.body).not.toContain('Tên Đã Gõ')
+})

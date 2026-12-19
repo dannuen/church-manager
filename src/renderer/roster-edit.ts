@@ -4,7 +4,7 @@ import { versionOn, type RosterSetup } from '../core/roster'
 import { readYear, writeYear, lostCells, droppedRows, type Cells, type OffDays, type Slot } from '../core/roster-file'
 import type { Day } from '../core/roster-dates'
 import type { Note } from '../core/note'
-import { str, type NoteRec } from '../core/records'
+import { str, linkName, type NoteRec } from '../core/records'
 import { nfc } from '../core/links'
 import { lossText } from './roster-setup'
 
@@ -52,14 +52,17 @@ export function suggestionsFor(setup: RosterSetup, buoi: string, day: Day, key: 
   const part = item?.phan?.find(p => p.id === partId)
   const listId = part ? part.danh_sach_le?.[sitting] ?? part.danh_sach : item?.danh_sach
   const away = (n: { tu: Day; den?: Day }[] = []) => n.some(l => l.tu <= day && (!l.den || day < l.den))
-  const fromList: Suggestion[] = (setup.danh_sach.find(l => l.id === listId)?.nguoi ?? [])
-    .filter(p => !away(p.nghi)).map(p => ({ text: nfc(p.ten), detail: '' }))
-  const fromPeople: Suggestion[] = people.filter(r => !r.error).map(r => {
+  const listed0 = setup.danh_sach.find(l => l.id === listId)?.nguoi ?? []
+  const fromList: Suggestion[] = listed0.filter(p => !away(p.nghi)).map(p => ({ text: nfc(p.ten), detail: '' }))
+  // A person on leave in this column's list is not suggested from Người either (check 9, T-412); a free name by its text.
+  const offNotes = new Set(listed0.filter(p => away(p.nghi) && p.nguoi).map(p => nfc(linkName(p.nguoi) ?? '')))
+  const offTexts = new Set(listed0.filter(p => away(p.nghi) && !p.nguoi).map(p => nfc(p.ten)))
+  const fromPeople: Suggestion[] = people.filter(r => !r.error && !offNotes.has(nfc(r.name))).map(r => {
     const full = nfc(str(r.data, 'ho_ten')) || r.name
     const text = nfc(str(r.data, 'ten_goi')) || full
     const born = /^\d{4}/.exec(str(r.data, 'ngay_sinh'))?.[0]
     return { text, detail: [text !== full ? full : '', born ? `sinh ${born}` : ''].filter(Boolean).join(', ') }
-  }).sort((a, b) => a.text.localeCompare(b.text, 'vi') || a.detail.localeCompare(b.detail, 'vi'))
+  }).filter(p => !offTexts.has(p.text)).sort((a, b) => a.text.localeCompare(b.text, 'vi') || a.detail.localeCompare(b.detail, 'vi'))
   const twins = new Map<string, Suggestion[]>()
   for (const p of fromPeople) twins.set(p.text, [...(twins.get(p.text) ?? []), p])
   for (const [k, v] of twins) if (v.length < 2) twins.delete(k)

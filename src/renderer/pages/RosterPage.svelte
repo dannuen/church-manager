@@ -250,6 +250,7 @@
         <button aria-pressed={view === 'buoi'} onclick={() => setView('buoi')}>Theo buổi</button>
         <button aria-pressed={view === 'tuan'} onclick={() => setView('tuan')}>Theo tuần</button>
       </div>
+      {#if read && !read.problems.length}<button class="roster-quiet" onclick={() => go('roster-setup', '4')}>Đặt lịch</button>{/if}
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
     <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />

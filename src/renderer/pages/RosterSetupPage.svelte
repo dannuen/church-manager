@@ -2,14 +2,18 @@
   // Đặt lịch phục vụ (plan 10a "Pages, rail and tile", roster-setup; T-410). From a blank page, broad to narrow: step 1 the
   // services (name, day, how often, sittings and times), step 2 their items (suggestions or typed, people per time, "Có vào
   // khi nào?", same for every sitting or per sitting, "Tự nhập hết"), step 7 the real roster as a preview and `Dùng lịch này`.
-  // Steps of later plans (3, 5, 6) and the lists (step 4, T-412) are not drawn. Nothing is written before `Dùng lịch này`,
-  // so Huỷ loses nothing on disk. Arg: the step, `1`, `2` or `7`. The rail marks Lịch phục vụ.
+  // Step 4 `Danh sách` (T-412): the people of each item, `Nam và nữ`, `Nhóm tự đặt`, `Nghỉ`. Steps of later plans (3, 5, 6)
+  // are not drawn. Nothing is written before `Dùng lịch này`, so Huỷ loses nothing on disk (only a gender the pastor
+  // answers is saved at once, on the person note). A roster already made opens on step 4 alone (changing services and
+  // items after first use is US5): `Lưu` writes the setup and every year file whose columns a split changes, asked first
+  // when names, '-' marks, days off or the pastor's rows would go. Arg: the step, `1`, `2`, `4` or `7`. Rail: Lịch phục vụ.
   import { untrack } from 'svelte'
   import { useNotes, saveMany } from '../data.svelte'
   import { back, goInstead, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
-  import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type Service } from '../../core/roster'
+  import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type RosterSetup, type Service } from '../../core/roster'
+  import { YEAR_MARKER } from '../../core/roster-file'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
   import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
   import {
@@ -17,6 +21,8 @@
     toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText,
   } from '../roster-setup'
   import { DAYS, dm, ngayText } from '../roster-view'
+  import { listsPlan, listProblems } from '../roster-lists'
+  import RosterLists from '../components/RosterLists.svelte'
   import RosterView from '../components/RosterView.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
   import Ask from '../components/Ask.svelte'
@@ -34,10 +40,12 @@
   // A roster that already has services is changed from a day (US5, a later step), never made again here.
   const made = $derived(!!old?.setup?.phien.some(v => v.buoi.length))
 
-  // Steps shown now, numbered by place (step 4 joins with T-412; 3, 5 and 6 are 10b's).
-  const STEPS = [{ id: '1', name: 'Các buổi nhóm' }, { id: '2', name: 'Tiết mục' }, { id: '7', name: 'Xem trước' }] as const
-  let step = $state(STEPS.some(s => s.id === untrack(() => arg)) ? untrack(() => arg)! : '1')
-  const at = $derived(STEPS.findIndex(s => s.id === step))
+  // Steps shown now, numbered by place (3, 5 and 6 are 10b's). A roster already made shows step 4 alone.
+  const ALL = [{ id: '1', name: 'Các buổi nhóm' }, { id: '2', name: 'Tiết mục' }, { id: '4', name: 'Danh sách' }, { id: '7', name: 'Xem trước' }]
+  const STEPS = $derived(made ? ALL.filter(s => s.id === '4') : ALL)
+  let step = $state(ALL.some(s => s.id === untrack(() => arg)) ? untrack(() => arg)! : '1')
+  const shownStep = $derived(made ? '4' : step)
+  const at = $derived(STEPS.findIndex(s => s.id === shownStep))
   function goStep(id: string) {
     step = id
     showArg('roster-setup', id)
@@ -47,9 +55,25 @@
   let draft = $state(newDraft(year))
   const services = $derived(draft.phien[0].buoi)
   const snap = $derived($state.snapshot(draft))
-  const problems = $derived(draftProblems(snap))
+  const problems = $derived([...draftProblems(snap), ...listProblems(snap)])
   let done = false
-  const dirty = $derived(services.length > 0)
+
+  // A roster already made: a working copy of its setup for step 4, taken again from disk while nothing is changed in it.
+  let work = $state<RosterSetup | null>(null)
+  let workBase = $state('')
+  const diskJson = $derived(old?.setup && !old.problems.length ? JSON.stringify(old.setup) : '')
+  $effect(() => {
+    const b = diskJson
+    untrack(() => {
+      if (!made || !b) { work = null; workBase = ''; return }
+      if (!work || JSON.stringify($state.snapshot(work)) === workBase) { work = JSON.parse(b); workBase = b }
+    })
+  })
+  const workDirty = $derived(!!work && JSON.stringify($state.snapshot(work)) !== workBase)
+  const dirty = $derived(made ? workDirty : services.length > 0)
+  // Step 4 only for a service that is not "Tự nhập hết" and has items (plan 10a: skipped otherwise).
+  const needsLists = $derived(services.some(s => !s.tu_nhap_het && s.tiet_muc.length))
+  const peopleCount = (d: RosterSetup) => d.danh_sach.reduce((n, l) => n + l.nguoi.length, 0)
   // A service of 2+ sittings that picked "Riêng từng lễ" before it had items (page only, never written).
   let perSitting = $state<Record<string, boolean>>({})
   const per = (s: Service) => s.le.length >= 2 && (!isSame(s) || !!perSitting[s.id])
@@ -137,20 +161,54 @@
     } catch (e) { saveError = plainError(e, 'note') } finally { saving = false }
   }
 
+  // `Lưu` on a roster already made (step 4): the setup, plus each year file whose columns change (listsPlan, T-412).
+  const workProblems = $derived(work ? listProblems($state.snapshot(work)) : [])
+  function yearsOnDisk() {
+    return notes.list.flatMap(r => {
+      const m = /\/(\d{4})\.md$/i.exec(nfc(r.rel))
+      if (!m || (!r.error && r.data.loai !== YEAR_MARKER)) return [] // a file not the app's is never written
+      return [{ year: Number(m[1]), rec: r, note: { data: $state.snapshot(r.data), body: r.body, raw: '', eol: r.body.includes('\r\n') ? '\r\n' as const : '\n' as const, ...(r.error ? { error: r.error } : {}) } }]
+    })
+  }
+  function listsSave() {
+    if (!work || !old?.setup || saving || workProblems.length || blocked) return
+    saveError = null
+    try {
+      const p = listsPlan($state.snapshot(old.setup), $state.snapshot(work), yearsOnDisk())
+      if (p.text) { losing = p.text; return }
+      void writeLists()
+    } catch (e) { saveError = plainError(e, 'note') }
+  }
+  async function writeLists() {
+    if (!work || !old?.setup || !setupRec) return
+    losing = null
+    saving = true
+    try {
+      const years = yearsOnDisk()
+      const p = listsPlan($state.snapshot(old.setup), $state.snapshot(work), years)
+      await saveMany([
+        { rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs },
+        ...p.files.map(f => ({ rel: years.find(x => x.year === f.year)!.rec.rel, data: f.y.data, body: f.y.body, mtimeMs: years.find(x => x.year === f.year)!.rec.mtimeMs })),
+      ], 'Sửa cách đặt lịch')
+      work = structuredClone(p.setup)
+      workBase = JSON.stringify(p.setup)
+    } catch (e) { saveError = plainError(e, 'note') } finally { saving = false }
+  }
+
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
 </script>
 
 <LeaveAsk dirty={dirty && !done} />
 {#if losing}
-  <Ask title="Ghi lịch mới?" text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => (losing = null)} onAct={write} busy={saving} />
+  <Ask title={made ? 'Lưu danh sách?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => (losing = null)} onAct={made ? writeLists : write} busy={saving} />
 {/if}
 
 <section class="roster-setup">
-  {#if made}
+  {#if made && !work}
     <div class="roster-blank">
       <div>
         <h3>Hội Thánh đã có lịch phục vụ</h3>
-        <p>Lịch đã được tạo. Hãy mở trang Lịch phục vụ để xem.</p>
+        <p>{blocked ? blocked.text : 'Lịch đã được tạo. Hãy mở trang Lịch phục vụ để xem.'}</p>
       </div>
       <button class="primary" onclick={() => goInstead('roster')}>Xem lịch phục vụ</button>
     </div>
@@ -159,11 +217,12 @@
       <ol>
         {#each STEPS as s, i (s.id)}
           <li>
-            <button aria-current={s.id === step ? 'step' : undefined} class:done={i < at} onclick={() => goStep(s.id)}>
+            <button aria-current={s.id === shownStep ? 'step' : undefined} class:done={i < at} onclick={() => goStep(s.id)}>
               <em aria-hidden="true">{i + 1}</em>
               <span><b>{s.name}</b><small>{
                 s.id === '1' ? (services.length ? `${services.length} buổi nhóm` : 'Chưa có buổi nào')
                 : s.id === '2' ? (services.some(x => x.tiet_muc.length) ? `${services.reduce((n, x) => n + x.tiet_muc.length, 0)} tiết mục` : 'Chưa chọn tiết mục')
+                : s.id === '4' ? (peopleCount(work ?? draft) ? `${peopleCount(work ?? draft)} người trong danh sách` : 'Chưa có ai')
                 : 'Lịch cả năm, trước khi ghi'}</small></span>
             </button>
           </li>
@@ -173,7 +232,29 @@
     </nav>
 
     <div class="roster-stage">
-      {#if step === '1'}
+      {#if shownStep === '4'}
+        {@const lsetup = work ?? draft}
+        <div class="roster-card">
+          <h3>Danh sách</h3>
+          <p class="roster-lead">Ai phục vụ tiết mục nào? Thêm từ Người, Ban Chấp sự, Ban ngành, hoặc gõ tên bất kỳ. Danh sách dùng để gợi ý tên khi gõ vào lịch; không bắt buộc.</p>
+          <RosterLists setup={lsetup} services={lsetup.phien[lsetup.phien.length - 1].buoi} today={isoDay(clock.today)} />
+          {#if made}
+            {#if blocked}<div role="alert" class="alert">{blocked.text}</div>{/if}
+            {#if workProblems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each workProblems as p}<li>{p}</li>{/each}</ul></div>{/if}
+            {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
+            <div class="roster-foot">
+              <button onclick={() => goInstead('roster')}>Về lịch phục vụ</button>
+              <button class="primary" disabled={saving || !workDirty || !!workProblems.length || !!blocked} onclick={listsSave}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu danh sách' : 'Đã lưu'}</button>
+            </div>
+          {:else}
+            <div class="roster-foot">
+              <button onclick={() => goStep('2')}>Quay lại</button>
+              <button class="primary" onclick={() => goStep('7')}>Tiếp: Xem trước</button>
+            </div>
+          {/if}
+        </div>
+
+      {:else if step === '1'}
         <div class="roster-card">
           <h3>Các buổi nhóm</h3>
           <p class="roster-lead">Hội Thánh nhóm những ngày nào, mỗi ngày mấy lễ, mấy giờ? Thêm từng buổi: Chúa nhật, buổi trong tuần, buổi hàng ngày hay ngày riêng lẻ.</p>
@@ -329,7 +410,7 @@
           {/if}
           <div class="roster-foot">
             <button onclick={() => goStep('1')}>Quay lại</button>
-            {#if services.length}<button class="primary" onclick={() => goStep('7')}>Tiếp: Xem trước</button>{/if}
+            {#if services.length}<button class="primary" onclick={() => goStep(needsLists ? '4' : '7')}>{needsLists ? 'Tiếp: Danh sách' : 'Tiếp: Xem trước'}</button>{/if}
           </div>
         </div>
 
@@ -347,7 +428,7 @@
           {/if}
           {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
           <div class="roster-foot">
-            <button onclick={() => goStep('2')}>Quay lại</button>
+            <button onclick={() => goStep(needsLists ? '4' : '2')}>Quay lại</button>
             {#if services.length}
               <button class="primary" disabled={saving || !!problems.length || !!blocked} onclick={use}>{saving ? 'Đang ghi…' : 'Dùng lịch này'}</button>
             {/if}

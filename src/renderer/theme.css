@@ -1821,6 +1821,34 @@ header.roster-row { align-items: baseline; }
 .roster-card .alert ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
 .roster-card .alert p { margin: 0; }
 .roster-preview-q { margin-left: 0; }
+/* Step 4 Danh sách (T-412): an item per block under its service, its lists side by side when split. */
+.roster-list-item .roster-note { max-width: 72ch; }
+.roster-list-item { display: grid; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--line); min-width: 0; }
+.roster-service > h4 + .roster-list-item { border-top: 0; padding-top: 0; }
+.roster-list-item > header .roster-switch { margin-left: auto; }
+.roster-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: var(--sp-4); min-width: 0; }
+.roster-list { display: grid; gap: var(--sp-2); align-content: start; min-width: 0; padding-top: var(--sp-3); border-top: 2px solid var(--line); } /* not a card: the service block is already one */
+.roster-list .roster-row { align-items: center; }
+.roster-list .roster-row > label { flex: 1 1 10em; }
+.roster-list .roster-row > label input { width: 100%; }
+.roster-people { list-style: none; margin: 0; padding: 0; display: grid; }
+.roster-people li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.roster-people li:last-child { border-bottom: 0; }
+.roster-person { flex: 1 1 12em; min-width: 0; max-width: 40em; overflow-wrap: anywhere; }
+.roster-person b { font-weight: 500; color: var(--ink); }
+.roster-person small { display: block; font-size: var(--fs-sm); color: var(--muted); }
+.roster-people li.away .roster-person b { color: var(--muted); }
+.roster-away { font-size: var(--fs-sm); font-style: italic; color: var(--accent-deep); }
+.roster-person-acts { display: inline-flex; gap: var(--sp-2); margin-left: auto; }
+.roster-person-acts button, .roster-leave button { min-height: 34px; height: auto; padding: 4px 14px; }
+.roster-leave { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3); border-radius: var(--r-md); background: var(--sand); }
+.roster-leave label { display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.roster-leave .roster-note { flex-basis: 100%; }
+.roster-ask { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--warn-soft); color: var(--ink); }
+.roster-ask p { margin: 0; max-width: 72ch; overflow-wrap: anywhere; }
+.roster-list-add input:not([type=date]) { width: 16em; max-width: 100%; }
+.roster-list-add select { max-width: 100%; }
+.roster-add-group { justify-self: start; }
 @media (max-width: 1100px) {
   .roster-setup { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
   .roster-steps { position: static; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }

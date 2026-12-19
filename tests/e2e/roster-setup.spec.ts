@@ -46,6 +46,12 @@ async function openSetup(): Promise<Page> {
   return win
 }
 const dir = () => join(vault, 'Roster', 'Lịch phục vụ')
+/** From step 2 to the preview: through step 4 `Danh sách` when a service needs lists (T-412). */
+async function toPreview(win: Page): Promise<void> {
+  const lists = win.getByRole('button', { name: 'Tiếp: Danh sách' })
+  if (await lists.count()) await lists.click()
+  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+}
 const readData = async (f: string) => parseNote(await readFile(join(dir(), f), 'utf8')).data as Record<string, any>
 
 /** Builds one service on step 1 the way the pastor would. */
@@ -114,7 +120,7 @@ async function build(win: Page, services: FakeService[]): Promise<void> {
   for (const s of services) await step1(win, s)
   await win.getByRole('button', { name: 'Tiếp: Tiết mục' }).click()
   for (const s of services) await step2(win, s)
-  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  await toPreview(win)
   await expect(win.locator('.roster-setup [role=alert]')).toHaveCount(0)
   await win.getByRole('button', { name: 'Dùng lịch này' }).click()
   await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
@@ -144,7 +150,7 @@ test('check 1: from the blank page, Chúa nhật with HDCT and Dâng hiến, Dù
   await win.getByRole('button', { name: 'Thêm buổi nhóm' }).click()
   await expect(win.locator('.roster-service')).toHaveCount(0)
   const steps = win.getByRole('navigation', { name: 'Các bước đặt lịch' })
-  expect(await steps.locator('b').allInnerTexts()).toEqual(['Các buổi nhóm', 'Tiết mục', 'Xem trước'])
+  expect(await steps.locator('b').allInnerTexts()).toEqual(['Các buổi nhóm', 'Tiết mục', 'Danh sách', 'Xem trước'])
   await expect(win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' })).toHaveAttribute('aria-current', 'page')
   // Huỷ before anything: nothing on disk.
   await steps.getByRole('button', { name: 'Huỷ' }).click()
@@ -160,7 +166,7 @@ test('check 1: from the blank page, Chúa nhật with HDCT and Dâng hiến, Dù
   await expect(readdir(dir())).rejects.toThrow()
   await steps.getByRole('button', { name: 'Huỷ' }).click()
   await win.getByRole('alertdialog').getByRole('button', { name: 'Ở lại' }).click()
-  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  await toPreview(win)
   // The preview is the real roster table, before anything is written.
   expect(await heads(mainOf(win, 'Nhóm Chúa nhật'))).toEqual(['Hướng dẫn chương trình', 'Dâng hiến'])
   await expect(readdir(dir())).rejects.toThrow()
@@ -300,7 +306,7 @@ test('check 7: Tự nhập hết asks no count, and its table looks like the oth
   await expect(sec.locator('.roster-num')).toHaveCount(0) // no "how many people"
   await expect(sec.getByText('Danh sách')).toHaveCount(0)
   await win.screenshot({ path: 'evidence/T-410/check7-step2.png', fullPage: true })
-  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  await toPreview(win)
   await win.getByRole('button', { name: 'Dùng lịch này' }).click()
   await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
   const data = await readData('Cách đặt lịch.md')
@@ -349,6 +355,8 @@ test('keyboard only: blank page to Dùng lịch này, every control reached with
   await tabTo(win.getByRole('button', { name: 'Thêm một người' }).first())
   await win.keyboard.press('Enter')
   await tabTo(win.getByLabel('Khi nào có Đón khách'))
+  await tabTo(win.getByRole('button', { name: 'Tiếp: Danh sách' })) // step 4 (T-412), then on to the preview
+  await win.keyboard.press('Enter')
   await tabTo(win.getByRole('button', { name: 'Tiếp: Xem trước' }))
   await win.keyboard.press('Enter')
   await tabTo(win.getByRole('button', { name: 'Dùng lịch này' }))
@@ -380,7 +388,7 @@ async function oneService(win: Page): Promise<Locator> {
   await win.getByRole('button', { name: 'Tiếp: Tiết mục' }).click()
   await win.getByLabel('Tiết mục khác').fill('Việc thử')
   await win.getByRole('button', { name: 'Thêm', exact: true }).click()
-  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  await toPreview(win)
   return win.getByRole('button', { name: 'Dùng lịch này' })
 }
 

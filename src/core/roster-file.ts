@@ -15,7 +15,9 @@ export type OffDays = Record<string, string>
 /** One entry of `bang`: one table of the body. */
 export type Table = { buoi: string; tiet_muc?: string; tu: Day; den: Day; cot: ColumnKey[] }
 /** A table as the setup wants it this year: its days, column titles and the heading lines written before it in a new file. */
-export type YearTable = Table & { days: Day[]; titles: string[]; head: string[] }
+export type YearTable = Table & { days: Day[]; titles: string[]; head: string[]; since?: true }
+// `since`: the first table of one period when the service has more than one this year (read from the shape, never from a
+// heading's words: an item's name is the pastor's text and may start with `từ `, T-412).
 /** `table` is the body table's index for ROSTER_TABLE (that table is read only and kept byte for byte). */
 export type YearProblem = { code: 'ROSTER_NOT_OURS' | 'ROSTER_BROKEN' | 'ROSTER_TABLE'; where: string; buoi?: string; table?: number }
 
@@ -127,7 +129,7 @@ export function yearTables(setup: RosterSetup, year: number): YearTable[] {
       }
       return tables
     }).filter(ts => ts.length)
-    if (mine.length > 1) for (const ts of mine) ts[0].head.unshift(`### từ ${dm(ts[0].tu)}`)
+    if (mine.length > 1) for (const ts of mine) { ts[0].head.unshift(`### từ ${dm(ts[0].tu)}`); ts[0].since = true }
     if (mine.length) mine[0][0].head.unshift(`## ${slotToMd(nameOf(setup, id), false, false)}`) // names as plain text, like cells (T-430 finding 5)
     out.push(...mine.flat())
   }

@@ -85,7 +85,7 @@ export function rosterSheets(setup: RosterSetup, year: number, from: Day, to: Da
     }
     sheet.tables.push({
       ...(t.tiet_muc ? { item: s.tiet_muc.find(i => i.id === t.tiet_muc)?.ten ?? t.tiet_muc } : {}),
-      ...(t.head.some(h => h.startsWith('### từ')) ? { since: dm(t.tu) } : {}),
+      ...(t.since ? { since: dm(t.tu) } : {}),
       groups, cols, rows: rows.map(day => ({ day, notes: sparse.filter(x => x.days.has(day)).map(x => x.ten) })),
     })
   }
