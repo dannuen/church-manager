@@ -19,7 +19,9 @@
     startLeave, endLeave, personEntry, matchPeople, genderIn, type Gender, type Split,
   } from '../roster-lists'
 
-  let { setup, services, today }: { setup: RosterSetup; services: Service[]; today: Day } = $props()
+  // `waiting`: people waiting for "nam hay nữ?", per item. They are in no list until answered, so the page holds them (bound)
+  // and stops Lưu and the other steps while someone waits (T-441: never dropped from the setup file).
+  let { setup, services, today, waiting = $bindable({}) }: { setup: RosterSetup; services: Service[]; today: Day; waiting?: Record<string, ListPerson[]> } = $props()
 
   const people = useNotes('Người'), bans = useNotes('Ban ngành'), lists = useNotes('Danh sách')
   const ok = $derived(people.list.filter(r => !r.error))
@@ -42,8 +44,6 @@
   const fullDay = (d: Day) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
   const gender = (p: ListPerson) => genderIn(p, ok)
 
-  // People waiting for "nam hay nữ?", per item (they are in no list until answered).
-  let waiting = $state<Record<string, ListPerson[]>>({})
   let typed = $state<Record<string, string>>({})
   let who = $state<{ at: string; text: string; recs: NoteRec[] } | null>(null)
   let told = $state<Record<string, string>>({})
@@ -178,7 +178,7 @@
         {#if kind === 'gender'}
           {@render adder(t, `${t.id}:`)}
           <p class="roster-note">Người có hồ sơ được xếp theo ô giới tính trong hồ sơ. Người chưa ghi thì app hỏi.</p>
-          {#each waiting[t.id] ?? [] as p (p.nguoi ?? p.ten)}
+          {#each waiting[t.id] ?? [] as p, i (`${i}:${p.nguoi ?? p.ten}`)}
             <div class="roster-ask" role="group" aria-label="Giới tính của {p.ten}">
               <p>{p.ten} {p.nguoi ? 'chưa ghi giới tính trong hồ sơ' : 'không có hồ sơ'}. Nam hay nữ?</p>
               <div class="roster-chips">

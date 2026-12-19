@@ -12,7 +12,7 @@
   import { back, goInstead, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
-  import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type RosterSetup, type Service } from '../../core/roster'
+  import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type ListPerson, type RosterSetup, type Service } from '../../core/roster'
   import { YEAR_MARKER } from '../../core/roster-file'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
   import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
@@ -47,6 +47,7 @@
   const shownStep = $derived(made ? '4' : step)
   const at = $derived(STEPS.findIndex(s => s.id === shownStep))
   function goStep(id: string) {
+    if (waitCount && id !== '4') return // someone waits for "nam hay nữ?": the sentence under the lists says why (T-441)
     step = id
     showArg('roster-setup', id)
     document.querySelector('.page')?.scrollTo({ top: 0 })
@@ -73,7 +74,10 @@
   const dirty = $derived(made ? workDirty : services.length > 0)
   // Step 4 only for a service that is not "Tự nhập hết" and has items (plan 10a: skipped otherwise).
   const needsLists = $derived(services.some(s => !s.tu_nhap_het && s.tiet_muc.length))
-  const peopleCount = (d: RosterSetup) => d.danh_sach.reduce((n, l) => n + l.nguoi.length, 0)
+  // People waiting for "nam hay nữ?" (step 4): in no list until answered, so Lưu and the other steps wait for them (T-441).
+  let waiting = $state<Record<string, ListPerson[]>>({})
+  const waitCount = $derived(Object.values(waiting).reduce((n, w) => n + w.length, 0))
+  const peopleCount = (d: RosterSetup) => d.danh_sach.reduce((n, l) => n + l.nguoi.length, 0) + waitCount
   // A service of 2+ sittings that picked "Riêng từng lễ" before it had items (page only, never written).
   let perSitting = $state<Record<string, boolean>>({})
   const per = (s: Service) => s.le.length >= 2 && (!isSame(s) || !!perSitting[s.id])
@@ -171,7 +175,7 @@
     })
   }
   function listsSave() {
-    if (!work || !old?.setup || saving || workProblems.length || blocked) return
+    if (!work || !old?.setup || saving || workProblems.length || blocked || waitCount) return
     saveError = null
     try {
       const p = listsPlan($state.snapshot(old.setup), $state.snapshot(work), yearsOnDisk())
@@ -237,19 +241,20 @@
         <div class="roster-card">
           <h3>Danh sách</h3>
           <p class="roster-lead">Ai phục vụ tiết mục nào? Thêm từ Người, Ban Chấp sự, Ban ngành, hoặc gõ tên bất kỳ. Danh sách dùng để gợi ý tên khi gõ vào lịch; không bắt buộc.</p>
-          <RosterLists setup={lsetup} services={lsetup.phien[lsetup.phien.length - 1].buoi} today={isoDay(clock.today)} />
+          <RosterLists setup={lsetup} services={lsetup.phien[lsetup.phien.length - 1].buoi} today={isoDay(clock.today)} bind:waiting />
+          {#if waitCount}<p class="roster-note" role="status">Còn {waitCount} người chưa biết nam hay nữ. Hãy trả lời ở trên trước khi {made ? 'lưu' : 'sang bước khác'}.</p>{/if}
           {#if made}
             {#if blocked}<div role="alert" class="alert">{blocked.text}</div>{/if}
             {#if workProblems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each workProblems as p}<li>{p}</li>{/each}</ul></div>{/if}
             {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
             <div class="roster-foot">
               <button onclick={() => goInstead('roster')}>Về lịch phục vụ</button>
-              <button class="primary" disabled={saving || !workDirty || !!workProblems.length || !!blocked} onclick={listsSave}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu danh sách' : 'Đã lưu'}</button>
+              <button class="primary" disabled={saving || !workDirty || !!workProblems.length || !!blocked || !!waitCount} onclick={listsSave}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu danh sách' : 'Đã lưu'}</button>
             </div>
           {:else}
             <div class="roster-foot">
-              <button onclick={() => goStep('2')}>Quay lại</button>
-              <button class="primary" onclick={() => goStep('7')}>Tiếp: Xem trước</button>
+              <button disabled={!!waitCount} onclick={() => goStep('2')}>Quay lại</button>
+              <button class="primary" disabled={!!waitCount} onclick={() => goStep('7')}>Tiếp: Xem trước</button>
             </div>
           {/if}
         </div>

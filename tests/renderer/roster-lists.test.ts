@@ -50,12 +50,16 @@ describe('lists', () => {
     expect(d.danh_sach[0].nguoi.map(p => p.ten)).toEqual(['Chị Thử', 'Đinh Văn Giả'])
   })
 
-  it('a typed name: the note of that name, else every person with it (two: ask), else a free name', () => {
+  it('a typed name: every person whose note name, nickname or full name it is (two or more: ask, never pick), else a free name', () => {
     const twins = [...PEOPLE, person('Hồ Văn Mẫu (1999)', { ho_ten: 'Hồ Văn Mẫu' })]
     expect(matchPeople('Đinh Văn Giả', twins).map(r => r.name)).toEqual(['Đinh Văn Giả'])
     expect(matchPeople('chị thử', twins).map(r => r.name)).toEqual(['Lâm Thị Thử'])
-    expect(matchPeople('Hồ Văn Mẫu', twins).map(r => r.name)).toEqual(['Hồ Văn Mẫu']) // the note's own name wins
-    expect(matchPeople('Hồ Văn Mẫu'.normalize('NFD'), twins)).toHaveLength(1)
+    // T-441 (T-439 finding 3): two people with one name are asked about, never picked by the note's file name.
+    expect(matchPeople('Hồ Văn Mẫu', twins).map(r => r.name)).toEqual(['Hồ Văn Mẫu', 'Hồ Văn Mẫu (1999)'])
+    expect(matchPeople('Hồ Văn Mẫu'.normalize('NFD'), twins)).toHaveLength(2)
+    expect(matchPeople('Hồ Văn Mẫu (1999)', twins).map(r => r.name)).toEqual(['Hồ Văn Mẫu (1999)']) // the picked file name: one
+    const same = [person('Tô Văn Trùng', { ho_ten: 'Tô Văn Trùng' }), person('Tô Văn Trùng 2', { ho_ten: 'Tô Văn Trùng' })]
+    expect(matchPeople('tô văn trùng', same)).toHaveLength(2)
     expect(matchPeople('Khách lạ', twins)).toEqual([])
     const two = [person('A1', { ho_ten: 'Tô Văn Trùng' }), person('A2', { ho_ten: 'Tô Văn Trùng' })]
     expect(matchPeople('Tô Văn Trùng', two)).toHaveLength(2)
@@ -85,6 +89,12 @@ describe('Nam và nữ (check 8)', () => {
     setPart(d, t.id, t.phan![1].id, { so_nguoi: 3 })
     expect(t.phan!.map(p => p.so_nguoi)).toEqual([2, 3])
     expect(s.tiet_muc[0].phan![1].so_nguoi).toBe(3)
+  })
+
+  it('a gender written with a capital (Nam, NỮ) is read, never asked again (T-439 finding 7)', () => {
+    const recs = [person('Cao Văn Hoa', { gioi_tinh: 'Nam' }), person('Cao Thị Hoa', { gioi_tinh: 'NỮ' })]
+    expect(genderIn({ nguoi: '[[Cao Văn Hoa]]', ten: 'x' }, recs)).toBe('nam')
+    expect(genderIn({ nguoi: '[[Cao Thị Hoa]]', ten: 'x' }, recs)).toBe('nữ')
   })
 
   it('back to one list: nobody is dropped', () => {
@@ -174,7 +184,8 @@ describe('saves', () => {
     const split = structuredClone(old)
     setSplit(split, 't2', 'gender', gender)
     const b = listsPlan(old, split, [{ year: 2027, note }])
-    expect(b.text).toBe('Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?')
+    // T-441: the question names the column that goes and says the days already past go too.
+    expect(b.text).toBe('Cột Chúa nhật · Dâng hiến được chia lại ở mọi ngày của năm 2027, kể cả những ngày đã qua. Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?')
     expect(b.files.map(f => f.year)).toEqual([2027])
     const after = readYear({ data: b.files[0].y.data, body: b.files[0].y.body }, b.setup, 2027)
     expect(after.cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([{ text: 'Người Dẫn', locked: true }]) // other columns keep their names

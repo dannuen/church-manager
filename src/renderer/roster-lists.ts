@@ -5,7 +5,7 @@
 // names: `danh_sach`, `phan`, `loc`, `nguoi`, `ten`, `nguon`, `nghi`. No church word here: `Nam`, `Nữ` and `Nhóm <n>` are
 // only the first names of parts, and the pastor can change a group's name.
 import { readSetup, setupData, type Item, type List, type ListPerson, type Part, type RosterSetup } from '../core/roster'
-import { yearTables } from '../core/roster-file'
+import { yearTables, nameOf } from '../core/roster-file'
 import type { Day } from '../core/roster-dates'
 import type { Note } from '../core/note'
 import { linkName, linkTo, str, type NoteRec } from '../core/records'
@@ -146,21 +146,18 @@ export function personEntry(rec: NoteRec, nguon?: string): ListPerson {
   const ten = nfc(str(rec.data, 'ten_goi')) || nfc(str(rec.data, 'ho_ten')) || nfc(rec.name)
   return { nguoi: linkTo(rec.name), ten, ...(nguon ? { nguon: linkTo(nguon) } : {}) }
 }
-/** The people a typed text means: the note of that name, else every person whose nickname or full name it is (two or
- *  more: the page asks who, never picks; none: a free name). */
+/** The people a typed text means: every person whose note name, nickname or full name it is (two or more: the page asks
+ *  who, never picks, GOAL edge case "two people with one name"; none: a free name). */
 export function matchPeople(text: string, people: NoteRec[]): NoteRec[] {
   const t = nfc(text.trim()).toLowerCase()
   if (!t) return []
-  const ok = people.filter(r => !r.error)
-  const byName = ok.filter(r => nfc(r.name).toLowerCase() === t)
-  if (byName.length) return byName
-  return ok.filter(r => [str(r.data, 'ten_goi'), str(r.data, 'ho_ten')].some(x => x && nfc(x).toLowerCase() === t))
+  return people.filter(r => !r.error && [r.name, str(r.data, 'ten_goi'), str(r.data, 'ho_ten')].some(x => x && nfc(x).toLowerCase() === t))
 }
 /** The gender in the person's note ('nam' or 'nữ'), '' when not written or for a free name. */
 export function genderIn(p: ListPerson, people: NoteRec[]): Gender | '' {
   const name = p.nguoi ? linkName(p.nguoi) : null
   const rec = name ? people.find(r => nfc(r.name) === nfc(name)) : undefined
-  const g = rec ? nfc(str(rec.data, 'gioi_tinh')) : ''
+  const g = rec ? nfc(str(rec.data, 'gioi_tinh')).trim().toLowerCase() : ''
   return g === 'nam' || g === 'nữ' ? g : ''
 }
 
@@ -185,6 +182,12 @@ export function listsPlan(old: RosterSetup, next: RosterSetup, years: { year: nu
     const r = yearLoss(note, setup, year)
     files.push({ year, y: r.y })
     const t = lossText(year, { ...r, later: 0 })
+    // A split changes the item's columns in every version, so the days already past lose their names too: say which
+    // columns (T-441; a change from a day is US5, T-413).
+    const cols = (s: RosterSetup) => yearTables(s, year).flatMap(x => x.cot.map((c, i) => ({ k: `${x.buoi}|${c}`, title: `${nameOf(s, x.buoi)} · ${x.titles[i]}` })))
+    const kept = new Set(cols(setup).map(c => c.k))
+    const gone = [...new Set(cols(old).filter(c => !kept.has(c.k)).map(c => c.title))]
+    if (t && gone.length) texts.push(`Cột ${gone.join(', ')} được chia lại ở mọi ngày của năm ${year}, kể cả những ngày đã qua.`)
     if (t) texts.push(t)
   }
   return { data, setup, files, text: texts.length ? texts.join(' ') : null }

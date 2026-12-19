@@ -77,6 +77,11 @@ test('check 8: Ban Chấp sự split Nam và nữ, 2 each; the one without a gen
   const ask = dh.getByRole('group', { name: 'Giới tính của Kha Minh Chưa' })
   await expect(ask).toContainText('Kha Minh Chưa chưa ghi giới tính trong hồ sơ. Nam hay nữ?')
   await win.screenshot({ path: 'evidence/T-412/check8-ask.png' })
+  // T-441: while someone waits, the other steps wait too (the person would be lost), with a plain sentence.
+  await expect(win.getByRole('button', { name: 'Tiếp: Xem trước' })).toBeDisabled()
+  await expect(win.getByText('Còn 1 người chưa biết nam hay nữ. Hãy trả lời ở trên trước khi sang bước khác.')).toBeVisible()
+  await steps.getByRole('button', { name: /Xem trước/ }).click()
+  await expect(win.getByRole('heading', { name: 'Danh sách', exact: true })).toBeVisible()
   await ask.getByRole('button', { name: 'Nữ', exact: true }).click()
   await expect(ask).toHaveCount(0)
   expect(await names(lists.nth(1))).toEqual(['Lâm Thị Thử', 'Vũ Thị Nháp', 'Kha Minh Chưa'])
@@ -208,4 +213,66 @@ test('a split on a roster already made that takes away a column with names asks 
   const y = parseNote(await readFile(join(dir(), '2027.md'), 'utf8'))
   expect(y.body).toContain('| Ngày | Dâng hiến · Thanh niên | Dâng hiến · Nhóm 2 |')
   expect(y.body).not.toContain('Tên Đã Gõ')
+})
+
+// T-441 (T-439 findings 1 to 3).
+async function made(lists: Record<string, unknown>[]) {
+  const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Dâng hiến', so_nguoi: 2 }] }])
+  data.danh_sach = [{ id: 'd1', ten: 'Dâng hiến', nguoi: lists }]
+  ;(data.phien as any)[0].buoi[0].tiet_muc[0].danh_sach = 'd1'
+  await writeRoster(vault, data, { 2027: {} })
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  return win
+}
+
+test('Nam và nữ before the answers: Lưu waits with a sentence; nobody leaves the file, a Nghỉ entry stays', async () => {
+  const win = await made([{ ten: 'Khách Một', nghi: [{ tu: '2027-03-01' }] }, { ten: 'Khách Hai' }, { nguoi: '[[Đinh Văn Giả]]', ten: 'Đinh Văn Giả' }])
+  const before = await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByRole('button', { name: 'Nam và nữ' }).click()
+  await expect(dh.getByText('Nam hay nữ?')).toHaveCount(2)
+  const save = win.getByRole('button', { name: 'Lưu danh sách' })
+  await expect(save).toBeDisabled()
+  await expect(win.getByText('Còn 2 người chưa biết nam hay nữ. Hãy trả lời ở trên trước khi lưu.')).toBeVisible()
+  await expect(win.getByRole('navigation', { name: 'Các bước đặt lịch' })).toContainText('3 người trong danh sách')
+  await win.screenshot({ path: 'evidence/T-441/wait-save.png' })
+  expect(await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')).toBe(before)
+  await dh.getByRole('group', { name: 'Giới tính của Khách Một' }).getByRole('button', { name: 'Nữ', exact: true }).click()
+  await expect(save).toBeDisabled()
+  await dh.getByRole('group', { name: 'Giới tính của Khách Hai' }).getByRole('button', { name: 'Nam', exact: true }).click()
+  await save.click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
+  const all = s.danh_sach.flatMap((l: any) => l.nguoi)
+  expect(all.map((p: any) => p.ten).sort()).toEqual(['Khách Hai', 'Khách Một', 'Đinh Văn Giả'].sort())
+  expect(all.find((p: any) => p.ten === 'Khách Một').nghi).toEqual([{ tu: '2027-03-01' }])
+})
+
+test('the same free name twice in a list: Nam và nữ asks about both, no error', async () => {
+  const win = await made([{ ten: 'Khách Lạ' }, { ten: 'Khách Lạ' }])
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByRole('button', { name: 'Nam và nữ' }).click()
+  await expect(dh.getByRole('button', { name: 'Nam và nữ' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(dh.getByText('Nam hay nữ?')).toHaveCount(2)
+  await dh.getByRole('group', { name: 'Giới tính của Khách Lạ' }).first().getByRole('button', { name: 'Nam', exact: true }).click()
+  await expect(dh.getByText('Nam hay nữ?')).toHaveCount(1)
+})
+
+test('two people with one name: typing it asks who, the gender answer goes on the one picked', async () => {
+  await writeFile(join(vault, 'Người', 'Tô Văn Trùng.md'), serializeNote(null, { ho_ten: 'Tô Văn Trùng', ngay_sinh: '1970-01-01' }, ''))
+  await writeFile(join(vault, 'Người', 'Tô Văn Trùng 2.md'), serializeNote(null, { ho_ten: 'Tô Văn Trùng', ngay_sinh: '1999-01-01' }, ''))
+  const win = await made([])
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByRole('button', { name: 'Nam và nữ' }).click()
+  await dh.getByPlaceholder('Tên người…').fill('Tô Văn Trùng')
+  await dh.getByRole('button', { name: 'Thêm', exact: true }).click()
+  const who = dh.getByRole('group', { name: 'Đây là ai?' })
+  await expect(who).toContainText('Có 2 người tên “Tô Văn Trùng” trong Người. Đây là ai?')
+  await win.screenshot({ path: 'evidence/T-441/same-name.png' })
+  await who.getByRole('button', { name: 'Tô Văn Trùng 2, sinh 1999' }).click()
+  await dh.getByRole('group', { name: 'Giới tính của Tô Văn Trùng' }).getByRole('button', { name: 'Nữ', exact: true }).click()
+  await expect(dh.getByRole('list', { name: 'Danh sách Dâng hiến · Nữ' })).toContainText('Hồ sơ: Tô Văn Trùng 2')
+  await expect.poll(async () => (await readData('Người/Tô Văn Trùng 2.md')).gioi_tinh).toBe('nữ')
+  expect((await readData('Người/Tô Văn Trùng.md')).gioi_tinh).toBeUndefined()
 })

@@ -83,7 +83,7 @@ export const isLocked = (slot: { text: string; bold: boolean }, recorded: unknow
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const dm = (d: Day) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
-const nameOf = (setup: RosterSetup, buoi: string) => {
+export const nameOf = (setup: RosterSetup, buoi: string) => {
   for (const v of [...setup.phien].reverse()) { const s = v.buoi.find(x => x.id === buoi); if (s) return s.ten }
   return buoi
 }
