@@ -1825,6 +1825,39 @@ header.roster-row { align-items: baseline; }
 .roster-card .alert ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
 .roster-card .alert p { margin: 0; }
 .roster-preview-q { margin-left: 0; }
+/* Nhập lịch có sẵn (T-415): the file list as hairline rows, then one field block per table (the setup's `.roster-service`),
+   its columns as sand tags, the places not understood as a hairline list (where · the file's text · what the app does ·
+   the leave-out tick), a question on `--warn-soft`, and the table to be written behind `Xem bảng sẽ nhập`. */
+.roster-import .roster-service > *, .roster-import .roster-card > * { min-width: 0; overflow-wrap: anywhere; }
+.roster-blank-acts { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.import-files { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(22em, 1fr)); gap: 0 var(--sp-5); border-top: 1px solid var(--line); }
+.import-files li { border-bottom: 1px solid var(--line); min-width: 0; }
+.import-file { width: 100%; height: auto; min-height: 56px; padding: var(--sp-3); border-radius: var(--r-sm); background: transparent; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px var(--sp-4); text-align: left; }
+.import-file:hover:not(:disabled) { background: var(--row-hover); }
+.import-file b { font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; color: var(--ink); overflow-wrap: anywhere; }
+.import-file small { margin-left: auto; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.import-title { flex: 1 1 auto; margin: 0; font-family: var(--serif); font-size: var(--fs-xl); font-weight: 450; color: var(--ink); overflow-wrap: anywhere; }
+.import-year input { width: 8em; font-variant-numeric: tabular-nums; }
+.import-name { width: min(100%, 36em); font-family: var(--serif); font-size: var(--fs-md); }
+.import-meta { margin: 0; overflow-wrap: anywhere; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.import-cols { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; min-width: 0; }
+.import-colset { padding: 4px 13px; border-radius: var(--r-pill); background: var(--sand); color: var(--ink); font-size: var(--fs-sm); overflow-wrap: anywhere; min-width: 0; }
+.import-label { margin: 0; overflow-wrap: anywhere; min-width: 0; font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); }
+.import-cols .import-label { margin-right: var(--sp-2); }
+.import-problems { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(8em, 13em) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, auto); column-gap: var(--sp-4); }
+/* One grid for the whole list (subgrid), so the file's text and what the app does line up row under row. */
+.import-problems li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; row-gap: var(--sp-2); align-items: baseline; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.import-where { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.import-text { justify-self: start; max-width: 100%; padding: 1px 8px; border-radius: var(--r-sm); background: var(--sand); font-family: var(--serif); font-size: var(--fs-base); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.import-does { color: var(--ink-soft); line-height: 1.5; }
+.import-problems .roster-check { font-size: var(--fs-sm); min-height: 32px; }
+.import-ask { margin: 0; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--warn-soft); color: var(--ink); display: grid; gap: var(--sp-2); max-width: 72ch; }
+.import-ask legend { float: left; width: 100%; padding: 0; margin-bottom: var(--sp-1); font-weight: 500; color: var(--ink); }
+.import-ask .roster-check { min-height: 36px; }
+.import-sheet summary { cursor: pointer; width: fit-content; max-width: 100%; overflow-wrap: anywhere; color: var(--accent-deep); font-weight: 500; text-underline-offset: 3px; }
+.import-sheet summary:hover { text-decoration: underline; }
+.import-sheet[open] summary { margin-bottom: var(--sp-3); }
+@media (max-width: 1100px) { .import-problems { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .import-problems .roster-check { grid-column: 2; } }
 /* Step 4 Danh sách (T-412): an item per block under its service, its lists side by side when split. */
 .roster-list-item .roster-note { max-width: 72ch; }
 .roster-list-item { display: grid; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--line); min-width: 0; }

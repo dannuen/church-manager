@@ -302,6 +302,9 @@ export const ROSTER_BROKEN = (file: string): Plain => ({ text: `Đầu tệp ${f
 export const ROSTER_TABLE = (buoi: string, file: string): Plain => ({ text: `Bảng ${buoi} trong ${file} có số cột khác với cách đặt lịch, nên ứng dụng chỉ đọc bảng này. Hãy sửa dòng tiêu đề bảng trong Obsidian.`, retry: false })
 export const ROSTER_NEWER: Plain = { text: 'Tệp lịch này do một bản ứng dụng mới hơn tạo. Hãy cập nhật ứng dụng.', retry: false }
 export const ROSTER_NOT_OURS = (file: string): Plain => ({ text: `Tệp ${file} trong thư mục Lịch phục vụ không do ứng dụng tạo nên ứng dụng không ghi vào. Hãy chuyển nó ra chỗ khác.`, retry: false })
+// The import page (T-415): a question, not an error; and a file with no date column.
+export const ROSTER_IMPORTED = (ngay: string): Plain => ({ text: `Tệp này đã được nhập ngày ${ngay}. Nhập lại sẽ thêm một lần nữa.`, retry: false })
+export const ROSTER_NO_TABLE: Plain = { text: 'Không thấy bảng có cột ngày trong tệp này. Hãy chọn tệp khác.', retry: false }
 // The setup steps (T-410); rows in docs/plans/error-codes.md.
 export const ROSTER_COUNT: Plain = { text: 'Số người phải từ 1 đến 50.', retry: false }
 export const ROSTER_SITTINGS: Plain = { text: 'Số lễ phải từ 1 đến 12.', retry: false }

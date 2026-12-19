@@ -7,6 +7,7 @@
   // Editing (T-411, GOAL US3): a cell or a date opens its box; each change is one saveNote of the year file with one log
   // line, asked first when it would lose more than that change (yearSave) or when the cell was changed outside the app since
   // the box opened (plan 10a "Same cell edited in both places"). `Hoàn tác` and Ctrl+Z undo the last change (each a save).
+  // `Nhập lịch có sẵn` (blank page and top bar, T-415) opens the import page (RosterImportPage).
   // `Xoá lịch năm <năm>` (check 14, T-413): asked with what goes, then the year file to the Recycle Bin (trashRoster 'move').
   import { untrack } from 'svelte'
   import { useNotes, saveNote, refreshNotes } from '../data.svelte'
@@ -281,7 +282,10 @@
         <h3>Chưa có lịch phục vụ</h3>
         <p>Bắt đầu từ các buổi nhóm của Hội Thánh: nhóm ngày nào, mấy lễ, mấy giờ. Sau đó chọn tiết mục cho từng buổi.</p>
       </div>
-      <button class="primary" onclick={() => go('roster-setup', '1')}>Thêm buổi nhóm</button>
+      <div class="roster-blank-acts">
+        <button class="roster-quiet" onclick={() => go('roster-import')}>Nhập lịch có sẵn</button>
+        <button class="primary" onclick={() => go('roster-setup', '1')}>Thêm buổi nhóm</button>
+      </div>
     </div>
   {:else if setup}
     <div class="roster-bar">
@@ -299,7 +303,8 @@
         <button aria-pressed={view === 'buoi'} onclick={() => setView('buoi')}>Theo buổi</button>
         <button aria-pressed={view === 'tuan'} onclick={() => setView('tuan')}>Theo tuần</button>
       </div>
-      {#if read && !read.problems.length}<button class="roster-quiet" onclick={() => go('roster-setup', '4')}>Đặt lịch</button>{/if}
+      {#if read && !read.problems.length}<button class="roster-quiet" onclick={() => go('roster-setup', '4')}>Đặt lịch</button>
+        <button class="roster-quiet" onclick={() => go('roster-import')}>Nhập lịch có sẵn</button>{/if}
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
     {#if hidden}<p class="roster-note" role="status">Năm {year} còn kiểu cũ: {hidden} trong tệp {year}.md chưa hiện trên trang. Mở Đặt lịch rồi bấm Lưu thay đổi để làm nốt.</p>{/if}

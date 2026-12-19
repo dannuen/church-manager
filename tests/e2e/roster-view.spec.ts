@@ -46,8 +46,8 @@ test('no roster yet: the blank page with Thêm buổi nhóm only, right after Th
   await expect(rail.getByRole('button', { name: 'Lịch phục vụ' })).toHaveAttribute('aria-current', 'page')
   await expect(win.getByRole('heading', { name: 'Chưa có lịch phục vụ' })).toBeVisible()
   await expect(win.getByRole('button', { name: 'Thêm buổi nhóm' })).toBeVisible()
-  // Shown only what works (T-415 adds the import): no import button, no table, no church template.
-  await expect(win.getByRole('button', { name: 'Nhập lịch có sẵn' })).toHaveCount(0)
+  // Shown only what works: the import (T-415) beside Thêm buổi nhóm, no table, no church template.
+  await expect(win.getByRole('button', { name: 'Nhập lịch có sẵn' })).toBeVisible()
   await expect(win.locator('.roster-table')).toHaveCount(0)
   await win.screenshot({ path: 'evidence/T-409/blank.png' })
 })

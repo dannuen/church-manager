@@ -27,6 +27,7 @@ import HistoryPage from '../pages/HistoryPage.svelte'
 import PhotosPage from '../pages/PhotosPage.svelte'
 import AlbumPage from '../pages/AlbumPage.svelte'
 import RosterSetupPage from '../pages/RosterSetupPage.svelte'
+import RosterImportPage from '../pages/RosterImportPage.svelte'
 import RosterPage from '../pages/RosterPage.svelte'
 
 export type Module = {
@@ -69,6 +70,8 @@ registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'care', tile
 registerPage('roster', 'Lịch phục vụ', 'roster', RosterPage)
 // Đặt lịch (plan 10a, T-410): arg = the step (`1`, `2`, `7`); the rail marks Lịch phục vụ.
 registerPage('roster-setup', 'Đặt lịch phục vụ', 'roster', RosterSetupPage, false)
+// Nhập lịch có sẵn (plan 10a, T-415): a markdown file of Roster/ as a preview, then Nhập; the rail marks Lịch phục vụ.
+registerPage('roster-import', 'Nhập lịch phục vụ', 'roster', RosterImportPage, false)
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 // Tài chính (plan 7 decisions 6, 10): the live tile and the page. Arg: `<năm>` or `<năm>-<MM>` (Nhập ngay).
 registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: MoneyTile, page: MoneyPage })

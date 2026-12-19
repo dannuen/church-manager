@@ -370,3 +370,36 @@ test('@fullscreen Lịch phục vụ fills a full-screen window from 1280 to 384
   }
   expect(problems, problems.join('\n')).toEqual([])
 })
+
+// Nhập lịch có sẵn (plan 10a, T-415): the file list, then the preview of a file with two days in one row and of the old
+// tool's export (its separate table asks where it goes), with the table to be written open.
+test('@fullscreen Nhập lịch có sẵn fills a full-screen window from 1280 to 3840 wide', async () => {
+  test.setTimeout(150_000)
+  await mkdir(join(vault, 'Roster'), { recursive: true })
+  for (const f of ['hai-ngay-mot-hang.md', 'xuat-cong-cu-cu.md']) await writeFile(join(vault, 'Roster', f), await readFile(join('tests', 'fixtures', 'roster', f)))
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(() => window.__setToday!('2027-02-10'))
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  const pages: [string, () => Promise<void>][] = [
+    ['Nhập lịch chọn tệp', async () => {
+      await rail.getByRole('button', { name: 'Lịch phục vụ' }).click()
+      await win.getByRole('button', { name: 'Nhập lịch có sẵn' }).click()
+      await expect(win.locator('.import-file')).toHaveCount(2)
+    }],
+    ['Nhập lịch xem trước', async () => {
+      await win.locator('.import-file', { hasText: 'hai-ngay-mot-hang' }).click()
+      await expect(win.locator('section.roster-service')).toHaveCount(2)
+      for (const d of await win.locator('details.import-sheet summary').all()) await d.click()
+    }],
+    ['Nhập lịch bảng riêng', async () => {
+      await win.getByRole('button', { name: 'Chọn tệp khác' }).click()
+      await win.locator('.import-file', { hasText: 'xuat-cong-cu-cu' }).click()
+      await expect(win.locator('fieldset.import-ask')).toBeVisible()
+    }],
+  ]
+  const problems = await checkPages(win, pages)
+  for (const w of [1280, 3840]) { await setWidth(win, w); await win.screenshot({ path: `evidence/T-415/xem-truoc-${w}.png`, fullPage: true }) }
+  expect(problems, problems.join('\n')).toEqual([])
+})
