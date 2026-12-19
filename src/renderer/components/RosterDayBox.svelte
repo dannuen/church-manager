@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MaxNote from './MaxNote.svelte'
   // The date box of the roster page (GOAL US3, T-411): `Nghỉ ngày này` with a reason, or `Nhóm lại` on a day off. The names of
   // the row stay in the file either way (plan 10a decision 5). Opened beside its date, modal; Escape is Huỷ.
   import { onMount } from 'svelte'
@@ -34,6 +35,7 @@
     {#if reason === undefined}
       <label class="roster-box-fields"><span>Lý do nghỉ</span>
         <input bind:value={why} bind:this={field} maxlength="120" autocomplete="off" placeholder="Ví dụ: Tết" /></label>
+      <MaxNote value={why} max={120} />
       <p class="roster-box-when">Tên đã có trong ngày này vẫn được giữ, để khi nhóm lại thì có lại.</p>
     {:else}
       <p class="roster-box-when">Ngày này đang nghỉ{reason ? `: ${reason}` : ''}. Nhóm lại thì tên đã có trở về.</p>

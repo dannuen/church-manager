@@ -327,3 +327,40 @@ test('an item already Nam và nữ: one typed name waiting for an answer counts 
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người', exact: true }).click()
   await expect(win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })).toBeVisible()
 })
+
+// T-417 (T-440 findings 1, 2, 4, 5): keyboard and limits in step 4. Made-up names only.
+test('keyboard: answering Nam hay nữ keeps the focus in the item; Escape closes the Nghỉ form back to its button', async () => {
+  const win = await made([{ ten: 'Khách Một' }, { ten: 'Khách Hai' }])
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByRole('button', { name: 'Nam và nữ' }).click()
+  const nu = dh.getByRole('group', { name: 'Giới tính của Khách Một' }).getByRole('button', { name: 'Nữ', exact: true })
+  await nu.focus(); await win.keyboard.press('Space')
+  // The next question takes the focus, then the name field: never the page top.
+  await expect(dh.getByRole('group', { name: 'Giới tính của Khách Hai' }).getByRole('button', { name: 'Nam', exact: true })).toBeFocused()
+  await win.keyboard.press('Space')
+  await expect(dh.getByLabel('Thêm người cho Dâng hiến')).toBeFocused()
+  const nghi = dh.getByRole('button', { name: 'Nghỉ', exact: true }).first()
+  await nghi.focus(); await win.keyboard.press('Enter')
+  const form = dh.getByRole('group', { name: /^Nghỉ: / })
+  await expect(form.getByLabel('Nghỉ từ ngày')).toBeFocused() // the form takes the focus
+  await win.keyboard.press('Escape')
+  await expect(form).toHaveCount(0)
+  await expect(nghi).toBeFocused()
+})
+
+test('a name at the letter limit says so; two groups with one name are marked and stop Lưu', async () => {
+  const win = await made([{ ten: 'Khách Một' }])
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByPlaceholder('Tên người…').fill('Ngô '.repeat(40))
+  await expect(dh.getByText('Tối đa 120 chữ; phần dài hơn không được giữ.')).toBeVisible()
+  await dh.getByPlaceholder('Tên người…').fill('')
+  await dh.getByRole('button', { name: 'Nhóm tự đặt' }).click()
+  const fields = dh.getByLabel('Tên nhóm')
+  await fields.nth(1).fill('Nhóm 1')
+  await expect(fields.nth(1)).toHaveAttribute('aria-invalid', 'true')
+  await expect(dh.getByText('Tên này trùng với một nhóm ở trên. Hãy đổi tên.')).toBeVisible()
+  await expect(win.getByRole('alert').filter({ hasText: 'Hai nhóm cùng tên "Nhóm 1". Hãy đổi tên một nhóm.' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Lưu thay đổi' })).toBeDisabled()
+  await fields.nth(1).fill('Nhóm thanh niên')
+  await expect(dh.getByText('Tên này trùng với một nhóm ở trên. Hãy đổi tên.')).toHaveCount(0)
+})

@@ -31,9 +31,22 @@ async function pool<T>(items: T[], limit: number, fn: (item: T) => Promise<void>
   }))
 }
 
+// The app's own folders, as the app spells them. Windows names ignore case, so a church folder spelled in another case
+// (`Roster/lịch phục vụ/`) is that same folder: its files are keyed under the app's spelling, or the app's own write came back
+// from the walk as an outside file and the next save was refused as note_changed (T-417, from T-458).
+const APP_DIRS = process.platform === 'linux' ? [] : ['Roster/Lịch phục vụ']
+
 export class VaultStore {
   private files = new Map<string, VaultFile>()
   private disk = new Map<string, string>() // NFC rel -> rel as spelled on disk (may be NFD)
+  private dirs = new Map(APP_DIRS.map(d => [d.toLowerCase(), d]))
+
+  /** NFC rel with an app folder spelled the app's way. */
+  private key(diskRel: string): string {
+    const rel = nfc(diskRel), i = rel.lastIndexOf('/')
+    const dir = i < 0 ? undefined : this.dirs.get(rel.slice(0, i).toLowerCase())
+    return dir ? dir + rel.slice(i) : rel
+  }
 
   constructor(readonly vaultDir: string) {}
 
@@ -82,7 +95,7 @@ export class VaultStore {
     // does not flip between them and report "changed" each refresh, which looped the watcher (T-324). Claimed before the await.
     const claimed = new Set<string>()
     await pool(found, 32, async diskRel => {
-      const rel = nfc(diskRel)
+      const rel = this.key(diskRel)
       if (claimed.has(rel)) return
       claimed.add(rel)
       const old = this.files.get(rel)
@@ -115,7 +128,7 @@ export class VaultStore {
 
   /** null: the file is gone. `old` comes back as is when the file did not change. */
   private async readOne(diskRel: string, old?: VaultFile): Promise<VaultFile | null> {
-    const rel = nfc(diskRel), abs = join(this.vaultDir, diskRel)
+    const rel = this.key(diskRel), abs = join(this.vaultDir, diskRel)
     // A file we cannot read now (held by another program) is kept read-only and read again on the next refresh (mtime -1).
     const unreadable: VaultFile = old?.mtimeMs === -1 ? old : { rel, mtimeMs: -1, size: -1, note: isMd(rel) ? { data: {}, body: '', raw: '', eol: '\n', error: 'unreadable' } : null }
     let s

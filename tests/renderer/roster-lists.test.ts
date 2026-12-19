@@ -6,7 +6,7 @@ import { writeYear, readYear, cellKey } from '../../src/core/roster-file'
 import type { NoteRec } from '../../src/core/records'
 import {
   addPerson, removePerson, setSplit, splitOf, listsOfItem, partFor, setPart, addGroup, removeGroup, awayOn, startLeave, endLeave,
-  openLeave, personEntry, matchPeople, genderIn, listsPlan, listProblems, copiesOf, hiddenIn,
+  openLeave, personEntry, matchPeople, genderIn, listsPlan, listProblems, sameGroup, copiesOf, hiddenIn,
 } from '../../src/renderer/roster-lists'
 import { savePlan, newDraft, addService, toggleItem } from '../../src/renderer/roster-setup'
 import { setupData as fakeData } from '../roster-fake'
@@ -131,6 +131,17 @@ describe('Nhóm tự đặt', () => {
     expect(reread(d).problems).toEqual([])
     setPart(d, t.id, t.phan![0].id, { ten: '  ' })
     expect(listProblems(d)).toEqual(['Chúa nhật · Dâng hiến: Tên nhóm phải có từ 1 đến 60 chữ.'])
+  })
+
+  it('T-417 (T-440 finding 2): two groups of one item with the same name stop Lưu, named once', () => {
+    const { d, t } = draft()
+    setSplit(d, t.id, 'groups', gender)
+    addGroup(d, t.id)
+    setPart(d, t.id, t.phan![1].id, { ten: ' nhóm 1 ' })
+    setPart(d, t.id, t.phan![2].id, { ten: 'NHÓM 1' })
+    expect(listProblems(d)).toEqual(['Chúa nhật · Dâng hiến: Hai nhóm cùng tên "nhóm 1". Hãy đổi tên một nhóm.'])
+    expect(sameGroup(t, t.phan![0])).toBe(false)
+    expect(sameGroup(t, t.phan![1])).toBe(true)
   })
 
   it('a split is the same in every version that has the item', () => {

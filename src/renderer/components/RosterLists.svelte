@@ -14,9 +14,11 @@
   import type { Item, ListPerson, RosterSetup, Service } from '../../core/roster'
   import type { Day } from '../../core/roster-dates'
   import { plainError } from '../../shared/errors'
+  import { tick } from 'svelte'
+  import MaxNote from './MaxNote.svelte'
   import {
     addPerson, removePerson, setSplit, splitOf, listsOfItem, partFor, setPart, addGroup, removeGroup, awayOn, openLeave,
-    startLeave, endLeave, personEntry, matchPeople, genderIn, type Gender, type Split,
+    startLeave, endLeave, personEntry, matchPeople, genderIn, sameGroup, type Gender, type Split,
   } from '../roster-lists'
 
   // `waiting`: people waiting for "nam hay nữ?", per item. They are in no list until answered, so the page holds them (bound)
@@ -89,8 +91,9 @@
   }
   let answering = $state(false)
   /** The answer to "nam hay nữ?": saved on the person note (log `Sửa giới tính [[…]]: …`), then the person is placed. */
-  async function answer(t: Item, p: ListPerson, g: Gender) {
+  async function answer(t: Item, p: ListPerson, g: Gender, from: HTMLElement) {
     error = ''
+    const box = from.closest('.roster-list-item')
     const name = p.nguoi ? linkName(p.nguoi) : null
     const rec = name ? people.list.find(r => nfc(r.name) === nfc(name)) : undefined
     if (rec) {
@@ -101,17 +104,26 @@
     }
     waiting[t.id] = (waiting[t.id] ?? []).filter(x => x !== p)
     addPerson(setup, t.id, p, partFor(t, g))
+    // The question is gone: the focus goes to the next question of this item, else its name field, never the page top (T-440 finding 4).
+    await tick()
+    ;(box?.querySelector<HTMLElement>('.roster-ask button') ?? box?.querySelector<HTMLElement>('.roster-list-add input'))?.focus()
   }
 
-  function openForm(list: string, i: number, p: ListPerson) {
+  let opener: HTMLElement | null = null
+  async function openForm(list: string, i: number, p: ListPerson, from: HTMLElement) {
+    opener = from
     leave = { list, i, kind: openLeave(p) ? 'end' : 'start', day: today, error: '' }
+    await tick()
+    from.closest('li')?.querySelector<HTMLElement>('.roster-leave input')?.focus() // the form takes the focus, so Escape reaches it
   }
+  /** Huỷ or Escape: the form goes, the focus back to the button that opened it (T-440 finding 5). */
+  function closeForm() { leave = null; opener?.focus() }
   function saveLeave(p: ListPerson) {
     if (!leave) return
     if (!/^\d{4}-\d{2}-\d{2}$/.test(leave.day)) { leave.error = 'Hãy chọn một ngày.'; return }
     if (leave.kind === 'start') startLeave(p, leave.day)
     else { const e = endLeave(p, leave.day); if (e) { leave.error = e; return } }
-    leave = null
+    closeForm()
   }
   const detailOf = (p: ListPerson) => {
     const note = p.nguoi ? linkName(p.nguoi) : null
@@ -131,6 +143,7 @@
     <input aria-label="Thêm người cho {label ?? t.ten}" placeholder="Tên người…" list="roster-people" maxlength="120" autocomplete="off" bind:value={typed[at]}
       onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); add(t, at, part) } }} />
     <button onclick={() => add(t, at, part)}>Thêm</button>
+    <MaxNote value={typed[at]} max={120} />
     {#if groups.length}
       <select aria-label="Thêm cả nhóm cho {label ?? t.ten}" value="" onchange={e => { addGroupOf(t, at, e.currentTarget.value, part); e.currentTarget.value = '' }}>
         <option value="">Thêm cả nhóm…</option>
@@ -182,8 +195,8 @@
             <div class="roster-ask" role="group" aria-label="Giới tính của {p.ten}">
               <p>{p.ten} {p.nguoi ? 'chưa ghi giới tính trong hồ sơ' : 'không có hồ sơ'}. Nam hay nữ?</p>
               <div class="roster-chips">
-                <button disabled={answering} onclick={() => answer(t, p, 'nam')}>Nam</button>
-                <button disabled={answering} onclick={() => answer(t, p, 'nữ')}>Nữ</button>
+                <button disabled={answering} onclick={e => answer(t, p, 'nam', e.currentTarget)}>Nam</button>
+                <button disabled={answering} onclick={e => answer(t, p, 'nữ', e.currentTarget)}>Nữ</button>
               </div>
             </div>
           {/each}
@@ -196,7 +209,10 @@
               {#if x.part}
                 <div class="roster-row">
                   {#if kind === 'groups'}
-                    <label>Tên nhóm<input value={x.part.ten} maxlength="60" autocomplete="off" oninput={e => setPart(setup, t.id, x.part!.id, { ten: e.currentTarget.value })} /></label>
+                    <label>Tên nhóm<input value={x.part.ten} maxlength="60" autocomplete="off" aria-invalid={sameGroup(t, x.part)} aria-describedby={sameGroup(t, x.part) ? `same-${t.id}-${x.part.id}` : undefined}
+                      oninput={e => setPart(setup, t.id, x.part!.id, { ten: e.currentTarget.value })} /></label>
+                    <MaxNote value={x.part.ten} max={60} />
+                    {#if sameGroup(t, x.part)}<span class="roster-max" id="same-{t.id}-{x.part.id}">Tên này trùng với một nhóm ở trên. Hãy đổi tên.</span>{/if}
                   {:else}
                     <b class="roster-sitting">{x.part.ten}</b>
                   {/if}
@@ -216,14 +232,15 @@
                       <span class="roster-person"><b>{p.ten}</b>{#if detailOf(p)}<small>{detailOf(p)}</small>{/if}</span>
                       {#if away}<span class="roster-away">{away}</span>{/if}
                       <span class="roster-person-acts">
-                        <button class="roster-quiet" onclick={() => openForm(x.list!.id, i, p)}>{openLeave(p) ? 'Cho phục vụ lại' : 'Nghỉ'}</button>
+                        <button class="roster-quiet" onclick={e => openForm(x.list!.id, i, p, e.currentTarget)}>{openLeave(p) ? 'Cho phục vụ lại' : 'Nghỉ'}</button>
                         <button class="roster-quiet" aria-label="Bỏ {p.ten} khỏi danh sách" onclick={() => { leave = null; removePerson(setup, x.list!.id, i) }}>Bỏ</button>
                       </span>
                       {#if leave && leave.list === x.list.id && leave.i === i}
-                        <div class="roster-leave" role="group" aria-label={leave.kind === 'start' ? `Nghỉ: ${p.ten}` : `Cho phục vụ lại: ${p.ten}`}>
+                        <!-- svelte-ignore a11y_no_static_element_interactions -->
+                        <div class="roster-leave" role="group" onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeForm() } }} aria-label={leave.kind === 'start' ? `Nghỉ: ${p.ten}` : `Cho phục vụ lại: ${p.ten}`}>
                           <label>{leave.kind === 'start' ? 'Nghỉ từ ngày' : 'Phục vụ lại từ ngày'}<input type="date" bind:value={leave.day} /></label>
                           <button class="primary" onclick={() => saveLeave(p)}>{leave.kind === 'start' ? 'Cho nghỉ' : 'Cho phục vụ lại'}</button>
-                          <button class="roster-quiet" onclick={() => (leave = null)}>Huỷ</button>
+                          <button class="roster-quiet" onclick={closeForm}>Huỷ</button>
                           {#if leave.error}<p class="roster-note" role="alert">{leave.error}</p>{/if}
                           {#if leave.kind === 'start'}<p class="roster-note">Từ ngày này {p.ten} không còn được gợi ý; tên đã có trong lịch vẫn giữ nguyên.</p>{/if}
                         </div>

@@ -147,3 +147,28 @@ test.skipIf(process.platform !== 'win32')('T-324: two files whose names differ o
   }
   expect(first).toBe(join(dir, 'Người', [nfdName, 'Lê Thị B.md'].sort()[0])) // first in sort order wins
 })
+
+// T-417 (from T-458): the church has `Roster/lịch phục vụ/` (other letter case). Windows names ignore case, so the app's
+// `Roster/Lịch phục vụ/2027.md` is written into that folder and the walk lists it as `Roster/lịch phục vụ/2027.md`. The store
+// keyed it under that spelling and dropped the app's, so the next import sent "no file" and was refused as note_changed.
+test.skipIf(process.platform !== 'win32')('T-417: the app folder spelled in another letter case keeps the app spelling after its own write and a refresh', async () => {
+  await mkdir(join(dir, 'Roster', 'lịch phục vụ'), { recursive: true })
+  const s = new VaultStore(dir)
+  await s.load()
+  const rel = 'Roster/Lịch phục vụ/2027.md'
+  await writeFile(join(dir, rel), 'x')
+  await s.put(rel, 'x')
+  expect(await s.refresh()).toEqual({ added: [], changed: [], removed: [] })
+  expect(s.get(rel)?.note?.raw).toBe('x')
+  expect(s.list('Roster/Lịch phục vụ').map(f => f.rel)).toEqual([rel])
+})
+
+test.skipIf(process.platform !== 'win32')('T-417: after a restart, files in the other-case app folder are found under the app spelling', async () => {
+  await mkdir(join(dir, 'Roster', 'lịch phục vụ'), { recursive: true })
+  await writeFile(join(dir, 'Roster', 'lịch phục vụ', '2027.md'), 'y')
+  const s = new VaultStore(dir)
+  await s.load()
+  expect(s.get('Roster/Lịch phục vụ/2027.md')?.note?.raw).toBe('y')
+  expect(s.abs('Roster/Lịch phục vụ/2027.md')).toBe(join(dir, 'Roster', 'lịch phục vụ', '2027.md'))
+  expect(await s.refresh()).toEqual({ added: [], changed: [], removed: [] })
+})

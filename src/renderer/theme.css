@@ -1702,6 +1702,10 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 
 .roster-slots { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 7em; }
 .roster-slot { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; max-width: 100%; padding: 4px 10px; border-radius: var(--r-sm); background: var(--ground); color: var(--ink); font-size: var(--fs-base); overflow-wrap: anywhere; }
+/* A long name (T-417, T-436 finding 2): a squeezed column gave one word per line, a 600 px cell. It shows five lines and
+   an ellipsis; the whole name is its tooltip, in the cell box and read out (a wider column would push a 12-column table
+   past a Full HD window). */
+.roster-slot.long > .roster-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
 .roster-slot.empty { min-width: 4.5em; background: transparent; box-shadow: inset 0 -1px 0 var(--quiet-line); border-radius: 0; }
 .roster-slot.purpose { color: var(--muted); background: transparent; }
 .roster-lock { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -1715,12 +1719,17 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .roster-cell .roster-slot.empty { box-shadow: inset 0 -1px 0 var(--quiet-line); }
 .roster-daybtn, .roster-daybtn:hover:not(:disabled) { display: inline; height: auto; padding: 0; border-radius: 2px; background: transparent; color: inherit; font: inherit;
   text-decoration: underline dotted var(--quiet-line); text-underline-offset: 4px; cursor: pointer; }
+/* The date stays text-sized; its target is padded out to at least 24 px both ways (WCAG 2.2 target size, T-436 finding 3). */
+.roster-daybtn, .roster-daybtn:hover:not(:disabled) { padding: 5px 6px; margin: -5px -6px; }
 .roster-daybtn:hover:not(:disabled) { color: var(--accent-deep); text-decoration-color: var(--accent); }
 .roster-undo { margin-left: auto; }
 .roster-undo + .roster-switch { margin-left: 0; }
 
 .roster-box { position-anchor: --roster-anchor; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   inset: auto; margin: var(--sp-1) 0; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box;
+  /* The dialog's own max-width is a share of the anchor area, which squeezed a right-hand cell's box to 152 px instead of
+     flipping it to the left (T-417, T-436 finding 1): the window is the only limit. */
+  max-width: calc(100vw - 32px);
   padding: var(--sp-5) var(--sp-5) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 .roster-box.loose { position-anchor: none; position-area: none; inset: 0; margin: auto; height: fit-content; }
 .roster-box::backdrop { background: transparent; }
@@ -1807,8 +1816,10 @@ header.roster-row { align-items: baseline; }
 .roster-add { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .roster-add input:not([type=date]) { width: 14em; border-radius: var(--r-pill); }
 .roster-sitting { font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
-.roster-row > label.roster-check, .roster-check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-base); color: var(--ink-soft); }
+.roster-row > label.roster-check, .roster-check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-base); color: var(--ink-soft); min-height: 28px; } /* the whole label is the tick's target: at least 24 px tall (T-417, T-458) */
 .roster-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+/* A field at its letter limit says so (T-417): a whole line under the field, in the accent's deep ink. */
+.roster-max { display: block; flex-basis: 100%; grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--accent-deep); }
 .roster > .roster-note { margin-bottom: var(--sp-4); max-width: 72ch; color: var(--accent-deep); } /* a year file left in an older shape (T-452) */
 .roster-items { display: grid; border-top: 1px solid var(--line); }
 .roster-item { display: grid; grid-template-columns: minmax(9em, 1fr) auto minmax(11em, 14em); gap: var(--sp-2) var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
@@ -1854,7 +1865,7 @@ header.roster-row { align-items: baseline; }
 .import-ask { margin: 0; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--warn-soft); color: var(--ink); display: grid; gap: var(--sp-2); max-width: 72ch; }
 .import-ask legend { float: left; width: 100%; padding: 0; margin-bottom: var(--sp-1); font-weight: 500; color: var(--ink); }
 .import-ask .roster-check { min-height: 36px; }
-.import-sheet summary { cursor: pointer; width: fit-content; max-width: 100%; overflow-wrap: anywhere; color: var(--accent-deep); font-weight: 500; text-underline-offset: 3px; }
+.import-sheet summary { cursor: pointer; padding: 4px 0; width: fit-content; max-width: 100%; overflow-wrap: anywhere; color: var(--accent-deep); font-weight: 500; text-underline-offset: 3px; }
 .import-sheet summary:hover { text-decoration: underline; }
 .import-sheet[open] summary { margin-bottom: var(--sp-3); }
 @media (max-width: 1100px) { .import-problems { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .import-problems .roster-check { grid-column: 2; } }

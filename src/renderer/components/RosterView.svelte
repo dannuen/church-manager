@@ -41,7 +41,7 @@
     {#each list as s, i (i)}
       {#if s.text === '-'}<span class="roster-slot purpose" title="Để trống"><span aria-hidden="true">–</span><span class="sr-only">Để trống</span></span>
       {:else if s.text === ''}<span class="roster-slot empty"><span class="sr-only">Chưa có tên</span></span>
-      {:else}<span class="roster-slot" class:locked={s.locked}>{s.text}{#if s.locked}<svg class="roster-lock" role="img" aria-label="Ô khoá" viewBox="0 0 24 24"><path d="M7 11h10v8H7zM9 11V8.5a3 3 0 0 1 6 0V11" /></svg>{/if}</span>{/if}
+      {:else}{@const long = [...s.text].length > 40}<span class="roster-slot" class:locked={s.locked} class:long title={long ? s.text : undefined}>{#if long}<span class="roster-name">{s.text}</span>{:else}{s.text}{/if}{#if s.locked}<svg class="roster-lock" role="img" aria-label="Ô khoá" viewBox="0 0 24 24"><path d="M7 11h10v8H7zM9 11V8.5a3 3 0 0 1 6 0V11" /></svg>{/if}</span>{/if}
     {/each}
   </span>
 {/snippet}

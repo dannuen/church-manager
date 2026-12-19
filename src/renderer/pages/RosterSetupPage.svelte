@@ -30,6 +30,7 @@
   import RosterLists from '../components/RosterLists.svelte'
   import RosterView from '../components/RosterView.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
+  import MaxNote from '../components/MaxNote.svelte'
   import Ask from '../components/Ask.svelte'
 
   let { arg }: { arg?: string } = $props()
@@ -362,7 +363,9 @@
   const leaveSay = $derived(partial ? {
     title: 'Rời trang khi chưa ghi xong?', act: 'Vẫn rời đi',
     text: `Một phần chưa được ghi: ${partial.left.map(r => r.split('/').pop()).join(', ')}. Nếu rời trang, lịch năm đó giữ kiểu cũ và tên trong cột cũ sẽ chưa hiện trên trang. Mở lại Đặt lịch rồi Lưu để làm nốt.${workDirty ? ' Những gì vừa sửa sau đó cũng sẽ mất.' : ''}`,
-  } : null)
+  } : made ? { title: 'Bỏ chữ chưa lưu?', act: 'Bỏ và rời đi', text: 'Bạn chưa bấm Lưu thay đổi. Nếu rời trang này, những gì vừa sửa sẽ mất.' }
+    // The words name this page's own button (T-417, T-430 m1): a new roster has no Lưu, it has Dùng lịch này.
+    : { title: 'Bỏ lịch đang đặt?', act: 'Bỏ và rời đi', text: 'Bạn chưa bấm Dùng lịch này. Nếu rời trang này, các buổi nhóm vừa đặt sẽ mất.' })
   let saveBtn = $state<HTMLButtonElement>()
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
 </script>
@@ -457,6 +460,7 @@
               <legend class="sr-only">Buổi nhóm {i + 1}</legend>
               <div class="roster-row">
                 <label class="wide">Tên buổi<input id="ten-{s.id}" bind:value={s.ten} maxlength="120" autocomplete="off" aria-invalid={!s.ten.trim()} /></label>
+                <MaxNote value={s.ten} max={120} />
                 <label>Ngày nhóm
                   <select value={dayChoice(s)} onchange={e => setDay(s, e.currentTarget.value)}>
                     {#each ORDER as w (w)}<option value={String(w)}>{DAYS[w]}</option>{/each}
@@ -517,7 +521,7 @@
 
               <div class="roster-row">
                 {#each s.le as l, k (l.id)}
-                  {#if s.le.length > 1}<label>Tên lễ {k + 1}<input bind:value={l.ten} maxlength="60" autocomplete="off" /></label>{/if}
+                  {#if s.le.length > 1}<label>Tên lễ {k + 1}<input bind:value={l.ten} maxlength="60" autocomplete="off" /></label><MaxNote value={l.ten} max={60} />{/if}
                   <label>{s.le.length > 1 ? `Giờ ${l.ten}` : 'Giờ'}
                     <input type="time" value={l.gio ?? ''} onchange={e => { if (e.currentTarget.value) l.gio = e.currentTarget.value; else delete l.gio }} />
                   </label>
@@ -566,6 +570,7 @@
                         <input aria-label={g.label ? `Tiết mục khác cho ${g.label}` : 'Tiết mục khác'} placeholder="Tiết mục khác…" maxlength="120" bind:value={typed[`${s.id}:${g.id}`]}
                           onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); addOwn(s, sit) } }} />
                         <button onclick={() => addOwn(s, sit)}>Thêm</button>
+                        <MaxNote value={typed[`${s.id}:${g.id}`]} max={120} />
                       </span>
                     </div>
                   </div>
@@ -576,6 +581,7 @@
                       <div class="roster-item" role="listitem">
                         {#if made}<!-- after first use a rename is asked from a day like any change (US5) -->
                           <input class="roster-item-name" aria-label="Tên tiết mục" bind:value={t.ten} maxlength="120" autocomplete="off" aria-invalid={!t.ten.trim() || sameName(s, t)} aria-describedby={sameName(s, t) ? `same-${t.id}` : undefined} />
+                          <MaxNote value={t.ten} max={120} />
                         {:else}
                         <b>{t.ten}{#if per(s)}<small>{s.le.filter(l => t.le?.includes(l.id)).map(l => l.ten).join(', ')}</small>{/if}</b>
                         {/if}

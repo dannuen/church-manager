@@ -165,6 +165,8 @@ test('check 1: from the blank page, Chúa nhật with HDCT and Dâng hiến, Dù
   // Nothing written before Dùng lịch này; Huỷ with a draft asks, and staying keeps the draft.
   await expect(readdir(dir())).rejects.toThrow()
   await steps.getByRole('button', { name: 'Huỷ' }).click()
+  // The question names this page's button, not a Lưu it does not have (T-417, T-430 m1).
+  await expect(win.getByRole('alertdialog')).toContainText('Bạn chưa bấm Dùng lịch này. Nếu rời trang này, các buổi nhóm vừa đặt sẽ mất.')
   await win.getByRole('alertdialog').getByRole('button', { name: 'Ở lại' }).click()
   await toPreview(win)
   // The preview is the real roster table, before anything is written.
@@ -320,13 +322,15 @@ test('check 7: Tự nhập hết asks no count, and its table looks like the oth
   await win.screenshot({ path: 'evidence/T-410/check7-roster.png', fullPage: true })
 })
 
-test('keyboard only: blank page to Dùng lịch này, every control reached with Tab and a visible focus', async () => {
+test('keyboard only: blank page to Dùng lịch này, then the roster page, every control reached with Tab and a visible focus', async () => {
   test.setTimeout(120_000)
   const win = await launch()
   const tabTo = async (target: Locator) => {
     for (let i = 0; i < 80; i++) {
       if (await target.evaluate((el: Element) => el === document.activeElement)) {
         expect(await target.evaluate((el: Element) => el.matches(':focus-visible'))).toBe(true)
+        // Clearly seen (check 16): a ring of at least 2 px, an outline or a box shadow (T-417).
+        expect(await target.evaluate((el: Element) => { const c = getComputedStyle(el); return (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2) || c.boxShadow !== 'none' })).toBe(true)
         return
       }
       await win.keyboard.press('Tab')
@@ -357,6 +361,17 @@ test('keyboard only: blank page to Dùng lịch này, every control reached with
   await tabTo(win.getByLabel('Khi nào có Đón khách'))
   await tabTo(win.getByRole('button', { name: 'Tiếp: Danh sách' })) // step 4 (T-412), then on to the preview
   await win.keyboard.press('Enter')
+  // Step 4 by keys (T-417): a typed name, the Nghỉ form opened and closed with Escape, the focus back on its button.
+  await tabTo(win.getByLabel('Thêm người cho Dâng hiến'))
+  await win.keyboard.type('Khách Bàn Phím')
+  await win.keyboard.press('Enter')
+  const nghi = win.getByRole('button', { name: 'Nghỉ', exact: true }).first()
+  await tabTo(nghi)
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('group', { name: 'Nghỉ: Khách Bàn Phím' }).getByLabel('Nghỉ từ ngày')).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('group', { name: 'Nghỉ: Khách Bàn Phím' })).toHaveCount(0)
+  await expect(nghi).toBeFocused()
   await tabTo(win.getByRole('button', { name: 'Tiếp: Xem trước' }))
   await win.keyboard.press('Enter')
   await tabTo(win.getByRole('button', { name: 'Dùng lịch này' }))
@@ -365,6 +380,34 @@ test('keyboard only: blank page to Dùng lịch này, every control reached with
   await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
   const b = (await readData('Cách đặt lịch.md')).phien[0].buoi[0]
   expect(b.tiet_muc.map((t: any) => [t.ten, t.so_nguoi, t.le.length])).toEqual([['Dâng hiến', 3, 1], ['Đón khách', 1, 1]])
+
+  // The roster page by keys (T-417, check 16): a cell, a date, Theo tuần, Xoá lịch năm; each stop has a visible focus.
+  const cell = win.locator('.roster-cell').first()
+  await tabTo(cell)
+  await win.keyboard.press('Enter')
+  const box = win.locator('dialog.roster-box')
+  await expect(box).toBeVisible()
+  await win.keyboard.type('Khách Bàn Phím')
+  await win.keyboard.press('Enter')
+  await expect(box).toHaveCount(0)
+  await expect(cell).toContainText('Khách Bàn Phím')
+  await expect(cell).toBeFocused() // the focus comes back to the cell
+  const day = win.locator('.roster-daybtn').nth(1)
+  await tabTo(day)
+  await win.keyboard.press('Enter')
+  await expect(box).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(box).toHaveCount(0)
+  await expect(day).toBeFocused()
+  await tabTo(win.getByRole('button', { name: 'Theo tuần' }))
+  await win.keyboard.press('Enter')
+  await expect(win.locator('.roster-week').first()).toBeVisible()
+  await tabTo(win.getByRole('button', { name: 'Xoá lịch năm 2027' }))
+  await win.keyboard.press('Enter')
+  await expect(win.getByRole('alertdialog')).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('alertdialog')).toHaveCount(0)
+  await win.screenshot({ path: 'evidence/T-417/keyboard-roster-page.png' })
 })
 
 // T-431 (T-429 findings 1 to 3): files already on disk when `Dùng lịch này` is pressed. Made-up names only.

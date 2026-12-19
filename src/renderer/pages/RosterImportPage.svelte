@@ -7,6 +7,7 @@
   // Rail: Lịch phục vụ.
   import { untrack } from 'svelte'
   import { useNotes, saveMany } from '../data.svelte'
+  import MaxNote from '../components/MaxNote.svelte'
   import { go, goInstead } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
@@ -200,6 +201,7 @@
             <label class="roster-field">Tên buổi nhóm
               <input class="import-name" value={names[i] ?? t.name} maxlength="120"
                 oninput={e => (names = { ...names, [i]: e.currentTarget.value })} /></label>
+            <MaxNote value={names[i] ?? t.name} max={120} />
           {/if}
           {#if t.days.length}
             {@const ss = preview?.setup.phien[0].buoi.find(s => s.id === `b${roots.indexOf(i) + 1}`)}

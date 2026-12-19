@@ -360,6 +360,13 @@ test('@fullscreen Lịch phục vụ fills a full-screen window from 1280 to 384
   const problems = await checkPages(win, pages)
   for (const w of [1280, 3840]) { await setWidth(win, w); await win.locator('dialog.roster-box').screenshot({ path: `evidence/T-411/o-dang-sua-${w}.png` }) }
   await win.keyboard.press('Escape')
+  // The delete question (T-413, T-417), then closed again for the shots below.
+  problems.push(...await checkPages(win, [['Lịch phục vụ câu hỏi xoá', async () => {
+    await win.getByRole('button', { name: 'Xoá lịch năm 2027' }).click()
+    await expect(win.getByRole('alertdialog')).toBeVisible()
+  }]]))
+  await win.keyboard.press('Escape')
+  await expect(win.getByRole('alertdialog')).toHaveCount(0)
   for (const w of [1280, 3840]) {
     await setWidth(win, w)
     await win.getByRole('button', { name: 'Theo buổi' }).click()

@@ -230,9 +230,19 @@ export function lostWhat(old: RosterSetup, keys: string[]): string[] {
 }
 
 /** What stops a save, in plain words: a group without a name. */
+const groupKey = (p: Part) => p.ten.trim().normalize('NFC').toLocaleLowerCase('vi')
+/** A group named like an earlier group of its item: two columns would carry one head (T-417, T-440 finding 2). */
+export const sameGroup = (t: Item, p: Part) => {
+  const k = groupKey(p), all = t.phan ?? []
+  return !!k && all.slice(0, all.indexOf(p)).some(o => groupKey(o) === k)
+}
+
 export function listProblems(d: RosterSetup): string[] {
   const out: string[] = []
-  for (const s of d.phien[d.phien.length - 1].buoi) for (const t of s.tiet_muc)
+  for (const s of d.phien[d.phien.length - 1].buoi) for (const t of s.tiet_muc) {
     for (const p of t.phan ?? []) if (!p.ten.trim() || [...p.ten].length > 60) out.push(`${s.ten} · ${t.ten}: Tên nhóm phải có từ 1 đến 60 chữ.`)
+    const twin = (t.phan ?? []).find(p => sameGroup(t, p))
+    if (twin) out.push(`${s.ten} · ${t.ten}: Hai nhóm cùng tên "${twin.ten.trim()}". Hãy đổi tên một nhóm.`)
+  }
   return out
 }
