@@ -118,6 +118,13 @@ export function setKhi(t: Item, v: string): void {
   t.khi = (v.startsWith('tuan_') ? { kieu: 'tuan_n', n: Number(v.slice(5)) } : v === 'ngay' ? { kieu: 'ngay', ngay: [] } : { kieu: v }) as Khi
 }
 
+const nameKey = (t: { ten: string }) => t.ten.trim().normalize('NFC').toLocaleLowerCase('vi')
+/** An item named like an earlier item of its service (case, spaces and accents' encoding aside): the field shows it (T-448). */
+export const sameName = (s: Service, t: Item) => {
+  const k = nameKey(t)
+  return !!k && s.tiet_muc.slice(0, s.tiet_muc.indexOf(t)).some(o => nameKey(o) === k)
+}
+
 /** What stops `Dùng lịch này`, in plain words, each led by the place. */
 export function draftProblems(d: RosterSetup): string[] {
   const out: string[] = []
@@ -134,12 +141,7 @@ export function draftProblems(d: RosterSetup): string[] {
       if (t.khi.kieu === 'ngay' && !t.khi.ngay.length) out.push(`${where} · ${t.ten}: Hãy chọn ít nhất một ngày.`)
     }
     // Each item is a column of the year table: two with one name would give two columns one title (T-446).
-    const seen = new Set<string>()
-    for (const t of s.tiet_muc) {
-      const k = t.ten.trim().normalize('NFC').toLocaleLowerCase('vi')
-      if (k && seen.has(k)) out.push(`${where}: Hai tiết mục cùng tên "${t.ten.trim()}". Hãy đổi tên một tiết mục.`)
-      seen.add(k)
-    }
+    for (const t of s.tiet_muc) if (sameName(s, t)) out.push(`${where}: Hai tiết mục cùng tên "${t.ten.trim()}". Hãy đổi tên một tiết mục.`)
   })
   // Anything else the file reader would refuse (it should never happen: the steps only make the plan's shapes).
   if (!out.length && readSetup(setupData(d)).problems.length) out.push('Cách đặt lịch chưa đọc lại được. Hãy kiểm tra từng bước.')

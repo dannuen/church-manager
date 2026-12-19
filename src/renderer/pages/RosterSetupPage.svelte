@@ -22,7 +22,7 @@
   import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
   import {
     newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, addDay, setSittings, setSame, isSame,
-    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText, seedIds,
+    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText, seedIds, sameName,
   } from '../roster-setup'
   import { workOf, fromDay, nextMeeting, dropPlan } from '../roster-change'
   import { DAYS, dm, ngayText } from '../roster-view'
@@ -482,7 +482,7 @@
                     {#each s.tiet_muc as t (t.id)}
                       <div class="roster-item" role="listitem">
                         {#if made}<!-- after first use a rename is asked from a day like any change (US5) -->
-                          <input class="roster-item-name" aria-label="Tên tiết mục" bind:value={t.ten} maxlength="120" autocomplete="off" aria-invalid={!t.ten.trim()} />
+                          <input class="roster-item-name" aria-label="Tên tiết mục" bind:value={t.ten} maxlength="120" autocomplete="off" aria-invalid={!t.ten.trim() || sameName(s, t)} aria-describedby={sameName(s, t) ? `same-${t.id}` : undefined} />
                         {:else}
                         <b>{t.ten}{#if per(s)}<small>{s.le.filter(l => t.le?.includes(l.id)).map(l => l.ten).join(', ')}</small>{/if}</b>
                         {/if}
@@ -505,6 +505,7 @@
                             </select>
                           </div>
                         {/if}
+                        {#if made && sameName(s, t)}<p class="roster-note roster-item-err" id="same-{t.id}">Tên này trùng với một tiết mục ở trên. Hãy đổi tên.</p>{/if}
                       </div>
                     {/each}
                   </div>

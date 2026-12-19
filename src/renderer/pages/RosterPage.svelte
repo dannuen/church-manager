@@ -15,7 +15,7 @@
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
   import { readSetup } from '../../core/roster'
-  import { readYear, cellKey, offKey, type Cells, type OffDays, type Slot } from '../../core/roster-file'
+  import { readYear, unreadText, cellKey, offKey, type Cells, type OffDays, type Slot } from '../../core/roster-file'
   import { quarterOf, quarterRange, type Day } from '../../core/roster-dates'
   import type { Note } from '../../core/note'
   import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, changed, type Plain } from '../../shared/errors'
@@ -235,7 +235,7 @@
 {/if}
 
 {#if delYear !== null}
-  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays, yearRead.problems.length > 0)} safe="Không xoá" act="Xoá lịch năm {delYear}"
+  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays, yearRead.problems.length > 0 || (!!yearRec && !yearRec.error && unreadText(yearRec, delYear)))} safe="Không xoá" act="Xoá lịch năm {delYear}"
     busy={saving} onSafe={() => (delYear = null)} onAct={deleteYear} />
 {/if}
 

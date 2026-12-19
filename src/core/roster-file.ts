@@ -250,6 +250,17 @@ function readFlags(rows: string[], was: Table, year: number): boolean[] {
   })
 }
 
+/** Does a table of the year file hold a row with text that `readYear` did not read (no date, a day outside the table's
+ *  range, a day twice)? Such rows are not counted in its cells, so `Xoá lịch năm` must not say the year has no names (T-448). */
+export function unreadText(note: Pick<Note, 'data' | 'body'>, year: number): boolean {
+  const bang = readBang(note.data.bang), tables = tablesOf(note.body)
+  if (!bang || tables.length !== bang.length) return false
+  return tables.some(({ lines }, k) => {
+    const rows = lines.slice(2), read = readFlags(rows, bang[k], year)
+    return rows.some((l, i) => !read[i] && cellsOf(l).some(c => c !== ''))
+  })
+}
+
 const readBang = (x: unknown): Table[] | null =>
   Array.isArray(x) && x.every(t => typeof t === 'object' && t !== null && typeof t.buoi === 'string' && isDay(t.tu) && isDay(t.den) &&
     (t.tiet_muc === undefined || typeof t.tiet_muc === 'string') && Array.isArray(t.cot) && t.cot.every((c: unknown) => typeof c === 'string'))

@@ -1815,6 +1815,8 @@ header.roster-row { align-items: baseline; }
 .roster-item > b { font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
 .roster-item > b small { display: block; font-family: var(--sans); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
 .roster-item > .roster-item-name { min-width: 0; font-family: var(--serif); font-size: var(--fs-md); color: var(--ink); }
+.roster-item > .roster-item-err { grid-column: 1 / -1; margin-top: calc(-1 * var(--sp-1)); color: var(--error); font-weight: 500; }
+.roster-item > .roster-item-name[aria-describedby] { box-shadow: inset 0 0 0 1.5px var(--error); }
 .roster-item > select { grid-column: 3; }
 .roster-item > .roster-chips { grid-column: 1 / -1; }
 .roster-foot { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: space-between; align-items: center; padding-top: var(--sp-2); }

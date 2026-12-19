@@ -6,6 +6,7 @@ import { meetingDays } from '../../src/core/roster-dates'
 import {
   newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, setSittings, setSame, isSame,
   toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, addDay, savePlan, lossText,
+  sameName,
 } from '../../src/renderer/roster-setup'
 import { writeYear, cellKey, offKey } from '../../src/core/roster-file'
 import type { Note } from '../../src/core/note'
@@ -267,5 +268,8 @@ describe('item names (T-446)', () => {
     expect(draftProblems(d)).toEqual([])
     s.tiet_muc[1].ten = ' đàn '
     expect(draftProblems(d)).toEqual(['Thờ phượng: Hai tiết mục cùng tên "đàn". Hãy đổi tên một tiết mục.'])
+    // The field of the later one is marked, not the first, nor the same name in the other service (T-448).
+    expect(s.tiet_muc.map(x => sameName(s, x))).toEqual([false, true])
+    expect(t.tiet_muc.map(x => sameName(t, x))).toEqual([false])
   })
 })

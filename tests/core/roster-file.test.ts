@@ -1,4 +1,4 @@
-import { readYear, writeYear, yearTables, slotToMd, mdToSlot, isLocked, lostCells, droppedRows, cellKey, offKey, type Cells, type OffDays } from '../../src/core/roster-file'
+import { readYear, writeYear, yearTables, slotToMd, mdToSlot, isLocked, lostCells, droppedRows, unreadText, cellKey, offKey, type Cells, type OffDays } from '../../src/core/roster-file'
 import { readSetup, changeFrom, type RosterSetup } from '../../src/core/roster'
 import { parseNote, serializeNote } from '../../src/core/note'
 
@@ -415,6 +415,19 @@ nhap: []`)
     const note = parseNote(text)
     return { text, note, r: readYear(note, WEEK, 2027) }
   }
+
+  test('unreadText: a row with text readYear did not read (no date, a date not read) is seen; empty and read rows are not (T-448)', () => {
+    expect(unreadText(typed().note, 2027)).toBe(true)
+    const raw = save(null, WEEK, { [k1('2027-01-03')]: [S('Trần Giả')] }).text, clean = parseNote(raw)
+    expect(unreadText(clean, 2027)).toBe(false)
+    const blank = parseNote(raw.replace('| 10/01 | | |\n', '| 10/01 | | |\n|  |  |  |\n'))
+    expect(unreadText(blank, 2027)).toBe(false)
+    const twice = parseNote(raw.replace('| 10/01 | | |\n', '| 10/01 | | |\n| 10/01 | Người Lạ Giả | |\n'))
+    expect(unreadText(twice, 2027)).toBe(true)
+    const undated = parseNote(raw.replace('| 10/01 | | |\n', '| 10/01 | | |\n| dặn | Người Lạ Giả |  |\n'))
+    expect(readYear(undated, WEEK, 2027).problems).toEqual([])
+    expect(unreadText(undated, 2027)).toBe(true)
+  })
 
   test('6a: same setup, one cell typed: the unread rows stay, nothing is dropped', () => {
     const { note, r } = typed()
