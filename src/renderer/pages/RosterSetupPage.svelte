@@ -4,22 +4,27 @@
   // khi nào?", same for every sitting or per sitting, "Tự nhập hết"), step 7 the real roster as a preview and `Dùng lịch này`.
   // Step 4 `Danh sách` (T-412): the people of each item, `Nam và nữ`, `Nhóm tự đặt`, `Nghỉ`. Steps of later plans (3, 5, 6)
   // are not drawn. Nothing is written before `Dùng lịch này`, so Huỷ loses nothing on disk (only a gender the pastor
-  // answers is saved at once, on the person note). A roster already made opens on step 4 alone (changing services and
-  // items after first use is US5): `Lưu` writes the setup and every year file whose columns a split changes, asked first
-  // when names, '-' marks, days off or the pastor's rows would go. Arg: the step, `1`, `2`, `4` or `7`. Rail: Lịch phục vụ.
+  // answers is saved at once, on the person note). A roster already made (US5, T-413) shows steps 1, 2 and 4 on a working
+  // copy of its last version (roster-change workOf): `Lưu thay đổi` asks `Đổi từ ngày nào?` when a service, sitting, item,
+  // count, day or split changed (default the next meeting day) and adds a version from that day (fromDay, changeFrom), so
+  // earlier days keep their columns and names; it asks first when names, '-' marks, days off or the pastor's rows would go,
+  // naming which; a copy of each changed file goes to the Recycle Bin (trashRoster 'copy') before the write. `Xoá buổi` asks
+  // from which day (or entirely) and names what goes. Arg: the step, `1`, `2`, `4` or `7`. Rail: Lịch phục vụ.
   import { untrack } from 'svelte'
   import { useNotes, saveMany } from '../data.svelte'
   import { back, goInstead, leave, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
   import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type ListPerson, type RosterSetup, type Service } from '../../core/roster'
+  import { isDay, type Day } from '../../core/roster-dates'
   import { YEAR_MARKER } from '../../core/roster-file'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
   import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
   import {
     newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, addDay, setSittings, setSame, isSame,
-    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText,
+    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText, seedIds,
   } from '../roster-setup'
+  import { workOf, fromDay, nextMeeting, dropPlan } from '../roster-change'
   import { DAYS, dm, ngayText } from '../roster-view'
   import { listsPlan, listProblems } from '../roster-lists'
   import RosterLists from '../components/RosterLists.svelte'
@@ -40,11 +45,12 @@
   // A roster that already has services is changed from a day (US5, a later step), never made again here.
   const made = $derived(!!old?.setup?.phien.some(v => v.buoi.length))
 
-  // Steps shown now, numbered by place (3, 5 and 6 are 10b's). A roster already made shows step 4 alone.
+  // Steps shown now, numbered by place (3, 5 and 6 are 10b's). A roster already made has no preview step: its change is
+  // asked from a day and seen on the roster page.
   const ALL = [{ id: '1', name: 'Các buổi nhóm' }, { id: '2', name: 'Tiết mục' }, { id: '4', name: 'Danh sách' }, { id: '7', name: 'Xem trước' }]
-  const STEPS = $derived(made ? ALL.filter(s => s.id === '4') : ALL)
+  const STEPS = $derived(made ? ALL.filter(s => s.id !== '7') : ALL)
   let step = $state(ALL.some(s => s.id === untrack(() => arg)) ? untrack(() => arg)! : '1')
-  const shownStep = $derived(made ? '4' : step)
+  const shownStep = $derived(made && step === '7' ? '4' : step)
   const at = $derived(STEPS.findIndex(s => s.id === shownStep))
   function goStep(id: string) {
     if (waitCount && id !== '4') return // someone waits for "nam hay nữ?": the sentence under the lists says why (T-441)
@@ -54,23 +60,30 @@
   }
 
   let draft = $state(newDraft(year))
-  const services = $derived(draft.phien[0].buoi)
-  const snap = $derived($state.snapshot(draft))
-  const problems = $derived([...draftProblems(snap), ...listProblems(snap)])
   let done = false
 
-  // A roster already made: a working copy of its setup for step 4, taken again from disk while nothing is changed in it.
+  // A roster already made: a working copy of its last version (workOf), taken again from disk while nothing is changed in it.
   let work = $state<RosterSetup | null>(null)
   let workBase = $state('')
   const diskJson = $derived(old?.setup && !old.problems.length ? JSON.stringify(old.setup) : '')
+  function takeWork(from: RosterSetup) {
+    const w = workOf(from)
+    work = w; workBase = JSON.stringify(w)
+    seedIds(work, from) // the page's copy is a proxy: its ids too stay above every id the file ever used
+  }
   $effect(() => {
     const b = diskJson
     untrack(() => {
       if (!made || !b) { work = null; workBase = ''; return }
-      if (!work || JSON.stringify($state.snapshot(work)) === workBase) { work = JSON.parse(b); workBase = b }
+      if (!work || JSON.stringify($state.snapshot(work)) === workBase) takeWork(JSON.parse(b))
     })
   })
   const workDirty = $derived(!!work && JSON.stringify($state.snapshot(work)) !== workBase)
+  // What the steps edit: the new roster's draft, or the made roster's working copy.
+  const cur = $derived(work ?? draft)
+  const services = $derived(cur.phien[0].buoi)
+  const snap = $derived($state.snapshot(cur))
+  const problems = $derived([...draftProblems(snap), ...listProblems(snap)])
   const dirty = $derived(made ? workDirty : services.length > 0)
   // Step 4 only for a service that is not "Tự nhập hết" and has items (plan 10a: skipped otherwise).
   const needsLists = $derived(services.some(s => !s.tu_nhap_het && s.tiet_muc.length))
@@ -86,14 +99,16 @@
   const FREQ = [['w1', 'Mỗi tuần'], ['w2', '2 tuần một lần'], ['w3', '3 tuần một lần'], ['w4', '4 tuần một lần'], ['thang', 'Một lần mỗi tháng']]
   const WEEKS: [string, string][] = [['1', 'Tuần thứ 1'], ['2', 'Tuần thứ 2'], ['3', 'Tuần thứ 3'], ['4', 'Tuần thứ 4'], ['5', 'Tuần thứ 5'], ['cuoi', 'Tuần cuối']]
   const ORDER = [1, 2, 3, 4, 5, 6, 0]
-  const yearDays = (s: Service) => meetingDays(s, draft.phien[0], `${year}-01-01`, `${year}-12-31`)
+  const yearDays = (s: Service) => meetingDays(s, cur.phien[0], `${year}-01-01`, `${year}-12-31`)
   function newService() {
-    const s = addService(draft)
+    const s = addService(cur)
     queueMicrotask(() => (document.getElementById(`ten-${s.id}`) as HTMLInputElement | null)?.focus())
   }
   function dropService(s: Service) {
+    // A service already in the file: asked from which day (US5, check 14).
+    if (made && old?.setup?.phien.some(v => v.buoi.some(x => x.id === s.id))) { delDay = nextMeeting($state.snapshot(old.setup), today); delAll = false; delAsk = { id: s.id, ten: s.ten }; return }
     const i = services.findIndex(x => x.id === s.id)
-    removeService(draft, s)
+    removeService(cur, s)
     queueMicrotask(() => (document.getElementById(services[i] ? `ten-${services[i].id}` : 'add-service') as HTMLElement | null)?.focus())
   }
   function toggleWeekday(s: Service, w: number) {
@@ -112,7 +127,7 @@
   let typed: Record<string, string> = $state({})
   function addOwn(s: Service, sitting?: string) {
     const k = `${s.id}:${sitting ?? ''}`
-    addTyped(draft, s, typed[k] ?? '', sitting)
+    addTyped(cur, s, typed[k] ?? '', sitting)
     typed[k] = ''
   }
   function count(t: Item, by: number) { t.so_nguoi = Math.min(50, Math.max(1, t.so_nguoi + by)) }
@@ -165,8 +180,11 @@
     } catch (e) { saveError = plainError(e, 'note') } finally { saving = false }
   }
 
-  // `Lưu` on a roster already made (step 4): the setup, plus each year file whose columns change (listsPlan, T-412).
-  const workProblems = $derived(work ? listProblems($state.snapshot(work)) : [])
+  // `Lưu thay đổi` on a roster already made (US5, T-413): the working copy goes back as a version from a day (fromDay), the
+  // setup and each year file whose tables change are written in one save, after a copy of each to the Recycle Bin.
+  const today = isoDay(clock.today)
+  const lastOf = (x: RosterSetup) => x.phien[x.phien.length - 1]
+  const fullDay = (d: Day) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
   function yearsOnDisk() {
     return notes.list.flatMap(r => {
       const m = /\/(\d{4})\.md$/i.exec(nfc(r.rel))
@@ -174,29 +192,86 @@
       return [{ year: Number(m[1]), rec: r, note: { data: $state.snapshot(r.data), body: r.body, raw: '', eol: r.body.includes('\r\n') ? '\r\n' as const : '\n' as const, ...(r.error ? { error: r.error } : {}) } }]
     })
   }
-  function listsSave() {
-    if (!work || !old?.setup || saving || workProblems.length || blocked || waitCount) return
+  // "Đổi từ ngày nào?" (the day typed), the loss question (with the day it is for), and Xoá buổi's question.
+  let dayAsk = $state(false)
+  let askDay = $state('') // the day typed in "Đổi từ ngày nào?" (its own state: the box closes while it is read)
+  let pending: Day | null = null
+  let delAsk = $state<{ id: string; ten: string } | null>(null)
+  let delDay = $state(''), delAll = $state(false)
+  /** A day the change may start: a real day on or after the last version's start (earlier versions stay as they are). */
+  function dayProblem(d: string): string | null {
+    const from = old?.setup ? lastOf(old.setup).tu : `${year}-01-01`
+    if (!isDay(d)) return 'Hãy chọn một ngày, ví dụ 01/04/2027.'
+    return d < from ? `Ngày đổi phải từ ${fullDay(from)} trở đi (lần đổi gần nhất).` : null
+  }
+  function saveMade() {
+    if (!work || !old?.setup || saving || problems.length || blocked || waitCount) return
     saveError = null
+    const changed = JSON.stringify($state.snapshot(work).phien[0].buoi) !== JSON.stringify(lastOf(old.setup).buoi)
+    const def = nextMeeting($state.snapshot(old.setup), today)
+    if (changed) { askDay = def < lastOf(old.setup).tu ? lastOf(old.setup).tu : def; dayAsk = true }
+    else ask(lastOf(old.setup).tu)
+  }
+  function ask(day: Day) {
+    if (!work || !old?.setup) return
     try {
-      const p = listsPlan($state.snapshot(old.setup), $state.snapshot(work), yearsOnDisk())
+      const next = fromDay($state.snapshot(old.setup), $state.snapshot(work), day)
+      const p = listsPlan($state.snapshot(old.setup), next, yearsOnDisk())
+      pending = day
       if (p.text) { losing = p.text; return }
-      void writeLists()
+      void writeMade()
     } catch (e) { saveError = plainError(e, 'note') }
   }
-  async function writeLists() {
-    if (!work || !old?.setup || !setupRec) return
+  /** Copies of the files about to change go to the Recycle Bin first (plan 10a); then one save. */
+  async function binThenSave(p: ReturnType<typeof listsPlan>, years: ReturnType<typeof yearsOnDisk>, logText: string, bin: boolean) {
+    if (!setupRec) return
+    const files = p.files.map(f => years.find(x => x.year === f.year)!)
+    if (bin) await window.church.trashRoster([SETUP, ...files.map(f => f.rec.rel)], 'copy', `Lưu bản cũ vào Thùng rác: ${['Cách đặt lịch.md', ...files.map(f => `${f.year}.md`)].join(', ')}`)
+    await saveMany([
+      { rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs },
+      ...p.files.map((f, i) => ({ rel: files[i].rec.rel, data: f.y.data, body: f.y.body, mtimeMs: files[i].rec.mtimeMs })),
+    ], logText)
+  }
+  async function writeMade() {
+    if (!work || !old?.setup || pending === null) return
     losing = null
     saving = true
     try {
+      const o = $state.snapshot(old.setup), w = $state.snapshot(work), day = pending
       const years = yearsOnDisk()
-      const p = listsPlan($state.snapshot(old.setup), $state.snapshot(work), years)
-      await saveMany([
-        { rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs },
-        ...p.files.map(f => ({ rel: years.find(x => x.year === f.year)!.rec.rel, data: f.y.data, body: f.y.body, mtimeMs: years.find(x => x.year === f.year)!.rec.mtimeMs })),
-      ], 'Sửa cách đặt lịch')
-      work = structuredClone(p.setup)
-      workBase = JSON.stringify(p.setup)
-    } catch (e) { saveError = plainError(e, 'note') } finally { saving = false }
+      const p = listsPlan(o, fromDay(o, w, day), years)
+      const changed = JSON.stringify(w.phien[0].buoi) !== JSON.stringify(lastOf(o).buoi)
+      const added = p.setup.phien.length > o.phien.length
+      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch', changed || p.files.length > 0)
+      takeWork(p.setup)
+    } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
+  }
+  // Xoá buổi: from the day picked, or from the first day (`all`); asked with what goes.
+  const delText = $derived.by(() => {
+    if (!delAsk || !old?.setup) return ''
+    const o = $state.snapshot(old.setup), day = delAll ? o.phien[0].tu : delDay
+    const bad = delAll ? null : dayProblem(day)
+    if (bad) return bad
+    try {
+      const p = dropPlan(o, delAsk.id, day, yearsOnDisk())
+      const head = delAll ? `Buổi ${delAsk.ten} sẽ không còn trong lịch, cả những ngày đã qua.` : `Buổi ${delAsk.ten} sẽ không còn trong lịch từ ${fullDay(day)}; những ngày trước giữ nguyên.`
+      return `${head} ${p.text ?? 'Không mất ô nào đã có tên.'}`
+    } catch (e) { return plainError(e, 'note').text }
+  })
+  async function dropWrite() {
+    if (!delAsk || !old?.setup || saving) return
+    const q = delAsk
+    const o = $state.snapshot(old.setup), day = delAll ? o.phien[0].tu : delDay
+    if (!delAll && dayProblem(day)) return
+    saving = true; saveError = null
+    try {
+      const years = yearsOnDisk()
+      const p = dropPlan(o, q.id, day, years)
+      await binThenSave(p, years, `Xoá buổi ${q.ten}`, true)
+      delAsk = null
+      if (!workDirty) takeWork(p.setup)
+      else { const s = work?.phien[0].buoi.find(x => x.id === q.id); if (work && s) removeService(work, s) }
+    } catch (e) { saveError = plainError(e, 'roster'); delAsk = null } finally { saving = false }
   }
 
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
@@ -204,8 +279,35 @@
 
 <LeaveAsk dirty={(dirty || !!waitCount) && !done} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
 {#if losing}
-  <Ask title={made ? 'Lưu danh sách?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => (losing = null)} onAct={made ? writeLists : write} busy={saving} />
+  <Ask title={made ? 'Lưu thay đổi?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => { losing = null; pending = null }} onAct={made ? writeMade : write} busy={saving} />
 {/if}
+{#if dayAsk}
+  {@const bad = dayProblem(askDay)}
+  <Ask title="Đổi từ ngày nào?" text="Những ngày trước ngày này giữ nguyên các cột và tên như cũ." safe="Không đổi" act="Đổi từ ngày này"
+    onSafe={() => (dayAsk = false)} onAct={() => { if (!bad) { dayAsk = false; ask(askDay) } }}>
+    <div class="roster-ask-day"><label>Đổi từ ngày<input type="date" bind:value={askDay} aria-invalid={!!bad} /></label></div>
+    {#if bad}<p class="roster-ask-bad" role="alert">{bad}</p>{/if}
+  </Ask>
+{/if}
+{#if delAsk}
+  {@const q = delAsk}
+  <Ask title="Xoá buổi {q.ten}?" text={delText} safe="Không xoá" act="Xoá buổi" busy={saving} onSafe={() => (delAsk = null)} onAct={dropWrite}>
+    <div class="roster-ask-day">
+      <label>Từ ngày<input type="date" bind:value={delDay} disabled={delAll} /></label>
+      <label class="roster-check"><input type="checkbox" bind:checked={delAll} /> Xoá cả những ngày đã qua</label>
+    </div>
+  </Ask>
+{/if}
+
+{#snippet madeFoot()}
+  {#if blocked}<div role="alert" class="alert">{blocked.text}</div>{/if}
+  {#if problems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each problems as p}<li>{p}</li>{/each}</ul></div>{/if}
+  {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
+  <div class="roster-foot">
+    <button onclick={() => leave(() => goInstead('roster'))}>Về lịch phục vụ</button> <!-- asks first, like Huỷ (T-443) -->
+    <button class="primary" disabled={saving || !workDirty || !!problems.length || !!blocked || !!waitCount} onclick={saveMade}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu thay đổi' : 'Đã lưu'}</button>
+  </div>
+{/snippet}
 
 <section class="roster-setup">
   {#if made && !work}
@@ -226,7 +328,7 @@
               <span><b>{s.name}</b><small>{
                 s.id === '1' ? (services.length ? `${services.length} buổi nhóm` : 'Chưa có buổi nào')
                 : s.id === '2' ? (services.some(x => x.tiet_muc.length) ? `${services.reduce((n, x) => n + x.tiet_muc.length, 0)} tiết mục` : 'Chưa chọn tiết mục')
-                : s.id === '4' ? (peopleCount(work ?? draft) ? `${peopleCount(work ?? draft)} người trong danh sách` : 'Chưa có ai')
+                : s.id === '4' ? (peopleCount(cur) ? `${peopleCount(cur)} người trong danh sách` : 'Chưa có ai')
                 : 'Lịch cả năm, trước khi ghi'}</small></span>
             </button>
           </li>
@@ -237,20 +339,14 @@
 
     <div class="roster-stage">
       {#if shownStep === '4'}
-        {@const lsetup = work ?? draft}
+        {@const lsetup = cur}
         <div class="roster-card">
           <h3>Danh sách</h3>
           <p class="roster-lead">Ai phục vụ tiết mục nào? Thêm từ Người, Ban Chấp sự, Ban ngành, hoặc gõ tên bất kỳ. Danh sách dùng để gợi ý tên khi gõ vào lịch; không bắt buộc.</p>
           <RosterLists setup={lsetup} services={lsetup.phien[lsetup.phien.length - 1].buoi} today={isoDay(clock.today)} bind:waiting />
           {#if waitCount}<p class="roster-note" role="status">Còn {waitCount} người chưa biết nam hay nữ. Hãy trả lời ở trên trước khi {made ? 'lưu' : 'sang bước khác'}.</p>{/if}
           {#if made}
-            {#if blocked}<div role="alert" class="alert">{blocked.text}</div>{/if}
-            {#if workProblems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each workProblems as p}<li>{p}</li>{/each}</ul></div>{/if}
-            {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
-            <div class="roster-foot">
-              <button onclick={() => leave(() => goInstead('roster'))}>Về lịch phục vụ</button> <!-- asks first, like Huỷ (T-443) -->
-              <button class="primary" disabled={saving || !workDirty || !!workProblems.length || !!blocked || !!waitCount} onclick={listsSave}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu danh sách' : 'Đã lưu'}</button>
-            </div>
+            {@render madeFoot()}
           {:else}
             <div class="roster-foot">
               <button disabled={!!waitCount} onclick={() => goStep('2')}>Quay lại</button>
@@ -292,9 +388,9 @@
                 <div class="roster-field">
                   <span id="le-{s.id}">Số lễ</span>
                   <span class="roster-num" role="group" aria-labelledby="le-{s.id}">
-                    <button aria-label="Bớt một lễ" disabled={s.le.length <= 1} onclick={() => setSittings(draft, s, s.le.length - 1)}>−</button>
+                    <button aria-label="Bớt một lễ" disabled={s.le.length <= 1} onclick={() => setSittings(cur, s, s.le.length - 1)}>−</button>
                     <output aria-live="polite">{s.le.length}</output>
-                    <button aria-label="Thêm một lễ" disabled={s.le.length >= 12} onclick={() => setSittings(draft, s, s.le.length + 1)}>+</button>
+                    <button aria-label="Thêm một lễ" disabled={s.le.length >= 12} onclick={() => setSittings(cur, s, s.le.length + 1)}>+</button>
                   </span>
                 </div>
                 <button class="roster-quiet end" onclick={() => dropService(s)}>Xoá buổi</button>
@@ -338,8 +434,9 @@
           {/each}
           <div class="roster-foot">
             <button id="add-service" class={services.length ? '' : 'primary'} onclick={newService}>Thêm buổi nhóm</button>
-            {#if services.length}<button class="primary" onclick={() => goStep('2')}>Tiếp: Tiết mục</button>{/if}
+            {#if services.length && !made}<button class="primary" onclick={() => goStep('2')}>Tiếp: Tiết mục</button>{/if}
           </div>
+          {#if made}{@render madeFoot()}{/if}
         </div>
 
       {:else if step === '2'}
@@ -371,7 +468,7 @@
                   <div class="roster-field">
                     {#if g.label}<b class="roster-sitting">{g.label}</b>{/if}
                     <div class="roster-chips" role="group" aria-label={g.label ? `Tiết mục của ${g.label}` : `Tiết mục của ${s.ten}`}>
-                      {#each chipNames(s) as n (n)}<button class="roster-chip" aria-pressed={hasItem(s, n, sit)} onclick={() => toggleItem(draft, s, n, sit)}>{n}</button>{/each}
+                      {#each chipNames(s) as n (n)}<button class="roster-chip" aria-pressed={hasItem(s, n, sit)} onclick={() => toggleItem(cur, s, n, sit)}>{n}</button>{/each}
                       <span class="roster-add">
                         <input aria-label={g.label ? `Tiết mục khác cho ${g.label}` : 'Tiết mục khác'} placeholder="Tiết mục khác…" maxlength="120" bind:value={typed[`${s.id}:${g.id}`]}
                           onkeydown={e => { if (e.key === 'Enter') { e.preventDefault(); addOwn(s, sit) } }} />
@@ -384,7 +481,11 @@
                   <div class="roster-items" role="list" aria-label="Mỗi tiết mục mấy người, có vào khi nào">
                     {#each s.tiet_muc as t (t.id)}
                       <div class="roster-item" role="listitem">
+                        {#if made}<!-- after first use a rename is asked from a day like any change (US5) -->
+                          <input class="roster-item-name" aria-label="Tên tiết mục" bind:value={t.ten} maxlength="120" autocomplete="off" aria-invalid={!t.ten.trim()} />
+                        {:else}
                         <b>{t.ten}{#if per(s)}<small>{s.le.filter(l => t.le?.includes(l.id)).map(l => l.ten).join(', ')}</small>{/if}</b>
+                        {/if}
                         {#if !s.tu_nhap_het}
                           <span class="roster-num" role="group" aria-label="Số người {t.ten} mỗi lần">
                             <button aria-label="Bớt một người" disabled={t.so_nguoi <= 1} onclick={() => count(t, -1)}>−</button>
@@ -413,10 +514,12 @@
               </section>
             {/each}
           {/if}
+          {#if made}{@render madeFoot()}{:else}
           <div class="roster-foot">
             <button onclick={() => goStep('1')}>Quay lại</button>
             {#if services.length}<button class="primary" onclick={() => goStep(needsLists ? '4' : '7')}>{needsLists ? 'Tiếp: Danh sách' : 'Tiếp: Xem trước'}</button>{/if}
           </div>
+          {/if}
         </div>
 
       {:else}

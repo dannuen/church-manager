@@ -12,13 +12,19 @@ const services = (d: RosterSetup): Service[] => d.phien[0].buoi
 // Ids are `b1`, `l1`, `t1`, `d1` (lists), `p1` (parts)…, one more than the highest ever handed out in this draft, so a
 // deleted id never comes back.
 const used: WeakMap<RosterSetup, Record<string, number>> = new WeakMap()
+const idsOf = (d: RosterSetup) => [...d.danh_sach.map(l => l.id), ...d.phien.flatMap(v => v.buoi.flatMap(s => [s.id, ...s.le.map(l => l.id),
+  ...s.tiet_muc.flatMap(t => [t.id, ...(t.phan ?? []).map(x => x.id)])]))]
+const topOf = (ids: string[], p: string) => Math.max(0, ...ids.filter(x => x.startsWith(p)).map(x => Number(x.slice(1)) || 0))
 export function nextId(d: RosterSetup, p: 'b' | 'l' | 't' | 'd' | 'p'): string {
   const seen = used.get(d) ?? {}
-  const ids = [...d.danh_sach.map(l => l.id), ...d.phien.flatMap(v => v.buoi.flatMap(s => [s.id, ...s.le.map(l => l.id),
-    ...s.tiet_muc.flatMap(t => [t.id, ...(t.phan ?? []).map(x => x.id)])]))]
-  const top = Math.max(seen[p] ?? 0, ...ids.filter(x => x.startsWith(p)).map(x => Number(x.slice(1)) || 0))
+  const top = Math.max(seen[p] ?? 0, topOf(idsOf(d), p))
   used.set(d, { ...seen, [p]: top + 1 })
   return `${p}${top + 1}`
+}
+/** A working copy holding only part of `from` (its last version, T-413) hands out ids above every id `from` ever used. */
+export function seedIds(d: RosterSetup, from: RosterSetup): void {
+  const ids = idsOf(from)
+  used.set(d, Object.fromEntries(['b', 'l', 't', 'd', 'p'].map(p => [p, Math.max(used.get(d)?.[p] ?? 0, topOf(ids, p))])))
 }
 
 export function addService(d: RosterSetup): Service {
@@ -123,6 +129,7 @@ export function draftProblems(d: RosterSetup): string[] {
     if (s.ngay.kieu === 'rieng' && !s.ngay.ngay.length) out.push(`${where}: Hãy thêm ít nhất một ngày.`)
     if (s.ngay.kieu === 'hang_ngay' && s.ngay.tru.length >= 7) out.push(`${where}: Hãy chọn ít nhất một ngày trong tuần.`)
     for (const t of s.tiet_muc) {
+      if (!t.ten.trim() || [...t.ten].length > 120) out.push(`${where} · ${t.ten.trim() || 'Tiết mục chưa có tên'}: ${ROSTER_NAME.text}`)
       if (!Number.isInteger(t.so_nguoi) || t.so_nguoi < 1 || t.so_nguoi > 50) out.push(`${where} · ${t.ten}: ${ROSTER_COUNT.text}`)
       if (t.khi.kieu === 'ngay' && !t.khi.ngay.length) out.push(`${where} · ${t.ten}: Hãy chọn ít nhất một ngày.`)
     }
@@ -176,18 +183,20 @@ export function yearLoss(oldYear: Note | null, setup: RosterSetup, year: number)
   if (before?.problems.some(p => p.code !== 'ROSTER_TABLE')) throw new Error('note_has_error')
   const y = writeYear(oldYear, setup, year, before?.cells ?? {}, before?.offDays ?? {})
   const after = before ? readYear({ data: y.data, body: y.body }, setup, year) : null
-  const lost = before ? lostCells(before.cells, after!.cells).length : 0
+  const lostKeys = before ? lostCells(before.cells, after!.cells) : []
+  const lost = lostKeys.length
   const offs = before ? Object.keys(before.offDays).filter(k => !(k in after!.offDays)).length : 0
   const rows = oldYear ? droppedRows(oldYear, setup, year).length : 0
   const dash = (s: { text: string }[] = []) => s.some(x => x.text === '-')
   const marks = before ? Object.keys(before.cells).filter(k => dash(before.cells[k]) && !dash(after!.cells[k])).length : 0 // '-' = empty on purpose
-  return { y, lost, offs, rows, marks }
+  return { y, lost, lostKeys, offs, rows, marks }
 }
 
-/** The question's sentence, or null when nothing goes ("Sẽ mất 2 ô đã có tên và 1 ngày nghỉ đã ghi trong tệp 2027.md"). */
-export function lossText(year: number, p: { lost: number; offs: number; rows: number; marks: number; later: number }): string | null {
+/** The question's sentence, or null when nothing goes ("Sẽ mất 2 ô đã có tên và 1 ngày nghỉ đã ghi trong tệp 2027.md").
+ *  `what`: which columns lose names, from which day ("Chúa nhật · Đàn từ 04/04", T-413). */
+export function lossText(year: number, p: { lost: number; offs: number; rows: number; marks: number; later: number; what?: string[] }): string | null {
   const and = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}` : xs[0])
-  const parts = [p.lost && `${p.lost} ô đã có tên`, p.marks && `${p.marks} ô để trống có chủ ý`, p.offs && `${p.offs} ngày nghỉ đã ghi`, p.rows && `${p.rows} dòng tự gõ`].filter((x): x is string => !!x)
+  const parts = [p.lost && `${p.lost} ô đã có tên${p.what?.length ? ` (${p.what.join(', ')})` : ''}`, p.marks && `${p.marks} ô để trống có chủ ý`, p.offs && `${p.offs} ngày nghỉ đã ghi`, p.rows && `${p.rows} dòng tự gõ`].filter((x): x is string => !!x)
   const files = [parts.length && `${and(parts)} trong tệp ${year}.md`, p.later && `${p.later} lần đổi lịch về sau trong tệp Cách đặt lịch.md`].filter((x): x is string => !!x)
   return files.length ? `Sẽ mất ${files.join(' và ')}. Tiếp tục?` : null
 }

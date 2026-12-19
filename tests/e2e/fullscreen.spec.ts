@@ -247,6 +247,8 @@ test('@fullscreen Đặt lịch phục vụ: every setup step fills a full-scree
       await expect(third.locator('.roster-list')).toHaveCount(3)
     }],
     ['Đặt lịch xem trước', async () => {
+      // A person waiting for "Nam hay nữ?" holds the other steps (T-441): answer first.
+      await win.getByRole('group', { name: 'Giới tính của Khách Không Hồ Sơ' }).getByRole('button', { name: 'Nam', exact: true }).click()
       await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
       await expect(win.locator('.roster-sheet').first()).toBeVisible()
     }],

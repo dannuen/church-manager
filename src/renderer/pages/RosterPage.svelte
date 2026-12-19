@@ -7,8 +7,9 @@
   // Editing (T-411, GOAL US3): a cell or a date opens its box; each change is one saveNote of the year file with one log
   // line, asked first when it would lose more than that change (yearSave) or when the cell was changed outside the app since
   // the box opened (plan 10a "Same cell edited in both places"). `Hoàn tác` and Ctrl+Z undo the last change (each a save).
+  // `Xoá lịch năm <năm>` (check 14, T-413): asked with what goes, then the year file to the Recycle Bin (trashRoster 'move').
   import { untrack } from 'svelte'
-  import { useNotes, saveNote } from '../data.svelte'
+  import { useNotes, saveNote, refreshNotes } from '../data.svelte'
   import { go, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
@@ -19,6 +20,7 @@
   import type { Note } from '../../core/note'
   import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, changed, type Plain } from '../../shared/errors'
   import { typedSlots, cellText, yearSave, suggestionsFor } from '../roster-edit'
+  import { yearDeleteText } from '../roster-change'
   import type { CellRef, RosterEdit } from '../roster-view'
   import RosterView from '../components/RosterView.svelte'
   import RosterCellBox from '../components/RosterCellBox.svelte'
@@ -186,6 +188,19 @@
     return [...new Set([...out, ...yearRead.problems].map(n => n.text))]
   })
 
+  // Xoá lịch năm: only the app's own year file, read cleanly (a broken one is fixed in Obsidian first).
+  const canDelete = $derived(!!yearRec && !yearRec.error && yearRec.data.loai === 'lich-phuc-vu-nam')
+  let delYear = $state<number | null>(null)
+  async function deleteYear() {
+    const y = delYear, rec = yearRec
+    if (y === null || !rec || saving) return
+    saving = true; editError = null
+    try {
+      await window.church.trashRoster([rec.rel], 'move', `Xoá lịch phục vụ năm ${y}`)
+      undos = undos.filter(u => !u.day.startsWith(`${y}-`)) // nothing left to take back in that year
+    } catch (e) { editError = plainError(e, 'roster') } finally { delYear = null; saving = false; await refreshNotes([rec.rel]) }
+  }
+
   const view = $derived(settingsStore.get<{ view?: string }>('roster', {}).view === 'tuan' ? 'tuan' : 'buoi')
   let switchError = $state<Plain | null>(null)
   async function setView(v: 'buoi' | 'tuan') {
@@ -217,6 +232,11 @@
   {@const q = losing}
   <Ask title="Ghi ô này?" text={q.text} safe="Không ghi" act="Vẫn ghi" busy={saving}
     onSafe={() => { dropUndo(q.c); losing = null }} onAct={() => { const x = q; losing = null; void run(x.c, x.forced, true) }} />
+{/if}
+
+{#if delYear !== null}
+  <Ask title="Xoá lịch năm {delYear}?" text={yearDeleteText(delYear, yearRead.cells, yearRead.offDays)} safe="Không xoá" act="Xoá lịch năm {delYear}"
+    busy={saving} onSafe={() => (delYear = null)} onAct={deleteYear} />
 {/if}
 
 <section class="roster">
@@ -254,5 +274,6 @@
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
     <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />
+    {#if canDelete}<div class="roster-foot"><button class="roster-quiet" disabled={saving} onclick={() => (delYear = year)}>Xoá lịch năm {year}</button></div>{/if}
   {/if}
 </section>

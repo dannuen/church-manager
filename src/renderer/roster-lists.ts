@@ -4,7 +4,7 @@
 // versions; an item's split is the same in every version that has the item (ids keep their meaning). Only the keys the plan
 // names: `danh_sach`, `phan`, `loc`, `nguoi`, `ten`, `nguon`, `nghi`. No church word here: `Nam`, `Nữ` and `Nhóm <n>` are
 // only the first names of parts, and the pastor can change a group's name.
-import { readSetup, setupData, type Item, type List, type ListPerson, type Part, type RosterSetup } from '../core/roster'
+import { readSetup, setupData, versionOn, columnsOf, columnTitle, type Item, type List, type ListPerson, type Part, type RosterSetup } from '../core/roster'
 import { yearTables, nameOf } from '../core/roster-file'
 import type { Day } from '../core/roster-dates'
 import type { Note } from '../core/note'
@@ -166,10 +166,10 @@ export function genderIn(p: ListPerson, people: NoteRec[]): Gender | '' {
 const shape = (s: RosterSetup, year: number) => JSON.stringify(yearTables(s, year).map(t => [t.buoi, t.tiet_muc, t.tu, t.den, t.cot]))
 
 /**
- * What `Lưu` writes when the roster already exists: the setup, and each year file whose tables change (a split adds or
- * takes away columns), built like `Dùng lịch này` (yearLoss keeps every cell whose column stays). `text`: the question when
- * names, '-' marks, days off or the pastor's own rows would go; null when nothing goes. A year file not touched is not in
- * `files` (never rewritten).
+ * What `Lưu` writes when the roster already exists: the setup `next` (a change from a day is already in it, T-413), and each
+ * year file whose tables change, built like `Dùng lịch này` (yearLoss keeps every cell whose column stays). `text`: the
+ * question when names, '-' marks, days off or the pastor's own rows would go, naming the columns that lose names and from
+ * which day; null when nothing goes. A year file not touched is not in `files` (never rewritten).
  */
 export function listsPlan(old: RosterSetup, next: RosterSetup, years: { year: number; note: Note }[]) {
   const data = setupData(next)
@@ -181,16 +181,25 @@ export function listsPlan(old: RosterSetup, next: RosterSetup, years: { year: nu
     if (note.error) throw new Error('note_has_error')
     const r = yearLoss(note, setup, year)
     files.push({ year, y: r.y })
-    const t = lossText(year, { ...r, later: 0 })
-    // A split changes the item's columns in every version, so the days already past lose their names too: say which
-    // columns (T-441; a change from a day is US5, T-413).
-    const cols = (s: RosterSetup) => yearTables(s, year).flatMap(x => x.cot.map((c, i) => ({ k: `${x.buoi}|${c}`, title: `${nameOf(s, x.buoi)} · ${x.titles[i]}` })))
-    const kept = new Set(cols(setup).map(c => c.k))
-    const gone = [...new Set(cols(old).filter(c => !kept.has(c.k)).map(c => c.title))]
-    if (t && gone.length) texts.push(`Cột ${gone.join(', ')} được chia lại ở mọi ngày của năm ${year}, kể cả những ngày đã qua.`)
+    const t = lossText(year, { ...r, later: 0, what: lostWhat(old, r.lostKeys) })
     if (t) texts.push(t)
   }
   return { data, setup, files, text: texts.length ? texts.join(' ') : null }
+}
+
+/** "<service> · <column> từ <dd/mm>" for each column that loses names (cell keys `buoi|day|col`), by its first day. */
+export function lostWhat(old: RosterSetup, keys: string[]): string[] {
+  const first = new Map<string, { day: Day; at: number; text: string }>()
+  for (const k of keys) {
+    const [buoi, day, col] = k.split('|')
+    const s = versionOn(old, day).buoi.find(x => x.id === buoi)
+    if (!s) continue
+    const c = columnsOf(s), order = [...c.main, ...c.sparse.flatMap(x => x.cot)]
+    const id = `${buoi}|${col}`, had = first.get(id)
+    if (!had || day < had.day) first.set(id, { day, at: order.indexOf(col), text: `${nameOf(old, buoi)} · ${columnTitle(s, col)}` })
+  }
+  return [...first.values()].sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.at - b.at))
+    .map(x => `${x.text} từ ${x.day.slice(8, 10)}/${x.day.slice(5, 7)}`)
 }
 
 /** What stops a save, in plain words: a group without a name. */

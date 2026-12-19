@@ -108,7 +108,9 @@ export function yearTables(setup: RosterSetup, year: number): YearTable[] {
     for (const p of periods) {
       const s = p.v.buoi.find(x => x.id === id)
       if (!s) { prevIn = false; continue }
-      const key = JSON.stringify(columnsOf(s))
+      // A rename from a day (US5) starts a new table too, so the days before keep their old column titles (T-413).
+      const cols = columnsOf(s)
+      const key = JSON.stringify([cols, [...cols.main, ...cols.sparse.flatMap(x => x.cot)].map(c => columnTitle(s, c)), cols.sparse.map(x => s.tiet_muc.find(t => t.id === x.item)?.ten)])
       const g = groups[groups.length - 1]
       if (prevIn && g.key === key) g.subs.push({ s, v: p.v, a: p.a, b: p.b })
       else groups.push({ key, subs: [{ s, v: p.v, a: p.a, b: p.b }] })

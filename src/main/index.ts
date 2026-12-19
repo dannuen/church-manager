@@ -12,6 +12,7 @@ import { watchVault } from './watch'
 import { saveNote, createNote, writeMany, renameNote, listNotes, checkNotePath, flushLog, log } from './writer'
 import { readPrivate, savePrivate, movePrivate } from './private'
 import { pickPhoto } from './photo'
+import { trashRoster } from './roster'
 import { PhotoLibrary, HeicPool, photoThumb, photoView, windowsDriveType } from './photos'
 import heicWorker from './heic-worker?modulePath'
 import { noteName } from '../core/links'
@@ -211,6 +212,9 @@ const handlers: Record<string, (...a: any[]) => Promise<unknown>> = {
     const { store } = needChurch()
     return photoLibrary().trash(rels, { trash: p => shell.trashItem(p), log: lines => log(store, lines, new Date()), driveType: windowsDriveType })
   },
+  // Lịch phục vụ (plan 10a "Main and bridge", T-413): shell.trashItem looked up at call time, so the e2e tests can replace it.
+  trashRoster: async (rels: unknown, mode: unknown, logText: unknown) =>
+    trashRoster(needChurch().store, rels, mode, logText, { trash: p => shell.trashItem(p), driveType: windowsDriveType, tmp: join(app.getPath('temp'), 'church-manager') }),
   // Xếp vào album (plan 9 decision 16): only inside Ảnh & Video, never over a file, one log line per moved file.
   movePhotos: async (rels: unknown, album: unknown) => {
     const { store } = needChurch()

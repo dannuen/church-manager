@@ -184,8 +184,8 @@ describe('saves', () => {
     const split = structuredClone(old)
     setSplit(split, 't2', 'gender', gender)
     const b = listsPlan(old, split, [{ year: 2027, note }])
-    // T-441: the question names the column that goes and says the days already past go too.
-    expect(b.text).toBe('Cột Chúa nhật · Dâng hiến được chia lại ở mọi ngày của năm 2027, kể cả những ngày đã qua. Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?')
+    // T-413 (was T-441): the question names the column that loses names and its first day (a split in place reaches every day).
+    expect(b.text).toBe('Sẽ mất 1 ô đã có tên (Chúa nhật · Dâng hiến từ 03/01) trong tệp 2027.md. Tiếp tục?')
     expect(b.files.map(f => f.year)).toEqual([2027])
     const after = readYear({ data: b.files[0].y.data, body: b.files[0].y.body }, b.setup, 2027)
     expect(after.cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([{ text: 'Người Dẫn', locked: true }]) // other columns keep their names

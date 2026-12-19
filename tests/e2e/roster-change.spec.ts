@@ -1,0 +1,175 @@
+// Changes after first use and deletes (T-413; GOAL US5, checks 10 and 14; plan 10a "roster-setup page" and "Deletes"). A fake
+// church in a temp folder with made-up names (CONSTITUTION 13). shell.trashItem is replaced in main, so the pastor's Recycle Bin
+// stays as it is: a folder of the test stands in for it. Run `npm run build` first.
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { makeFakeChurch } from '../../scripts/fake-church'
+import { setupData, writeRoster } from '../roster-fake'
+import { parseNote } from '../../src/core/note'
+import { cellKey } from '../../src/core/roster-file'
+
+const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
+let root: string, userData: string, vault: string, bin: string, app: ElectronApplication | null = null
+let errors: string[] = []
+
+test.beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
+  const hub = join(root, 'Hub'); userData = join(root, 'userData'); bin = join(root, 'bin')
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData); await mkdir(bin)
+  const pkg = await makeFakeChurch(hub, { people: 6, name: 'Tam Dân' })
+  vault = join(pkg, 'Vault')
+  const id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
+  await writeFile(join(hub, '_app', 'churches.json'), JSON.stringify([{ id, name: 'Tam Dân', dir: pkg, archived: false }]))
+  await writeFile(join(userData, 'settings.json'), JSON.stringify({ hubDir: hub, lastChurch: id }))
+  errors = []
+})
+test.afterEach(async () => {
+  await app?.close().catch(() => {}); app = null
+  expect(errors).toEqual([])
+  await rm(root, { recursive: true, force: true })
+})
+
+async function launch(): Promise<Page> {
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  win.on('pageerror', e => errors.push(e.message))
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(() => window.__setToday!('2027-03-20'))
+  await app.evaluate(({ shell }, bin) => {
+    const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs'), path = process.getBuiltinModule('node:path') as typeof import('node:path')
+    shell.trashItem = (async (p: string) => { fs.renameSync(p, path.join(bin, path.basename(p))) }) as any
+  }, bin)
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' }).click()
+  return win
+}
+const dir = () => join(vault, 'Roster', 'Lịch phục vụ')
+const files = () => Promise.all(['Cách đặt lịch.md', '2027.md'].map(f => readFile(join(dir(), f), 'utf8')))
+const readData = async (f: string) => parseNote(await readFile(join(dir(), f), 'utf8')).data as Record<string, any>
+const log = async () => (await Promise.all((await readdir(join(vault, '_log')).catch(() => [] as string[])).map(f => readFile(join(vault, '_log', f), 'utf8')))).join('')
+const binned = async () => (await readdir(bin)).map(f => f.normalize('NFC')).sort()
+const k = (d: string, t: string) => cellKey('b1', d, `l1:${t}:*`)
+const one = (text: string) => [{ text, locked: true }]
+
+/** Chúa nhật: Organ (t1), Chụp hình 2 people (t2), Hướng dẫn chương trình (t3); then Bồi linh Thứ Năm (t4). */
+async function roster() {
+  await writeRoster(vault, setupData([
+    { ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Organ' }, { ten: 'Chụp hình', so_nguoi: 2 }, { ten: 'Hướng dẫn chương trình' }] },
+    { ten: 'Bồi linh Thứ Năm', ngay: { kieu: 'tuan', thu: [4], cach: 1 }, tiet_muc: [{ ten: 'Chia sẻ' }] }]), { 2027: { cells: {
+    [k('2027-01-03', 't1')]: one('Đàn Quý Một'), [k('2027-01-03', 't2')]: [{ text: 'Thợ Ảnh A', locked: true }, { text: 'Thợ Ảnh B', locked: true }],
+    [k('2027-04-04', 't1')]: one('Đàn Quý Hai'), [k('2027-04-11', 't3')]: one('Người Dẫn Giả') } } })
+}
+const quarter = async (win: Page, q: number) => win.getByRole('group', { name: 'Quý' }).getByRole('button', { name: `Quý ${q}` }).click()
+const sheet = (win: Page) => win.locator('section.roster-sheet[data-buoi="b1"]')
+
+test('check 10: from 01/04 Organ to Keyboard and photographers 2 to 1; quarter 1 keeps its columns and names; removing a column with names says how many and waits', async () => {
+  await roster()
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const steps = win.getByRole('navigation', { name: 'Các bước đặt lịch' })
+  await steps.getByRole('button', { name: /Tiết mục/ }).click()
+  await win.locator('input.roster-item-name').first().fill('Keyboard')
+  await win.getByRole('group', { name: 'Số người Chụp hình mỗi lần' }).getByRole('button', { name: 'Bớt một người' }).click()
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  const day = win.getByRole('alertdialog').filter({ hasText: 'Đổi từ ngày nào?' })
+  await expect(day).toContainText('Những ngày trước ngày này giữ nguyên các cột và tên như cũ.')
+  await expect(day.getByLabel('Đổi từ ngày')).toHaveValue('2027-03-21') // the next meeting day after 20/03
+  await day.getByLabel('Đổi từ ngày').fill('2027-04-01')
+  await win.screenshot({ path: 'evidence/T-413/check10-day.png' })
+  await day.getByRole('button', { name: 'Đổi từ ngày này' }).click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  const s = await readData('Cách đặt lịch.md')
+  expect(s.phien.map((v: any) => v.tu)).toEqual(['2027-01-01', '2027-04-01'])
+  expect(s.phien[0].buoi[0].tiet_muc.map((t: any) => [t.ten, t.so_nguoi])).toEqual([['Organ', 1], ['Chụp hình', 2], ['Hướng dẫn chương trình', 1]])
+  expect(s.phien[1].buoi[0].tiet_muc.map((t: any) => [t.ten, t.so_nguoi])).toEqual([['Keyboard', 1], ['Chụp hình', 1], ['Hướng dẫn chương trình', 1]])
+  const b = await binned() // main stamps the copies with the real clock
+  expect(b).toHaveLength(2)
+  expect(b[0]).toMatch(/^2027 \(trước khi đổi \d{4}-\d{2}-\d{2} \d{4}\)\.md$/)
+  expect(b[1]).toMatch(/^Cách đặt lịch \(trước khi đổi \d{4}-\d{2}-\d{2} \d{4}\)\.md$/)
+  const l = await log()
+  expect(l).toContain('Sửa cách đặt lịch từ 01/04/2027')
+  expect(l).toContain('Lưu bản cũ vào Thùng rác: Cách đặt lịch.md, 2027.md')
+
+  // The roster page: quarter 1 as before, quarter 2 with the new column.
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  await quarter(win, 1)
+  await expect(sheet(win).getByRole('columnheader', { name: 'Organ', exact: true })).toBeVisible()
+  await expect(sheet(win).getByRole('columnheader', { name: 'Keyboard', exact: true })).toHaveCount(0)
+  await expect(win.locator(`[data-cell="${k('2027-01-03', 't1')}"]`)).toContainText('Đàn Quý Một')
+  await expect(win.locator(`[data-cell="${k('2027-01-03', 't2')}"]`)).toContainText('Thợ Ảnh B')
+  await win.screenshot({ path: 'evidence/T-413/check10-q1.png' })
+  await quarter(win, 2)
+  await expect(sheet(win).getByRole('columnheader', { name: 'Keyboard', exact: true })).toBeVisible()
+  await expect(win.locator(`[data-cell="${k('2027-04-04', 't1')}"]`)).toContainText('Đàn Quý Hai')
+  await win.screenshot({ path: 'evidence/T-413/check10-q2.png' })
+
+  // Removing a column that has names: the question names how many and which; Không ghi changes nothing, then Vẫn ghi.
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  await steps.getByRole('button', { name: /Tiết mục/ }).click()
+  await win.getByRole('group', { name: 'Tiết mục của Chúa nhật' }).getByRole('button', { name: 'Hướng dẫn chương trình', exact: true }).click()
+  const before = await files()
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  await expect(win.getByRole('alertdialog').getByLabel('Đổi từ ngày')).toHaveValue('2027-04-01') // not before the last change
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Hướng dẫn chương trình từ 11/04) trong tệp 2027.md. Tiếp tục?')
+  await win.screenshot({ path: 'evidence/T-413/check10-loss.png' })
+  await ask.getByRole('button', { name: 'Không ghi' }).click()
+  expect(await files()).toEqual(before)
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
+  const t = await readData('Cách đặt lịch.md')
+  expect(t.phien[1].buoi[0].tiet_muc.map((x: any) => x.ten)).toEqual(['Keyboard', 'Chụp hình'])
+  expect(t.phien[0].buoi[0].tiet_muc.map((x: any) => x.ten)).toEqual(['Organ', 'Chụp hình', 'Hướng dẫn chương trình'])
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).not.toContain('Người Dẫn Giả')
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toContain('Đàn Quý Một')
+})
+
+test('check 14: Xoá buổi asks what goes; Không xoá changes nothing; from a day, then the whole service; one log line each', async () => {
+  await roster()
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  await win.getByRole('navigation', { name: 'Các bước đặt lịch' }).getByRole('button', { name: /Các buổi nhóm/ }).click()
+  const before = await files()
+  await win.locator('fieldset.roster-service').first().getByRole('button', { name: 'Xoá buổi' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Xoá buổi Chúa nhật?' })
+  await expect(ask.getByLabel('Từ ngày')).toHaveValue('2027-03-21')
+  await expect(ask).toContainText('Buổi Chúa nhật sẽ không còn trong lịch từ 21/03/2027; những ngày trước giữ nguyên. Sẽ mất 2 ô đã có tên (Chúa nhật · Organ từ 04/04, Chúa nhật · Hướng dẫn chương trình từ 11/04) trong tệp 2027.md. Tiếp tục?')
+  await win.screenshot({ path: 'evidence/T-413/check14-service-ask.png' })
+  await ask.getByRole('button', { name: 'Không xoá' }).click()
+  expect(await files()).toEqual(before)
+  expect(await binned()).toEqual([])
+
+  await win.locator('fieldset.roster-service').first().getByRole('button', { name: 'Xoá buổi' }).click()
+  await ask.getByLabel('Xoá cả những ngày đã qua').check()
+  await expect(ask).toContainText('Buổi Chúa nhật sẽ không còn trong lịch, cả những ngày đã qua. Sẽ mất 4 ô đã có tên')
+  await ask.getByRole('button', { name: 'Xoá buổi' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect.poll(async () => (await readData('Cách đặt lịch.md')).phien.flatMap((v: any) => v.buoi.map((b: any) => b.ten))).toEqual(['Bồi linh Thứ Năm'])
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).not.toContain('Đàn Quý Một')
+  expect((await binned()).length).toBe(2)
+  expect((await log()).match(/Xoá buổi Chúa nhật/g)).toHaveLength(1)
+  await expect(win.locator('fieldset.roster-service')).toHaveCount(1)
+})
+
+test('check 14: Xoá lịch năm 2027 asks with what goes; Không xoá keeps the file; Xoá sends it to the Recycle Bin, one log line', async () => {
+  await roster()
+  const win = await launch()
+  await win.getByRole('button', { name: 'Xoá lịch năm 2027' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Xoá lịch năm 2027?' })
+  await expect(ask).toContainText('Tệp 2027.md sẽ vào Thùng rác của Windows: 4 ô đã có tên của năm 2027 sẽ không còn trong lịch. Cách đặt lịch và các năm khác giữ nguyên.')
+  await win.screenshot({ path: 'evidence/T-413/check14-year-ask.png' })
+  await ask.getByRole('button', { name: 'Không xoá' }).click()
+  expect(existsSync(join(dir(), '2027.md'))).toBe(true)
+  await win.getByRole('button', { name: 'Xoá lịch năm 2027' }).click()
+  await ask.getByRole('button', { name: 'Xoá lịch năm 2027' }).click()
+  await expect.poll(() => existsSync(join(dir(), '2027.md'))).toBe(false)
+  expect(await binned()).toEqual(['2027.md'])
+  expect(existsSync(join(dir(), 'Cách đặt lịch.md'))).toBe(true)
+  expect((await log()).match(/Xoá lịch phục vụ năm 2027/g)).toHaveLength(1)
+  await expect(win.getByRole('button', { name: 'Xoá lịch năm 2027' })).toHaveCount(0)
+})

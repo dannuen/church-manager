@@ -91,6 +91,10 @@ export interface ChurchApi {
   trashPhotos(rels: string[]): Promise<{ done: string[]; failed: { rel: string; code: string }[] }>
   /** Xếp vào album (plan 9 decision 16): the files into the top folder `album` of Ảnh & Video (made when new), never over a
    *  file (`skipped`), one log line per moved file. bad_album when the name is refused (nothing made). */
+  /** Lịch phục vụ (plan 10a "Main and bridge"): only the app's own files in `Roster/Lịch phục vụ/` (with its `loai`), else
+   *  bad_path. `move`: the files to the Windows Recycle Bin (Xoá lịch năm); `copy`: a dated copy of each to the Recycle Bin,
+   *  the files stay (before a setup change). One log line `logText`. no_recycle (the drive has none), trash_failed. */
+  trashRoster(rels: string[], mode: 'move' | 'copy', logText: string): Promise<void>
   movePhotos(rels: string[], album: string): Promise<{ moved: { from: string; to: string }[]; skipped: string[]; failed: { rel: string; code: string }[] }>
   /** The path of a dropped file (preload only, not an IPC call). */
   pathForFile(f: File): string

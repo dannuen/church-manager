@@ -36,6 +36,12 @@ const CHURCH: Record<string, Plain> = {
   photo_outside: { text: 'Ảnh này không nằm trong thư mục Ảnh & Video của Hội Thánh, nên ứng dụng chưa điền vào. Hãy chép ảnh vào thư mục đó rồi bấm Chọn ảnh… lần nữa. Ứng dụng không chép, không chuyển và không xoá tệp nào.', retry: false }
 }
 
+// Lịch phục vụ, trashRoster (plan 10a "Main and bridge", T-413): nothing was changed.
+const ROSTER: Record<string, Plain> = {
+  no_recycle: { text: 'Ổ chứa tệp lịch hoặc thư mục tạm của Windows không có Thùng rác (ổ mạng hoặc ổ rời), hoặc lúc này Windows chưa cho biết đó là loại ổ nào, nên ứng dụng chưa đổi gì để lịch cũ khỏi mất hẳn. Hãy thử lại sau một lát.', retry: true },
+  bad_path: { text: 'Tệp này không phải tệp lịch của ứng dụng nên ứng dụng không chuyển nó vào Thùng rác. Không có gì thay đổi.', retry: false },
+}
+
 // Thêm biên bản: the month's PDF is already there (plan 8 decision 12).
 const BIENBAN: Record<string, Plain> = {
   not_found: { text: 'Không tìm thấy biên bản của tháng này nữa, có thể nó đã bị chuyển hoặc xoá bên ngoài ứng dụng. Danh sách đã được làm mới.', retry: false },
@@ -230,7 +236,7 @@ export const changed = (e: unknown) => /cm:note_changed(\||$)/.test(e instanceof
 const AGAIN = 'Nếu bấm Lưu lần nữa, chữ bạn gõ sẽ thay chữ mới sửa ngoài ứng dụng ở cùng ô.'
 
 /** `edit`: as `note`, but an outside-edit refusal also says what a second Lưu does (T-138). */
-export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' | 'doc' | 'bienban' = 'church'): Plain {
+export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'group' | 'ministry' | 'term' | 'edit' | 'doc' | 'bienban' | 'roster' = 'church'): Plain {
   if (kind === 'edit' && changed(e)) return { text: `${CHURCH.note_changed.text} ${AGAIN}`, retry: true }
   const m = /cm:(\w+)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
   if (!m) return OTHER
@@ -239,7 +245,7 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   if (code === 'note_unsafe') return WITH_NOTES[code](list[0] ?? null, list.length)
   if (code === 'links_not_fixed') return linksNotFixed(m[2] ? m[2].slice(1).split('|') : [])
   if (WITH_NOTES[code]) return WITH_NOTES[code](notes)
-  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind === 'bienban' && BIENBAN[code]) || (kind !== 'church' && kind !== 'doc' && kind !== 'bienban' && NOTE[code]) || CHURCH[code] || OTHER
+  return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind === 'bienban' && BIENBAN[code]) || (kind === 'roster' && ROSTER[code]) || (kind !== 'church' && kind !== 'doc' && kind !== 'bienban' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (docs/plans/plan-3.md decision 6).

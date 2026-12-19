@@ -19,7 +19,7 @@ const BCS: [string, string | null][] = [['Đinh Văn Giả', 'nam'], ['Lâm Th�
 test.beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'cm-e2e-'))
   const hub = join(root, 'Hub'); userData = join(root, 'userData')
-  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData)
+  await mkdir(join(hub, '_app'), { recursive: true }); await mkdir(userData); await mkdir(join(root, 'bin'))
   const pkg = await makeFakeChurch(hub, { people: 12, name: 'Tam Dân' })
   vault = join(pkg, 'Vault')
   const id = JSON.parse(await readFile(join(pkg, 'Vault', '_app', 'church.json'), 'utf8')).id
@@ -43,6 +43,11 @@ async function launch(): Promise<Page> {
   win.on('pageerror', e => errors.push(e.message))
   await expect(win.locator('.grid')).toBeVisible()
   await win.evaluate(() => window.__setToday!('2027-02-10'))
+  // T-413: a change after first use sends copies to the Recycle Bin first; here a folder of the test stands in for it.
+  await app.evaluate(({ shell }, bin) => {
+    const fs = process.getBuiltinModule('node:fs') as typeof import('node:fs'), path = process.getBuiltinModule('node:path') as typeof import('node:path')
+    shell.trashItem = (async (p: string) => { fs.renameSync(p, path.join(bin, path.basename(p))) }) as any
+  }, join(root, 'bin'))
   await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' }).click()
   return win
 }
@@ -124,9 +129,9 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   const yearBefore = await readFile(join(dir(), '2027.md'), 'utf8')
   const win = await launch()
   await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
-  // A roster already made: step 4 alone.
+  // A roster already made: steps 1, 2 and 4 on its last version (T-413), opened on step 4; no preview step.
   const steps = win.getByRole('navigation', { name: 'Các bước đặt lịch' })
-  expect(await steps.locator('b').allInnerTexts()).toEqual(['Danh sách'])
+  expect(await steps.locator('b').allInnerTexts()).toEqual(['Các buổi nhóm', 'Tiết mục', 'Danh sách'])
   const hd = item(win, 'Hướng dẫn chương trình')
   const giả = hd.locator('li').filter({ hasText: 'Đinh Văn Giả' })
   await giả.getByRole('button', { name: 'Nghỉ', exact: true }).click()
@@ -136,7 +141,7 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   await form.getByRole('button', { name: 'Cho nghỉ' }).click()
   await expect(giả).toContainText('Nghỉ từ 01/07/2027')
   await win.screenshot({ path: 'evidence/T-412/check9-nghi.png' })
-  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
   const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
   expect(s.danh_sach[0].nguoi[0].nghi).toEqual([{ tu: '2027-07-01' }])
@@ -170,7 +175,7 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   await expect(back.getByRole('alert')).toHaveText('Ngày phục vụ lại phải sau ngày bắt đầu nghỉ.')
   await back.getByLabel('Phục vụ lại từ ngày').fill('2027-09-05')
   await back.getByRole('button', { name: 'Cho phục vụ lại' }).click()
-  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
   expect((await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')).danh_sach[0].nguoi[0].nghi).toEqual([{ tu: '2027-07-01', den: '2027-09-05' }])
 
@@ -193,7 +198,7 @@ test('check 9: Nghỉ from 01/07 on a roster already made: not suggested from th
   await win.screenshot({ path: 'evidence/T-412/check9-rename.png' })
 })
 
-test('a split on a roster already made that takes away a column with names asks first; Không ghi writes nothing', async () => {
+test('a split on a roster already made asks from which day; from the first day it takes away a column with names and asks first; Không ghi writes nothing', async () => {
   const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Dâng hiến', so_nguoi: 2 }] }])
   await writeRoster(vault, data, { 2027: { cells: { [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [{ text: 'Tên Đã Gõ', locked: true }] } } })
   const before = await Promise.all(['Cách đặt lịch.md', '2027.md'].map(f => readFile(join(dir(), f), 'utf8')))
@@ -202,12 +207,19 @@ test('a split on a roster already made that takes away a column with names asks 
   const dh = item(win, 'Dâng hiến')
   await dh.getByRole('button', { name: 'Nhóm tự đặt' }).click()
   await dh.getByLabel('Tên nhóm').first().fill('Thanh niên')
-  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
-  const ask = win.getByRole('alertdialog')
-  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?')
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  // T-413: the split is asked from a day; from the first day it reaches 03/01, and the question names that cell.
+  const day = win.getByRole('alertdialog').filter({ hasText: 'Đổi từ ngày nào?' })
+  await expect(day.getByLabel('Đổi từ ngày')).toHaveValue('2027-02-14') // the next meeting day after today
+  await day.getByLabel('Đổi từ ngày').fill('2027-01-01')
+  await day.getByRole('button', { name: 'Đổi từ ngày này' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Dâng hiến từ 03/01) trong tệp 2027.md. Tiếp tục?')
   await ask.getByRole('button', { name: 'Không ghi' }).click()
   expect(await Promise.all(['Cách đặt lịch.md', '2027.md'].map(f => readFile(join(dir(), f), 'utf8')))).toEqual(before)
-  await win.getByRole('button', { name: 'Lưu danh sách' }).click()
+  await win.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  await win.getByRole('alertdialog').getByLabel('Đổi từ ngày').fill('2027-01-01')
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click()
   await win.getByRole('alertdialog').getByRole('button', { name: 'Vẫn ghi' }).click()
   await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
   const y = parseNote(await readFile(join(dir(), '2027.md'), 'utf8'))
@@ -232,7 +244,7 @@ test('Nam và nữ before the answers: Lưu waits with a sentence; nobody leaves
   const dh = item(win, 'Dâng hiến')
   await dh.getByRole('button', { name: 'Nam và nữ' }).click()
   await expect(dh.getByText('Nam hay nữ?')).toHaveCount(2)
-  const save = win.getByRole('button', { name: 'Lưu danh sách' })
+  const save = win.getByRole('button', { name: 'Lưu thay đổi' })
   await expect(save).toBeDisabled()
   await expect(win.getByText('Còn 2 người chưa biết nam hay nữ. Hãy trả lời ở trên trước khi lưu.')).toBeVisible()
   await expect(win.getByRole('navigation', { name: 'Các bước đặt lịch' })).toContainText('3 người trong danh sách')
@@ -242,9 +254,13 @@ test('Nam và nữ before the answers: Lưu waits with a sentence; nobody leaves
   await expect(save).toBeDisabled()
   await dh.getByRole('group', { name: 'Giới tính của Khách Hai' }).getByRole('button', { name: 'Nam', exact: true }).click()
   await save.click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click() // a split is asked from a day (T-413)
   await expect(win.getByRole('button', { name: 'Đã lưu' })).toBeVisible()
   const s = await readData('Roster/Lịch phục vụ/Cách đặt lịch.md')
-  const all = s.danh_sach.flatMap((l: any) => l.nguoi)
+  // The lists of the split (from 14/02 on); the days before keep the old list d1 as it was (T-413).
+  const parts = s.phien[s.phien.length - 1].buoi[0].tiet_muc[0].phan.map((p: any) => p.danh_sach)
+  expect(s.danh_sach.find((l: any) => l.id === 'd1').nguoi).toHaveLength(3)
+  const all = s.danh_sach.filter((l: any) => parts.includes(l.id)).flatMap((l: any) => l.nguoi)
   expect(all.map((p: any) => p.ten).sort()).toEqual(['Khách Hai', 'Khách Một', 'Đinh Văn Giả'].sort())
   expect(all.find((p: any) => p.ten === 'Khách Một').nghi).toEqual([{ tu: '2027-03-01' }])
 })
