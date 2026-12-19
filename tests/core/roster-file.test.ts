@@ -491,3 +491,58 @@ nhap: []`)
     expect(save(note, WEEKLY, r.cells, r.offDays).text).toBe(text)
   })
 })
+
+describe('T-423 must-fix 1: an unread row is kept only under the same columns', () => {
+  const WEEK = setupOf(`loai: lich-phuc-vu
+phien:
+  - tu: 2027-01-01
+    buoi:
+      - id: b1
+        ten: Nhóm sáng
+        ngay: { kieu: tuan, thu: [0], cach: 1 }
+        le: [{ id: l1, ten: Lễ 1 }]
+        tiet_muc:
+          - { id: t1, ten: Người dẫn }
+          - { id: t2, ten: Đón khách, so_nguoi: 2 }
+danh_sach: []
+luat: []
+nhap: []`)
+  type V = RosterSetup['phien'][number]
+  const addItem = (v: V) => { v.buoi[0].tiet_muc.push({ id: 't3', ten: 'Đàn', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }) }
+  const addFront = (v: V) => { v.buoi[0].tiet_muc.unshift({ id: 't0', ten: 'Đàn', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }) }
+  const front = changeFrom(WEEK, '2027-01-01', addFront)
+  const named = (c: Cells, day: string) => Object.entries(c).filter(([k, v]) => k.includes(day) && v.some(s => s.text)).map(([k]) => k)
+
+  test('F3: the same day typed twice, a column added in front: the second row is reported and no name moves to the new column', () => {
+    const row = '| 10/01 | **Hồ Bịa** | |'
+    const note = parseNote(save(null, WEEK, {}).text.replace('| 10/01 | | |\n', `| 10/01 | | |\n${row}\n`))
+    const r = readYear(note, WEEK, 2027)
+    expect(droppedRows(note, front, 2027)).toEqual([{ where: 'Nhóm sáng', buoi: 'b1', row }])
+    const out = save(note, front, r.cells, r.offDays), again = readYear(out.note, front, 2027)
+    expect(again.problems).toEqual([])
+    expect(named(again.cells, '2027-01-10').filter(k => k.includes(':t0:'))).toEqual([])
+    // A second save changes nothing: no name is written under a column nobody gave it.
+    expect(save(out.note, front, again.cells, again.offDays).text).toBe(out.text)
+  })
+
+  test('F4: a dated row outside its range, periods merged and a column added in front: reported, not read under Đàn', () => {
+    const two = changeFrom(WEEK, '2027-07-04', addItem)
+    const row = '| 11/07 | **Lê Ảo** | |'
+    const note = parseNote(save(null, two, {}).text.replace('| 27/06 | | |\n', `| 27/06 | | |\n${row}\n`))
+    expect(droppedRows(note, front, 2027)).toEqual([{ where: 'Nhóm sáng', buoi: 'b1', row }])
+    const r = readYear(note, front, 2027)
+    const out = save(note, front, r.cells, r.offDays)
+    expect(out.text).not.toContain(row)
+    expect(named(readYear(out.note, front, 2027).cells, '2027-07-11')).toEqual([])
+  })
+
+  test('6b kept: a column added at the end keeps the second row of a day', () => {
+    const row = '| 10/01 | **Hồ Bịa** | |'
+    const note = parseNote(save(null, WEEK, {}).text.replace('| 10/01 | | |\n', `| 10/01 | | |\n${row}\n`))
+    const wider = changeFrom(WEEK, '2027-01-01', addItem)
+    expect(droppedRows(note, wider, 2027)).toEqual([])
+    const r = readYear(note, WEEK, 2027)
+    // The first row is written from the cells (the second row filled them); the second row stays as typed.
+    expect(save(note, wider, r.cells, r.offDays).text).toContain(`| 10/01 | **Hồ Bịa** | | |\n${row}\n`)
+  })
+})

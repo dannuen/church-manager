@@ -166,4 +166,4 @@ None. GOAL.md settles every choice the pastor sees; this file settles the shapes
 
 - 2026-12-18 T-406: written.
 - 2026-12-19 T-420: text only, no shape change. Ids unique across services (Ids, decision 9); `readYear` takes the year and refuses a file whose `nam` differs; a change from a day writes `moc` (the old version's `tu`) on an every-N-weeks service without one, so its days do not move.
-- 2026-12-19 T-422: text only, no shape change. `moc` is written only when `cach` > 1. A table whose columns change keeps the pastor's unread rows that fit its new header; the rows any save would drop are listed by the new `droppedRows`, and the page asks about them as it does for `lostCells`.
+- 2026-12-19 T-422: text only, no shape change. `moc` is written only when `cach` > 1. A table whose columns change keeps the pastor's unread rows that fit its new header and still sit under the same columns (T-424); the rows any save would drop are listed by the new `droppedRows`, and the page asks about them as it does for `lostCells`.

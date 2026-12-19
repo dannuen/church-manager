@@ -373,7 +373,8 @@ function build(old: Note | null, setup: RosterSetup, year: number, cells: Cells,
  * One table rewritten row by row: an unchanged row keeps its bytes; the pastor's rows the setup does not know are kept.
  * Only the first row of a day inside the old table's own range was read into cells. A read row goes when it is outside the
  * new range, or when the columns changed (`whole`) and its day is not wanted (its names: ask first with `lostCells`). A row
- * that was not read is the pastor's text: kept when it has no more cells than the new header, else `drop` (ask first).
+ * that was not read is the pastor's text: kept when it has no more cells than the new header and its cells sit under the
+ * same columns as before, else `drop` (ask first).
  */
 function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cells: Cells, off: OffDays, may: Record<string, unknown>, eol: string,
   whole: boolean, drop: (l: string) => void): string {
@@ -383,6 +384,11 @@ function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cell
   const used = new Set<Day>()
   const rows: { day: Day; text: string; end: string }[] = []
   const body = lines.slice(2), read = readFlags(body, was, year)
+  // An unread row stays only when its cells still sit under the same columns (a column added in front would move them).
+  const fits = (l: string) => {
+    const n = cellsOf(l).length - 1
+    return n <= t.cot.length && (!whole || t.cot.slice(0, n).join('|') === was.cot.slice(0, n).join('|'))
+  }
   body.forEach((l, i) => {
     const r = readRow(l, year), end = ending(l) || eol
     const day = r.day ?? rows[rows.length - 1]?.day ?? ''
@@ -392,7 +398,7 @@ function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cell
       const now = whole ? '' : line([dateMd(d, r.off), ...t.cot.map((c, i) => cellMd(slotsOf(r.cells[i] ?? '', d, c, may)))])
       rows.push({ day, text: now === want.get(d) ? strip(l) : want.get(d)!, end })
     } else if (d) { if (!whole && d >= t.tu && d <= t.den) rows.push({ day, text: strip(l), end }) }
-    else if (cellsOf(l).length <= t.cot.length + 1) rows.push({ day, text: strip(l), end })
+    else if (fits(l)) rows.push({ day, text: strip(l), end })
     else drop(l)
   })
   for (const d of t.days) if (!used.has(d)) rows.push({ day: d, text: want.get(d)!, end: eol })
