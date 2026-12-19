@@ -39,19 +39,16 @@ test('rail goes to a page, Alt+← and Quay lại go back, every rail item is a 
   await win.keyboard.press('Alt+ArrowLeft')
   await expect(win.locator('.grid')).toBeVisible()
 
-  // Quay lại does the same; Về trang chủ leaves a page that does not exist.
-  // Tuần này (roster-week) is still a Placeholder with no page (plan 7 decision 13: Tài chính has its page now).
-  await rail.getByRole('button', { name: 'Tuần này' }).click()
-  await expect(win.getByText('Chưa có trang này')).toBeVisible()
+  // Tuần này (roster-week) is a live tile now (T-416): not in the rail, its Xem tất cả opens Lịch phục vụ, Quay lại comes back.
+  await expect(rail.getByRole('button', { name: 'Tuần này' })).toHaveCount(0)
+  await win.locator('.tile[data-module="roster-week"]').getByRole('button', { name: 'Xem tất cả' }).click()
+  await expect(rail.getByRole('button', { name: 'Lịch phục vụ' })).toHaveAttribute('aria-current', 'page')
   await win.getByRole('button', { name: 'Quay lại' }).click()
   await expect(win.locator('.grid')).toBeVisible()
-  await rail.getByRole('button', { name: 'Tuần này' }).click()
-  await win.getByRole('button', { name: 'Về trang chủ' }).click()
-  await expect(win.locator('.grid')).toBeVisible()
 
-  // The people, Ban Chấp sự, Thăm tuần này and Tài chính tiles have a page (the care tile opens Thăm viếng, plan 6 decision 9;
-  // Tài chính, plan 7 decision 13): the people tile's Xem tất cả opens the People page.
-  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(4)
+  // The people, Ban Chấp sự, Thăm tuần này, Tài chính and Tuần này tiles have a page (the care tile opens Thăm viếng, plan 6
+  // decision 9; Tài chính, plan 7 decision 13; Tuần này opens Lịch phục vụ, T-416): the people tile's Xem tất cả opens People.
+  await expect(win.getByRole('button', { name: 'Xem tất cả' })).toHaveCount(5)
   await win.locator('.tile[data-module="people"]').getByRole('button', { name: 'Xem tất cả' }).click()
   await expect(win.locator('.people-table')).toBeVisible()
   await win.getByRole('button', { name: 'Quay lại' }).click()

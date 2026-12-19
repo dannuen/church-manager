@@ -113,6 +113,17 @@ Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells
 8. A broken roster file or a file in `Roster/Lịch phục vụ/` that the app did not make is named in a note at the top; the app writes nothing to it.
 9. From 1280 to 3840 wide nothing scrolls sideways; a wide table scrolls inside its own card.
 
+### Plan 10a, US7: the `Tuần này` tile on Trang chủ (T-416)
+
+`tests/e2e/roster-week-tile.spec.ts` and `tests/core/roster-week.test.ts` check these steps, with a made-up roster written by `tests/roster-fake.ts`.
+
+1. On Trang chủ the `Tuần này` tile shows the week's days (`04/01 – 10/01` at the top right). Each day that has people: the weekday (`T3`, `CN`) over the date, then each service's name and its lines, the column then the names (`Cầu nguyện Đỗ Mai`, `Dâng hiến Lý Hồng, Mai Trúc`). A daily service shows on each of its days. Today's date is terracotta.
+2. A service day off shows `Nghỉ: <lý do>`. A seat left empty on purpose (`-`) and an empty seat show no one; a day with no names is left out.
+3. On Sunday 03/01/2027 the week is 28/12 – 03/01: days of 2026 and 2027 both show, and the first Sunday's `Tiệc thánh` names are with that Sunday.
+4. A week with no names (or no roster) says `Tuần này chưa có lịch phân công`.
+5. A click anywhere on the tile, or its `Xem tất cả`, opens `Lịch phục vụ`. `Tuần này` is no longer in the left bar.
+6. At 1×1 and 1×2 the days are a list (what does not fit fades out at the bottom); on a tile wider than about 760 px (2×1, 3×2) the days stand side by side as a week.
+
 Plan 9 (`Lịch sử Hội Thánh`, and `Ảnh & Video`: the album, delete, iPhone .heic photos and `Xếp vào album`; `docs/plans/plan-9.md`) is built: its build Tasks added their sections here. It needs three new packages, which the pastor approved on 2026-12-13 (`PLAN.md`, Packages); run `npm install` once more before `npm start`.
 
 Góp ý đợt 1 (the Chi phái filter on Tín hữu, `Thêm gia đình` and `Bỏ khỏi Chi phái` on a Chi phái page, and the list of people to suggest on a ministry page; `docs/plans/gop-y-1.md`) is built; each of its build Tasks added its own steps here, saying only what its tests check on screen. T-331 built the Chi phái filter ("Góp ý đợt 1, US1" below). T-332 built `Bỏ khỏi Chi phái` ("Góp ý đợt 1, US2: Bỏ khỏi Chi phái" below). T-333 built `Thêm gia đình` ("Góp ý đợt 1, US2: Thêm gia đình" below). T-334 built the suggestions on a ministry page ("Góp ý đợt 1, US3: gợi ý trên trang ban" below).

@@ -29,6 +29,7 @@ import AlbumPage from '../pages/AlbumPage.svelte'
 import RosterSetupPage from '../pages/RosterSetupPage.svelte'
 import RosterImportPage from '../pages/RosterImportPage.svelte'
 import RosterPage from '../pages/RosterPage.svelte'
+import RosterWeekTile from './RosterWeekTile.svelte'
 
 export type Module = {
   id: string
@@ -72,7 +73,8 @@ registerPage('roster', 'Lịch phục vụ', 'roster', RosterPage)
 registerPage('roster-setup', 'Đặt lịch phục vụ', 'roster', RosterSetupPage, false)
 // Nhập lịch có sẵn (plan 10a, T-415): a markdown file of Roster/ as a preview, then Nhập; the rail marks Lịch phục vụ.
 registerPage('roster-import', 'Nhập lịch phục vụ', 'roster', RosterImportPage, false)
-registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
+// Tuần này (plan 10a, T-416): the live tile keeps its id (saved layouts use it); Xem tất cả and a click open Lịch phục vụ.
+registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'roster-week', tile: RosterWeekTile, see: 'roster', rail: false })
 // Tài chính (plan 7 decisions 6, 10): the live tile and the page. Arg: `<năm>` or `<năm>-<MM>` (Nhập ngay).
 registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: MoneyTile, page: MoneyPage })
 // Tài liệu (plan 8): its own rail item, no tile (GOAL Assumptions).
