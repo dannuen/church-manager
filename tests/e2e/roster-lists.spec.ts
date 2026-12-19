@@ -276,3 +276,33 @@ test('two people with one name: typing it asks who, the gender answer goes on th
   await expect.poll(async () => (await readData('Người/Tô Văn Trùng 2.md')).gioi_tinh).toBe('nữ')
   expect((await readData('Người/Tô Văn Trùng.md')).gioi_tinh).toBeUndefined()
 })
+
+// T-443 (T-442 findings 1 and 2): leaving step 4 with changes not saved asks first, by every way out.
+test('Về lịch phục vụ with a typed name not saved asks first; Ở lại keeps it', async () => {
+  const win = await made([{ ten: 'Khách Một' }])
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByPlaceholder('Tên người…').fill('Khách Hai')
+  await dh.getByRole('button', { name: 'Thêm', exact: true }).click()
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Ở lại' }).click()
+  expect(await names(dh)).toEqual(['Khách Một', 'Khách Hai'])
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  await ask.getByRole('button', { name: 'Bỏ và rời đi' }).click()
+  await expect(win.getByRole('heading', { name: 'Danh sách', exact: true })).toHaveCount(0)
+})
+
+test('an item already Nam và nữ: one typed name waiting for an answer counts as not saved; the left rail asks', async () => {
+  const data = setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Dâng hiến', so_nguoi: 2 }] }])
+  ;(data.phien as any)[0].buoi[0].tiet_muc[0].phan = [{ id: 'p1', ten: 'Nam', so_nguoi: 2, loc: { gioi_tinh: 'nam' } }, { id: 'p2', ten: 'Nữ', so_nguoi: 2, loc: { gioi_tinh: 'nữ' } }]
+  await writeRoster(vault, data, { 2027: {} })
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const dh = item(win, 'Dâng hiến')
+  await dh.getByPlaceholder('Tên người…').fill('Khách Mới')
+  await dh.getByRole('button', { name: 'Thêm', exact: true }).click()
+  await expect(dh.getByText('Nam hay nữ?')).toHaveCount(1)
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Người', exact: true }).click()
+  await expect(win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })).toBeVisible()
+})

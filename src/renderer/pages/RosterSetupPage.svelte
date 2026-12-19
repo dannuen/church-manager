@@ -9,7 +9,7 @@
   // when names, '-' marks, days off or the pastor's rows would go. Arg: the step, `1`, `2`, `4` or `7`. Rail: Lịch phục vụ.
   import { untrack } from 'svelte'
   import { useNotes, saveMany } from '../data.svelte'
-  import { back, goInstead, showArg } from '../nav.svelte'
+  import { back, goInstead, leave, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { nfc } from '../../core/links'
   import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type ListPerson, type RosterSetup, type Service } from '../../core/roster'
@@ -202,7 +202,7 @@
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
 </script>
 
-<LeaveAsk dirty={dirty && !done} />
+<LeaveAsk dirty={(dirty || !!waitCount) && !done} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
 {#if losing}
   <Ask title={made ? 'Lưu danh sách?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => (losing = null)} onAct={made ? writeLists : write} busy={saving} />
 {/if}
@@ -248,7 +248,7 @@
             {#if workProblems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each workProblems as p}<li>{p}</li>{/each}</ul></div>{/if}
             {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
             <div class="roster-foot">
-              <button onclick={() => goInstead('roster')}>Về lịch phục vụ</button>
+              <button onclick={() => leave(() => goInstead('roster'))}>Về lịch phục vụ</button> <!-- asks first, like Huỷ (T-443) -->
               <button class="primary" disabled={saving || !workDirty || !!workProblems.length || !!blocked || !!waitCount} onclick={listsSave}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu danh sách' : 'Đã lưu'}</button>
             </div>
           {:else}
