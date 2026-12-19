@@ -27,6 +27,7 @@ export function problemLine(p: ImportProblem, tables: ImportTable[]): { where: s
     case 'bad_date': return line('Ngày không có thật: không nhập hàng này.')
     case 'twice': return line('Ngày này đã có một hàng trước: không nhập hàng thứ hai.')
     case 'date_text': return line('Chữ ghi sau ngày: không nhập chữ này.')
+    case 'extra_cell': return line('Ô nằm ngoài các cột của bảng: không nhập chữ này.')
     case 'bad_table': return line('Bảng không có cột ngày: không nhập bảng này.')
     case 'no_year': return line('Không biết năm của bảng: hãy chọn năm ở trên.')
     case 'irregular': return line('Các ngày không cùng một thứ trong tuần: buổi này nhóm đúng những ngày có trong bảng.')

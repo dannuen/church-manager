@@ -24,7 +24,7 @@ export type ImportTable = {
 }
 export type ImportProblem = {
   id: number
-  kind: 'ROSTER_NO_TABLE' | 'bad_table' | 'no_year' | 'no_date' | 'bad_date' | 'twice' | 'date_text' | 'strike' | 'arrow' | 'highlight' | 'off' | 'event' | 'irregular' | 'separate'
+  kind: 'ROSTER_NO_TABLE' | 'bad_table' | 'no_year' | 'no_date' | 'bad_date' | 'twice' | 'date_text' | 'extra_cell' | 'strike' | 'arrow' | 'highlight' | 'off' | 'event' | 'irregular' | 'separate'
   /** Index in `tables`; -1 for the file or a table left out. */
   table: number
   day?: Day
@@ -134,7 +134,7 @@ export function readImport(text: string, fileName: string, year?: number): { tab
   const raws = rawTables(text)
 
   // Units: one per date column.
-  const units: (Unit & { rows: { date: ReturnType<typeof readDate>; dateRaw: string; cells: string[]; all: string[] }[] })[] = []
+  const units: (Unit & { rows: { date: ReturnType<typeof readDate>; dateRaw: string; cells: string[]; extra: string[]; all: string[] }[] })[] = []
   raws.forEach((r, k) => {
     const dateCols = r.header.map((_, c) => c).filter(c => {
       const filled = r.rows.map(row => row[c] ?? '').filter(x => x !== '')
@@ -160,7 +160,11 @@ export function readImport(text: string, fileName: string, year?: number): { tab
       units.push({
         raw: k, units: dateCols.length, path: r.path, dateTitle: mdToSlot(r.header[dc]).text.trim(), titles, colOf, dateCol: dc,
         year: y ? +y[1] : fileYear, days: [],
-        rows: r.rows.map(row => ({ date: readDate(row[dc] ?? ''), dateRaw: row[dc] ?? '', cells: colOf.map(c => row[c] ?? ''), all: [row[dc] ?? '', ...colOf.map(c => row[c] ?? '')] }))
+        rows: r.rows.map(row => {
+          // Cells past the header's last column belong to the last date column's unit: listed, never dropped silently.
+          const extra = j === dateCols.length - 1 ? row.slice(r.header.length).filter(c => c !== '') : []
+          return { date: readDate(row[dc] ?? ''), dateRaw: row[dc] ?? '', cells: colOf.map(c => row[c] ?? ''), extra, all: [row[dc] ?? '', ...colOf.map(c => row[c] ?? ''), ...extra] }
+        })
       })
     })
   })
@@ -218,6 +222,7 @@ export function readImport(text: string, fileName: string, year?: number): { tab
         if (!isDay(day)) return void add({ kind: 'bad_date', table: ti, text: r.dateRaw, does: 'left_out' })
         if (rows[day]) return void add({ kind: 'twice', table: ti, day, text: r.all.join(' | '), does: 'left_out' })
         if (r.date.rest) add({ kind: 'date_text', table: ti, day, text: r.date.rest, does: 'left_out' })
+        for (const x of r.extra) add({ kind: 'extra_cell', table: ti, day, text: x, does: 'left_out' })
         const row: ImportRow = { cells: cols.map(() => []) }
         rows[day] = row
         const slots = r.cells.map(slotsOf), filled = slots.filter(s => s.length)

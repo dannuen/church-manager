@@ -145,6 +145,14 @@ describe('what the app does not understand is listed, never guessed', () => {
     expect(texts(t, '2027-03-07', 'Đàn')).toEqual(['Giả Bình'])
     expect(texts(t, '2027-03-14', 'Đàn')).toEqual(['Giả Dũng'])
   })
+  test('a cell past the header\'s last column is listed as left out, never dropped silently (T-456 finding 1)', () => {
+    const r = readImport('# Lịch 2027\n\n| Ngày | Đàn |\n|---|---|\n| 03/01 | Mai Thử | Lê Thừa |\n| 10/01 | Hồ Giả |\n| abc | Vũ Ảo | Đỗ Mẫu |\n', 'x.md')
+    expect(texts(r.tables[0], '2027-01-03', 'Đàn')).toEqual(['Mai Thử'])
+    const extra = r.problems.find(p => p.kind === 'extra_cell')!
+    expect(extra).toMatchObject({ table: 0, day: '2027-01-03', text: 'Lê Thừa', does: 'left_out' })
+    // A row with no date lists its extra cell too.
+    expect(r.problems.find(p => p.kind === 'no_date')!.text).toContain('Đỗ Mẫu')
+  })
   test('days on several weekdays: the service uses exactly the table\'s days, listed', () => {
     const r = readImport('| Ngày | Đàn |\n|---|---|\n| 03/01 | A Giả |\n| 06/01 | B Giả |\n', 'Roster/x 2027.md')
     expect(r.tables[0].ngay).toEqual({ kieu: 'rieng', ngay: ['2027-01-03', '2027-01-06'] })

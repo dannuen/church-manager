@@ -29,7 +29,8 @@
   const today = isoDay(clock.today)
 
   // Only the pastor's own files: the app's folder is left out (plan 10a "Main and bridge").
-  const files = $derived(roster.list.filter(r => !nfc(r.rel).startsWith(nfc(DIR) + '/') && /\.md$/i.test(r.rel)))
+  // Windows paths ignore letter case: `roster/lịch phục vụ/` is the same folder (T-456 finding 3).
+  const files = $derived(roster.list.filter(r => !nfc(r.rel).toLowerCase().startsWith(nfc(DIR).toLowerCase() + '/') && /\.md$/i.test(r.rel)))
   let picked = $state<string | null>(null)
   const rec = $derived(picked ? roster.list.find(r => nfc(r.rel) === nfc(picked!)) : undefined)
 

@@ -32,6 +32,12 @@ describe('roster import page', () => {
     expect(problemLine(off, r.tables).does).toBe('Cả hàng ghi OFF: ngày này thành ngày nghỉ.')
   })
 
+  it('a cell past the last column says the app does not import it (T-457)', () => {
+    const r = readImport('# Lịch 2027\n\n| Ngày | Đàn |\n|---|---|\n| 03/01 | Mai Thử | Lê Thừa |\n', 'x.md')
+    const extra = r.problems.find(p => p.kind === 'extra_cell')!
+    expect(problemLine(extra, r.tables)).toMatchObject({ where: '03/01/2027', text: 'Lê Thừa', does: 'Ô nằm ngoài các cột của bảng: không nhập chữ này.' })
+  })
+
   it('a separate table (Hát Dẫn) blocks Nhập until the pastor says where it goes; no guess', () => {
     const r = readImport(fx('xuat-cong-cu-cu.md'), 'xuat-cong-cu-cu.md')
     const sep = r.problems.find(p => p.kind === 'separate')!
