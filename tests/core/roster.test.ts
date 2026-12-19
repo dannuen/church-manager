@@ -112,6 +112,12 @@ test.each([
   expect(problems.map(p => p.code)).toContain(code)
 })
 
+test.each([[100000000], [0], [51], [2.5]])('a hand-typed count %s is flagged and read as 1, so no cell gets millions of slots (T-428)', n => {
+  const { setup, problems } = read(FILE.replace('so_nguoi: 5, khi', `so_nguoi: ${n}, khi`))
+  expect(problems.map(p => p.code)).toContain('ROSTER_COUNT')
+  expect(setup!.phien.flatMap(v => v.buoi.flatMap(s => s.tiet_muc)).every(t => t.so_nguoi >= 1 && t.so_nguoi <= 50)).toBe(true)
+})
+
 test('a version day twice is a problem', () => {
   const data = setupData(good()) as unknown as RosterSetup
   data.phien.push({ ...data.phien[0] })

@@ -110,12 +110,12 @@ export function yearTables(setup: RosterSetup, year: number): YearTable[] {
         const item = last.tiet_muc.find(t => t.id === sp.item)!
         const ds = days(x => itemDays(x.s.tiet_muc.find(t => t.id === sp.item)!.khi, x.s, x.v, x.a, x.b), g.subs)
         if (sp.cot.length && ds.length)
-          tables.push({ buoi: id, tiet_muc: sp.item, tu, den, cot: sp.cot, days: ds, titles: sp.cot.map(c => columnTitle(last, c)), head: [`### ${item.ten}`] })
+          tables.push({ buoi: id, tiet_muc: sp.item, tu, den, cot: sp.cot, days: ds, titles: sp.cot.map(c => columnTitle(last, c)), head: [`### ${slotToMd(item.ten)}`] })
       }
       return tables
     }).filter(ts => ts.length)
     if (mine.length > 1) for (const ts of mine) ts[0].head.unshift(`### từ ${dm(ts[0].tu)}`)
-    if (mine.length) mine[0][0].head.unshift(`## ${nameOf(setup, id)}`)
+    if (mine.length) mine[0][0].head.unshift(`## ${slotToMd(nameOf(setup, id))}`) // names as plain text, like cells (T-430 finding 5)
     out.push(...mine.flat())
   }
   return out

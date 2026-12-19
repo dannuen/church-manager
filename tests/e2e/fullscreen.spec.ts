@@ -62,7 +62,8 @@ function measure(win: Page): Promise<Shape> {
         if (e.tagName !== 'BUTTON' && e.tagName !== 'svg' && r.width > 50 * parseFloat(s.fontSize) && !longLine) longLine = (e.textContent ?? '').trim().slice(0, 40)
       }
       maxFont = Math.max(maxFont, parseFloat(s.fontSize))
-      if (e.tagName === 'BUTTON') maxButton = Math.max(maxButton, e.getBoundingClientRect().height)
+      // A roster cell (T-411) is a table cell made a button: its height is its wrapped names, not a control grown too big.
+      if (e.tagName === 'BUTTON' && !e.classList.contains('roster-cell')) maxButton = Math.max(maxButton, e.getBoundingClientRect().height)
     }
     const doc = document.scrollingElement!
     return { sideScroll: doc.scrollWidth > doc.clientWidth + 1 ,
@@ -328,8 +329,18 @@ test('@fullscreen Lịch phục vụ fills a full-screen window from 1280 to 384
       await expect(win.locator('.roster-day').first()).toBeVisible()
     }],
     ['Lịch phục vụ theo tuần', async () => { await win.getByRole('button', { name: 'Theo tuần' }).click(); await expect(win.locator('.roster-week').first()).toBeVisible() }],
+    // The cell box (T-411), opened on the 200-letter name, beside its cell.
+    ['Lịch phục vụ ô đang sửa', async () => {
+      if (!(await win.locator('dialog.roster-box').count())) {
+        await win.getByRole('button', { name: 'Theo buổi' }).click()
+        await win.locator(`[data-cell="${cellKey('b1', '2027-01-03', 'l1:t1:*')}"]`).click()
+      }
+      await expect(win.locator('dialog.roster-box')).toBeVisible()
+    }],
   ]
   const problems = await checkPages(win, pages)
+  for (const w of [1280, 3840]) { await setWidth(win, w); await win.locator('dialog.roster-box').screenshot({ path: `evidence/T-411/o-dang-sua-${w}.png` }) }
+  await win.keyboard.press('Escape')
   for (const w of [1280, 3840]) {
     await setWidth(win, w)
     await win.getByRole('button', { name: 'Theo buổi' }).click()

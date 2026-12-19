@@ -33,7 +33,7 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen. Commit `5ebfdbd` then added Đầu kỳ / Cuối kỳ and other funds; the current Goal checks that work (steps in "Đầu kỳ, Cuối kỳ and funds" below), and the plan 7 steps below are updated to what the screens show now.
 
-Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells, lists, changes from a date, import markdown tables, the `Tuần này` tile; `docs/plans/plan-10a.md`) is being built. Each of its build Tasks adds its own section "Plan 10a, US<n>" here, saying only what it saw on screen or what its tests check. It needs no new package. T-409 built the roster page, read only ("Plan 10a, US2" below); T-410 built the setup steps behind `Thêm buổi nhóm` ("Plan 10a, US1" below).
+Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells, lists, changes from a date, import markdown tables, the `Tuần này` tile; `docs/plans/plan-10a.md`) is being built. Each of its build Tasks adds its own section "Plan 10a, US<n>" here, saying only what it saw on screen or what its tests check. It needs no new package. T-409 built the roster page, read only ("Plan 10a, US2" below); T-410 built the setup steps behind `Thêm buổi nhóm` ("Plan 10a, US1" below); T-411 made the cells editable ("Plan 10a, US3" below).
 
 ### Plan 10a, US1: making a roster from a blank page (T-410)
 
@@ -48,9 +48,22 @@ Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells
 7. Files already on disk (T-431; the last four tests of `tests/e2e/roster-setup.spec.ts`): a `<this year>.md` whose columns stay keeps its days off with their reasons, its `-` cells and its names, and nothing is asked. When a column goes, `Dùng lịch này` first asks `Ghi lịch mới?` with `Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?` (days off that go are counted as `ngày nghỉ đã ghi`); `Không ghi` leaves the file byte for byte, `Vẫn ghi` writes. A `Cách đặt lịch.md` with no service keeps its lists, its own keys, its older versions and its text. A year file not made by the app shows `… không do ứng dụng tạo …` and `Dùng lịch này` stays off; a broken `Cách đặt lịch.md` shows `… bị lỗi …` on the roster page with no `Thêm buổi nhóm`.
 8. Every step works by keyboard alone (Tab, Enter, Space) with a visible focus, and fits from 1280 to 3840 wide.
 
+### Plan 10a, US3: typing into cells, Để trống, days off, undo, edits outside the app (T-411)
+
+`tests/e2e/roster-edit.spec.ts`, `tests/renderer/roster-edit.test.ts` and the screen "Lịch phục vụ ô đang sửa" in `tests/e2e/fullscreen.spec.ts` check these steps. The specs write a roster with `tests/roster-fake.ts` and made-up people.
+
+1. On `Lịch phục vụ` (`Theo buổi`) every cell of a table is a button. Click it, or press Enter on it, or start typing on it: a box opens beside the cell with the column's name, the service and the date, one field per seat (`Người 1`, `Người 2`, …), and `Huỷ`, `Để trống`, `Lưu`. Typing a letter puts that letter in the first field.
+2. The field suggests the people of the column's list (not those on leave that day) and everyone in `Người`; nothing is forced, any text is kept as typed. Enter or `Lưu` saves: the cell shows the text exactly (`<b>x</b>` shows as those letters), with the lock `Ô khoá`; the year file gets the name in bold and the log gets `Sửa lịch phục vụ 03/01/2027: Chúa nhật · Hướng dẫn chương trình`. After closing and opening the app the text is still there.
+3. When two people in `Người` share the typed name, the box asks `Có 2 người tên “…” trong Người. Đây là ai?` with each of them (and their birth year) and `Người khác, chỉ ghi chữ này`; `Lưu` stays off until one is chosen. The app never picks.
+4. `Để trống` (or typing `-`) shows `–` and writes `-` in the file.
+5. The date of a row is a button too: `Nghỉ ngày này` with `Lý do nghỉ` shows `Nghỉ: <lý do>` across the row and writes `dd/mm (nghỉ: <lý do>)`; the names stay in the file. On a day off the same button offers `Nhóm lại`, and the names come back. Log lines `Nghỉ 03/01/2027: Chúa nhật`, `Nhóm lại 03/01/2027: Chúa nhật`.
+6. `Hoàn tác` (top bar) and Ctrl+Z take back the last change, one at a time (up to 100 while the page is open); each undo is saved and logged like the change.
+7. A name changed in Obsidian or a text editor shows on the page within 2 seconds, bold or not, app open or closed, and shows the lock. When the same cell was changed outside while its box was open, `Lưu` asks `Ô này vừa được sửa bên ngoài ứng dụng thành "<chữ mới>". Giữ chữ bạn vừa gõ hay giữ chữ mới?`; `Giữ chữ mới` (the button in focus, and Escape) writes nothing, `Giữ chữ vừa gõ` writes the typed text. Other cells changed outside are kept.
+8. A year file with a broken front part, or one the app did not make, is named at the top, its cells are not buttons, there is no `Hoàn tác`, and nothing is written to it. A `Cách đặt lịch.md` whose ids were damaged by hand (the same id twice, no id) shows only its note, no roster.
+
 ### Plan 10a, US2: viewing the roster (T-409, read only)
 
-`tests/e2e/roster-view.spec.ts`, `tests/renderer/roster-view.test.ts` and the screens "Lịch phục vụ …" in `tests/e2e/fullscreen.spec.ts` check these steps. The fake church has no roster; the specs write one with `tests/roster-fake.ts` (made-up names). Typing into cells comes with T-411.
+`tests/e2e/roster-view.spec.ts`, `tests/renderer/roster-view.test.ts` and the screens "Lịch phục vụ …" in `tests/e2e/fullscreen.spec.ts` check these steps. The fake church has no roster; the specs write one with `tests/roster-fake.ts` (made-up names). Typing into cells: "Plan 10a, US3" above.
 
 1. Open `Lịch phục vụ` in the left bar (right after `Thăm viếng`). With no roster the page says `Chưa có lịch phục vụ` and has one button, `Thêm buổi nhóm` (it opens the setup steps, "Plan 10a, US1" below). There is no `Nhập lịch có sẵn` yet and no table.
 2. With a roster, the top bar has the year between two arrows (`Năm trước`, `Năm sau`), the track `Quý 1` to `Quý 4` (this quarter pressed) and the switch `Theo buổi` / `Theo tuần`.

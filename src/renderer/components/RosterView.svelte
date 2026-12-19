@@ -3,13 +3,23 @@
   // `Theo buổi` (tables; a daily service as month grids) or `Theo tuần` (one card a week). Read only here: the roster page
   // shows it, and step 7 of the setup (T-410) shows a new setup through it before anything is written.
   // Only what the church made (plan 10a Global rule 2): no empty column, no sitting word for one sitting, no empty table.
-  import { offKey, type Cells, type OffDays, type Slot } from '../../core/roster-file'
+  import { offKey, cellKey, type Cells, type OffDays, type Slot } from '../../core/roster-file'
   import { weekday, type Day } from '../../core/roster-dates'
   import type { RosterSetup } from '../../core/roster'
-  import { rosterSheets, weekCards, slotsFor, DAYS, dm, type Sheet, type SheetTable, type Line } from '../roster-view'
+  import { rosterSheets, weekCards, slotsFor, DAYS, dm, type Sheet, type SheetTable, type Line, type CellRef, type RosterEdit } from '../roster-view'
 
-  let { setup, year, from, to, cells = {}, offDays = {}, view = 'buoi' }:
-    { setup: RosterSetup; year: number; from: Day; to: Day; cells?: Cells; offDays?: OffDays; view?: 'buoi' | 'tuan' } = $props()
+  // `edit` (T-411, the roster page only): cells and dates become buttons; a service in `readOnly` stays text.
+  let { setup, year, from, to, cells = {}, offDays = {}, view = 'buoi', edit }:
+    { setup: RosterSetup; year: number; from: Day; to: Day; cells?: Cells; offDays?: OffDays; view?: 'buoi' | 'tuan'; edit?: RosterEdit } = $props()
+  const can = (s: Sheet) => !!edit && !edit.readOnly.has(s.id)
+  // Typing a letter on a cell opens its box with that letter (GOAL US3); Enter and Space open it as any button.
+  function typed(e: KeyboardEvent, ref: CellRef) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key === ' ') return
+    // 'Process': a Windows IME (Vietnamese Telex) is composing; open the box empty and let the IME go on in its field.
+    if (e.key !== 'Process' && e.key.length !== 1) return
+    e.preventDefault()
+    edit!.cell(ref, e.key === 'Process' ? '' : e.key, e.currentTarget as HTMLElement)
+  }
 
   const sheets = $derived(rosterSheets(setup, year, from, to))
   const weeks = $derived(view === 'tuan' ? weekCards(sheets) : [])
@@ -36,9 +46,25 @@
   </span>
 {/snippet}
 
+{#snippet cell(s: Sheet, d: Day, key: string, title: string, n: number)}
+  {@const list = slotsFor(cells, s.id, d, key, n)}
+  {#if can(s)}
+    {@const ref = { buoi: s.id, ten: s.ten, day: d, key, title, n }}
+    <button class="roster-cell" data-cell={cellKey(s.id, d, key)} aria-haspopup="dialog"
+      onclick={e => edit!.cell(ref, '', e.currentTarget)} onkeydown={e => typed(e, ref)}>{@render slots(list)}</button>
+  {:else}{@render slots(list)}{/if}
+{/snippet}
+
+{#snippet date(s: Sheet, d: Day)}
+  {#if can(s)}
+    <button class="roster-daybtn" aria-haspopup="dialog" aria-label={`${dm(d)}: nghỉ ngày này hoặc nhóm lại`}
+      onclick={e => edit!.day(s.id, s.ten, d, e.currentTarget)}><span class="roster-dm">{dm(d)}</span></button>
+  {:else}<span class="roster-dm">{dm(d)}</span>{/if}
+{/snippet}
+
 {#snippet lines(s: Sheet, d: Day, ls: Line[])}
   <dl class="roster-lines">
-    {#each ls as l (l.key)}<div><dt>{l.title}</dt><dd>{@render slots(slotsFor(cells, s.id, d, l.key, l.n))}</dd></div>{/each}
+    {#each ls as l (l.key)}<div><dt>{l.title}</dt><dd>{@render cell(s, d, l.key, l.title, l.n)}</dd></div>{/each}
   </dl>
 {/snippet}
 
@@ -63,7 +89,7 @@
           {@const o = off(s, r.day)}
           <tr data-day={r.day} class:roster-offrow={o !== undefined}>
             <th scope="row" class="roster-date">
-              <span class="roster-dm">{dm(r.day)}</span>
+              {@render date(s, r.day)}
               {#if days}<small>{DAYS[weekday(r.day)]}</small>{/if}
               {#if o === undefined}{#each r.notes as n}<small class="roster-note">{n}</small>{/each}{/if}
             </th>
@@ -72,7 +98,7 @@
             {:else}
               {#each t.cols as c (c.key)}
                 {#if c.on && !c.on(r.day)}<td class="roster-none"></td>
-                {:else}<td data-col={c.key}>{@render slots(slotsFor(cells, s.id, r.day, c.key, c.n))}</td>{/if}
+                {:else}<td data-col={c.key}>{@render cell(s, r.day, c.key, c.full, c.n)}</td>{/if}
               {/each}
             {/if}
           </tr>
@@ -93,12 +119,12 @@
         {#each ds as d (d)}
           {@const o = off(s, d)}
           <div class="roster-day" data-day={d}>
-            <span class="roster-dm"><span class="roster-wd-short">{DAYS[weekday(d)]} </span>{dm(d)}</span>
+            <span class="roster-dm"><span class="roster-wd-short">{DAYS[weekday(d)]} </span>{#if can(s)}<button class="roster-daybtn" aria-haspopup="dialog" aria-label={`${dm(d)}: nghỉ ngày này hoặc nhóm lại`} onclick={e => edit!.day(s.id, s.ten, d, e.currentTarget)}>{dm(d)}</button>{:else}{dm(d)}{/if}</span>
             {#if o !== undefined}<em class="roster-off">{offText(o)}</em>
             {:else}
               {#each t.cols as c (c.key)}
                 {#if !one}<small>{c.title}</small>{/if}
-                {@render slots(slotsFor(cells, s.id, d, c.key, c.n))}
+                {@render cell(s, d, c.key, c.full, c.n)}
               {/each}
             {/if}
           </div>
@@ -130,7 +156,7 @@
                 {#each b.days as e (e.day)}
                   {@const o = off(b.sheet, e.day)}
                   <div><dt>{DAYS[weekday(e.day)]} {dm(e.day)}</dt>
-                    <dd>{#if o !== undefined}<span class="roster-off">{offText(o)}</span>{:else}{#each e.lines as l (l.key)}{#if e.lines.length > 1}<small>{l.title}</small>{/if}{@render slots(slotsFor(cells, b.sheet.id, e.day, l.key, l.n))}{/each}{/if}</dd></div>
+                    <dd>{#if o !== undefined}<span class="roster-off">{offText(o)}</span>{:else}{#each e.lines as l (l.key)}{#if e.lines.length > 1}<small>{l.title}</small>{/if}{@render cell(b.sheet, e.day, l.key, l.title, l.n)}{/each}{/if}</dd></div>
                 {/each}
               </dl>
             </section>

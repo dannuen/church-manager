@@ -116,8 +116,8 @@ export function readSetup(data: unknown): { setup: RosterSetup | null; problems:
   }
   const count = (x: unknown, where: string): number => {
     if (x === undefined) return 1
-    if (!isInt(x, 1, 50)) bad('ROSTER_COUNT', where)
-    return typeof x === 'number' ? x : 1
+    if (!isInt(x, 1, 50)) { bad('ROSTER_COUNT', where); return 1 } // a safe count: slotsFor pads a cell to it (T-428)
+    return x
   }
 
   const readService = (s: Record<string, unknown>): Service | null => {

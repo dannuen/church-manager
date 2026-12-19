@@ -29,10 +29,21 @@ export function ngayText(s: Service): string {
   return s.le.length === 1 && s.le[0].gio ? `${when} · ${s.le[0].gio}` : when
 }
 
-/** A cell's slots, padded with empty ones to the column's count of people (a file with more keeps them all). */
+/** A cell's slots, padded with empty ones to the column's count of people (a file with more keeps them all). A cell that is
+ *  only `-` (`Để trống` on the whole cell, T-411) is one `–`, not padded. */
 export function slotsFor(cells: Cells, buoi: string, day: Day, key: ColumnKey, n: number): Slot[] {
   const have = cells[cellKey(buoi, day, key)] ?? []
+  if (have.length === 1 && have[0].text === '-') return have
   return have.length >= n ? have : [...have, ...Array.from({ length: n - have.length }, () => ({ text: '', locked: false }))]
+}
+
+/** One cell the page can edit: its service (id, name), day, column key, column title and count of people. */
+export type CellRef = { buoi: string; ten: string; day: Day; key: ColumnKey; title: string; n: number }
+/** The roster page's editing (T-411): open a cell's box (`typed` = the letter that opened it) or a date's box. */
+export type RosterEdit = {
+  cell: (ref: CellRef, typed: string, from: HTMLElement) => void
+  day: (buoi: string, ten: string, day: Day, from: HTMLElement) => void
+  readOnly: Set<string>
 }
 
 /** The sheets of every service with days between `from` and `to` (both in `year`), in the setup's order. */

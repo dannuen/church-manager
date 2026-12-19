@@ -103,6 +103,10 @@ describe('slotsFor', () => {
     const three = [{ text: 'A', locked: true }, { text: 'B', locked: true }, { text: 'C', locked: true }]
     expect(slotsFor({ [k]: three }, 'b1', '2027-01-03', 'l1:t1:*', 1)).toEqual(three)
   })
+  it('a cell left empty on purpose as a whole (Để trống) is one dash, not padded', () => {
+    const k = cellKey('b1', '2027-01-03', 'l1:t1:*')
+    expect(slotsFor({ [k]: [{ text: '-', locked: true }] }, 'b1', '2027-01-03', 'l1:t1:*', 3)).toEqual([{ text: '-', locked: true }])
+  })
 })
 
 describe('weekCards', () => {

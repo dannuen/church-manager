@@ -4,17 +4,26 @@
   // No roster yet: the blank page with `Thêm buổi nhóm`. Arg: none (this quarter), `<năm>` or `<năm>-Q<1..4>`.
   // Order of reading (T-418, T-420): a file's own `error` first (ROSTER_BROKEN), then readSetup, then readYear with the year
   // of the FILE NAME, so a copied year file is caught by its `nam`.
+  // Editing (T-411, GOAL US3): a cell or a date opens its box; each change is one saveNote of the year file with one log
+  // line, asked first when it would lose more than that change (yearSave) or when the cell was changed outside the app since
+  // the box opened (plan 10a "Same cell edited in both places"). `Hoàn tác` and Ctrl+Z undo the last change (each a save).
   import { untrack } from 'svelte'
-  import { useNotes } from '../data.svelte'
+  import { useNotes, saveNote } from '../data.svelte'
   import { go, showArg } from '../nav.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { settingsStore } from '../churchSettings.svelte'
   import { nfc } from '../../core/links'
   import { readSetup } from '../../core/roster'
-  import { readYear, type Cells, type OffDays } from '../../core/roster-file'
-  import { quarterOf, quarterRange } from '../../core/roster-dates'
-  import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, type Plain } from '../../shared/errors'
+  import { readYear, cellKey, offKey, type Cells, type OffDays, type Slot } from '../../core/roster-file'
+  import { quarterOf, quarterRange, type Day } from '../../core/roster-dates'
+  import type { Note } from '../../core/note'
+  import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, changed, type Plain } from '../../shared/errors'
+  import { typedSlots, cellText, yearSave, suggestionsFor } from '../roster-edit'
+  import type { CellRef, RosterEdit } from '../roster-view'
   import RosterView from '../components/RosterView.svelte'
+  import RosterCellBox from '../components/RosterCellBox.svelte'
+  import RosterDayBox from '../components/RosterDayBox.svelte'
+  import Ask from '../components/Ask.svelte'
   import Icon from '../Icon.svelte'
 
   let { arg }: { arg?: string } = $props()
@@ -25,7 +34,8 @@
   const fileName = (rel: string) => rel.slice(rel.lastIndexOf('/') + 1)
   const setupRec = $derived(notes.list.find(r => nfc(r.rel) === nfc(SETUP)))
   const read = $derived(setupRec && !setupRec.error ? readSetup(setupRec.data) : null)
-  const setup = $derived(read?.setup ?? null)
+  // A setup with damaged ids (same id twice, none, `le` not a list) is not drawn: only its alert shows (T-428 finding 1).
+  const setup = $derived(read && !read.problems.some(p => p.code === 'ROSTER_BROKEN') ? read.setup : null)
   const hasServices = $derived(!!setup?.phien.some(v => v.buoi.length))
 
   const want = /^(\d{4})(?:-Q([1-4]))?$/.exec(untrack(() => arg) ?? '')
@@ -40,14 +50,111 @@
   }
 
   const yearRec = $derived(notes.list.find(r => nfc(r.rel) === nfc(`${DIR}/${year}.md`)))
-  const yearRead = $derived.by((): { cells: Cells; offDays: OffDays; problems: Plain[] } => {
-    if (!setup || !yearRec) return { cells: {}, offDays: {}, problems: [] }
+  // `writable`: false for a broken or foreign year file (nothing is written to it); `readOnly`: services with a ROSTER_TABLE table.
+  const yearRead = $derived.by((): { cells: Cells; offDays: OffDays; problems: Plain[]; writable: boolean; readOnly: Set<string> } => {
+    if (!setup || !yearRec) return { cells: {}, offDays: {}, problems: [], writable: true, readOnly: new Set() }
     const file = fileName(yearRec.rel)
-    if (yearRec.error) return { cells: {}, offDays: {}, problems: [ROSTER_BROKEN(file)] }
+    if (yearRec.error) return { cells: {}, offDays: {}, problems: [ROSTER_BROKEN(file)], writable: false, readOnly: new Set() }
     const y = readYear(yearRec, setup, year)
     return { cells: y.cells, offDays: y.offDays, problems: y.problems.map(p =>
-      p.code === 'ROSTER_TABLE' ? ROSTER_TABLE(p.where, file) : p.code === 'ROSTER_NOT_OURS' ? ROSTER_NOT_OURS(file) : ROSTER_BROKEN(file)) }
+      p.code === 'ROSTER_TABLE' ? ROSTER_TABLE(p.where, file) : p.code === 'ROSTER_NOT_OURS' ? ROSTER_NOT_OURS(file) : ROSTER_BROKEN(file)),
+    writable: y.problems.every(p => p.code === 'ROSTER_TABLE'), readOnly: new Set(y.problems.flatMap(p => (p.buoi ? [p.buoi] : []))) }
   })
+  // Only a clean setup and a writable year file are edited; anything else is shown read only with its alert.
+  const canEdit = $derived(!!setup && !!read && !read.problems.length && yearRead.writable)
+
+  // ---- editing ----
+  const people = useNotes('Người')
+  const fullDay = (d: Day) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
+  /** One change of one year file. `key`: its cellKey or offKey; `expect`: the cell (or day) as the page showed it when the
+   *  change was asked for; `undo`: this change takes the last one back (not put on the stack again). */
+  type Change = { buoi: string; ten: string; day: Day; key: string; expect: string; undo?: true } & (
+    | { kind: 'cell'; title: string; to: Slot[] }
+    | { kind: 'off'; to: string | null })
+  const offText = (v: string | undefined) => (v === undefined ? '' : v ? `Nghỉ: ${v}` : 'Nghỉ')
+  const nowOf = (c: Change, r: { cells: Cells; offDays: OffDays }) => (c.kind === 'cell' ? cellText(r.cells[c.key]) : offText(r.offDays[c.key]))
+  const logOf = (c: Change) => c.kind === 'cell' ? `Sửa lịch phục vụ ${fullDay(c.day)}: ${c.ten} · ${c.title}`
+    : `${c.to === null ? 'Nhóm lại' : 'Nghỉ'} ${fullDay(c.day)}: ${c.ten}`
+
+  let cellBox = $state<{ ref: CellRef; typed: string; from: HTMLElement; slots: Slot[]; expect: string } | null>(null)
+  let dayBox = $state<{ buoi: string; ten: string; day: Day; from: HTMLElement; reason: string | undefined; expect: string } | null>(null)
+  let conflict = $state<{ c: Change; now: string } | null>(null)
+  let losing = $state<{ c: Change; text: string; forced: string | null } | null>(null)
+  let saving = $state(false)
+  let editError = $state<Plain | null>(null)
+  let undos = $state<Change[]>([]) // the last 100 changes of this open page (plan 10a)
+
+  const edit: RosterEdit = {
+    cell: (ref, typed, from) => {
+      if (saving) return
+      const slots = yearRead.cells[cellKey(ref.buoi, ref.day, ref.key)] ?? []
+      cellBox = { ref, typed, from, slots, expect: cellText(slots) }
+    },
+    day: (buoi, ten, day, from) => {
+      if (saving) return
+      const reason = yearRead.offDays[offKey(buoi, day)]
+      dayBox = { buoi, ten, day, from, reason, expect: offText(reason) }
+    },
+    get readOnly() { return yearRead.readOnly },
+  }
+  const sugg = $derived(cellBox ? suggestionsFor(setup!, cellBox.ref.buoi, cellBox.ref.day, cellBox.ref.key, people.list) : null)
+
+  const cellChange = (ref: CellRef, to: Slot[], expect: string): Change =>
+    ({ kind: 'cell', buoi: ref.buoi, ten: ref.ten, day: ref.day, key: cellKey(ref.buoi, ref.day, ref.key), title: ref.title, to, expect })
+  const offChange = (b: { buoi: string; ten: string; day: Day; expect: string }, to: string | null): Change =>
+    ({ kind: 'off', buoi: b.buoi, ten: b.ten, day: b.day, key: offKey(b.buoi, b.day), to, expect: b.expect })
+
+  /**
+   * Saves one change to the year file of its day. `forced`: the cell's outside text the pastor chose to write over (asked
+   * once); `lossOk`: the loss question was answered. On note_changed (the file changed between the read and the write) the
+   * notes are read again and the change is tried again, so the conflict question sees the new text.
+   */
+  async function run(c: Change, forced: string | null = null, lossOk = false, tries = 0): Promise<void> {
+    const y = Number(c.day.slice(0, 4))
+    const rel = `${DIR}/${y}.md`
+    const rec = notes.list.find(r => nfc(r.rel) === nfc(rel))
+    const file = fileName(rel)
+    if (!setup) return
+    if (rec?.error) { editError = ROSTER_BROKEN(file); return }
+    const old: Note | null = rec ? { data: $state.snapshot(rec.data), body: rec.body, raw: '', eol: rec.body.includes('\r\n') ? '\r\n' : '\n' } : null
+    const plain = $state.snapshot(setup)
+    const r = old ? readYear(old, plain, y) : { cells: {} as Cells, offDays: {} as OffDays, problems: [] }
+    if (r.problems.some(p => p.code !== 'ROSTER_TABLE')) { editError = r.problems.some(p => p.code === 'ROSTER_NOT_OURS') ? ROSTER_NOT_OURS(file) : ROSTER_BROKEN(file); return }
+    const now = nowOf(c, r)
+    if (now !== c.expect && now !== forced) { conflict = { c, now }; return }
+    const k = c.key
+    const cells = { ...r.cells }, offDays = { ...r.offDays }
+    const before = c.kind === 'cell' ? cells[k] ?? [] : offDays[k] ?? null
+    if (c.kind === 'cell') { if (c.to.length) cells[k] = c.to; else delete cells[k] }
+    else if (c.to === null) delete offDays[k]; else offDays[k] = c.to
+    saving = true; editError = null
+    try {
+      const s = yearSave(old, plain, y, cells, offDays)
+      if (s.text && !lossOk) { losing = { c, text: s.text, forced }; return }
+      await saveNote(rel, s.y.data, s.y.body, logOf(c), rec?.mtimeMs ?? null)
+      const after = nowOf(c, { cells, offDays })
+      if (!c.undo) {
+        const back: Change = c.kind === 'cell' ? { ...c, to: before as Slot[], expect: after, undo: true } : { ...c, to: before as string | null, expect: after, undo: true }
+        undos = [...undos.slice(-99), back]
+      }
+    } catch (e) {
+      if (changed(e) && tries < 2) { saving = false; return run(c, forced, lossOk, tries + 1) }
+      editError = plainError(e, 'note')
+    } finally { saving = false }
+  }
+  async function undo() {
+    if (saving || !undos.length) return
+    const u = undos[undos.length - 1]
+    undos = undos.slice(0, -1)
+    await run(u)
+  }
+  function onKey(e: KeyboardEvent) {
+    const t = e.target as HTMLElement
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return
+    if (t.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]') || !canEdit) return
+    e.preventDefault()
+    void undo()
+  }
 
   // What the page says about the setup file and about files in the folder that are not the app's.
   const notices = $derived.by((): string[] => {
@@ -79,6 +186,31 @@
   }
 </script>
 
+<svelte:window onkeydown={onKey} />
+{#if cellBox && sugg}
+  {@const b = cellBox}
+  <RosterCellBox cell={b.ref} slots={b.slots} typed={b.typed} list={sugg.list} twins={sugg.twins} from={b.from}
+    oncancel={() => (cellBox = null)}
+    onsave={texts => { const x = b; cellBox = null; void run(cellChange(x.ref, typedSlots(texts), x.expect)) }} />
+{/if}
+{#if dayBox}
+  {@const b = dayBox}
+  <RosterDayBox ten={b.ten} day={b.day} reason={b.reason} from={b.from} oncancel={() => (dayBox = null)}
+    onoff={why => { const x = b; dayBox = null; void run(offChange(x, why)) }}
+    onback={() => { const x = b; dayBox = null; void run(offChange(x, null)) }} />
+{/if}
+{#if conflict}
+  {@const q = conflict}
+  <Ask title="Ô này vừa được sửa" text={`Ô này vừa được sửa bên ngoài ứng dụng thành "${q.now}". Giữ chữ bạn vừa gõ hay giữ chữ mới?`}
+    safe="Giữ chữ mới" act="Giữ chữ vừa gõ" busy={saving}
+    onSafe={() => (conflict = null)} onAct={() => { const x = q; conflict = null; void run(x.c, x.now) }} />
+{/if}
+{#if losing}
+  {@const q = losing}
+  <Ask title="Ghi ô này?" text={q.text} safe="Không ghi" act="Vẫn ghi" busy={saving}
+    onSafe={() => (losing = null)} onAct={() => { const x = q; losing = null; void run(x.c, x.forced, true) }} />
+{/if}
+
 <section class="roster">
   {#each notices as text}<div role="alert" class="alert">{text}</div>{/each}
 
@@ -102,12 +234,15 @@
       <div class="people-filters roster-quarters" role="group" aria-label="Quý">
         {#each [1, 2, 3, 4] as q (q)}<button aria-pressed={quarter === q} onclick={() => show(year, q)}>Quý {q}</button>{/each}
       </div>
+      {#if canEdit}<button class="roster-undo" onclick={undo} disabled={saving || !undos.length}
+        title="Ctrl+Z" aria-keyshortcuts="Control+Z">Hoàn tác</button>{/if}
       <div class="roster-switch" role="group" aria-label="Cách xem">
         <button aria-pressed={view === 'buoi'} onclick={() => setView('buoi')}>Theo buổi</button>
         <button aria-pressed={view === 'tuan'} onclick={() => setView('tuan')}>Theo tuần</button>
       </div>
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
-    <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} />
+    {#if editError}<div role="alert" class="alert">{editError.text}</div>{/if}
+    <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />
   {/if}
 </section>

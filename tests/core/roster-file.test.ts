@@ -546,3 +546,26 @@ nhap: []`)
     expect(save(note, wider, r.cells, r.offDays).text).toContain(`| 10/01 | **Hồ Bịa** | | |\n${row}\n`)
   })
 })
+
+test('a service or item name with marks is written as plain text in its heading, and the file still reads back (T-430 finding 5)', () => {
+  const s = setupOf(`loai: lich-phuc-vu
+phien:
+  - tu: 2027-01-01
+    buoi:
+      - id: b1
+        ten: "**Nhóm** <b>tối</b> # 1"
+        ngay: { kieu: rieng, ngay: [2027-12-24] }
+        le: [{ id: l1, ten: Lễ 1 }]
+        tiet_muc:
+          - { id: t1, ten: "*Dẫn* <i>x</i>", so_nguoi: 1 }
+          - { id: t2, ten: "_Tiệc_ [[a]]", so_nguoi: 1, khi: { kieu: ngay, ngay: [2027-12-24] } }
+danh_sach: []
+luat: []
+nhap: []`)
+  const cells = { [cellKey('b1', '2027-12-24', 'l1:t2:*')]: [{ text: 'An', locked: true }] }
+  const y = writeYear(null, s, 2027, cells, {})
+  const heads = y.body.split('\n').filter(l => l.startsWith('#'))
+  expect(heads).toEqual(['## \\*\\*Nhóm\\*\\* &lt;b>tối&lt;/b> \\# 1', '### \\_Tiệc\\_ \\[\\[a\\]\\]'])
+  expect(heads.map(h => mdToSlot(h.replace(/^#+ /, '')).text)).toEqual(['**Nhóm** <b>tối</b> # 1', '_Tiệc_ [[a]]'])
+  expect(readYear(y, s, 2027).cells).toEqual(cells)
+})
