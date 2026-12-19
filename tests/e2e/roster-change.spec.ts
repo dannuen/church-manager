@@ -2,7 +2,7 @@
 // church in a temp folder with made-up names (CONSTITUTION 13). shell.trashItem is replaced in main, so the pastor's Recycle Bin
 // stays as it is: a folder of the test stands in for it. Run `npm run build` first.
 import { test, expect, _electron, type ElectronApplication, type Page } from './app'
-import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, chmod } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -127,6 +127,71 @@ test('check 10: from 01/04 Organ to Keyboard and photographers 2 to 1; quarter 1
   expect(t.phien[0].buoi[0].tiet_muc.map((x: any) => x.ten)).toEqual(['Organ', 'Chụp hình', 'Hướng dẫn chương trình'])
   expect(await readFile(join(dir(), '2027.md'), 'utf8')).not.toContain('Người Dẫn Giả')
   expect(await readFile(join(dir(), '2027.md'), 'utf8')).toContain('Đàn Quý Một')
+})
+
+test('check 10: a write that stops half way says so, the page stays unsaved and asks before leaving, the next Lưu finishes only the held file (T-449)', async () => {
+  await roster()
+  await writeRoster(vault, setupData([
+    { ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Organ' }, { ten: 'Chụp hình', so_nguoi: 2 }, { ten: 'Hướng dẫn chương trình' }] },
+    { ten: 'Bồi linh Thứ Năm', ngay: { kieu: 'tuan', thu: [4], cach: 1 }, tiet_muc: [{ ten: 'Chia sẻ' }] }]), { 2028: { cells: { [k('2028-01-02', 't1')]: one('Đàn Năm Sau') } } })
+  const win = await launch()
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  await win.getByRole('navigation', { name: 'Các bước đặt lịch' }).getByRole('button', { name: /Tiết mục/ }).click()
+  await win.getByRole('group', { name: 'Tiết mục của Chúa nhật' }).getByRole('button', { name: 'Organ', exact: true }).click()
+  const save = win.locator('.roster-foot button.primary')
+  const toLoss = async () => {
+    await save.click()
+    await win.getByRole('alertdialog').getByLabel('Đổi từ ngày').fill('2027-04-01')
+    await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click()
+    return win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  }
+  let ask = await toLoss()
+  await expect(ask).toHaveAttribute('aria-modal', 'true')
+  await expect(ask).toContainText('trong tệp 2027.md')
+  await expect(ask).toContainText('trong tệp 2028.md')
+  await expect(ask).toContainText('Thùng rác của Windows')
+  await win.keyboard.press('Escape') // focus goes back to the button that opened the questions
+  await expect(ask).toHaveCount(0)
+  await expect(save).toBeFocused()
+
+  const held = join(dir(), '2028.md'), old2028 = await readFile(held, 'utf8')
+  ask = await toLoss()
+  await chmod(held, 0o444) // another program holds 2028.md
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  const alert = win.getByRole('alert').filter({ hasText: 'Đã lưu một phần' })
+  await expect(alert).toContainText('Một chương trình khác đang mở 2028, nên còn 1 ghi chú chưa được lưu. Hãy đóng chương trình đó rồi bấm Lưu thay đổi để làm nốt.')
+  await expect(win.getByText('Chưa có gì thay đổi')).toHaveCount(0)
+  await expect(save).toHaveText('Lưu thay đổi')
+  await expect(save).toBeEnabled()
+  expect((await readData('Cách đặt lịch.md')).phien).toHaveLength(2)
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).not.toContain('Đàn Quý Hai')
+  expect(await readFile(held, 'utf8')).toBe(old2028)
+  await win.screenshot({ path: 'evidence/T-449/half.png' })
+
+  // Leaving with a part not written asks first.
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  const leaveAsk = win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })
+  await expect(leaveAsk).toBeVisible()
+  await leaveAsk.getByRole('button', { name: 'Ở lại' }).click()
+
+  // The program lets go; the next Lưu asks again for what 2028.md loses, and writes only it.
+  await chmod(held, 0o666)
+  await save.click()
+  ask = win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md.')
+  await expect(ask).not.toContainText('2027.md')
+  const set1 = await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8'), y1 = await readFile(join(dir(), '2027.md'), 'utf8')
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(save).toHaveText('Đã lưu')
+  await expect(win.getByRole('alert').filter({ hasText: 'Đã lưu một phần' })).toHaveCount(0)
+  expect(await readFile(held, 'utf8')).not.toContain('Đàn Năm Sau')
+  expect(await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')).toBe(set1)
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(y1)
+  const l = await log()
+  expect(l.match(/Lưu bản cũ vào Thùng rác/g)).toHaveLength(1) // 2028.md was copied before its first try and has not changed since
+  expect(l).toContain('Lưu bản cũ vào Thùng rác: Cách đặt lịch.md, 2027.md, 2028.md')
+  expect(l.match(/Sửa cách đặt lịch từ 01\/04\/2027/g)).toHaveLength(1)
+  expect(await binned()).toHaveLength(3)
 })
 
 test('check 14: Xoá buổi asks what goes; Không xoá changes nothing; from a day, then the whole service; one log line each', async () => {

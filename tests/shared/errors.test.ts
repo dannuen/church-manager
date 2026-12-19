@@ -60,6 +60,15 @@ test('a saveMany that stopped part-way says what was saved; one that wrote nothi
   expect(plainManyError(fromMain(new Error('note_has_error')), 2).text).toMatch(/^Ghi chú này đang bị lỗi/)
 })
 
+test('manyLeft names the notes a stopped saveMany did not write, in order; nothing for other errors (T-449)', async () => {
+  const { manyLeft } = await import('../../src/shared/errors')
+  expect(manyLeft(fromMain(Object.assign(new Error('note_locked'), { notes: ['Roster/Lịch phục vụ/2028.md', 'Roster/Lịch phục vụ/2029.md'] }))))
+    .toEqual(['Roster/Lịch phục vụ/2028.md', 'Roster/Lịch phục vụ/2029.md'])
+  expect(manyLeft(fromMain(Object.assign(new Error('note_changed'), { notes: ['Người/An.md'] })))).toEqual(['Người/An.md'])
+  expect(manyLeft(fromMain(new Error('note_has_error')))).toEqual([])
+  expect(manyLeft('x')).toEqual([])
+})
+
 // An outside edit seen after part of the batch was written (T-77 "not checked"): never say nothing changed.
 test('a saveMany stopped part-way by an outside edit says some files were saved and Thử lại finishes it', async () => {
   const { plainManyError } = await import('../../src/shared/errors')

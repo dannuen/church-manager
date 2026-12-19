@@ -19,7 +19,7 @@
   import { isDay, type Day } from '../../core/roster-dates'
   import { YEAR_MARKER } from '../../core/roster-file'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
-  import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
+  import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, plainManyError, manyLeft, type Plain } from '../../shared/errors'
   import {
     newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, addDay, setSittings, setSame, isSame,
     toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText, seedIds, sameName,
@@ -207,6 +207,10 @@
   function saveMade() {
     if (!work || !old?.setup || saving || problems.length || blocked || waitCount) return
     saveError = null
+    if (partial) { // finish the files a stopped save left, asking again if they would lose names now
+      try { const { p } = planLeft(); if (p.text) { losing = `${p.text} ${BIN}`; return } void finishLeft() } catch (e) { saveError = plainError(e, 'note') }
+      return
+    }
     const changed = JSON.stringify($state.snapshot(work).phien[0].buoi) !== JSON.stringify(lastOf(old.setup).buoi)
     const def = nextMeeting($state.snapshot(old.setup), today)
     if (changed) { askDay = def < lastOf(old.setup).tu ? lastOf(old.setup).tu : def; dayAsk = true }
@@ -218,22 +222,58 @@
       const next = fromDay($state.snapshot(old.setup), $state.snapshot(work), day)
       const p = listsPlan($state.snapshot(old.setup), next, yearsOnDisk())
       pending = day
-      if (p.text) { losing = p.text; return }
+      if (p.text) { losing = `${p.text} ${BIN}`; return }
       void writeMade()
     } catch (e) { saveError = plainError(e, 'note') }
   }
-  /** Copies of the files about to change go to the Recycle Bin first (plan 10a); then one save. */
-  async function binThenSave(p: ReturnType<typeof listsPlan>, years: ReturnType<typeof yearsOnDisk>, logText: string) {
+  // The delete and loss questions say where the old copy goes, since a setup change has no undo (T-445 finding 7).
+  const BIN = 'Bản cũ của mỗi tệp được chép vào Thùng rác của Windows trước khi ghi; nếu cần lấy lại, hãy mở Thùng rác và khôi phục tệp đó.'
+  // A save that stopped part way (a file held by another program, T-449): the setup before it and the one it wrote toward,
+  // its log line, the files not written, and each copied file's mtime when its copy went to the Recycle Bin. The next Lưu
+  // finishes exactly those files (finishLeft); leaving the page asks first.
+  let partial = $state.raw<{ base: RosterSetup; next: RosterSetup; logText: string; left: string[]; copied: Record<string, number | null> } | null>(null)
+  const inLeft = (rel: string) => !!partial?.left.some(r => nfc(r) === nfc(rel))
+  /** The files still not written, planned again from what is on disk now (so the question counts what goes now). */
+  function planLeft() {
+    const q = partial!, years = yearsOnDisk().filter(y => inLeft(y.rec.rel))
+    return { q, years, p: listsPlan(q.base, q.next, years), withSetup: inLeft(SETUP) }
+  }
+  async function finishLeft() {
+    if (!partial) return
+    losing = null
+    saving = true
+    try {
+      const { q, years, p, withSetup } = planLeft()
+      await binThenSave(p, years, q.logText, q.base, withSetup, q.copied)
+    } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
+  }
+  /** Copies of the files about to change go to the Recycle Bin first (plan 10a); then one save. A file copied before and not
+   *  changed since (`copied`, a retry) is not copied again. A stop part way keeps `partial` and says so, a stop with
+   *  nothing written throws. `withSetup` false: a retry whose setup was already written. */
+  async function binThenSave(p: ReturnType<typeof listsPlan>, years: ReturnType<typeof yearsOnDisk>, logText: string, base: RosterSetup, withSetup = true, copied: Record<string, number | null> = {}) {
     if (!setupRec) return
     const files = p.files.map(f => years.find(x => x.year === f.year)!)
-    // Every setup write, a lists-only save too, sends its copy first (T-446, the pastor's call: data safety first).
-    await window.church.trashRoster([SETUP, ...files.map(f => f.rec.rel)], 'copy', `Lưu bản cũ vào Thùng rác: ${['Cách đặt lịch.md', ...files.map(f => `${f.year}.md`)].join(', ')}`)
-    await saveMany([
-      { rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs },
+    const items = [
+      ...(withSetup ? [{ rel: SETUP, data: p.data, body: setupRec.body, mtimeMs: setupRec.mtimeMs }] : []),
       ...p.files.map((f, i) => ({ rel: files[i].rec.rel, data: f.y.data, body: f.y.body, mtimeMs: files[i].rec.mtimeMs })),
-    ], logText)
+    ]
+    if (!items.length) { partial = null; return }
+    // Every setup write, a lists-only save too, sends its copy first (T-446, the pastor's call: data safety first).
+    const copy = items.filter(it => !(it.rel in copied) || copied[it.rel] !== it.mtimeMs)
+    if (copy.length) await window.church.trashRoster(copy.map(c => c.rel), 'copy', `Lưu bản cũ vào Thùng rác: ${copy.map(c => c.rel.split('/').pop()).join(', ')}`)
+    try {
+      await saveMany(items, logText)
+      partial = null
+    } catch (e) {
+      // A retry (`copied` set) that stops again still leaves the earlier part saved: the sentence stays "saved in part".
+      const left = manyLeft(e), retry = Object.keys(copied).length > 0
+      if (!left.length || (left.length >= items.length && !retry)) throw e
+      partial = { base, next: p.setup, logText, left, copied: { ...copied, ...Object.fromEntries(copy.map(c => [c.rel, c.mtimeMs])) } }
+      saveError = plainManyError(e, retry ? left.length + 1 : items.length, 'Lưu thay đổi')
+    }
   }
   async function writeMade() {
+    if (partial) return finishLeft()
     if (!work || !old?.setup || pending === null) return
     losing = null
     saving = true
@@ -242,7 +282,7 @@
       const years = yearsOnDisk()
       const p = listsPlan(o, fromDay(o, w, day), years)
       const added = p.setup.phien.length > o.phien.length
-      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch')
+      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch', o)
       takeWork(p.setup)
     } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
   }
@@ -255,7 +295,7 @@
     try {
       const p = dropPlan(o, delAsk.id, day, yearsOnDisk())
       const head = delAll ? `Buổi ${delAsk.ten} sẽ không còn trong lịch, cả những ngày đã qua.` : `Buổi ${delAsk.ten} sẽ không còn trong lịch từ ${fullDay(day)}; những ngày trước giữ nguyên.`
-      return `${head} ${p.text ?? 'Không mất ô nào đã có tên.'}`
+      return `${head} ${p.text ?? 'Không mất ô nào đã có tên.'} ${BIN}`
     } catch (e) { return plainError(e, 'note').text }
   })
   async function dropWrite() {
@@ -267,19 +307,20 @@
     try {
       const years = yearsOnDisk()
       const p = dropPlan(o, q.id, day, years)
-      await binThenSave(p, years, `Xoá buổi ${q.ten}`)
+      await binThenSave(p, years, `Xoá buổi ${q.ten}`, o)
       delAsk = null
       if (!workDirty) takeWork(p.setup)
       else { const s = work?.phien[0].buoi.find(x => x.id === q.id); if (work && s) removeService(work, s) }
     } catch (e) { saveError = plainError(e, 'roster'); delAsk = null } finally { saving = false }
   }
 
+  let saveBtn = $state<HTMLButtonElement>()
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
 </script>
 
-<LeaveAsk dirty={(dirty || !!waitCount) && !done} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
+<LeaveAsk dirty={(dirty || !!waitCount || !!partial) && !done} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
 {#if losing}
-  <Ask title={made ? 'Lưu thay đổi?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => { losing = null; pending = null }} onAct={made ? writeMade : write} busy={saving} />
+  <Ask title={made ? 'Lưu thay đổi?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => { losing = null; pending = null }} onAct={made ? writeMade : write} busy={saving} back={() => saveBtn} />
 {/if}
 {#if dayAsk}
   {@const bad = dayProblem(askDay)}
@@ -305,7 +346,7 @@
   {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
   <div class="roster-foot">
     <button onclick={() => leave(() => goInstead('roster'))}>Về lịch phục vụ</button> <!-- asks first, like Huỷ (T-443) -->
-    <button class="primary" disabled={saving || !workDirty || !!problems.length || !!blocked || !!waitCount} onclick={saveMade}>{saving ? 'Đang lưu…' : workDirty ? 'Lưu thay đổi' : 'Đã lưu'}</button>
+    <button class="primary" bind:this={saveBtn} disabled={saving || !(workDirty || partial) || !!problems.length || !!blocked || !!waitCount} onclick={saveMade}>{saving ? 'Đang lưu…' : workDirty || partial ? 'Lưu thay đổi' : 'Đã lưu'}</button>
   </div>
 {/snippet}
 

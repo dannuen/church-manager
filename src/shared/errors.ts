@@ -248,11 +248,17 @@ export function plainError(e: unknown, kind: 'church' | 'note' | 'create' | 'gro
   return (kind === 'create' && CREATE[code]) || (kind === 'group' && GROUP[code]) || (kind === 'ministry' && MINISTRY[code]) || (kind === 'term' && TERM[code]) || (kind === 'doc' && DOC[code]) || (kind === 'bienban' && BIENBAN[code]) || (kind === 'roster' && ROSTER[code]) || (kind !== 'church' && kind !== 'doc' && kind !== 'bienban' && NOTE[code]) || CHURCH[code] || OTHER
 }
 
+/** The notes a stopped saveMany did not write (held or changed first, then the ones not reached); [] for any other error. */
+export function manyLeft(e: unknown): string[] {
+  const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
+  return m?.[2] ? m[2].slice(1).split('|') : []
+}
+
 /** A saveMany error: when note_locked names fewer notes than were sent, some were already saved (docs/plans/plan-3.md decision 6).
  *  `button` is the button that finishes the save on that page (the visit form has only Lưu, T-182 note 2). */
 export function plainManyError(e: unknown, total: number, button = 'Thử lại'): Plain {
   const m = /cm:(note_locked|note_changed)((?:\|[^|]*)*)$/.exec(e instanceof Error ? e.message : '')
-  const left = m?.[2] ? m[2].slice(1).split('|') : []
+  const left = manyLeft(e)
   // Nothing written: note_locked names the held note first, then the ones not reached; only the first is open elsewhere.
   if (left.length >= total && m![1] === 'note_locked') return plainError(new Error(`cm:note_locked|${left[0]}`), 'note')
   // Nothing written: main names the note changed outside first, then the rest of the batch (gop-y-1 decision 6).
