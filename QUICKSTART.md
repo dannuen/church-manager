@@ -45,7 +45,8 @@ Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells
 4. `Tự nhập hết` on a service: the app says it only draws the table and the dates; no count is asked.
 5. `Tiếp: Xem trước` shows the real roster of this year, a quarter at a time (`Quý 1` to `Quý 4`). Nothing is written yet: `Huỷ` (it asks first when a service was added) leaves no file.
 6. `Dùng lịch này` writes `Roster/Lịch phục vụ/Cách đặt lịch.md` and `<this year>.md` with empty cells, one log line `Tạo lịch phục vụ`, and opens `Lịch phục vụ`. After closing and opening the app the roster is still there.
-7. Every step works by keyboard alone (Tab, Enter, Space) with a visible focus, and fits from 1280 to 3840 wide.
+7. Files already on disk (T-431; the last four tests of `tests/e2e/roster-setup.spec.ts`): a `<this year>.md` whose columns stay keeps its days off with their reasons, its `-` cells and its names, and nothing is asked. When a column goes, `Dùng lịch này` first asks `Ghi lịch mới?` with `Sẽ mất 1 ô đã có tên trong tệp 2027.md. Tiếp tục?` (days off that go are counted as `ngày nghỉ đã ghi`); `Không ghi` leaves the file byte for byte, `Vẫn ghi` writes. A `Cách đặt lịch.md` with no service keeps its lists, its own keys, its older versions and its text. A year file not made by the app shows `… không do ứng dụng tạo …` and `Dùng lịch này` stays off; a broken `Cách đặt lịch.md` shows `… bị lỗi …` on the roster page with no `Thêm buổi nhóm`.
+8. Every step works by keyboard alone (Tab, Enter, Space) with a visible focus, and fits from 1280 to 3840 wide.
 
 ### Plan 10a, US2: viewing the roster (T-409, read only)
 

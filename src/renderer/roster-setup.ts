@@ -3,6 +3,8 @@
 // (core SUGGESTED_ITEMS); everything else is what the pastor types (plan 10a Global rule 1).
 import { emptySetup, readSetup, setupData, SUGGESTED_ITEMS, type Item, type Khi, type RosterSetup, type Service } from '../core/roster'
 import { ROSTER_COUNT, ROSTER_NAME, ROSTER_SITTINGS } from '../shared/errors'
+import { readYear, writeYear, lostCells, droppedRows } from '../core/roster-file'
+import type { Note } from '../core/note'
 
 export const newDraft = (year: number): RosterSetup => emptySetup(`${year}-01-01`)
 const services = (d: RosterSetup): Service[] => d.phien[0].buoi
@@ -89,7 +91,7 @@ export function toggleItem(d: RosterSetup, s: Service, ten: string, sitting?: st
 }
 /** A typed item (`Tự nhập`): added once; typing a name already there adds it to that sitting. */
 export function addTyped(d: RosterSetup, s: Service, ten: string, sitting?: string): void {
-  const name = ten.trim()
+  const name = ten.trim().normalize('NFC') // a decomposed "Tiệc thánh" is the suggestion's chip, not a second one
   if (!name) return
   if (!find(s, name) || (sitting && !hasItem(s, name, sitting))) toggleItem(d, s, name, sitting)
 }
@@ -126,4 +128,32 @@ export function draftProblems(d: RosterSetup): string[] {
   // Anything else the file reader would refuse (it should never happen: the steps only make the plan's shapes).
   if (!out.length && readSetup(setupData(d)).problems.length) out.push('Cách đặt lịch chưa đọc lại được. Hãy kiểm tra từng bước.')
   return out
+}
+
+/**
+ * What `Dùng lịch này` writes, built from what is on disk (T-431). A setup file with no service keeps everything it holds
+ * (lists, rules, imports, the pastor's own keys, older versions); only versions from the draft's start on are the draft's
+ * (those on disk are empty: a roster with services is never made again here). The year file keeps every cell and day off
+ * whose table stays; what still goes is counted: names (`lost`), days off (`offs`) and the pastor's own rows (`rows`).
+ */
+export function savePlan(draft: RosterSetup, old: RosterSetup | null, oldYear: Note | null, year: number) {
+  const tu = draft.phien[0].tu
+  const data = old ? { ...setupData(old), phien_ban: draft.phien_ban, phien: [...structuredClone(old.phien).filter(v => v.tu < tu), ...structuredClone(draft.phien)] } : setupData(draft)
+  const setup = readSetup(data).setup!
+  const before = oldYear ? readYear(oldYear, setup, year) : null
+  if (before?.problems.some(p => p.code !== 'ROSTER_TABLE')) throw new Error('note_has_error')
+  const y = writeYear(oldYear, setup, year, before?.cells ?? {}, before?.offDays ?? {})
+  const after = before ? readYear({ data: y.data, body: y.body }, setup, year) : null
+  const lost = before ? lostCells(before.cells, after!.cells).length : 0
+  const offs = before ? Object.keys(before.offDays).filter(k => !(k in after!.offDays)).length : 0
+  const rows = oldYear ? droppedRows(oldYear, setup, year).length : 0
+  return { data, setup, y, lost, offs, rows }
+}
+
+/** The question's sentence, or null when nothing goes ("Sẽ mất 2 ô đã có tên và 1 ngày nghỉ đã ghi trong tệp 2027.md"). */
+export function lossText(year: number, p: { lost: number; offs: number; rows: number }): string | null {
+  const parts = [p.lost && `${p.lost} ô đã có tên`, p.offs && `${p.offs} ngày nghỉ đã ghi`, p.rows && `${p.rows} dòng tự gõ`].filter((x): x is string => !!x)
+  if (!parts.length) return null
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} và ${parts[parts.length - 1]}` : parts[0]
+  return `Sẽ mất ${list} trong tệp ${year}.md. Tiếp tục?`
 }

@@ -11,11 +11,10 @@
   import { nfc } from '../../core/links'
   import { readSetup, setupData, SUGGESTED_ITEMS, type Item, type Service } from '../../core/roster'
   import { meetingDays, quarterOf, quarterRange } from '../../core/roster-dates'
-  import { readYear, writeYear, lostCells, droppedRows } from '../../core/roster-file'
   import { ROSTER_BROKEN, ROSTER_NOT_OURS, ROSTER_NEWER, plainError, type Plain } from '../../shared/errors'
   import {
     newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, addDay, setSittings, setSame, isSame,
-    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems,
+    toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, savePlan, lossText,
   } from '../roster-setup'
   import { DAYS, dm, ngayText } from '../roster-view'
   import RosterView from '../components/RosterView.svelte'
@@ -96,8 +95,8 @@
   const range = $derived(quarterRange(year, quarter))
   const preview = $derived(readSetup(setupData(snap)).setup)
 
-  // Dùng lịch này: the setup and this year's file with empty cells, in one save (one log line). Before any save, the names
-  // and the pastor's rows it would drop are counted (T-422, T-424) and asked about.
+  // Dùng lịch này: the setup and this year's file in one save (one log line), built from what is on disk (savePlan, T-431).
+  // Before any save, the names, days off and the pastor's rows it would drop are counted (T-422, T-424, T-431) and asked about.
   let saving = $state(false)
   let saveError = $state<Plain | null>(null)
   let losing = $state<string | null>(null)
@@ -111,21 +110,16 @@
     return null
   })
   function plan() {
-    const setup = readSetup(setupData(snap)).setup!
-    const oldYear = yearRec ? { data: yearRec.data, body: yearRec.body, raw: '', eol: yearRec.body.includes('\r\n') ? '\r\n' as const : '\n' as const } : null
-    const before = oldYear ? readYear(oldYear, old?.setup ?? setup, year) : null
-    if (before?.problems.some(p => p.code !== 'ROSTER_TABLE')) throw new Error('note_has_error')
-    const y = writeYear(oldYear, setup, year, {}, {})
-    const lost = before ? lostCells(before.cells, readYear({ data: y.data, body: y.body }, setup, year).cells).length : 0
-    const rows = oldYear ? droppedRows(oldYear, setup, year).length : 0
-    return { setup, y, lost, rows }
+    // Snapshots: the notes are reactive proxies, which structuredClone and the save's IPC cannot copy.
+    const oldYear = yearRec ? { data: $state.snapshot(yearRec.data), body: yearRec.body, raw: '', eol: yearRec.body.includes('\r\n') ? '\r\n' as const : '\n' as const } : null
+    return savePlan(snap, old?.setup ? $state.snapshot(old.setup) : null, oldYear, year)
   }
   function use() {
     if (saving || problems.length || blocked) return
     saveError = null
     try {
-      const { lost, rows } = plan()
-      if (lost || rows) { losing = `Sẽ mất ${[lost ? `${lost} ô đã có tên` : '', rows ? `${rows} dòng tự gõ` : ''].filter(Boolean).join(' và ')} trong tệp ${year}.md. Tiếp tục?`; return }
+      const text = lossText(year, plan())
+      if (text) { losing = text; return }
       void write()
     } catch (e) { saveError = plainError(e, 'note') }
   }
@@ -133,9 +127,9 @@
     losing = null
     saving = true
     try {
-      const { y } = plan()
+      const { data, y } = plan()
       await saveMany([
-        { rel: SETUP, data: setupData(snap), body: setupRec?.body ?? '', mtimeMs: setupRec?.mtimeMs ?? null },
+        { rel: SETUP, data, body: setupRec?.body ?? '', mtimeMs: setupRec?.mtimeMs ?? null },
         { rel: YEAR_FILE, data: y.data, body: y.body, mtimeMs: yearRec?.mtimeMs ?? null },
       ], 'Tạo lịch phục vụ')
       done = true

@@ -1,14 +1,17 @@
 // Đặt lịch phục vụ (T-410; GOAL checks 1, 2, 3, 4 and 7, built on screen). The spec drives the setup steps from the blank page
 // with made-up shapes and names (tests/roster-fake.ts, CONSTITUTION 13), then reads the files `Dùng lịch này` wrote.
 // Run `npm run build` first.
-import { test, expect, _electron, type ElectronApplication, type Page, type Locator } from './app'
+import { test, expect, _electron, type ElectronApplication, type Page } from './app'
 import { mkdtemp, mkdir, writeFile, readFile, rm, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { SHAPES, CHECK3, type FakeService } from '../roster-fake'
-import { parseNote } from '../../src/core/note'
+import { parseNote, serializeNote } from '../../src/core/note'
+import { readSetup } from '../../src/core/roster'
+import { writeYear, cellKey, offKey } from '../../src/core/roster-file'
 
+type Locator = ReturnType<Page['locator']>
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
 const DAYS = ['Chúa nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy']
 let root: string, userData: string, vault: string, app: ElectronApplication | null = null
@@ -316,8 +319,8 @@ test('keyboard only: blank page to Dùng lịch này, every control reached with
   const win = await launch()
   const tabTo = async (target: Locator) => {
     for (let i = 0; i < 80; i++) {
-      if (await target.evaluate(el => el === document.activeElement)) {
-        expect(await target.evaluate(el => el.matches(':focus-visible'))).toBe(true)
+      if (await target.evaluate((el: Element) => el === document.activeElement)) {
+        expect(await target.evaluate((el: Element) => el.matches(':focus-visible'))).toBe(true)
         return
       }
       await win.keyboard.press('Tab')
@@ -354,4 +357,96 @@ test('keyboard only: blank page to Dùng lịch này, every control reached with
   await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
   const b = (await readData('Cách đặt lịch.md')).phien[0].buoi[0]
   expect(b.tiet_muc.map((t: any) => [t.ten, t.so_nguoi, t.le.length])).toEqual([['Dâng hiến', 3, 1], ['Đón khách', 1, 1]])
+})
+
+// T-431 (T-429 findings 1 to 3): files already on disk when `Dùng lịch này` is pressed. Made-up names only.
+const oldSetup = (items: [string, string][]) => readSetup({ loai: 'lich-phuc-vu', phien_ban: 1, phien: [{ tu: '2027-01-01', buoi: [
+  { id: 'b1', ten: 'Nhóm cũ', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, le: [{ id: 'l1', ten: 'Lễ 1' }],
+    tiet_muc: items.map(([id, ten]) => ({ id, ten, so_nguoi: 1, khi: { kieu: 'moi_tuan' } })) }] }], danh_sach: [], luat: [], nhap: [] }).setup!
+/** A year file of service b1 with a "-" on 10/01, a name on 24/01 (in `col`) and a day off on 17/01; returns its text. */
+async function yearOnDisk(items: [string, string][], col: string): Promise<string> {
+  const y = writeYear(null, oldSetup(items), 2027, {
+    [cellKey('b1', '2027-01-10', 'l1:t1:*')]: [{ text: '-', locked: true }],
+    [cellKey('b1', '2027-01-24', col)]: [{ text: 'Người Thử A', locked: true }],
+  }, { [offKey('b1', '2027-01-17')]: 'Bão số 3' })
+  const text = serializeNote(null, y.data, y.body)
+  await mkdir(dir(), { recursive: true }); await writeFile(join(dir(), '2027.md'), text)
+  return text
+}
+/** One service "Nhóm thử" (Sunday, one sitting) with one typed item, up to step 7. */
+async function oneService(win: Page): Promise<Locator> {
+  await win.locator('#add-service').click()
+  await win.getByLabel('Tên buổi').fill('Nhóm thử')
+  await win.getByRole('button', { name: 'Tiếp: Tiết mục' }).click()
+  await win.getByLabel('Tiết mục khác').fill('Việc thử')
+  await win.getByRole('button', { name: 'Thêm', exact: true }).click()
+  await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+  return win.getByRole('button', { name: 'Dùng lịch này' })
+}
+
+test('year file on disk, same columns: the day off, the "-" and the name stay, and nothing is asked', async () => {
+  const before = await yearOnDisk([['t1', 'Việc cũ']], 'l1:t1:*')
+  const win = await openSetup()
+  await (await oneService(win)).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  await expect(win.getByText('Ghi lịch mới?')).toHaveCount(0)
+  const after = await readFile(join(dir(), '2027.md'), 'utf8')
+  for (const x of ['(nghỉ: Bão số 3)', '| 10/01 | - |', 'Người Thử A']) { expect(before).toContain(x); expect(after).toContain(x) }
+})
+
+test('year file on disk, a column goes: the question counts the name, Không ghi keeps the file, Vẫn ghi writes', async () => {
+  const before = await yearOnDisk([['t1', 'Việc cũ'], ['t2', 'Việc hai']], 'l1:t2:*')
+  const win = await openSetup()
+  const use = await oneService(win)
+  await use.click()
+  const ask = win.getByRole('alertdialog')
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên trong tệp 2027.md')
+  await ask.getByRole('button', { name: 'Không ghi' }).click()
+  await expect(win.getByText('Ghi lịch mới?')).toHaveCount(0)
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(before)
+  expect(await readdir(dir())).toEqual(['2027.md'])
+  await use.click()
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  const after = await readFile(join(dir(), '2027.md'), 'utf8')
+  expect(after).not.toContain('Người Thử A')
+  for (const x of ['(nghỉ: Bão số 3)', '| 10/01 | - |']) expect(after).toContain(x)
+})
+
+test('setup file on disk with no service: its list, its own key and its body stay, and nothing is asked', async () => {
+  const before = serializeNote(null, { loai: 'lich-phuc-vu', phien_ban: 1, phien: [{ tu: '2026-01-01', buoi: [] }],
+    danh_sach: [{ id: 'd1', ten: 'Nhóm thử', nguoi: [{ ten: 'Người Thử A' }, { ten: 'Người Thử B' }] }], luat: [], nhap: [], ghi_chu: 'chữ của tôi' }, 'Ghi chú riêng.\n')
+  await mkdir(dir(), { recursive: true }); await writeFile(join(dir(), 'Cách đặt lịch.md'), before)
+  const win = await openSetup()
+  await (await oneService(win)).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  const after = await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')
+  for (const x of ['Người Thử A', 'Người Thử B', 'chữ của tôi', 'Ghi chú riêng.', 'Nhóm thử']) expect(after).toContain(x)
+  const back = readSetup(parseNote(after).data)
+  expect(back.problems).toEqual([])
+  expect(back.setup!.phien.map(v => v.tu)).toEqual(['2026-01-01', '2027-01-01'])
+})
+
+test('a year file not the app\'s, or a broken setup file: Dùng lịch này is refused and nothing is written', async () => {
+  await mkdir(dir(), { recursive: true })
+  const foreign = '---\nloai: khac\n---\nChữ của người khác.\n'
+  await writeFile(join(dir(), '2027.md'), foreign)
+  let win = await openSetup()
+  const use = await oneService(win)
+  await expect(win.locator('.roster-setup [role=alert]')).toContainText('2027.md')
+  await expect(win.locator('.roster-setup [role=alert]')).toContainText('không do ứng dụng tạo')
+  await expect(use).toBeDisabled()
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(foreign)
+  expect(await readdir(dir())).toEqual(['2027.md'])
+  await app!.close(); app = null
+
+  const broken = '---\nloai: lich-phuc-vu\nphien: [\n---\n'
+  await writeFile(join(dir(), 'Cách đặt lịch.md'), broken)
+  await rm(join(dir(), '2027.md'))
+  win = await launch() // a broken setup file: the roster page says so and offers no setup at all
+  await expect(win.getByRole('alert')).toContainText('Cách đặt lịch.md')
+  await expect(win.getByRole('alert')).toContainText('bị lỗi')
+  await expect(win.getByRole('button', { name: 'Thêm buổi nhóm' })).toHaveCount(0)
+  expect(await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')).toBe(broken)
+  expect(await readdir(dir())).toEqual(['Cách đặt lịch.md'])
 })

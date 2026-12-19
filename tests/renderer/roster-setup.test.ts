@@ -5,8 +5,10 @@ import { readSetup, setupData } from '../../src/core/roster'
 import { meetingDays } from '../../src/core/roster-dates'
 import {
   newDraft, addService, removeService, setDay, dayChoice, setFreq, freqChoice, setSittings, setSame, isSame,
-  toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, addDay,
+  toggleItem, hasItem, addTyped, setManual, setKhi, khiChoice, draftProblems, addDay, savePlan, lossText,
 } from '../../src/renderer/roster-setup'
+import { writeYear, cellKey, offKey } from '../../src/core/roster-file'
+import type { Note } from '../../src/core/note'
 
 const reread = (d: ReturnType<typeof newDraft>) => readSetup(setupData(d))
 
@@ -126,5 +128,77 @@ describe('roster setup draft', () => {
     expect(s.tu_nhap_het).toBeUndefined()
     expect(s.tiet_muc[0].cach_chia).toBeUndefined()
     expect(reread(d).problems).toEqual([])
+  })
+})
+
+// T-431 (T-429 findings 1, 2, 4): `Dùng lịch này` when a file is already on disk keeps what it can and counts the rest.
+describe('save plan with files on disk', () => {
+  const oldSetup = readSetup({ loai: 'lich-phuc-vu', phien_ban: 1, phien: [{ tu: '2027-01-01', buoi: [
+    { id: 'b1', ten: 'Nhóm cũ', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, le: [{ id: 'l1', ten: 'Lễ 1' }],
+      tiet_muc: [{ id: 't1', ten: 'Việc cũ', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }] }] }], danh_sach: [], luat: [], nhap: [] }).setup!
+  const yearNote = (): Note => {
+    const y = writeYear(null, oldSetup, 2027, {
+      [cellKey('b1', '2027-01-10', 'l1:t1:*')]: [{ text: '-', locked: true }],
+      [cellKey('b1', '2027-01-24', 'l1:t1:*')]: [{ text: 'Người Thử A', locked: true }],
+    }, { [offKey('b1', '2027-01-17')]: 'Bão số 3' })
+    return { data: y.data, body: y.body, raw: '', eol: '\n' }
+  }
+  const sameDraft = () => {
+    const d = newDraft(2027)
+    const s = addService(d); s.ten = 'Nhóm mới'
+    addTyped(d, s, 'Việc mới')
+    return d
+  }
+
+  it('F1: a year file with the same columns keeps its day off, its "-" and its names, and asks nothing', () => {
+    const p = savePlan(sameDraft(), null, yearNote(), 2027)
+    expect([p.lost, p.offs, p.rows]).toEqual([0, 0, 0])
+    expect(p.y.body).toContain('(nghỉ: Bão số 3)')
+    expect(p.y.body).toContain('| 10/01 | - |')
+    expect(p.y.body).toContain('Người Thử A')
+    expect(lossText(2027, p)).toBeNull()
+  })
+
+  it('a column that goes counts its names; a service that goes counts its days off; the sentence says both', () => {
+    const d = newDraft(2027)
+    removeService(d, addService(d)) // b1 goes, the new one is b2: the old b1 table has no place
+    const s = addService(d); s.ten = 'Nhóm khác'
+    addTyped(d, s, 'Việc khác')
+    const p = savePlan(d, null, yearNote(), 2027)
+    expect(p.lost).toBe(1)
+    expect(p.offs).toBe(1)
+    expect(lossText(2027, p)).toContain('1 ngày nghỉ đã ghi')
+    expect(lossText(2027, p)).toContain('1 ô đã có tên')
+    expect(lossText(2027, p)).toContain('trong tệp 2027.md')
+  })
+
+  it('F2: a setup file with no service keeps its lists, rules, imports, own keys and older versions', () => {
+    const old = readSetup({ loai: 'lich-phuc-vu', phien_ban: 1, phien: [{ tu: '2026-01-01', buoi: [] }],
+      danh_sach: [{ id: 'd1', ten: 'Nhóm thử', nguoi: [{ ten: 'Người Thử A' }] }], luat: [{ kieu: 'x' }], nhap: [{ tu: 'a.md' }], ghi_chu: 'chữ của tôi' }).setup!
+    const p = savePlan(sameDraft(), old, null, 2027)
+    expect(p.data.danh_sach).toEqual(old.danh_sach)
+    expect(p.data.luat).toEqual([{ kieu: 'x' }])
+    expect(p.data.nhap).toEqual([{ tu: 'a.md' }])
+    expect(p.data.ghi_chu).toBe('chữ của tôi')
+    const back = readSetup(p.data)
+    expect(back.problems).toEqual([])
+    expect(back.setup!.phien.map(v => [v.tu, v.buoi.map(b => b.ten)])).toEqual([['2026-01-01', []], ['2027-01-01', ['Nhóm mới']]])
+  })
+
+  it('no file on disk: the draft as it is', () => {
+    const d = sameDraft()
+    const p = savePlan(d, null, null, 2027)
+    expect(p.data).toEqual(setupData(d))
+    expect([p.lost, p.offs, p.rows]).toEqual([0, 0, 0])
+  })
+
+  it('a typed name in the other accent form is the same item (one chip)', () => {
+    const d = newDraft(2027)
+    const s = addService(d); s.ten = 'X'
+    addTyped(d, s, 'Tiệc thánh'.normalize('NFD'))
+    toggleItem(d, s, 'Tiệc thánh')
+    expect(s.tiet_muc.length).toBe(0)
+    addTyped(d, s, 'Tiệc thánh'.normalize('NFD'))
+    expect(s.tiet_muc.map(t => [t.ten, t.so_nguoi, khiChoice(t)])).toEqual([['Tiệc thánh', 5, 'dau_thang']])
   })
 })
