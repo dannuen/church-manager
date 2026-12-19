@@ -184,3 +184,47 @@ test('a broken setup or year file is named and read only; a file that is not the
   await expect(win.getByRole('alert').filter({ hasText: 'Tệp lịch Cách đặt lịch.md có phần đầu bị hỏng' })).toBeVisible()
   await expect(win.locator('.roster-table')).toHaveCount(0)
 })
+
+// T-427 (T-425 findings 1 and 2): two notes with the same words, or two sparse items with the same name, once made the whole
+// page blank (Svelte `each_key_duplicate`). Each case must name the file once and still show the roster, with no page error.
+async function openWatched(): Promise<{ win: Page; errors: string[] }> {
+  const errors: string[] = []
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  win.on('pageerror', e => errors.push(e.message))
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(d => window.__setToday!(d), '2027-02-10')
+  await win.getByRole('navigation', { name: 'Các mục' }).getByRole('button', { name: 'Lịch phục vụ' }).click()
+  return { win, errors }
+}
+
+test('Q1: the shown year file is the pastor\'s own note: named once, the roster still shows', async () => {
+  await writeRoster(vault, setupData(SHAPES['Tối giản']), { 2027: {} })
+  await writeFile(join(vault, 'Roster', 'Lịch phục vụ', '2027.md'), '---\ntitle: của tôi\n---\nchữ của tôi\n')
+  const { win, errors } = await openWatched()
+  await expect(win.getByRole('alert').filter({ hasText: 'Tệp 2027.md trong thư mục Lịch phục vụ không do ứng dụng tạo' })).toHaveCount(1)
+  await expect(win.locator('.roster-table').first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Q3: two broken tables of one service: named once, the other tables still show', async () => {
+  await writeRoster(vault, setupData(CHECK3), { 2027: {} })
+  const f = join(vault, 'Roster', 'Lịch phục vụ', '2027.md')
+  let n = 0 // the main table and the Tiệc thánh list of Chúa nhật: the first two header lines of the file
+  await writeFile(f, (await readFile(f, 'utf8')).split('\n').map(l => (/^\|\s*Ngày\b/.test(l) && n++ < 2 ? l + ' thêm |' : l)).join('\n'))
+  const { win, errors } = await openWatched()
+  await expect(win.getByRole('alert').filter({ hasText: 'Bảng Chúa nhật trong 2027.md' })).toHaveCount(1)
+  await expect(sheet(win, 'Bồi linh').locator('table')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('R1: two sparse items with the same name in one service: both named under the date, in both views', async () => {
+  await writeRoster(vault, setupData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Dâng hiến' },
+    { ten: 'Tiệc thánh', so_nguoi: 2, khi: { kieu: 'dau_thang' } }, { ten: 'Tiệc thánh', so_nguoi: 3, khi: { kieu: 'dau_thang' } }] }]), { 2027: {} })
+  const { win, errors } = await openWatched()
+  const main = sheet(win, 'Chúa nhật').locator('.roster-block[data-item=""] table')
+  await expect(main.locator('tr[data-day="2027-01-03"] .roster-note')).toHaveText(['Tiệc thánh', 'Tiệc thánh'])
+  await win.getByRole('button', { name: 'Theo tuần' }).click()
+  await expect(win.locator('.roster-week').first()).toBeVisible()
+  expect(errors).toEqual([])
+})

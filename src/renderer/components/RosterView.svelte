@@ -65,7 +65,7 @@
             <th scope="row" class="roster-date">
               <span class="roster-dm">{dm(r.day)}</span>
               {#if days}<small>{DAYS[weekday(r.day)]}</small>{/if}
-              {#if o === undefined}{#each r.notes as n (n)}<small class="roster-note">{n}</small>{/each}{/if}
+              {#if o === undefined}{#each r.notes as n}<small class="roster-note">{n}</small>{/each}{/if}
             </th>
             {#if o !== undefined}
               <td class="roster-off" colspan={t.cols.length}>{offText(o)}</td>

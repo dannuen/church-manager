@@ -30,11 +30,12 @@
 
   const want = /^(\d{4})(?:-Q([1-4]))?$/.exec(untrack(() => arg) ?? '')
   const today = isoDay(clock.today)
-  let year = $state(want ? Number(want[1]) : Number(today.slice(0, 4)))
+  const clampYear = (y: number) => Math.min(2100, Math.max(1900, y))
+  let year = $state(clampYear(want ? Number(want[1]) : Number(today.slice(0, 4))))
   let quarter = $state(want ? Number(want[2] ?? 1) : quarterOf(today))
   const range = $derived(quarterRange(year, quarter))
   function show(y: number, q: number) {
-    year = Math.min(2100, Math.max(1900, y)); quarter = q
+    year = clampYear(y); quarter = q
     showArg('roster', `${year}-Q${quarter}`)
   }
 
@@ -49,7 +50,7 @@
   })
 
   // What the page says about the setup file and about files in the folder that are not the app's.
-  const notices = $derived.by((): Plain[] => {
+  const notices = $derived.by((): string[] => {
     const out: Plain[] = []
     if (setupRec?.error) out.push(ROSTER_BROKEN(fileName(SETUP)))
     else if (read) {
@@ -66,19 +67,20 @@
       if (!r.error && (isYear ? r.data.loai !== 'lich-phuc-vu-nam' : r.data.loai !== 'lich-phuc-vu-nam' && r.data.loai !== 'lich-phuc-vu'))
         out.push(ROSTER_NOT_OURS(fileName(rel)))
     }
-    return [...out, ...yearRead.problems]
+    // Each sentence once: the shown year's file can be named by the folder loop and by readYear, two tables by one sentence.
+    return [...new Set([...out, ...yearRead.problems].map(n => n.text))]
   })
 
   const view = $derived(settingsStore.get<{ view?: string }>('roster', {}).view === 'tuan' ? 'tuan' : 'buoi')
   let switchError = $state<Plain | null>(null)
   async function setView(v: 'buoi' | 'tuan') {
     if (v === view) return
-    try { await settingsStore.set('roster', { view: v }); switchError = null } catch (e) { switchError = plainError(e) }
+    try { await settingsStore.set('roster', { ...settingsStore.get<Record<string, unknown>>('roster', {}), view: v }); switchError = null } catch (e) { switchError = plainError(e) }
   }
 </script>
 
 <section class="roster">
-  {#each notices as n (n.text)}<div role="alert" class="alert">{n.text}</div>{/each}
+  {#each notices as text}<div role="alert" class="alert">{text}</div>{/each}
 
   {#if notes.loading && !notes.list.length}
     <!-- the first read: nothing to show yet -->
