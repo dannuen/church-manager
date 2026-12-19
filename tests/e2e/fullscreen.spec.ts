@@ -196,6 +196,54 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
 })
 
 // Opens each page and measures it at every width; returns the problems found (empty when all is well).
+// Đặt lịch phục vụ (plan 10a, T-410): each setup step, with a long service name, five sittings per sitting, a daily service and
+// single days, and the preview of the real roster. Dùng lịch này at the end, so no draft holds the window when the app closes.
+test('@fullscreen Đặt lịch phục vụ: every setup step fills a full-screen window from 1280 to 3840 wide', async () => {
+  test.setTimeout(170_000)
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(() => window.__setToday!('2027-02-10'))
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  const pages: [string, () => Promise<void>][] = [
+    ['Đặt lịch bước 1', async () => {
+      await rail.getByRole('button', { name: 'Lịch phục vụ' }).click()
+      await win.getByRole('button', { name: 'Thêm buổi nhóm' }).click()
+      for (const [ten, day] of [[LONG.slice(0, 120), '0'], ['Cầu nguyện sáng', 'daily'], ['Ngày truyền giảng', 'date']]) {
+        await win.locator('#add-service').click()
+        const box = win.locator('fieldset.roster-service').last()
+        await box.getByLabel('Tên buổi').fill(ten)
+        await box.getByLabel('Ngày nhóm').selectOption(day)
+        if (day === 'date') { await box.getByLabel('Ngày nhóm mới').fill('2027-12-24'); await box.getByRole('button', { name: 'Thêm ngày' }).click() }
+      }
+      const first = win.locator('fieldset.roster-service').first()
+      for (let i = 0; i < 4; i++) await first.getByRole('button', { name: 'Thêm một lễ' }).click()
+      await expect(first.getByLabel('Tên lễ 5')).toBeVisible()
+    }],
+    ['Đặt lịch bước 2', async () => {
+      await win.getByRole('button', { name: 'Tiếp: Tiết mục' }).click()
+      const sec = win.locator('section.roster-service').first()
+      await sec.getByRole('button', { name: 'Riêng từng lễ' }).click()
+      for (const n of ['Hướng dẫn chương trình', 'Dâng hiến', 'Tiệc thánh']) await sec.getByRole('group', { name: 'Tiết mục của Lễ 1' }).getByRole('button', { name: n, exact: true }).click()
+      for (const sec2 of await win.locator('section.roster-service').all()) await sec2.locator('.roster-chip').first().click()
+      await expect(win.locator('.roster-item').first()).toBeVisible()
+    }],
+    ['Đặt lịch xem trước', async () => {
+      await win.getByRole('button', { name: 'Tiếp: Xem trước' }).click()
+      await expect(win.locator('.roster-sheet').first()).toBeVisible()
+    }],
+  ]
+  const problems = await checkPages(win, pages)
+  for (const w of [1280, 3840]) {
+    await setWidth(win, w)
+    await win.screenshot({ path: `evidence/T-410/xem-truoc-${w}.png` })
+  }
+  await setWidth(win, BASE)
+  await win.getByRole('button', { name: 'Dùng lịch này' }).click()
+  await expect(win.getByRole('group', { name: 'Năm' })).toBeVisible()
+  expect(problems, problems.join('\n')).toEqual([])
+})
+
 async function checkPages(win: Page, pages: [string, () => Promise<void>][]): Promise<string[]> {
   const problems: string[] = []
   for (const [name, open] of pages) {

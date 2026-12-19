@@ -127,7 +127,7 @@ Fixtures: `tests/fixtures/roster/*.md`, four files with made-up names, the shape
 
 ## New error codes (rows to add to `error-codes.md` by the Task that adds them)
 
-- `ROSTER_BROKEN`: "Tệp lịch <tệp> có phần đầu bị hỏng nên ứng dụng chỉ đọc, không ghi. Hãy sửa trong Obsidian (xem phần giữa hai dòng ---)."
+- `ROSTER_BROKEN`: "Đầu tệp <tệp> (phần giữa hai dòng ---) bị lỗi nên ứng dụng chỉ đọc, không ghi. Hãy mở trong Obsidian và sửa."
 - `ROSTER_TABLE`: "Bảng <buổi> trong <tệp> có số cột khác với cách đặt lịch, nên ứng dụng chỉ đọc bảng này. Hãy sửa dòng tiêu đề bảng trong Obsidian."
 - `ROSTER_NEWER`: "Tệp lịch này do một bản ứng dụng mới hơn tạo. Hãy cập nhật ứng dụng."
 - `ROSTER_NOT_OURS`: "Tệp <tệp> trong thư mục Lịch phục vụ không do ứng dụng tạo nên ứng dụng không ghi vào. Hãy chuyển nó ra chỗ khác."
@@ -167,3 +167,4 @@ None. GOAL.md settles every choice the pastor sees; this file settles the shapes
 - 2026-12-18 T-406: written.
 - 2026-12-19 T-420: text only, no shape change. Ids unique across services (Ids, decision 9); `readYear` takes the year and refuses a file whose `nam` differs; a change from a day writes `moc` (the old version's `tu`) on an every-N-weeks service without one, so its days do not move.
 - 2026-12-19 T-422: text only, no shape change. `moc` is written only when `cach` > 1. A table whose columns change keeps the pastor's unread rows that fit its new header and still sit under the same columns (T-424); the rows any save would drop are listed by the new `droppedRows`, and the page asks about them as it does for `lostCells`.
+- 2026-12-19 T-410: text only. The `ROSTER_BROKEN` sentence reworded (T-426 finding 3: a pastor may not know "phần đầu").

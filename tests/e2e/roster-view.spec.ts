@@ -178,10 +178,10 @@ test('a broken setup or year file is named and read only; a file that is not the
   await writeFile(join(dir, '2027.md'), '---\nloai: lich-phuc-vu-nam\nnam: [oops\n---\n')
   await writeFile(join(dir, 'Ghi chú.md'), '---\ntitle: của tôi\n---\nchữ\n')
   const win = await open()
-  await expect(win.getByRole('alert').filter({ hasText: 'Tệp lịch 2027.md có phần đầu bị hỏng' })).toBeVisible()
+  await expect(win.getByRole('alert').filter({ hasText: 'Đầu tệp 2027.md (phần giữa hai dòng ---) bị lỗi' })).toBeVisible()
   await expect(win.getByRole('alert').filter({ hasText: 'Tệp Ghi chú.md trong thư mục Lịch phục vụ không do ứng dụng tạo' })).toBeVisible()
   await writeFile(join(dir, 'Cách đặt lịch.md'), '---\nloai: lich-phuc-vu\nphien: [\n---\n')
-  await expect(win.getByRole('alert').filter({ hasText: 'Tệp lịch Cách đặt lịch.md có phần đầu bị hỏng' })).toBeVisible()
+  await expect(win.getByRole('alert').filter({ hasText: 'Đầu tệp Cách đặt lịch.md (phần giữa hai dòng ---) bị lỗi' })).toBeVisible()
   await expect(win.locator('.roster-table')).toHaveCount(0)
 })
 

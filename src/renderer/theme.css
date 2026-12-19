@@ -1676,7 +1676,7 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 
 .roster-sheet { margin-bottom: var(--sp-6); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: hidden; container-type: inline-size; }
 .roster-sheet > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-5) 28px var(--sp-3); }
-.roster-sheet > header h3 { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.roster-sheet > header h3 { max-width: 40em; margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
 .roster-sub { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
 .roster-empty { margin: 0; padding: 0 28px var(--sp-5); color: var(--ink-soft); }
 .roster-part { margin: var(--sp-5) 28px var(--sp-2); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
@@ -1735,3 +1735,65 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .roster-lines dt { padding-top: 5px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
 .roster-lines dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .roster-lines dd small { flex-basis: 100%; font-size: var(--fs-sm); color: var(--muted); }
+
+/* Đặt lịch phục vụ (plan 10a, T-410): the step list on the left (numbered by place, the current one a paper card with a navy
+   mark), the step's card on the right. A service is a field block on the card; chips toggle items; counts are steppers. */
+.roster-setup { overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(220px, 270px) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+.roster-steps { position: sticky; top: var(--sp-4); display: grid; gap: var(--sp-4); }
+.roster-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.roster-steps ol button { width: 100%; min-height: 56px; height: auto; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--sp-3); align-items: center; justify-content: stretch; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); background: transparent; text-align: left; color: var(--ink-soft); }
+.roster-steps ol button:hover:not(:disabled) { background: var(--sand); }
+.roster-steps ol button[aria-current='step'] { background: var(--card); box-shadow: var(--shadow); }
+.roster-steps em { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--sand); font-style: normal; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.roster-steps button[aria-current='step'] em { background: var(--ink); color: var(--paper); }
+.roster-steps button.done em { background: var(--success-soft); color: var(--success); }
+.roster-steps b { display: block; font-weight: 500; color: var(--ink); }
+.roster-steps small { display: block; font-size: var(--fs-sm); line-height: 1.35; color: var(--muted); }
+.roster-cancel { justify-self: start; background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-soft); }
+.roster-stage { min-width: 0; display: grid; gap: var(--sp-5); align-content: start; }
+.roster-card { padding: var(--sp-6) var(--sp-6) var(--sp-5); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); display: grid; gap: var(--sp-4); min-width: 0; }
+.roster-card > h3 { margin: 0; font-family: var(--serif); font-size: var(--fs-xl); font-weight: 450; color: var(--ink); }
+.roster-lead { margin: 0; max-width: 72ch; color: var(--ink-soft); line-height: 1.6; }
+.roster-service { margin: 0; min-width: 0; padding: var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--field); display: grid; gap: var(--sp-4); }
+.roster-service h4 { max-width: 40em; margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.roster-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); align-items: end; min-width: 0; }
+header.roster-row { align-items: baseline; }
+.roster-row > * { min-width: 0; max-width: 100%; }
+.roster-row > label, .roster-field { grid-template-columns: minmax(0, auto); display: grid; gap: 6px; font-size: var(--fs-sm); color: var(--ink-soft); min-width: 0; }
+.roster-row > label.wide { flex: 1 1 18em; }
+.roster-row > label.wide input { width: 100%; }
+.roster-row .end { margin-left: auto; }
+.roster-row .roster-switch { margin-left: 0; }
+.roster-num { display: inline-flex; flex-wrap: wrap; align-items: center; min-height: 42px; justify-self: start; max-width: 100%; border-radius: var(--r-pill); background: var(--sand); }
+.roster-num button { min-width: 40px; height: 40px; padding: 0; justify-content: center; background: transparent; font-size: var(--fs-md); }
+.roster-num output { min-width: 2em; max-width: 100%; text-align: center; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.roster-quiet { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-soft); }
+.roster-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; min-width: 0; }
+.roster-chips.wide { flex-basis: 100%; }
+.roster-chip { min-height: 38px; height: auto; padding: 4px 15px; background: transparent; box-shadow: inset 0 0 0 1px var(--quiet-line); color: var(--ink-soft); overflow-wrap: anywhere; }
+.roster-chip[aria-pressed='true'], .roster-chip[aria-pressed='true']:hover:not(:disabled) { background: var(--sea); color: var(--paper); box-shadow: none; }
+.roster-tag { display: inline-flex; align-items: center; gap: 2px; min-height: 34px; padding: 2px 4px 2px 13px; border-radius: var(--r-pill); background: var(--sand); color: var(--ink); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.roster-tag button { width: 28px; height: 28px; min-height: 0; padding: 0; justify-content: center; background: transparent; }
+.roster-add { display: inline-flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.roster-add input:not([type=date]) { width: 14em; border-radius: var(--r-pill); }
+.roster-sitting { font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
+.roster-row > label.roster-check, .roster-check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-base); color: var(--ink-soft); }
+.roster-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.roster-items { display: grid; border-top: 1px solid var(--line); }
+.roster-item { display: grid; grid-template-columns: minmax(9em, 1fr) auto minmax(11em, 14em); gap: var(--sp-2) var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
+.roster-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.roster-item > b { font-family: var(--serif); font-size: var(--fs-md); font-weight: 450; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
+.roster-item > b small { display: block; font-family: var(--sans); font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+.roster-item > select { grid-column: 3; }
+.roster-item > .roster-chips { grid-column: 1 / -1; }
+.roster-foot { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: space-between; align-items: center; padding-top: var(--sp-2); }
+.roster-foot .primary { margin-left: auto; }
+.roster-card .alert ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; }
+.roster-card .alert p { margin: 0; }
+.roster-preview-q { margin-left: 0; }
+@media (max-width: 1100px) {
+  .roster-setup { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .roster-steps { position: static; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .roster-steps ol { display: flex; flex-wrap: wrap; }
+  .roster-steps small { display: none; }
+}
