@@ -285,3 +285,8 @@ export function plainRenameError(e: unknown, label = 'Họ tên'): Plain {
   if (m?.[1] === 'exists') return { text: `${head}, vì đã có một ghi chú mang tên mới. Hãy sửa ${label.toLowerCase()} (hoặc thêm một chữ ngắn để phân biệt) rồi bấm Lưu.`, retry: false }
   return { text: `${head}. Hãy bấm Thử lại để làm nốt; nếu vẫn lỗi, hãy đóng rồi mở lại ứng dụng.`, retry: true }
 }
+// Lịch phục vụ (plan 10a "New error codes"; docs/plans/error-codes.md): a roster file the app only reads, never writes.
+export const ROSTER_BROKEN = (file: string): Plain => ({ text: `Tệp lịch ${file} có phần đầu bị hỏng nên ứng dụng chỉ đọc, không ghi. Hãy sửa trong Obsidian (xem phần giữa hai dòng ---).`, retry: false })
+export const ROSTER_TABLE = (buoi: string, file: string): Plain => ({ text: `Bảng ${buoi} trong ${file} có số cột khác với cách đặt lịch, nên ứng dụng chỉ đọc bảng này. Hãy sửa dòng tiêu đề bảng trong Obsidian.`, retry: false })
+export const ROSTER_NEWER: Plain = { text: 'Tệp lịch này do một bản ứng dụng mới hơn tạo. Hãy cập nhật ứng dụng.', retry: false }
+export const ROSTER_NOT_OURS = (file: string): Plain => ({ text: `Tệp ${file} trong thư mục Lịch phục vụ không do ứng dụng tạo nên ứng dụng không ghi vào. Hãy chuyển nó ra chỗ khác.`, retry: false })

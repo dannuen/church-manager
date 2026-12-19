@@ -33,7 +33,21 @@ Plan 6 (Thăm viếng, `Cài đặt`, the "Thăm tuần này" tile, and three sm
 
 Plan 7 (Tài chính) is built: US1 (the money page and its graph, T-205), US2 (the money tile, T-206) and US3 (the year-end report, T-207). Their steps say what `tests/e2e/money.spec.ts`, `tests/e2e/money-tile.spec.ts` and `tests/e2e/money-report.spec.ts` check on screen. Commit `5ebfdbd` then added Đầu kỳ / Cuối kỳ and other funds; the current Goal checks that work (steps in "Đầu kỳ, Cuối kỳ and funds" below), and the plan 7 steps below are updated to what the screens show now.
 
-Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells, lists, changes from a date, import markdown tables, the `Tuần này` tile; `docs/plans/plan-10a.md`) is planned (T-406) and not built yet: nothing of it is on screen. Each of its build Tasks adds its own section "Plan 10a, US<n>" here, saying only what it saw on screen or what its tests check. It needs no new package.
+Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells, lists, changes from a date, import markdown tables, the `Tuần này` tile; `docs/plans/plan-10a.md`) is being built. Each of its build Tasks adds its own section "Plan 10a, US<n>" here, saying only what it saw on screen or what its tests check. It needs no new package. T-409 built the roster page, read only ("Plan 10a, US2" below); the setup steps behind `Thêm buổi nhóm` come with T-410.
+
+### Plan 10a, US2: viewing the roster (T-409, read only)
+
+`tests/e2e/roster-view.spec.ts`, `tests/renderer/roster-view.test.ts` and the screens "Lịch phục vụ …" in `tests/e2e/fullscreen.spec.ts` check these steps. The fake church has no roster; the specs write one with `tests/roster-fake.ts` (made-up names). Typing into cells comes with T-411.
+
+1. Open `Lịch phục vụ` in the left bar (right after `Thăm viếng`). With no roster the page says `Chưa có lịch phục vụ` and has one button, `Thêm buổi nhóm` (it opens the setup steps once T-410 is built). There is no `Nhập lịch có sẵn` yet and no table.
+2. With a roster, the top bar has the year between two arrows (`Năm trước`, `Năm sau`), the track `Quý 1` to `Quý 4` (this quarter pressed) and the switch `Theo buổi` / `Theo tuần`.
+3. `Theo buổi`: every service is a card on this one page, its name and when it meets (`Mỗi Chúa nhật · 08:00`, `Thứ Tư tuần thứ 2 mỗi tháng`, `Hàng ngày, trừ Chúa nhật`, `Ngày 24/12`). Its table has `Ngày`, then one column per item; a service with two or more sittings groups the columns under each sitting's name and time. A roster with two items has exactly two columns and no word about sittings.
+4. Rows are the meeting days of the quarter, under `Tháng N` lines. An item that is not every week (Tiệc thánh `đầu tháng`) has its own list under the service's table, and its name stands under the date of that day in the main table. An item with 5 people shows 5 seats; empty seats are quiet lines, a seat left empty on purpose shows `–`, a name shows with a small lock (`Ô khoá`).
+5. A day with no meeting shows `Nghỉ: <lý do>` across the row; the names of that day stay in the file.
+6. A daily service shows as month grids (one column per weekday it meets), not as a long table.
+7. `Theo tuần`: one card per week (Monday to Sunday), the services by day, a daily service as one block at the end of the card. The choice is kept for this church (Hub settings key `roster`).
+8. A broken roster file or a file in `Roster/Lịch phục vụ/` that the app did not make is named in a note at the top; the app writes nothing to it.
+9. From 1280 to 3840 wide nothing scrolls sideways; a wide table scrolls inside its own card.
 
 Plan 9 (`Lịch sử Hội Thánh`, and `Ảnh & Video`: the album, delete, iPhone .heic photos and `Xếp vào album`; `docs/plans/plan-9.md`) is built: its build Tasks added their sections here. It needs three new packages, which the pastor approved on 2026-12-13 (`PLAN.md`, Packages); run `npm install` once more before `npm start`.
 

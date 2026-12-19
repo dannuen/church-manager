@@ -1249,7 +1249,8 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
   .rail-item { padding: 6px 0 5px; gap: 4px; }
 }
 @media (max-height: 800px) {
-  .rail { padding: 10px 0; gap: 2px; }
+  /* Plan 10a adds Lịch phục vụ (16 items, T-409): a little less around and between items. */
+  .rail { padding: 6px 0; gap: 1px; }
   /* Plan 9 adds Lịch sử Hội Thánh (two-line label) and Ảnh & Video: smaller icons and padding keep every item whole at 680 high. */
   .rail-item { padding: 3px 0 2px; gap: 2px; }
   .rail-item .icon { width: 20px; height: 20px; }
@@ -1655,3 +1656,82 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .viewer .viewer-step:disabled { background: transparent; color: var(--on-viewer); box-shadow: inset 0 0 0 1px var(--viewer-line); opacity: 0.3; }
 .viewer ::selection { background: var(--viewer-hover); color: var(--on-viewer); }
 @media (prefers-reduced-motion: reduce) { .photo-cover, .photo-cover-pic img, .photo-tile img { transition: none; } }
+
+/* Lịch phục vụ (plan 10a, T-409). A sheet per service: serif title, muted "when", then its tables; wide tables scroll inside
+   their own frame, never the page. Names in the serif ink, empty seats as quiet hairline slots, `–` (empty on purpose) muted. */
+.roster-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-5); }
+.roster-year { display: flex; align-items: center; gap: var(--sp-2); }
+.roster-year h3 { margin: 0; min-width: 3.2em; text-align: center; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.roster-step { width: 38px; padding: 0; justify-content: center; }
+.roster-step.prev .icon { transform: scaleX(-1); }
+.roster-switch { display: inline-flex; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-pill); background: var(--sand); margin-left: auto; }
+.roster-switch button { height: 34px; padding: 0 16px; background: transparent; color: var(--ink-soft); }
+/* The view switch is a segmented control: paper with a lift, so the quarter track keeps the one terracotta fill. */
+.roster-switch button[aria-pressed='true'], .roster-switch button[aria-pressed='true']:hover:not(:disabled) { background: var(--paper); color: var(--ink); box-shadow: var(--lift); }
+
+.roster-blank { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-4) var(--sp-6); margin: var(--sp-5) 0; padding: var(--sp-6) var(--sp-7); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); }
+.roster-blank h3 { margin: 0 0 var(--sp-2); font-family: var(--serif); font-size: var(--fs-xl); font-weight: 450; color: var(--ink); }
+.roster-blank p { margin: 0; max-width: 40em; color: var(--ink-soft); line-height: 1.6; }
+.roster-none-yet { padding: var(--sp-5); border-radius: var(--r-lg); background: var(--card); color: var(--ink-soft); text-align: center; }
+
+.roster-sheet { margin-bottom: var(--sp-6); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); overflow: hidden; container-type: inline-size; }
+.roster-sheet > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-5) 28px var(--sp-3); }
+.roster-sheet > header h3 { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.roster-sub { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.roster-empty { margin: 0; padding: 0 28px var(--sp-5); color: var(--ink-soft); }
+.roster-part { margin: var(--sp-5) 28px var(--sp-2); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--caps); text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere; }
+.roster-part::after { content: ''; display: block; width: 24px; height: 2px; margin-top: 6px; background: var(--accent); }
+.roster-block + .roster-part { border-top: 1px solid var(--line); padding-top: var(--sp-5); margin-top: var(--sp-2); }
+
+.roster-scroll { overflow-x: auto; }
+.roster-table { width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+.roster-table thead th { padding: 10px 14px; text-align: left; vertical-align: bottom; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); border-bottom: 1px solid var(--quiet-line); overflow-wrap: anywhere; }
+.roster-table thead th.roster-group { padding-bottom: 2px; border-bottom: 0; font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
+.roster-table thead th.roster-group::after { content: ''; display: block; width: 24px; height: 2px; margin-top: 6px; background: var(--accent); }
+.roster-table td, .roster-table tbody th { padding: 8px 14px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.roster-table th:first-child, .roster-table td:first-child { padding-left: 28px; }
+.roster-table th:last-child, .roster-table td:last-child { padding-right: 28px; }
+.roster-table tbody tr:last-child > * { border-bottom: 0; }
+.roster-table .roster-date { width: 1%; white-space: nowrap; }
+.roster-table tbody th.roster-date { font-weight: 600; color: var(--ink); }
+.roster-date small { display: block; font-size: var(--fs-sm); font-weight: 400; color: var(--muted); }
+.roster-date small.roster-note { color: var(--accent-deep); font-weight: 600; }
+.roster-table tr.roster-month th { padding-top: var(--sp-5); padding-bottom: var(--sp-2); font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); border-bottom-color: var(--quiet-line); }
+.roster-table tbody tr:not(.roster-month):hover > * { background: var(--row-hover); }
+.roster-off { color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+
+.roster-slots { display: flex; flex-wrap: wrap; gap: 4px 6px; min-width: 7em; }
+.roster-slot { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; max-width: 100%; padding: 4px 10px; border-radius: var(--r-sm); background: var(--ground); color: var(--ink); font-size: var(--fs-base); overflow-wrap: anywhere; }
+.roster-slot.empty { min-width: 4.5em; background: transparent; box-shadow: inset 0 -1px 0 var(--quiet-line); border-radius: 0; }
+.roster-slot.purpose { color: var(--muted); background: transparent; }
+.roster-lock { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A daily service: a month grid, the weekdays it meets as columns. */
+.roster-cal-month { padding: 0 28px var(--sp-5); }
+.roster-cal-month h4 { margin: var(--sp-2) 0 var(--sp-3); font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
+.roster-cal { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); border: 1px solid var(--line); border-width: 1px 0 0 1px; border-radius: var(--r-sm); }
+.roster-cal > * { border: 1px solid var(--line); border-width: 0 1px 1px 0; }
+.roster-wd { padding: 8px 10px; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-soft); }
+.roster-day { display: grid; align-content: start; gap: 4px; min-height: 84px; padding: 8px; }
+.roster-day > .roster-dm { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); }
+.roster-day small { font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.roster-day .roster-slots { min-width: 0; }
+.roster-wd-short { display: none; }
+@container (max-width: 640px) {
+  .roster-cal { grid-template-columns: minmax(0, 1fr); }
+  .roster-wd, .roster-pad { display: none; }
+  .roster-wd-short { display: inline; }
+  .roster-day { min-height: 0; }
+}
+
+/* Theo tuần: one card a week, the services by day. */
+.roster-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--gap); }
+.roster-week { padding: var(--sp-5) var(--sp-5) var(--sp-3); border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow); min-width: 0; }
+.roster-week h3 { margin: 0 0 var(--sp-3); font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; color: var(--ink); }
+.roster-week section { padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.roster-week h4 { margin: 0 0 var(--sp-2); font-size: var(--fs-base); font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.roster-lines { display: grid; grid-template-columns: minmax(6em, 38%) minmax(0, 1fr); gap: 4px var(--sp-3); margin: 0; }
+.roster-lines > div { display: contents; }
+.roster-lines dt { padding-top: 5px; font-size: var(--fs-sm); color: var(--muted); overflow-wrap: anywhere; }
+.roster-lines dd { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.roster-lines dd small { flex-basis: 100%; font-size: var(--fs-sm); color: var(--muted); }

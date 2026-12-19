@@ -243,7 +243,7 @@ const readBang = (x: unknown): Table[] | null =>
  * read only. ROSTER_TABLE: that table's header has another number of cells than its `cot` (or a row has more), so that
  * table is skipped, read only, and `writeYear` keeps it byte for byte.
  */
-export function readYear(note: Note, setup: RosterSetup, year: number): { cells: Cells; offDays: OffDays; problems: YearProblem[] } {
+export function readYear(note: Pick<Note, 'data' | 'body' | 'error'>, setup: RosterSetup, year: number): { cells: Cells; offDays: OffDays; problems: YearProblem[] } {
   const cells: Cells = {}, offDays: OffDays = {}, problems: YearProblem[] = []
   const done = (code: YearProblem['code'], where = '') => ({ cells, offDays, problems: [{ code, where }] })
   if (note.error) return done('ROSTER_BROKEN')

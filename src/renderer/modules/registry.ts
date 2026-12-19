@@ -26,6 +26,7 @@ import DecisionsPage from '../pages/DecisionsPage.svelte'
 import HistoryPage from '../pages/HistoryPage.svelte'
 import PhotosPage from '../pages/PhotosPage.svelte'
 import AlbumPage from '../pages/AlbumPage.svelte'
+import RosterPage from '../pages/RosterPage.svelte'
 
 export type Module = {
   id: string
@@ -63,6 +64,8 @@ registerModule({ id: 'bcs', title: 'Ban Chấp sự', icon: 'bcs', tile: BcsTile
 registerPage('care', 'Thăm viếng', 'care', CarePage)
 // The live tile keeps its id (saved layouts use it); Xem tất cả opens Thăm viếng, so it is not in the rail (decision 9).
 registerModule({ id: 'care-week', title: 'Thăm tuần này', icon: 'care', tile: CareWeekTile, see: 'care', rail: false })
+// Lịch phục vụ (plan 10a, GOAL Clarifications: right after Thăm viếng). Arg: none, `<năm>` or `<năm>-Q<1..4>`.
+registerPage('roster', 'Lịch phục vụ', 'roster', RosterPage)
 registerModule({ id: 'roster-week', title: 'Tuần này', icon: 'L', tile: Placeholder })
 // Tài chính (plan 7 decisions 6, 10): the live tile and the page. Arg: `<năm>` or `<năm>-<MM>` (Nhập ngay).
 registerModule({ id: 'money', title: 'Tài chính', icon: 'money', tile: MoneyTile, page: MoneyPage })

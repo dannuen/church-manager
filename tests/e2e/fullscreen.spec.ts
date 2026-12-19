@@ -8,6 +8,8 @@ import { join, resolve } from 'node:path'
 import { makeFakeChurch } from '../../scripts/fake-church'
 import { withDateTaken } from './exif'
 import { sizedJpeg, viewerFit } from './viewer-fit'
+import { SHAPES, setupData, writeRoster } from '../roster-fake'
+import { cellKey } from '../../src/core/roster-file'
 
 // CM_MAIN: a build outside out/ (see npm run e2e:temp).
 const MAIN = process.env.CM_MAIN ?? resolve('out/main/index.js')
@@ -189,6 +191,12 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     ['Cài đặt', async () => { await rail.getByRole('button', { name: 'Cài đặt' }).click(); await expect(win.getByRole('textbox', { name: 'Số lần thăm mỗi tuần' })).toBeEnabled() }],
   ]
 
+  const problems = await checkPages(win, pages)
+  expect(problems, problems.join('\n')).toEqual([])
+})
+
+// Opens each page and measures it at every width; returns the problems found (empty when all is well).
+async function checkPages(win: Page, pages: [string, () => Promise<void>][]): Promise<string[]> {
   const problems: string[] = []
   for (const [name, open] of pages) {
     await setWidth(win, BASE)
@@ -245,5 +253,42 @@ test('@fullscreen every page fills a full-screen window from 1280 to 3840 wide: 
     for (const p of spill) problems.push(`${name} with a 200-letter word: ${p}`)
   }
   await setWidth(win, BASE)
+  return problems
+}
+
+// Lịch phục vụ (plan 10a, T-409): the blank page, a 2-column roster, a 12-column one with a daily service and a 200-letter
+// name, and Theo tuần. The roster files are written while the app is open; the page reads them again within 2 s.
+test('@fullscreen Lịch phục vụ fills a full-screen window from 1280 to 3840 wide', async () => {
+  test.setTimeout(150_000)
+  app = await _electron.launch({ args: [MAIN, `--user-data-dir=${userData}`] })
+  const win = await app.firstWindow()
+  await expect(win.locator('.grid')).toBeVisible()
+  await win.evaluate(() => window.__setToday!('2027-02-10'))
+  const rail = win.getByRole('navigation', { name: 'Các mục' })
+  const NAME = ('Nguyễn Hoàng Bảo Ngọc Thiên Ân ' .repeat(7)).slice(0, 200).trim()
+  const twelve = [{ ten: 'Thờ phượng', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, le: [{ ten: 'Lễ 1', gio: '07:00' }, { ten: 'Lễ 2', gio: '09:30' }],
+    tiet_muc: ['Hướng dẫn chương trình', 'Dâng hiến', 'Ban hát', 'Hát dẫn', 'Chia sẻ', 'Đàn'].map(ten => ({ ten })) }, ...SHAPES['Cầu nguyện hàng ngày']]
+  const pages: [string, () => Promise<void>][] = [
+    ['Lịch phục vụ trống', async () => { await rail.getByRole('button', { name: 'Lịch phục vụ' }).click(); await expect(win.getByRole('button', { name: 'Thêm buổi nhóm' })).toBeVisible() }],
+    ['Lịch phục vụ 2 cột', async () => {
+      await writeRoster(vault, setupData(SHAPES['Tối giản']), { 2027: { cells: { [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [{ text: 'Trần Minh Khang', locked: true }] } } })
+      await expect(win.locator('.roster-table')).toBeVisible()
+    }],
+    ['Lịch phục vụ 12 cột', async () => {
+      await writeRoster(vault, setupData(twelve), { 2027: { cells: { [cellKey('b1', '2027-01-03', 'l1:t1:*')]: [{ text: NAME, locked: true }] } } })
+      await expect(win.locator('.roster-table thead tr:last-child th')).toHaveCount(12)
+      await expect(win.locator('.roster-day').first()).toBeVisible()
+    }],
+    ['Lịch phục vụ theo tuần', async () => { await win.getByRole('button', { name: 'Theo tuần' }).click(); await expect(win.locator('.roster-week').first()).toBeVisible() }],
+  ]
+  const problems = await checkPages(win, pages)
+  for (const w of [1280, 3840]) {
+    await setWidth(win, w)
+    await win.getByRole('button', { name: 'Theo buổi' }).click()
+    await win.locator('.roster-sheet').first().screenshot({ path: `evidence/T-409/12-cot-${w}.png` })
+    await win.locator('.roster-sheet').nth(1).screenshot({ path: `evidence/T-409/hang-ngay-${w}.png` })
+    // A wide table scrolls inside its own frame at the smallest width; the page never does.
+    if (w === 1280) expect(await win.evaluate(() => document.scrollingElement!.scrollWidth <= document.scrollingElement!.clientWidth + 1)).toBe(true)
+  }
   expect(problems, problems.join('\n')).toEqual([])
 })
