@@ -168,10 +168,11 @@ test('check 10: a write that stops half way says so, the page stays unsaved and 
   expect(await readFile(held, 'utf8')).toBe(old2028)
   await win.screenshot({ path: 'evidence/T-449/half.png' })
 
-  // Leaving with a part not written asks first.
+  // Leaving with a part not written asks first, saying what really happens (T-451 M1), not "typed text is lost".
   await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
-  const leaveAsk = win.getByRole('alertdialog').filter({ hasText: 'Bỏ chữ chưa lưu?' })
-  await expect(leaveAsk).toBeVisible()
+  const leaveAsk = win.getByRole('alertdialog').filter({ hasText: 'Rời trang khi chưa ghi xong?' })
+  await expect(leaveAsk).toContainText('Một phần chưa được ghi: 2028.md. Nếu rời trang, lịch năm đó giữ kiểu cũ và tên trong cột cũ sẽ chưa hiện trên trang. Mở lại Đặt lịch rồi Lưu để làm nốt.')
+  await expect(leaveAsk).not.toContainText('chữ vừa gõ')
   await leaveAsk.getByRole('button', { name: 'Ở lại' }).click()
 
   // The program lets go; the next Lưu asks again for what 2028.md loses, and writes only it.
@@ -192,6 +193,104 @@ test('check 10: a write that stops half way says so, the page stays unsaved and 
   expect(l).toContain('Lưu bản cũ vào Thùng rác: Cách đặt lịch.md, 2027.md, 2028.md')
   expect(l.match(/Sửa cách đặt lịch từ 01\/04\/2027/g)).toHaveLength(1)
   expect(await binned()).toHaveLength(3)
+})
+
+// T-452: the T-449 stop (Organ out from 01/04/2027, 2028.md held by another program, Đàn Năm Sau in its Organ column).
+async function rosterHalf() {
+  await roster()
+  await writeRoster(vault, setupData([
+    { ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Organ' }, { ten: 'Chụp hình', so_nguoi: 2 }, { ten: 'Hướng dẫn chương trình' }] },
+    { ten: 'Bồi linh Thứ Năm', ngay: { kieu: 'tuan', thu: [4], cach: 1 }, tiet_muc: [{ ten: 'Chia sẻ' }] }]), { 2028: { cells: { [k('2028-01-02', 't1')]: one('Đàn Năm Sau') } } })
+}
+async function halfWay(win: Page) {
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  await win.getByRole('navigation', { name: 'Các bước đặt lịch' }).getByRole('button', { name: /Tiết mục/ }).click()
+  await win.getByRole('group', { name: 'Tiết mục của Chúa nhật' }).getByRole('button', { name: 'Organ', exact: true }).click()
+  await win.locator('.roster-foot button.primary').click()
+  await win.getByRole('alertdialog').getByLabel('Đổi từ ngày').fill('2027-04-01')
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Đổi từ ngày này' }).click()
+  await chmod(join(dir(), '2028.md'), 0o444)
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(win.getByRole('alert').filter({ hasText: 'Đã lưu một phần' })).toBeVisible()
+}
+const free28 = () => chmod(join(dir(), '2028.md'), 0o666)
+/** A name typed from outside the app (as Obsidian would) into the Organ column of the 2028 row of `dm`. */
+async function typeOutside(dm: string, name: string) {
+  const f = join(dir(), '2028.md'), lines = (await readFile(f, 'utf8')).split('\n')
+  const model = lines.find(l => l.includes('Đàn Năm Sau'))!.split('|')[2]
+  const i = lines.findIndex(l => l.startsWith('|') && l.split('|')[1].includes(dm))
+  const cells = lines[i].split('|'); cells[2] = model.replace('Đàn Năm Sau', name); lines[i] = cells.join('|')
+  await writeFile(f, lines.join('\n'))
+}
+
+test('check 10: after leaving a half-way save, the roster page says what 2028 cannot show and Lưu thay đổi finishes it (T-452, T-451 M1)', async () => {
+  await rosterHalf()
+  const win = await launch()
+  await halfWay(win)
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  await win.getByRole('alertdialog').getByRole('button', { name: 'Vẫn rời đi' }).click()
+  await free28()
+  await win.getByRole('button', { name: 'Năm sau' }).click()
+  await quarter(win, 1)
+  await expect(win.getByRole('status').filter({ hasText: 'Năm 2028 còn kiểu cũ' })).toHaveText('Năm 2028 còn kiểu cũ: 1 ô đã có tên trong tệp 2028.md chưa hiện trên trang. Mở Đặt lịch rồi bấm Lưu thay đổi để làm nốt.')
+  await expect(win.getByRole('alert')).toHaveCount(0) // one plain sentence, no alert
+  await win.screenshot({ path: 'evidence/T-452/m1-roster-2028.png' })
+
+  const set1 = await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8'), y27 = await readFile(join(dir(), '2027.md'), 'utf8')
+  await win.getByRole('main').getByRole('button', { name: 'Đặt lịch', exact: true }).click()
+  const save = win.locator('.roster-foot button.primary')
+  await expect(save).toHaveText('Lưu thay đổi')
+  await expect(win.getByRole('status').filter({ hasText: 'còn kiểu cũ' })).toContainText('Năm 2028 còn kiểu cũ')
+  await save.click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md. Tiếp tục?')
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(save).toHaveText('Đã lưu')
+  expect(await readFile(join(dir(), '2028.md'), 'utf8')).not.toContain('Đàn Năm Sau')
+  expect(await readFile(join(dir(), 'Cách đặt lịch.md'), 'utf8')).toBe(set1) // the setup was already new: not written again
+  expect(await readFile(join(dir(), '2027.md'), 'utf8')).toBe(y27)
+  expect(await log()).toContain('Ghi nốt lịch năm theo cách đặt lịch')
+  await win.getByRole('button', { name: 'Về lịch phục vụ' }).click()
+  await win.getByRole('button', { name: 'Năm sau' }).click()
+  await expect(win.getByRole('status').filter({ hasText: 'còn kiểu cũ' })).toHaveCount(0)
+})
+
+test('check 10: a Xoá buổi after a half-way save writes the file left too, and only then says Đã lưu (T-452, T-451 M2)', async () => {
+  await rosterHalf()
+  const win = await launch()
+  await halfWay(win)
+  await free28()
+  await win.getByRole('navigation', { name: 'Các bước đặt lịch' }).getByRole('button', { name: /Các buổi nhóm/ }).click()
+  await win.locator('fieldset.roster-service').nth(1).getByRole('button', { name: 'Xoá buổi' }).click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Xoá buổi Bồi linh Thứ Năm?' })
+  await ask.getByLabel('Từ ngày').fill('2029-01-04')
+  await expect(ask).toContainText('Sẽ mất 1 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md') // no longer "Không mất ô nào"
+  await ask.getByRole('button', { name: 'Xoá buổi' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(win.locator('.roster-foot button.primary')).toHaveText('Đã lưu')
+  expect(await readFile(join(dir(), '2028.md'), 'utf8')).not.toContain('Đàn Năm Sau')
+  expect(await readFile(join(dir(), '2028.md'), 'utf8')).not.toContain('Organ')
+})
+
+test('check 10: an outside edit while the retry question is open is not written over: the new count is asked first (T-452, T-451 M3)', async () => {
+  await rosterHalf()
+  const win = await launch()
+  await halfWay(win)
+  await free28()
+  await typeOutside('09/01', 'Đàn Ngoài Một')
+  await win.waitForTimeout(1500) // the app sees the outside change
+  await win.locator('.roster-foot button.primary').click()
+  const ask = win.getByRole('alertdialog').filter({ hasText: 'Lưu thay đổi?' })
+  await expect(ask).toContainText('Sẽ mất 2 ô đã có tên')
+  await typeOutside('16/01', 'Đàn Ngoài Hai')
+  await win.waitForTimeout(1500) // the app sees the file change while the question is open
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(ask).toContainText('Sẽ mất 3 ô đã có tên')
+  const f = await readFile(join(dir(), '2028.md'), 'utf8')
+  for (const n of ['Đàn Năm Sau', 'Đàn Ngoài Một', 'Đàn Ngoài Hai']) expect(f).toContain(n)
+  await ask.getByRole('button', { name: 'Vẫn ghi' }).click()
+  await expect(win.locator('.roster-foot button.primary')).toHaveText('Đã lưu')
+  expect(await readFile(join(dir(), '2028.md'), 'utf8')).not.toContain('Đàn Ngoài Hai')
 })
 
 test('check 14: Xoá buổi asks what goes; Không xoá changes nothing; from a day, then the whole service; one log line each', async () => {

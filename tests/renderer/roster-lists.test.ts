@@ -6,7 +6,7 @@ import { writeYear, readYear, cellKey } from '../../src/core/roster-file'
 import type { NoteRec } from '../../src/core/records'
 import {
   addPerson, removePerson, setSplit, splitOf, listsOfItem, partFor, setPart, addGroup, removeGroup, awayOn, startLeave, endLeave,
-  openLeave, personEntry, matchPeople, genderIn, listsPlan, listProblems, copiesOf,
+  openLeave, personEntry, matchPeople, genderIn, listsPlan, listProblems, copiesOf, hiddenIn,
 } from '../../src/renderer/roster-lists'
 import { savePlan, newDraft, addService, toggleItem } from '../../src/renderer/roster-setup'
 import { setupData as fakeData } from '../roster-fake'
@@ -190,5 +190,27 @@ describe('saves', () => {
     const after = readYear({ data: b.files[0].y.data, body: b.files[0].y.body }, b.setup, 2027)
     expect(after.cells[cellKey('b1', '2027-01-03', 'l1:t1:*')]).toEqual([{ text: 'Người Dẫn', locked: true }]) // other columns keep their names
     expect(() => listsPlan(old, split, [{ year: 2027, note: { ...note, error: 'yaml' } }])).toThrow('note_has_error')
+  })
+
+  // T-452 (T-451 M1): a save that stopped part way leaves a year file in the old shape while the setup is new.
+  it('a year file left in an older shape: the next save writes it (asking), the page knows what it cannot show', () => {
+    const old = readSetup(fakeData([{ ten: 'Chúa nhật', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, tiet_muc: [{ ten: 'Organ' }, { ten: 'Hướng dẫn chương trình' }] }])).setup!
+    const next = changeFrom(old, '2027-04-01', v => { v.buoi[0].tiet_muc = v.buoi[0].tiet_muc.filter(t => t.ten !== 'Organ') })
+    const y = writeYear(null, old, 2028, { [cellKey('b1', '2028-01-02', 'l1:t1:*')]: [{ text: 'Đàn Năm Sau', locked: true }] }, {})
+    const stale = { data: y.data, body: y.body, raw: '', eol: '\n' as const }
+    expect(hiddenIn(stale, old, 2028)).toBeNull() // in step with the setup it was written for
+    expect(hiddenIn(stale, next, 2028)).toBe('1 ô đã có tên')
+    const p = listsPlan(next, next, [{ year: 2028, note: stale }]) // the setup is already new: nothing changes in it
+    expect(p.files.map(f => f.year)).toEqual([2028])
+    expect(p.text).toBe('Sẽ mất 1 ô đã có tên (Chúa nhật · Organ từ 02/01) trong tệp 2028.md. Tiếp tục?')
+    const done = { data: p.files[0].y.data, body: p.files[0].y.body, raw: '', eol: '\n' as const }
+    expect(listsPlan(next, next, [{ year: 2028, note: done }]).files).toEqual([]) // written once, then in step
+    expect(hiddenIn(done, next, 2028)).toBeNull()
+    // Out of step with no text in the old column: nothing hidden, still written by the next save.
+    const empty = writeYear(null, old, 2028, {}, {})
+    expect(hiddenIn({ ...empty, raw: '', eol: '\n' }, next, 2028)).toBeNull()
+    // A file the app cannot read is left to its own alert, never written and never thrown on by a save that does not touch it.
+    expect(listsPlan(next, next, [{ year: 2028, note: { ...stale, error: 'yaml' } }]).files).toEqual([])
+    expect(listsPlan(next, next, [{ year: 2028, note: { ...stale, data: { ...stale.data, nam: 2027 } } }]).files).toEqual([])
   })
 })

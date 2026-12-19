@@ -1809,6 +1809,7 @@ header.roster-row { align-items: baseline; }
 .roster-sitting { font-family: var(--serif); font-size: var(--fs-md); font-weight: 500; color: var(--ink); }
 .roster-row > label.roster-check, .roster-check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-base); color: var(--ink-soft); }
 .roster-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); }
+.roster > .roster-note { margin-bottom: var(--sp-4); max-width: 72ch; color: var(--accent-deep); } /* a year file left in an older shape (T-452) */
 .roster-items { display: grid; border-top: 1px solid var(--line); }
 .roster-item { display: grid; grid-template-columns: minmax(9em, 1fr) auto minmax(11em, 14em); gap: var(--sp-2) var(--sp-4); align-items: center; padding: var(--sp-3) 0; border-bottom: 1px solid var(--line); }
 .roster-item:last-child { border-bottom: 0; padding-bottom: 0; }

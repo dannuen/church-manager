@@ -21,6 +21,7 @@
   import { ROSTER_BROKEN, ROSTER_NEWER, ROSTER_NOT_OURS, ROSTER_TABLE, plainError, changed, type Plain } from '../../shared/errors'
   import { typedSlots, cellText, yearSave, suggestionsFor } from '../roster-edit'
   import { yearDeleteText } from '../roster-change'
+  import { hiddenIn } from '../roster-lists'
   import type { CellRef, RosterEdit } from '../roster-view'
   import RosterView from '../components/RosterView.svelte'
   import RosterCellBox from '../components/RosterCellBox.svelte'
@@ -62,6 +63,9 @@
       p.code === 'ROSTER_TABLE' ? ROSTER_TABLE(p.where, file) : p.code === 'ROSTER_NOT_OURS' ? ROSTER_NOT_OURS(file) : ROSTER_BROKEN(file)),
     writable: y.problems.every(p => p.code === 'ROSTER_TABLE'), readOnly: new Set(y.problems.flatMap(p => (p.buoi ? [p.buoi] : []))) }
   })
+  // A year file a stopped save left in the old shape (T-451 M1): what in it the page cannot show, said once above the sheet.
+  const hidden = $derived(setup && yearRec && !yearRec.error && !yearRead.problems.length
+    ? hiddenIn({ data: $state.snapshot(yearRec.data), body: yearRec.body, raw: '', eol: '\n' }, $state.snapshot(setup), year) : null)
   // Only a clean setup and a writable year file are edited; anything else is shown read only with its alert.
   const canEdit = $derived(!!setup && !!read && !read.problems.length && yearRead.writable)
 
@@ -273,6 +277,7 @@
       {#if read && !read.problems.length}<button class="roster-quiet" onclick={() => go('roster-setup', '4')}>Đặt lịch</button>{/if}
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
+    {#if hidden}<p class="roster-note" role="status">Năm {year} còn kiểu cũ: {hidden} trong tệp {year}.md chưa hiện trên trang. Mở Đặt lịch rồi bấm Lưu thay đổi để làm nốt.</p>{/if}
     <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />
     {#if canDelete}<div class="roster-foot"><button class="roster-quiet" disabled={saving} onclick={() => (delYear = year)}>Xoá lịch năm {year}</button></div>{/if}
   {/if}

@@ -26,7 +26,7 @@
   } from '../roster-setup'
   import { workOf, fromDay, nextMeeting, dropPlan } from '../roster-change'
   import { DAYS, dm, ngayText } from '../roster-view'
-  import { listsPlan, listProblems } from '../roster-lists'
+  import { listsPlan, listProblems, outOfStep } from '../roster-lists'
   import RosterLists from '../components/RosterLists.svelte'
   import RosterView from '../components/RosterView.svelte'
   import LeaveAsk from '../components/LeaveAsk.svelte'
@@ -208,7 +208,7 @@
     if (!work || !old?.setup || saving || problems.length || blocked || waitCount) return
     saveError = null
     if (partial) { // finish the files a stopped save left, asking again if they would lose names now
-      try { const { p } = planLeft(); if (p.text) { losing = `${p.text} ${BIN}`; return } void finishLeft() } catch (e) { saveError = plainError(e, 'note') }
+      try { const { p } = planLeft(); asked = p.text; if (p.text) { losing = `${p.text} ${BIN}`; return } void finishLeft() } catch (e) { saveError = plainError(e, 'note') }
       return
     }
     const changed = JSON.stringify($state.snapshot(work).phien[0].buoi) !== JSON.stringify(lastOf(old.setup).buoi)
@@ -222,28 +222,45 @@
       const next = fromDay($state.snapshot(old.setup), $state.snapshot(work), day)
       const p = listsPlan($state.snapshot(old.setup), next, yearsOnDisk())
       pending = day
+      asked = p.text
       if (p.text) { losing = `${p.text} ${BIN}`; return }
       void writeMade()
     } catch (e) { saveError = plainError(e, 'note') }
+  }
+  // The loss sentence the open question was made from. At `Vẫn ghi` the plan is made again from disk: if it now loses what
+  // that sentence did not say (an edit from outside while the question was open), nothing is written and the new question
+  // shows (T-451 M3).
+  let asked: string | null = null
+  /** True when the plan made now loses what the question did not name: the new question is shown instead of writing. */
+  function askedAgain(p: { text: string | null }): boolean {
+    if (!p.text || p.text === asked) return false
+    asked = p.text; losing = `${p.text} ${BIN}`
+    return true
   }
   // The delete and loss questions say where the old copy goes, since a setup change has no undo (T-445 finding 7).
   const BIN = 'Bản cũ của mỗi tệp được chép vào Thùng rác của Windows trước khi ghi; nếu cần lấy lại, hãy mở Thùng rác và khôi phục tệp đó.'
   // A save that stopped part way (a file held by another program, T-449): the setup before it and the one it wrote toward,
   // its log line, the files not written, and each copied file's mtime when its copy went to the Recycle Bin. The next Lưu
-  // finishes exactly those files (finishLeft); leaving the page asks first.
+  // finishes them (finishLeft); leaving the page asks first. Every plan looks at every year file on disk and writes each one
+  // whose tables are not the setup's (listsPlan, T-452), so a later save or Xoá buổi also finishes them; one that stops
+  // part way adds its files to those still left, never replaces them (T-451 M2).
   let partial = $state.raw<{ base: RosterSetup; next: RosterSetup; logText: string; left: string[]; copied: Record<string, number | null> } | null>(null)
   const inLeft = (rel: string) => !!partial?.left.some(r => nfc(r) === nfc(rel))
-  /** The files still not written, planned again from what is on disk now (so the question counts what goes now). */
+  /** The files still not written, planned again from what is on disk now (so the question counts what goes now). With the
+   *  setup written, toward the setup on disk (a Xoá buổi may have changed it since). */
   function planLeft() {
-    const q = partial!, years = yearsOnDisk().filter(y => inLeft(y.rec.rel))
-    return { q, years, p: listsPlan(q.base, q.next, years), withSetup: inLeft(SETUP) }
+    const q = partial!
+    if (inLeft(SETUP)) { const years = yearsOnDisk().filter(y => inLeft(y.rec.rel)); return { q, years, p: listsPlan(q.base, q.next, years), withSetup: true } }
+    const s = $state.snapshot(old!.setup!), years = yearsOnDisk()
+    return { q, years, p: listsPlan(s, s, years), withSetup: false }
   }
   async function finishLeft() {
     if (!partial) return
-    losing = null
-    saving = true
     try {
       const { q, years, p, withSetup } = planLeft()
+      if (askedAgain(p)) return
+      losing = null
+      saving = true
       await binThenSave(p, years, q.logText, q.base, withSetup, q.copied)
     } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
   }
@@ -268,21 +285,28 @@
       // A retry (`copied` set) that stops again still leaves the earlier part saved: the sentence stays "saved in part".
       const left = manyLeft(e), retry = Object.keys(copied).length > 0
       if (!left.length || (left.length >= items.length && !retry)) throw e
-      partial = { base, next: p.setup, logText, left, copied: { ...copied, ...Object.fromEntries(copy.map(c => [c.rel, c.mtimeMs])) } }
+      // Files an earlier stop left and this save did not write stay left (T-451 M2).
+      const done = items.filter(it => !left.some(r => nfc(r) === nfc(it.rel))).map(it => nfc(it.rel))
+      const all = [...left, ...(partial?.left ?? []).filter(r => !done.includes(nfc(r)) && !left.some(x => nfc(x) === nfc(r)))]
+      partial = { base, next: p.setup, logText, left: all, copied: { ...partial?.copied, ...copied, ...Object.fromEntries(copy.map(c => [c.rel, c.mtimeMs])) } }
       saveError = plainManyError(e, retry ? left.length + 1 : items.length, 'Lưu thay đổi')
     }
   }
   async function writeMade() {
     if (partial) return finishLeft()
     if (!work || !old?.setup || pending === null) return
+    const o = $state.snapshot(old.setup), w = $state.snapshot(work), day = pending
+    const years = yearsOnDisk()
+    let p: ReturnType<typeof listsPlan>
+    try { p = listsPlan(o, fromDay(o, w, day), years) } catch (e) { saveError = plainError(e, 'roster'); pending = null; losing = null; return }
+    if (askedAgain(p)) return // `pending` stays: the new question's Vẫn ghi comes back here
     losing = null
     saving = true
     try {
-      const o = $state.snapshot(old.setup), w = $state.snapshot(work), day = pending
-      const years = yearsOnDisk()
-      const p = listsPlan(o, fromDay(o, w, day), years)
       const added = p.setup.phien.length > o.phien.length
-      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : 'Sửa cách đặt lịch', o)
+      // Setup unchanged: only year files a stopped save left in the old shape are written (T-452), the setup is not.
+      const withSetup = JSON.stringify(p.data) !== JSON.stringify(setupData(o))
+      await binThenSave(p, years, added ? `Sửa cách đặt lịch từ ${fullDay(day)}` : withSetup ? 'Sửa cách đặt lịch' : 'Ghi nốt lịch năm theo cách đặt lịch', o, withSetup)
       takeWork(p.setup)
     } catch (e) { saveError = plainError(e, 'roster') } finally { saving = false; pending = null }
   }
@@ -314,13 +338,21 @@
     } catch (e) { saveError = plainError(e, 'roster'); delAsk = null } finally { saving = false }
   }
 
+  // Year files whose tables are not the setup's on disk: a save stopped part way and the page was left (T-451 M1). Lưu thay
+  // đổi writes them (asking if names go), with the setup unchanged.
+  const stale = $derived(made && old?.setup && !old.problems.length ? yearsOnDisk().filter(y => outOfStep(y.note, $state.snapshot(old.setup!), y.year)).map(y => y.year) : [])
+  // Leaving after a stop part way: what really happens, not "typed text is lost" (T-451 M1).
+  const leaveSay = $derived(partial ? {
+    title: 'Rời trang khi chưa ghi xong?', act: 'Vẫn rời đi',
+    text: `Một phần chưa được ghi: ${partial.left.map(r => r.split('/').pop()).join(', ')}. Nếu rời trang, lịch năm đó giữ kiểu cũ và tên trong cột cũ sẽ chưa hiện trên trang. Mở lại Đặt lịch rồi Lưu để làm nốt.${workDirty ? ' Những gì vừa sửa sau đó cũng sẽ mất.' : ''}`,
+  } : null)
   let saveBtn = $state<HTMLButtonElement>()
   function cancel() { back() } // LeaveAsk asks first while the draft has a service
 </script>
 
-<LeaveAsk dirty={(dirty || !!waitCount || !!partial) && !done} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
+<LeaveAsk dirty={(dirty || !!waitCount || !!partial) && !done} say={leaveSay} /> <!-- a person waiting for "nam hay nữ?" is not saved either (T-443) -->
 {#if losing}
-  <Ask title={made ? 'Lưu thay đổi?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => { losing = null; pending = null }} onAct={made ? writeMade : write} busy={saving} back={() => saveBtn} />
+  <Ask title={made ? 'Lưu thay đổi?' : 'Ghi lịch mới?'} text={losing} safe="Không ghi" act="Vẫn ghi" onSafe={() => { losing = null; pending = null; asked = null }} onAct={made ? writeMade : write} busy={saving} back={() => saveBtn} />
 {/if}
 {#if dayAsk}
   {@const bad = dayProblem(askDay)}
@@ -344,9 +376,10 @@
   {#if blocked}<div role="alert" class="alert">{blocked.text}</div>{/if}
   {#if problems.length}<div role="alert" class="alert"><p>Cần sửa trước khi lưu:</p><ul>{#each problems as p}<li>{p}</li>{/each}</ul></div>{/if}
   {#if saveError}<div role="alert" class="alert">{saveError.text}</div>{/if}
+  {#if stale.length && !partial && !saveError}<p class="roster-note" role="status">Năm {stale.join(', ')} còn kiểu cũ: một lần lưu trước chưa ghi xong tệp {stale.map(y => `${y}.md`).join(', ')}. Bấm Lưu thay đổi để ghi nốt.</p>{/if}
   <div class="roster-foot">
     <button onclick={() => leave(() => goInstead('roster'))}>Về lịch phục vụ</button> <!-- asks first, like Huỷ (T-443) -->
-    <button class="primary" bind:this={saveBtn} disabled={saving || !(workDirty || partial) || !!problems.length || !!blocked || !!waitCount} onclick={saveMade}>{saving ? 'Đang lưu…' : workDirty || partial ? 'Lưu thay đổi' : 'Đã lưu'}</button>
+    <button class="primary" bind:this={saveBtn} disabled={saving || !(workDirty || partial || stale.length) || !!problems.length || !!blocked || !!waitCount} onclick={saveMade}>{saving ? 'Đang lưu…' : workDirty || partial || stale.length ? 'Lưu thay đổi' : 'Đã lưu'}</button>
   </div>
 {/snippet}
 

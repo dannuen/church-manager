@@ -5,7 +5,7 @@
 // names: `danh_sach`, `phan`, `loc`, `nguoi`, `ten`, `nguon`, `nghi`. No church word here: `Nam`, `Nữ` and `Nhóm <n>` are
 // only the first names of parts, and the pastor can change a group's name.
 import { readSetup, setupData, versionOn, columnsOf, columnTitle, type Item, type List, type ListPerson, type Part, type RosterSetup } from '../core/roster'
-import { yearTables, nameOf } from '../core/roster-file'
+import { yearTables, nameOf, readYear, type Table } from '../core/roster-file'
 import type { Day } from '../core/roster-dates'
 import type { Note } from '../core/note'
 import { linkName, linkTo, str, type NoteRec } from '../core/records'
@@ -163,7 +163,26 @@ export function genderIn(p: ListPerson, people: NoteRec[]): Gender | '' {
 
 // ---- save on a roster already made ----
 
-const shape = (s: RosterSetup, year: number) => JSON.stringify(yearTables(s, year).map(t => [t.buoi, t.tiet_muc, t.tu, t.den, t.cot]))
+const shapeOf = (ts: Table[]) => JSON.stringify(ts.map(t => JSON.stringify([t.buoi, t.tiet_muc, t.tu, t.den, t.cot])).sort())
+const shape = (s: RosterSetup, year: number) => shapeOf(yearTables(s, year))
+/** The year file's own tables, or null when `readYear` finds any problem in it (its alert speaks; a save never judges it). */
+function fileShape(note: Note, setup: RosterSetup, year: number): string | null {
+  if (note.error || readYear(note, setup, year).problems.length) return null
+  return shapeOf(note.data.bang as Table[])
+}
+/** Not the tables `setup` gives the year: a save stopped part way and left the file in an older shape (T-452). */
+export const outOfStep = (note: Note, setup: RosterSetup, year: number): boolean => {
+  const f = fileShape(note, setup, year)
+  return f !== null && f !== shape(setup, year)
+}
+/** What of a year file out of step the roster page cannot show (names in a column the setup no longer has, days off, the
+ *  pastor's rows), in words ("1 ô đã có tên"); null when the file is in step or nothing would be hidden (T-452). */
+export function hiddenIn(note: Note, setup: RosterSetup, year: number): string | null {
+  if (!outOfStep(note, setup, year)) return null
+  const r = yearLoss(note, setup, year)
+  const xs = [r.lost && `${r.lost} ô đã có tên`, r.offs && `${r.offs} ngày nghỉ đã ghi`, r.rows && `${r.rows} dòng tự gõ`].filter((x): x is string => !!x)
+  return xs.length ? (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}` : xs[0]) : null
+}
 
 /**
  * What `Lưu` writes when the roster already exists: the setup `next` (a change from a day is already in it, T-413), and each
@@ -177,7 +196,10 @@ export function listsPlan(old: RosterSetup, next: RosterSetup, years: { year: nu
   const files: { year: number; y: ReturnType<typeof yearLoss>['y'] }[] = []
   const texts: string[] = []
   for (const { year, note } of years) {
-    if (shape(old, year) === shape(setup, year)) continue
+    // In step: the file's own tables are the new setup's (a file a stopped save left behind is out of step, T-452); a file
+    // `readYear` finds problems in is judged by the setups alone, as before.
+    const f = fileShape(note, setup, year)
+    if (f === null ? shape(old, year) === shape(setup, year) : f === shape(setup, year)) continue
     if (note.error) throw new Error('note_has_error')
     const r = yearLoss(note, setup, year)
     files.push({ year, y: r.y })
@@ -192,9 +214,14 @@ export function lostWhat(old: RosterSetup, keys: string[]): string[] {
   const first = new Map<string, { day: Day; at: number; text: string }>()
   for (const k of keys) {
     const [buoi, day, col] = k.split('|')
-    const s = versionOn(old, day).buoi.find(x => x.id === buoi)
-    if (!s) continue
-    const c = columnsOf(s), order = [...c.main, ...c.sparse.flatMap(x => x.cot)]
+    const cols = (x: RosterSetup['phien'][number]) => {
+      const s = x.buoi.find(y => y.id === buoi), c = s && columnsOf(s)
+      return s && c ? { s, order: [...c.main, ...c.sparse.flatMap(y => y.cot)] } : null
+    }
+    // A file a stopped save left in an older shape (T-452): its column is named by the latest version that still has it.
+    const on = cols(versionOn(old, day)), hit = on?.order.includes(col) ? on : [...old.phien].reverse().map(cols).find(x => x?.order.includes(col)) ?? on
+    if (!hit) continue
+    const { s, order } = hit
     const id = `${buoi}|${col}`, had = first.get(id)
     if (!had || day < had.day) first.set(id, { day, at: order.indexOf(col), text: `${nameOf(old, buoi)} · ${columnTitle(s, col)}` })
   }
