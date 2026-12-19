@@ -192,6 +192,61 @@ describe('save plan with files on disk', () => {
     expect([p.lost, p.offs, p.rows]).toEqual([0, 0, 0])
   })
 
+  // T-433 (T-432 findings 1 and 2).
+  const otherIds = () => { const d = newDraft(2027); removeService(d, addService(d)); const s = addService(d); s.ten = 'Nhóm khác'; addTyped(d, s, 'Việc khác'); return d }
+  const note = (setup: typeof oldSetup, cells: Record<string, { text: string; locked: boolean }[]>): Note => {
+    const y = writeYear(null, setup, 2027, cells, {})
+    return { data: y.data, body: y.body, raw: '', eol: '\n' }
+  }
+  const dash = [{ text: '-', locked: true }]
+
+  it('A: a table that goes with only "-" marks counts them and asks', () => {
+    const p = savePlan(otherIds(), null, note(oldSetup, { [cellKey('b1', '2027-01-10', 'l1:t1:*')]: dash, [cellKey('b1', '2027-01-17', 'l1:t1:*')]: dash }), 2027)
+    expect([p.lost, p.offs, p.rows, p.marks]).toEqual([0, 0, 0, 2])
+    expect(lossText(2027, p)).toBe('Sẽ mất 2 ô để trống có chủ ý trong tệp 2027.md. Tiếp tục?')
+  })
+
+  it('A2: two services on disk, the draft keeps one: the second one\'s "-" marks are counted', () => {
+    const two = readSetup({ ...setupData(oldSetup), phien: [{ tu: '2027-01-01', buoi: [...oldSetup.phien[0].buoi,
+      { id: 'b2', ten: 'Nhóm hai', ngay: { kieu: 'tuan', thu: [0], cach: 1 }, le: [{ id: 'l2', ten: 'Lễ 1' }], tiet_muc: [{ id: 't2', ten: 'Việc hai', so_nguoi: 1, khi: { kieu: 'moi_tuan' } }] }] }] }).setup!
+    const p = savePlan(sameDraft(), null, note(two, { [cellKey('b1', '2027-01-10', 'l1:t1:*')]: dash, [cellKey('b2', '2027-01-10', 'l2:t2:*')]: dash }), 2027)
+    expect(p.marks).toBe(1) // b1's mark stays (same column), b2's goes
+    expect(lossText(2027, p)).toBe('Sẽ mất 1 ô để trống có chủ ý trong tệp 2027.md. Tiếp tục?')
+  })
+
+  it('"-" marks that stay are not counted, and all parts make one sentence', () => {
+    expect(savePlan(sameDraft(), null, yearNote(), 2027).marks).toBe(0)
+    expect(lossText(2027, { lost: 1, offs: 2, rows: 3, marks: 4, later: 0 }))
+      .toBe('Sẽ mất 1 ô đã có tên, 4 ô để trống có chủ ý, 2 ngày nghỉ đã ghi và 3 dòng tự gõ trong tệp 2027.md. Tiếp tục?')
+  })
+
+  const D = (phien: unknown[]) => readSetup({ loai: 'lich-phuc-vu', phien_ban: 1, phien, danh_sach: [], luat: [], nhap: [] }).setup!
+
+  it('B: a version on disk with the draft\'s start keeps the keys typed in it, and nothing is asked', () => {
+    const p = savePlan(sameDraft(), D([{ tu: '2027-01-01', buoi: [], ghi_chu: 'chữ của tôi' }]), null, 2027)
+    const v = (p.data.phien as Record<string, unknown>[])
+    expect(v.length).toBe(1)
+    expect(v[0].ghi_chu).toBe('chữ của tôi')
+    expect((v[0].buoi as { ten: string }[]).map(b => b.ten)).toEqual(['Nhóm mới'])
+    expect(p.later).toBe(0)
+    expect(lossText(2027, p)).toBeNull()
+    expect(readSetup(p.data).problems).toEqual([])
+  })
+
+  it('B2: a later version with a typed key is counted and asked about', () => {
+    const p = savePlan(sameDraft(), D([{ tu: '2027-01-01', buoi: [] }, { tu: '2027-06-01', buoi: [], ghi_chu: 'chữ của tôi' }]), null, 2027)
+    expect(p.later).toBe(1)
+    expect(lossText(2027, p)).toBe('Sẽ mất 1 lần đổi lịch về sau trong tệp Cách đặt lịch.md. Tiếp tục?')
+    expect(lossText(2027, { ...p, lost: 1 })).toBe('Sẽ mất 1 ô đã có tên trong tệp 2027.md và 1 lần đổi lịch về sau trong tệp Cách đặt lịch.md. Tiếp tục?')
+  })
+
+  it('a plain later empty version (only tu and buoi) is replaced with no question', () => {
+    const p = savePlan(sameDraft(), D([{ tu: '2026-01-01', buoi: [] }, { tu: '2027-06-01', buoi: [] }]), null, 2027)
+    expect((p.data.phien as { tu: string }[]).map(v => v.tu)).toEqual(['2026-01-01', '2027-01-01'])
+    expect(p.later).toBe(0)
+    expect(lossText(2027, p)).toBeNull()
+  })
+
   it('a typed name in the other accent form is the same item (one chip)', () => {
     const d = newDraft(2027)
     const s = addService(d); s.ten = 'X'

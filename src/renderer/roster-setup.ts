@@ -132,13 +132,18 @@ export function draftProblems(d: RosterSetup): string[] {
 
 /**
  * What `Dùng lịch này` writes, built from what is on disk (T-431). A setup file with no service keeps everything it holds
- * (lists, rules, imports, the pastor's own keys, older versions); only versions from the draft's start on are the draft's
- * (those on disk are empty: a roster with services is never made again here). The year file keeps every cell and day off
- * whose table stays; what still goes is counted: names (`lost`), days off (`offs`) and the pastor's own rows (`rows`).
+ * (lists, rules, imports, the pastor's own keys, older versions, and own keys of the version on the draft's start); later
+ * versions are replaced, and one holding anything but an empty `buoi` is counted (`later`, T-433). The year file keeps every
+ * cell and day off whose table stays; what still goes is counted: names (`lost`), '-' marks (`marks`), days off (`offs`)
+ * and the pastor's own rows (`rows`).
  */
 export function savePlan(draft: RosterSetup, old: RosterSetup | null, oldYear: Note | null, year: number) {
   const tu = draft.phien[0].tu
-  const data = old ? { ...setupData(old), phien_ban: draft.phien_ban, phien: [...structuredClone(old.phien).filter(v => v.tu < tu), ...structuredClone(draft.phien)] } : setupData(draft)
+  const same = old?.phien.find(v => v.tu === tu) // keys the pastor typed in it stay (T-433)
+  const mine = (v: { tu: string; buoi: unknown[] }) => v.buoi.length > 0 || Object.keys(v).some(k => k !== 'tu' && k !== 'buoi')
+  const later = old ? old.phien.filter(v => v.tu > tu && mine(v)).length : 0 // a later version with something in it is asked about
+  const data = old ? { ...setupData(old), phien_ban: draft.phien_ban, phien: [...structuredClone(old.phien).filter(v => v.tu < tu),
+    { ...structuredClone(same ?? {}), ...structuredClone(draft.phien[0]) }, ...structuredClone(draft.phien.slice(1))] } : setupData(draft)
   const setup = readSetup(data).setup!
   const before = oldYear ? readYear(oldYear, setup, year) : null
   if (before?.problems.some(p => p.code !== 'ROSTER_TABLE')) throw new Error('note_has_error')
@@ -147,13 +152,15 @@ export function savePlan(draft: RosterSetup, old: RosterSetup | null, oldYear: N
   const lost = before ? lostCells(before.cells, after!.cells).length : 0
   const offs = before ? Object.keys(before.offDays).filter(k => !(k in after!.offDays)).length : 0
   const rows = oldYear ? droppedRows(oldYear, setup, year).length : 0
-  return { data, setup, y, lost, offs, rows }
+  const dash = (s: { text: string }[] = []) => s.some(x => x.text === '-')
+  const marks = before ? Object.keys(before.cells).filter(k => dash(before.cells[k]) && !dash(after!.cells[k])).length : 0 // '-' = empty on purpose
+  return { data, setup, y, lost, offs, rows, marks, later }
 }
 
 /** The question's sentence, or null when nothing goes ("Sẽ mất 2 ô đã có tên và 1 ngày nghỉ đã ghi trong tệp 2027.md"). */
-export function lossText(year: number, p: { lost: number; offs: number; rows: number }): string | null {
-  const parts = [p.lost && `${p.lost} ô đã có tên`, p.offs && `${p.offs} ngày nghỉ đã ghi`, p.rows && `${p.rows} dòng tự gõ`].filter((x): x is string => !!x)
-  if (!parts.length) return null
-  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} và ${parts[parts.length - 1]}` : parts[0]
-  return `Sẽ mất ${list} trong tệp ${year}.md. Tiếp tục?`
+export function lossText(year: number, p: { lost: number; offs: number; rows: number; marks: number; later: number }): string | null {
+  const and = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} và ${xs[xs.length - 1]}` : xs[0])
+  const parts = [p.lost && `${p.lost} ô đã có tên`, p.marks && `${p.marks} ô để trống có chủ ý`, p.offs && `${p.offs} ngày nghỉ đã ghi`, p.rows && `${p.rows} dòng tự gõ`].filter((x): x is string => !!x)
+  const files = [parts.length && `${and(parts)} trong tệp ${year}.md`, p.later && `${p.later} lần đổi lịch về sau trong tệp Cách đặt lịch.md`].filter((x): x is string => !!x)
+  return files.length ? `Sẽ mất ${files.join(' và ')}. Tiếp tục?` : null
 }
