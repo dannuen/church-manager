@@ -57,9 +57,11 @@ Plan 10a (`Lịch phục vụ`: make a roster from a blank page, type into cells
 3. When two people in `Người` share the typed name, the box asks `Có 2 người tên “…” trong Người. Đây là ai?` with each of them (and their birth year) and `Người khác, chỉ ghi chữ này`; `Lưu` stays off until one is chosen. The app never picks.
 4. `Để trống` (or typing `-`) shows `–` and writes `-` in the file.
 5. The date of a row is a button too: `Nghỉ ngày này` with `Lý do nghỉ` shows `Nghỉ: <lý do>` across the row and writes `dd/mm (nghỉ: <lý do>)`; the names stay in the file. On a day off the same button offers `Nhóm lại`, and the names come back. Log lines `Nghỉ 03/01/2027: Chúa nhật`, `Nhóm lại 03/01/2027: Chúa nhật`.
-6. `Hoàn tác` (top bar) and Ctrl+Z take back the last change, one at a time (up to 100 while the page is open); each undo is saved and logged like the change.
+6. `Hoàn tác` (top bar) and Ctrl+Z take back the last change of the year on the screen, one at a time (up to 100 while the page is open); each undo is saved and logged like the change. `Lưu` with nothing changed adds no undo step (T-437).
 7. A name changed in Obsidian or a text editor shows on the page within 2 seconds, bold or not, app open or closed, and shows the lock. When the same cell was changed outside while its box was open, `Lưu` asks `Ô này vừa được sửa bên ngoài ứng dụng thành "<chữ mới>". Giữ chữ bạn vừa gõ hay giữ chữ mới?`; `Giữ chữ mới` (the button in focus, and Escape) writes nothing, `Giữ chữ vừa gõ` writes the typed text. Other cells changed outside are kept.
 8. A year file with a broken front part, or one the app did not make, is named at the top, its cells are not buttons, there is no `Hoàn tác`, and nothing is written to it. A `Cách đặt lịch.md` whose ids were damaged by hand (the same id twice, no id) shows only its note, no roster.
+9. A link typed in a cell in Obsidian (`[[Quách Thị Diệu\|Diệu]]`) stays that link when the app writes the row: editing another cell of the row writes only that cell, the other cells keep what was typed (T-437, last test of `tests/e2e/roster-edit.spec.ts`).
+10. If `Cách đặt lịch.md` breaks while a cell box is open, the box stays with the typed name and says `Chưa lưu được: tệp Cách đặt lịch.md đang lỗi hoặc không còn. …`, with `Lưu` off; once the file is good again `Lưu` saves the name (T-437).
 
 ### Plan 10a, US2: viewing the roster (T-409, read only)
 

@@ -85,7 +85,7 @@ Body: for each service with at least one meeting day in the year, in setup order
 
 ### Whose cell is it (the lock)
 
-A slot is **the pastor's** (locked) when it is bold in the file, or when its text differs from `may_xep` for that slot, or when `may_xep` has no entry for it. `-` is the pastor's too. So in 10a every filled slot is the pastor's, an edit made in Obsidian (bold or not, app open or closed) is the pastor's, and every imported name is the pastor's. When the app next writes a row, it writes the pastor's slots bold. 10a keeps and shows the lock (a small lock mark on the cell, `aria-label` "Ô khoá"); it has effect from 10b. Core: `isLocked(slot, recorded)`.
+A slot is **the pastor's** (locked) when it is bold in the file, or when its text differs from `may_xep` for that slot, or when `may_xep` has no entry for it. `-` is the pastor's too. So in 10a every filled slot is the pastor's, an edit made in Obsidian (bold or not, app open or closed) is the pastor's, and every imported name is the pastor's. When the app writes a cell, it writes that cell's pastor's slots bold; the other cells of the row keep their bytes (T-437). A `[[link]]` (also `[[a\|b]]`) in a cell is kept as a link, never escaped to plain text (pastor's decision 2026-12-19, GOAL Clarifications). 10a keeps and shows the lock (a small lock mark on the cell, `aria-label` "Ô khoá"); it has effect from 10b. Core: `isLocked(slot, recorded)`.
 
 ## Core (`src/core/`, pure: imports only other core files, CONSTITUTION 11)
 

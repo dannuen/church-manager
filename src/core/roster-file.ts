@@ -30,15 +30,25 @@ const ESC = /[\\|*_~=[\]`#,]/g
  * A slot's text as markdown, exact round trip with `mdToSlot` for any text without spaces at its ends (callers trim).
  * `-` stays the empty-on-purpose mark and is never bold.
  */
-export function slotToMd(text: string, bold = false): string {
+export function slotToMd(text: string, bold = false, links = true): string {
   if (text === '' || text === '-') return text
-  let md = text.replace(/\r\n?/g, '\n').replace(ESC, c => '\\' + c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')
+  const esc = (s: string) => s.replace(/\r\n?/g, '\n').replace(ESC, c => '\\' + c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')
+  // A [[link]] stays a link (the pastor's decision, GOAL Clarifications 2026-12-19): written as typed, only an alias pipe as
+  // `\|`, the way Obsidian reads a link inside a table cell. A link with `\`, a bracket or a line break inside is escaped.
+  // `links` false: headings and column titles stay plain text, as before (T-430 finding 5).
+  let md = '', at = 0
+  for (const m of links ? text.matchAll(/\[\[[^[\]\\\n]*\]\]/g) : []) {
+    md += esc(text.slice(at, m.index)) + m[0].replace(/\|/g, '\\|')
+    at = m.index + m[0].length
+  }
+  md += esc(text.slice(at))
   if (/^(?:[-+]|\d+\.)/.test(text)) md = '\\' + md // a list mark at the start
   return bold ? `**${md}**` : md
 }
 
 // Characters, with `\x` pairs kept together, so an escaped `|`, `,` or `*` is never taken as a mark.
-const tokens = (s: string): string[] => s.match(/\\[\s\S]|[\s\S]/g) ?? []
+// A [[link]] as `slotToMd` writes it (alias pipe as `\|`) is one token: its `,` and `\|` are never marks.
+const tokens = (s: string): string[] => s.match(/\[\[(?:\\\||[^[\]\\\n|])*\]\]|\\[\s\S]|[\s\S]/g) ?? []
 const splitRaw = (s: string, sep: string): string[] => {
   const out = ['']
   for (const t of tokens(s)) if (t === sep) out.push(''); else out[out.length - 1] += t
@@ -55,9 +65,12 @@ export function mdToSlot(md: string): { text: string; bold: boolean } {
   }
   if (s === '-' || s === '—' || s === '–') return { text: '-', bold }
   if (/^\\(?:[-+]|\d+\.)/.test(s)) s = s.slice(1)
-  const text = s.replace(/\\([\\|*_~=[\]`#,])|&(lt|amp);|<br\s*\/?>/gi, (_m, esc?: string, ent?: string) =>
+  const decode = (x: string) => x.replace(/\\([\\|*_~=[\]`#,])|&(lt|amp);|<br\s*\/?>/gi, (_m, esc?: string, ent?: string) =>
     esc ?? (ent ? (ent.toLowerCase() === 'lt' ? '<' : '&') : '\n'))
-  return { text, bold }
+  // Link tokens (the only tokens longer than 2) keep their text; only the alias pipe is unescaped.
+  let text = '', run = ''
+  for (const t of tokens(s)) if (t.length > 2) { text += decode(run) + t.replace(/\\\|/g, '|'); run = '' } else run += t
+  return { text: text + decode(run), bold }
 }
 
 /** The lock rule: a slot is the pastor's when bold, or `-`, or its text differs from what the machine put (or it put nothing). */
@@ -110,12 +123,12 @@ export function yearTables(setup: RosterSetup, year: number): YearTable[] {
         const item = last.tiet_muc.find(t => t.id === sp.item)!
         const ds = days(x => itemDays(x.s.tiet_muc.find(t => t.id === sp.item)!.khi, x.s, x.v, x.a, x.b), g.subs)
         if (sp.cot.length && ds.length)
-          tables.push({ buoi: id, tiet_muc: sp.item, tu, den, cot: sp.cot, days: ds, titles: sp.cot.map(c => columnTitle(last, c)), head: [`### ${slotToMd(item.ten)}`] })
+          tables.push({ buoi: id, tiet_muc: sp.item, tu, den, cot: sp.cot, days: ds, titles: sp.cot.map(c => columnTitle(last, c)), head: [`### ${slotToMd(item.ten, false, false)}`] })
       }
       return tables
     }).filter(ts => ts.length)
     if (mine.length > 1) for (const ts of mine) ts[0].head.unshift(`### từ ${dm(ts[0].tu)}`)
-    if (mine.length) mine[0][0].head.unshift(`## ${slotToMd(nameOf(setup, id))}`) // names as plain text, like cells (T-430 finding 5)
+    if (mine.length) mine[0][0].head.unshift(`## ${slotToMd(nameOf(setup, id), false, false)}`) // names as plain text, like cells (T-430 finding 5)
     out.push(...mine.flat())
   }
   return out
@@ -150,7 +163,9 @@ function readRow(l: string, year: number): Row {
   const rest = m ? plain.slice(m[0].length).trimStart() : ''
   const inner = rest.startsWith('(nghỉ') && rest.endsWith(')') ? rest.slice('(nghỉ'.length, -1).trim() : null
   if (!m || !isDay(day) || (rest !== '' && (inner === null || (inner !== '' && !inner.startsWith(':'))))) return { day: null, cells }
-  return { day, cells, ...(inner !== null ? { off: mdToSlot(inner.slice(1)).text } : {}) }
+  // A reason of only `—` or `–` is kept as typed (mdToSlot reads a lone dash as the empty-on-purpose `-`; T-435 finding 6).
+  const why = inner?.slice(1).trim()
+  return { day, cells, ...(inner !== null ? { off: why === '—' || why === '–' ? why : mdToSlot(inner.slice(1)).text } : {}) }
 }
 
 const slotsOf = (md: string, day: Day, col: ColumnKey, may: Record<string, unknown>): Slot[] => {
@@ -172,7 +187,7 @@ const cellMd = (slots: Slot[] = []) => {
 const dateMd = (d: Day, off: string | undefined) => (off === undefined ? dm(d) : `${dm(d)} (nghỉ: ${slotToMd(off)})`)
 const rowMd = (t: Table, d: Day, cells: Cells, off: OffDays) =>
   line([dateMd(d, off[offKey(t.buoi, d)]), ...t.cot.map(c => cellMd(cells[cellKey(t.buoi, d, c)]))])
-const headMd = (t: YearTable) => line(['Ngày', ...t.titles.map(x => slotToMd(x))])
+const headMd = (t: YearTable) => line(['Ngày', ...t.titles.map(x => slotToMd(x, false, false))])
 const tableLines = (t: YearTable, cells: Cells, off: OffDays) =>
   [headMd(t), line(['---', ...t.cot.map(() => '---')]), ...t.days.map(d => rowMd(t, d, cells, off))]
 
@@ -389,14 +404,24 @@ function mergeRows(lines: string[], t: YearTable, was: Table, year: number, cell
     const n = cellsOf(l).length - 1
     return n <= t.cot.length && (!whole || t.cot.slice(0, n).join('|') === was.cot.slice(0, n).join('|'))
   }
+  // A changed row: only its changed cells are written; the others keep their bytes (links, italics, tags, spacing; T-435
+  // finding 7). Equal cellMd means equal slots and locks, so the lock rule reads the kept cell the same. A row whose pipes
+  // are not the usual `| a | b |` shape is written whole.
+  const keepCells = (l: string, d: Day, r: Row): string => {
+    const fresh = [dateMd(d, off[offKey(t.buoi, d)]), ...t.cot.map(c => cellMd(cells[cellKey(t.buoi, d, c)]))]
+    const old = [dateMd(d, r.off), ...t.cot.map((c, i) => cellMd(slotsOf(r.cells[i] ?? '', d, c, may)))]
+    if (old.every((x, i) => x === fresh[i])) return strip(l)
+    const parts = splitRaw(strip(l), '|')
+    if (parts.length !== fresh.length + 2 || parts[0].trim() || parts[parts.length - 1].trim()) return line(fresh)
+    return parts.map((p, i) => (i === 0 || i === parts.length - 1 || old[i - 1] === fresh[i - 1] ? p : fresh[i - 1] ? ` ${fresh[i - 1]} ` : ' ')).join('|')
+  }
   body.forEach((l, i) => {
     const r = readRow(l, year), end = ending(l) || eol
     const day = r.day ?? rows[rows.length - 1]?.day ?? ''
     const d = read[i] ? r.day! : null
     if (d && want.has(d)) {
       used.add(d)
-      const now = whole ? '' : line([dateMd(d, r.off), ...t.cot.map((c, i) => cellMd(slotsOf(r.cells[i] ?? '', d, c, may)))])
-      rows.push({ day, text: now === want.get(d) ? strip(l) : want.get(d)!, end })
+      rows.push({ day, text: whole ? want.get(d)! : keepCells(l, d, r), end })
     } else if (d) { if (!whole && d >= t.tu && d <= t.den) rows.push({ day, text: strip(l), end }) }
     else if (fits(l)) rows.push({ day, text: strip(l), end })
     else drop(l)

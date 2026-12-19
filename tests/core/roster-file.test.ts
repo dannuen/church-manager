@@ -243,7 +243,7 @@ describe('edits made outside the app', () => {
     const { cells, offDays } = readYear(note, WEEKLY, 2027)
     cells[cellKey('b1', '2027-01-03', 'l1:t2:*')] = [S('Giả C')]
     const text = save(note, WEEKLY, cells, offDays).text
-    expect(text).toContain('| 03/01 | **Ảo X** | **Giả C** |\n')
+    expect(text).toContain('| 03/01 | Ảo X | **Giả C** |\n') // the other cell keeps its bytes (T-437)
     expect(text).toContain('| **10/01** | Ảo Y — mới |')
   })
 })
@@ -568,4 +568,53 @@ nhap: []`)
   expect(heads).toEqual(['## \\*\\*Nhóm\\*\\* &lt;b>tối&lt;/b> \\# 1', '### \\_Tiệc\\_ \\[\\[a\\]\\]'])
   expect(heads.map(h => mdToSlot(h.replace(/^#+ /, '')).text)).toEqual(['**Nhóm** <b>tối</b> # 1', '_Tiệc_ [[a]]'])
   expect(readYear(y, s, 2027).cells).toEqual(cells)
+})
+
+describe('T-437: [[links]] stay links, other cells of a row keep their bytes, a dash reason stays', () => {
+  const K1 = cellKey('b1', '2027-01-03', 'l1:t1:*'), K2 = cellKey('b1', '2027-01-03', 'l1:t2:*')
+  const app = save(null, WEEKLY, { [cellKey('b1', '2027-01-10', 'l1:t1:*')]: [S('Giả B')] }).text
+  const hand = (row: string, eol = '\n') => parseNote(app.replace('| 03/01 | | |', row).replace(/\n/g, eol))
+
+  test.each(['[[Trần Giả]]', '[[Trần Giả|Giả]]', 'Anh [[Lê Ảo]] và [[Hồ Bịa|Bịa]]', '[[Giả, Ảo]]', '[[a#b|c]]', '[[x & y]]'])('%j round-trips and is written as a link', t => {
+    for (const bold of [false, true]) {
+      const md = slotToMd(t, bold)
+      expect(mdToSlot(md)).toEqual({ text: t, bold })
+      expect(md).not.toContain('\\[') // the link is written as it was typed
+      expect(md).not.toMatch(/(^|[^\\])(\\\\)*[|]/) // the alias pipe is escaped for the table, as Obsidian accepts it
+    }
+  })
+  test('a link typed in Obsidian is read as one slot and written back unchanged', () => {
+    for (const eol of ['\n', '\r\n']) {
+      const note = hand('|03/01|  [[Quách Giả\\|Giả]], [[Mạc Ảo]]  | |', eol)
+      const r = readYear(note, WEEKLY, 2027)
+      expect(r.cells[K1]).toEqual([S('[[Quách Giả|Giả]]'), S('[[Mạc Ảo]]')])
+      expect(save(note, WEEKLY, r.cells, r.offDays).text).toBe(serializeNote(note, note.data, note.body))
+      r.cells[K1] = [S('[[Quách Giả|Giả]]'), S('[[Mạc Ảo]]'), S('[[Hồ Bịa]]')]
+      const text = save(note, WEEKLY, r.cells, r.offDays).text
+      expect(text).toContain(`|03/01| **[[Quách Giả\\|Giả]]**, **[[Mạc Ảo]]**, **[[Hồ Bịa]]** | |${eol}`)
+      expect(readYear(parseNote(text), WEEKLY, 2027).cells[K1]).toEqual(r.cells[K1])
+    }
+  })
+  test('editing one cell keeps the other cells of the row byte for byte (P5)', () => {
+    const note = hand('|03/01|  [[Quách Giả]]  | _Khải_, #ban-hát |')
+    const r = readYear(note, WEEKLY, 2027)
+    r.cells[K2] = [S('Đỗ Ảo')]
+    expect(save(note, WEEKLY, r.cells, r.offDays).text).toContain('\n|03/01|  [[Quách Giả]]  | **Đỗ Ảo** |\n')
+    const back = readYear(parseNote(save(note, WEEKLY, r.cells, r.offDays).text), WEEKLY, 2027)
+    expect(back.cells[K1]).toEqual([S('[[Quách Giả]]')]) // still the pastor's: the lock rule did not change
+  })
+  test('a machine slot keeps its bytes too, and stays the machine\'s', () => {
+    const note = parseNote(serializeNote(hand('| 03/01 | Giả M | |'), { ...hand('| 03/01 | Giả M | |').data, may_xep: { '2027-01-03|l1:t1:*|0': 'Giả M' } }, hand('| 03/01 | Giả M | |').body))
+    const r = readYear(note, WEEKLY, 2027)
+    expect(r.cells[K1]).toEqual([S('Giả M', false)])
+    r.cells[K2] = [S('Đỗ Ảo')]
+    expect(save(note, WEEKLY, r.cells, r.offDays).text).toContain('\n| 03/01 | Giả M | **Đỗ Ảo** |\n')
+  })
+  test('a day-off reason of only a dash is kept as typed (P3)', () => {
+    const note = hand('| 03/01 | | |')
+    for (const why of ['-', '—', '–']) {
+      const text = save(note, WEEKLY, {}, { [offKey('b1', '2027-01-03')]: why }).text
+      expect(readYear(parseNote(text), WEEKLY, 2027).offDays[offKey('b1', '2027-01-03')]).toBe(why)
+    }
+  })
 })

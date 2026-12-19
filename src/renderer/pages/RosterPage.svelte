@@ -67,8 +67,8 @@
   const people = useNotes('Người')
   const fullDay = (d: Day) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
   /** One change of one year file. `key`: its cellKey or offKey; `expect`: the cell (or day) as the page showed it when the
-   *  change was asked for; `undo`: this change takes the last one back (not put on the stack again). */
-  type Change = { buoi: string; ten: string; day: Day; key: string; expect: string; undo?: true } & (
+   *  change was asked for; `undo`: this change takes an earlier one back (its own number; not put on the stack again). */
+  type Change = { buoi: string; ten: string; day: Day; key: string; expect: string; undo?: number } & (
     | { kind: 'cell'; title: string; to: Slot[] }
     | { kind: 'off'; to: string | null })
   const offText = (v: string | undefined) => (v === undefined ? '' : v ? `Nghỉ: ${v}` : 'Nghỉ')
@@ -83,6 +83,11 @@
   let saving = $state(false)
   let editError = $state<Plain | null>(null)
   let undos = $state<Change[]>([]) // the last 100 changes of this open page (plan 10a)
+  let undoNo = 0
+  // Hoàn tác and Ctrl+Z take back only changes of the year on the screen (T-435 finding 4).
+  const lastUndo = $derived(undos.findLast(u => u.day.startsWith(`${year}-`)))
+  // Said when a change cannot be saved because the setup file is broken or gone (T-435 finding 1).
+  const SETUP_GONE: Plain = { text: `Chưa lưu được: tệp ${fileName(SETUP)} đang lỗi hoặc không còn. Hãy sửa tệp đó trong Obsidian rồi làm lại.`, retry: false }
 
   const edit: RosterEdit = {
     cell: (ref, typed, from) => {
@@ -97,7 +102,9 @@
     },
     get readOnly() { return yearRead.readOnly },
   }
-  const sugg = $derived(cellBox ? suggestionsFor(setup!, cellBox.ref.buoi, cellBox.ref.day, cellBox.ref.key, people.list) : null)
+  // The setup can break or go while a box is open: the box stays with what was typed and says why it cannot save.
+  const sugg = $derived(!cellBox ? null : setup ? suggestionsFor(setup, cellBox.ref.buoi, cellBox.ref.day, cellBox.ref.key, people.list)
+    : { list: [], twins: new Map() })
 
   const cellChange = (ref: CellRef, to: Slot[], expect: string): Change =>
     ({ kind: 'cell', buoi: ref.buoi, ten: ref.ten, day: ref.day, key: cellKey(ref.buoi, ref.day, ref.key), title: ref.title, to, expect })
@@ -114,7 +121,7 @@
     const rel = `${DIR}/${y}.md`
     const rec = notes.list.find(r => nfc(r.rel) === nfc(rel))
     const file = fileName(rel)
-    if (!setup) return
+    if (!setup) { editError = SETUP_GONE; return }
     if (rec?.error) { editError = ROSTER_BROKEN(file); return }
     const old: Note | null = rec ? { data: $state.snapshot(rec.data), body: rec.body, raw: '', eol: rec.body.includes('\r\n') ? '\r\n' : '\n' } : null
     const plain = $state.snapshot(setup)
@@ -131,10 +138,11 @@
     try {
       const s = yearSave(old, plain, y, cells, offDays)
       if (s.text && !lossOk) { losing = { c, text: s.text, forced }; return }
-      await saveNote(rel, s.y.data, s.y.body, logOf(c), rec?.mtimeMs ?? null)
+      const res = await saveNote(rel, s.y.data, s.y.body, logOf(c), rec?.mtimeMs ?? null)
       const after = nowOf(c, { cells, offDays })
-      if (!c.undo) {
-        const back: Change = c.kind === 'cell' ? { ...c, to: before as Slot[], expect: after, undo: true } : { ...c, to: before as string | null, expect: after, undo: true }
+      if (c.undo) undos = undos.filter(u => u.undo !== c.undo) // taken off only once it is saved (T-435 finding 5)
+      else if (res === 'written') { // Lưu with nothing changed makes no undo step (T-435 finding 3)
+        const back: Change = c.kind === 'cell' ? { ...c, to: before as Slot[], expect: after, undo: ++undoNo } : { ...c, to: before as string | null, expect: after, undo: ++undoNo }
         undos = [...undos.slice(-99), back]
       }
     } catch (e) {
@@ -143,11 +151,11 @@
     } finally { saving = false }
   }
   async function undo() {
-    if (saving || !undos.length) return
-    const u = undos[undos.length - 1]
-    undos = undos.slice(0, -1)
-    await run(u)
+    if (saving || !lastUndo) return
+    await run($state.snapshot(lastUndo) as Change)
   }
+  /** The pastor said no to an undo step (`Giữ chữ mới`, `Không ghi`): it is not offered again. */
+  const dropUndo = (c: Change) => { if (c.undo) undos = undos.filter(u => u.undo !== c.undo) }
   function onKey(e: KeyboardEvent) {
     const t = e.target as HTMLElement
     if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return
@@ -190,7 +198,7 @@
 {#if cellBox && sugg}
   {@const b = cellBox}
   <RosterCellBox cell={b.ref} slots={b.slots} typed={b.typed} list={sugg.list} twins={sugg.twins} from={b.from}
-    oncancel={() => (cellBox = null)}
+    stop={setup ? '' : SETUP_GONE.text} oncancel={() => (cellBox = null)}
     onsave={texts => { const x = b; cellBox = null; void run(cellChange(x.ref, typedSlots(texts), x.expect)) }} />
 {/if}
 {#if dayBox}
@@ -203,16 +211,18 @@
   {@const q = conflict}
   <Ask title="Ô này vừa được sửa" text={`Ô này vừa được sửa bên ngoài ứng dụng thành "${q.now}". Giữ chữ bạn vừa gõ hay giữ chữ mới?`}
     safe="Giữ chữ mới" act="Giữ chữ vừa gõ" busy={saving}
-    onSafe={() => (conflict = null)} onAct={() => { const x = q; conflict = null; void run(x.c, x.now) }} />
+    onSafe={() => { dropUndo(q.c); conflict = null }} onAct={() => { const x = q; conflict = null; void run(x.c, x.now) }} />
 {/if}
 {#if losing}
   {@const q = losing}
   <Ask title="Ghi ô này?" text={q.text} safe="Không ghi" act="Vẫn ghi" busy={saving}
-    onSafe={() => (losing = null)} onAct={() => { const x = q; losing = null; void run(x.c, x.forced, true) }} />
+    onSafe={() => { dropUndo(q.c); losing = null }} onAct={() => { const x = q; losing = null; void run(x.c, x.forced, true) }} />
 {/if}
 
 <section class="roster">
   {#each notices as text}<div role="alert" class="alert">{text}</div>{/each}
+  <!-- once: a sentence the notices already say is not shown again (T-435 finding 10) -->
+  {#if editError && !notices.includes(editError.text)}<div role="alert" class="alert">{editError.text}</div>{/if}
 
   {#if notes.loading && !notes.list.length}
     <!-- the first read: nothing to show yet -->
@@ -234,7 +244,7 @@
       <div class="people-filters roster-quarters" role="group" aria-label="Quý">
         {#each [1, 2, 3, 4] as q (q)}<button aria-pressed={quarter === q} onclick={() => show(year, q)}>Quý {q}</button>{/each}
       </div>
-      {#if canEdit}<button class="roster-undo" onclick={undo} disabled={saving || !undos.length}
+      {#if canEdit}<button class="roster-undo" onclick={undo} disabled={saving || !lastUndo}
         title="Ctrl+Z" aria-keyshortcuts="Control+Z">Hoàn tác</button>{/if}
       <div class="roster-switch" role="group" aria-label="Cách xem">
         <button aria-pressed={view === 'buoi'} onclick={() => setView('buoi')}>Theo buổi</button>
@@ -242,7 +252,6 @@
       </div>
     </div>
     {#if switchError}<div role="alert" class="alert">{switchError.text}</div>{/if}
-    {#if editError}<div role="alert" class="alert">{editError.text}</div>{/if}
     <RosterView {setup} {year} from={range.from} to={range.to} cells={yearRead.cells} offDays={yearRead.offDays} {view} edit={canEdit ? edit : undefined} />
   {/if}
 </section>

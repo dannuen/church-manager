@@ -1722,12 +1722,14 @@ textarea { resize: vertical; line-height: 1.55; padding: 12px 16px; }
 .roster-box { position-anchor: --roster-anchor; position-area: bottom span-right; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   inset: auto; margin: var(--sp-1) 0; width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box;
   padding: var(--sp-5) var(--sp-5) var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+.roster-box.loose { position-anchor: none; position-area: none; inset: 0; margin: auto; height: fit-content; }
 .roster-box::backdrop { background: transparent; }
 .roster-box h2 { margin: 0; font-family: var(--serif); font-size: var(--fs-lg); font-weight: 500; overflow-wrap: anywhere; }
 .roster-box-when { margin: var(--sp-1) 0 var(--sp-4); font-size: var(--fs-sm); color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
 .roster-box-fields { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .roster-box-fields label, label.roster-box-fields { display: grid; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--ink-soft); }
 .roster-box input:not([type='radio']) { width: 100%; box-sizing: border-box; }
+.roster-box-stop { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--warn-soft); box-shadow: inset 3px 0 0 var(--warn); color: var(--ink); line-height: 1.5; overflow-wrap: anywhere; }
 .roster-box-who { margin: var(--sp-3) 0 0; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-md); background: var(--warn-soft); display: grid; gap: var(--sp-2); }
 .roster-box-who legend { float: left; width: 100%; margin-bottom: var(--sp-1); font-weight: 600; color: var(--ink); }
 .roster-box-who label { display: flex; align-items: center; gap: var(--sp-2); color: var(--ink); }

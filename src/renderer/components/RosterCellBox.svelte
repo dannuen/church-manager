@@ -8,9 +8,10 @@
   import type { CellRef } from '../roster-view'
   import type { Suggestion } from '../roster-edit'
 
-  let { cell, slots, typed, list, twins, from, onsave, oncancel }: {
+  // `stop`: why the box cannot save now (the setup file broke while it was open); the typed text stays, Lưu waits.
+  let { cell, slots, typed, list, twins, from, stop = '', onsave, oncancel }: {
     cell: CellRef; slots: Slot[]; typed: string; list: Suggestion[]; twins: Map<string, Suggestion[]>
-    from: HTMLElement; onsave: (texts: string[]) => void; oncancel: () => void
+    from: HTMLElement; stop?: string; onsave: (texts: string[]) => void; oncancel: () => void
   } = $props()
   const id = $props.id()
   const when = $derived(`${cell.day.slice(8, 10)}/${cell.day.slice(5, 7)}/${cell.day.slice(0, 4)}`)
@@ -21,6 +22,9 @@
     if (typed) t[0] = typed
     return t
   }))
+  // Once the setup broke the cell under the box is redrawn (or gone): the box is centred, not anchored, from then on.
+  let loose = $state(false)
+  $effect(() => { if (stop) loose = true })
   let asking = $state<{ name: string; people: Suggestion[] } | null>(null)
   let pick = $state('')
   const sure = new Set<string>()
@@ -38,6 +42,7 @@
   function save(t: string[]) { close(); onsave(t) }
   function submit(e: SubmitEvent) {
     e.preventDefault()
+    if (stop) return
     if (asking) {
       if (!pick) return
       sure.add(asking.name); asking = null; pick = ''
@@ -48,7 +53,7 @@
   }
 </script>
 
-<dialog class="roster-box" aria-labelledby="{id}-title" aria-describedby="{id}-when" bind:this={box}
+<dialog class="roster-box" class:loose aria-labelledby="{id}-title" aria-describedby="{id}-when" bind:this={box}
   oncancel={e => { e.preventDefault(); cancel() }}>
   <form onsubmit={submit}>
     <h2 id="{id}-title">{cell.title}</h2>
@@ -74,10 +79,11 @@
         <label><input type="radio" name="{id}-who" value="other" bind:group={pick} />Người khác, chỉ ghi chữ này</label>
       </fieldset>
     {/if}
+    {#if stop}<p role="alert" class="roster-box-stop">{stop}</p>{/if}
     <div class="roster-box-actions">
       <button type="button" class="roster-box-quiet" onclick={cancel}>Huỷ</button>
-      <button type="button" onclick={() => save(['-'])}>Để trống</button>
-      <button type="submit" class="primary" disabled={!!asking && !pick}>Lưu</button>
+      <button type="button" disabled={!!stop} onclick={() => save(['-'])}>Để trống</button>
+      <button type="submit" class="primary" disabled={!!stop || (!!asking && !pick)}>Lưu</button>
     </div>
   </form>
 </dialog>
