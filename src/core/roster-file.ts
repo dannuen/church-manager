@@ -455,3 +455,78 @@ export function lostCells(before: Cells, after: Cells): string[] {
   const named = (s: Slot[] = []) => s.map(x => x.text).filter(x => x !== '' && x !== '-')
   return Object.keys(before).filter(k => named(before[k]).some(x => !named(after[k]).includes(x)))
 }
+
+// ---- a person's new name (T-462) ----
+
+/** `plain` false: two people share the old name, so a slot that is only that text is left (and counted in `kept`).
+ *  `link`: new shown words in a link to this person. `follows`: a link the file rename itself will change (counted only). */
+export type NameChange = { from: string; to: string; plain: boolean; link: (md: string) => string; follows: (md: string) => boolean }
+
+/**
+ * The year file after a person got a new name: in the rows `readYear` reads, every slot whose whole text is the old name, and
+ * the shown words of links to the person. Edited in place, so every other byte stays (unlike `writeYear`, which builds whole
+ * cells and follows the setup's tables). `may_xep` and `khong_xep` follow, so no slot's lock changes. `cells`: cells that get the new name;
+ * `kept`: cells left because the name is shared; `unread`: the old name is in a place the app does not read (a broken file or
+ * table, a row without its own day). `data` and `body` are null when nothing changes.
+ */
+export function renameInYear(note: Pick<Note, 'data' | 'body' | 'error'>, setup: RosterSetup, year: number, c: NameChange):
+  { data: Record<string, unknown> | null; body: string | null; cells: number; kept: number; unread: boolean } {
+  const none = { data: null, body: null, cells: 0, kept: 0, unread: false }
+  const { problems } = readYear(note, setup, year)
+  if (problems.some(p => p.code === 'ROSTER_NOT_OURS')) return none
+  if (problems.some(p => p.code === 'ROSTER_BROKEN')) return { ...none, unread: note.body.normalize('NFC').includes(c.from) }
+  const broken = new Set(problems.map(p => p.table)), bang = readBang(note.data.bang)!
+  const may = { ...(note.data.may_xep as Record<string, unknown> | undefined) }
+  let cells = 0, kept = 0, unread = false
+  const is = (text: unknown) => typeof text === 'string' && text.normalize('NFC') === c.from
+  const inRow = (l: string) => cellsOf(l).flatMap(x => splitRaw(x, ',')).some(x => is(mdToSlot(x).text))
+
+  const cell = (md: string, at: string): string => {
+    const mid = md.trim(), t = tokens(mid)
+    const whole = t.length > 4 && t[0] === '*' && t[1] === '*' && t[t.length - 2] === '*' && t[t.length - 1] === '*' && !t.slice(2, -2).includes('*')
+    const i0 = md.length - md.trimStart().length + (whole ? 2 : 0), i1 = i0 + mid.length - (whole ? 4 : 0)
+    let left = false, follows = false
+    const slots = splitRaw(md.slice(i0, i1), ',').map((raw, i) => {
+      const s = mdToSlot(raw), key = `${at}|${i}`
+      const put = (x: string) => raw.slice(0, raw.length - raw.trimStart().length) + x + raw.slice(raw.trimEnd().length)
+      let next = raw
+      if (!is(s.text)) next = tokens(raw).map(x => (x.length > 2 ? c.link(x) : x)).join('')
+      else if (c.plain) next = put(slotToMd(c.to, s.bold))
+      else left = true
+      follows ||= tokens(raw).some(x => x.length > 2 && c.follows(x))
+      if (next === raw) return raw
+      const n = mdToSlot(next), was = isLocked({ ...s, bold: s.bold || whole }, may[key])
+      if (may[key] === s.text) may[key] = n.text
+      // The machine had put the new name here and the pastor wrote the old one over it: bold now says it is still the pastor's.
+      return was && !isLocked({ ...n, bold: n.bold || whole }, may[key]) ? put(`**${next.trim()}**`) : next
+    }).join(',')
+    if (left) kept++
+    const out = md.slice(0, i0) + slots + md.slice(i1)
+    if (out !== md || follows) cells++
+    return out
+  }
+
+  const body = chunksOf(note.body).map(ch => {
+    if ('text' in ch) return ch.text
+    if (broken.has(ch.k)) { unread ||= ch.lines.some(inRow); return ch.lines.join('') }
+    const t = bang[ch.k], rows = ch.lines.slice(2), read = readFlags(rows, t, year)
+    return ch.lines.slice(0, 2).join('') + rows.map((l, r) => {
+      if (!read[r]) { unread ||= inRow(l); return l }
+      const day = readRow(l, year).day!, parts = splitRaw(strip(l), '|')
+      const first = strip(l).trimStart().startsWith('|') ? 2 : 1 // the part of the first column after the date
+      t.cot.forEach((col, i) => { if (parts[first + i] !== undefined) parts[first + i] = cell(parts[first + i], `${day}|${col}`) })
+      return parts.join('|') + ending(l)
+    }).join('')
+  }).join('')
+
+  const off = note.data.khong_xep
+  const khong = Array.isArray(off) ? off.map(x => {
+    const n: unknown = x && typeof x === 'object' ? x.nguoi : null
+    if (typeof n !== 'string') return x
+    const to = is(n) ? (c.plain ? c.to : n) : c.link(n)
+    return to === n ? x : { ...x, nguoi: to }
+  }) : null
+  const moved = !!khong && khong.some((x, i) => x !== (off as unknown[])[i])
+  if (body === note.body && !moved) return { ...none, cells, kept, unread }
+  return { data: { ...note.data, ...(note.data.may_xep ? { may_xep: may } : {}), ...(moved ? { khong_xep: khong } : {}) }, body, cells, kept, unread }
+}

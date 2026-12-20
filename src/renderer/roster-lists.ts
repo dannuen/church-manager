@@ -141,10 +141,11 @@ export function endLeave(p: ListPerson, den: Day): string | null {
 
 // ---- people ----
 
-/** A list entry for a person note: the link and the words for a cell (nickname, else full name, else the note's name). */
+/** The words the roster uses for a person: the nickname, else the full name, else the note's name. */
+export const rosterName = (rec: Pick<NoteRec, 'data' | 'name'>): string => nfc(str(rec.data, 'ten_goi')) || nfc(str(rec.data, 'ho_ten')) || nfc(rec.name)
+/** A list entry for a person note: the link and the words for a cell. */
 export function personEntry(rec: NoteRec, nguon?: string): ListPerson {
-  const ten = nfc(str(rec.data, 'ten_goi')) || nfc(str(rec.data, 'ho_ten')) || nfc(rec.name)
-  return { nguoi: linkTo(rec.name), ten, ...(nguon ? { nguon: linkTo(nguon) } : {}) }
+  return { nguoi: linkTo(rec.name), ten: rosterName(rec), ...(nguon ? { nguon: linkTo(nguon) } : {}) }
 }
 /** The people a typed text means: every person whose note name, nickname or full name it is (two or more: the page asks
  *  who, never picks, GOAL edge case "two people with one name"; none: a free name). */

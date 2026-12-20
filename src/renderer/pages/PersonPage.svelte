@@ -8,12 +8,14 @@
   // One person (plan 3 Task 6): details, timeline, Sửa, Đổi trạng thái, Thêm mốc, Tin Chúa, private note, backlinks.
   // Every save sends the mtimeMs of the copy on screen (T-77); typed text stays on a refusal, and leaving asks first.
   import { tick, untrack } from 'svelte'
-  import { useNotes, heldNote, saveNote, renameNote, pendingRenames } from '../data.svelte'
+  import { useNotes, heldNote, saveNote, saveMany, renameNote, pendingRenames, pendingRoster } from '../data.svelte'
   import { clock, isoDay } from '../clock.svelte'
   import { deacons } from '../deacons.svelte'
   import { holdLeave, replaceArg, go } from '../nav.svelte'
   import { refocus } from '../refocus'
   import { moveGroupFile } from '../rename-group'
+  import { rosterName } from '../roster-lists'
+  import { renamePlan, saveRename, badRosterName, ROSTER_DIR, ROSTER_PERSON_NAME, type RenamePlan } from '../roster-rename'
   import PersonForm from '../components/PersonForm.svelte'
   import Ask from '../components/Ask.svelte'
   import PersonName from '../components/PersonName.svelte'
@@ -23,14 +25,14 @@
   import VisitList from '../components/VisitList.svelte'
   import { parsePerson, ageAndGrade, timeline, setStatus, believe, personFileName, personNameError, MILESTONES } from '../../core/people'
   import { GROUPS, GROUP_LABEL, LISTS, readStatusLists } from '../../core/lists'
-  import { arr, str, linkName } from '../../core/records'
+  import { arr, str, linkName, type NoteRec } from '../../core/records'
   import { parsePartialDate, realDate } from '../../core/dates'
   import { parseFamily, familiesOf } from '../../core/families'
   import { nfc, noteName } from '../../core/links'
   import { parseMinistry, personSuggestions, currentMinistries, joinMinistry, type Ministry } from '../../core/ministries'
   import { linkTo } from '../../core/records'
   import { fileUrl } from '../../shared/file-url'
-  import { badDate, plainError, changed, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
+  import { badDate, plainError, plainManyError, manyLeft, changed, PERSON_NAME, UNREADABLE_NOW, type Plain } from '../../shared/errors'
 
   let { arg: shownArg = '' }: { arg?: string } = $props()
   // Page.svelte draws the page again for another arg, so it never changes here; read once, a save that ends after the pastor left does not see the next page's.
@@ -102,6 +104,8 @@
   let care = $state<CareDraft | null>(carried?.care ?? null) // an open Cần thăm form is carried too (T-283)
   // A name change whose file rename is not finished: its sentence and Thử lại stay until it is done (T-83 findings 1, 2).
   const pend = $derived(rec ? pendingRenames[nfc(rec.rel)] : undefined)
+  // A new name that stopped part way in the roster (T-462): its sentence and Thử lại stay until it is done.
+  const half = $derived(rec ? pendingRoster[nfc(rec.rel)] : undefined)
   const typed = $derived(mode === 'edit' ? formDirty : mode === 'status' ? !!(newStatus || since.trim())
     : mode === 'moc' ? [mLoai, mNgay, mTu, mDen, mNoi, mBoi].some(x => x.trim()) : mode === 'believe' && bDate !== isoToday)
   const dirty = $derived(typed || privDirty)
@@ -137,8 +141,11 @@
     if (!name) { error = { text: 'Hãy gõ họ tên.', retry: false }; return }
     const t = tag.normalize('NFC').trim()
     if (/[/\\]/.test(name + t)) { error = { text: 'Họ tên và chữ phân biệt không được có dấu / hoặc \\. Hãy sửa rồi bấm Lưu lại.', retry: false }; return }
+    const ten = rosterName({ data, name: r.name })
+    if (half && ten !== half.ten) { error = { text: `Lịch phục vụ đang đổi dở sang tên "${half.ten}". Hãy bấm Thử lại để làm nốt, rồi mới sửa tên lần nữa.`, retry: false }; return }
     let file = r.name
-    if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag || pend) {
+    if (half && nfc(name) === nfc(str(half.names, 'ho_ten'))) file = half.file
+    else if (nfc(name) !== nfc(str(r.data, 'ho_ten')) || askTag || pend) {
       // Characters a file name or a [[link]] cannot hold: refused before anything is saved, so no rename stops part-way.
       const bad = personNameError(name) ?? (askTag && t ? personNameError(`${name} (${t})`) : null)
       if (bad) { error = PERSON_NAME[bad]; return }
@@ -156,11 +163,59 @@
         return
       }
     }
+    if (ten === rosterName(r)) return save(r, data, body, file, at, null)
+    // The roster uses another name for this person from now on: count what follows and ask before anything is written (T-462).
+    busy = true; error = null
+    let plan: RenamePlan | null
+    try {
+      const [roster, people] = await Promise.all([window.church.notes(ROSTER_DIR), window.church.notes('Người')])
+      plan = renamePlan(roster, people, r, ten, file)
+    } catch (e) { error = plainError(e, 'note'); return }
+    finally { busy = false }
+    if (at !== opened) return
+    if (plan && badRosterName(ten)) { error = ROSTER_PERSON_NAME; return }
+    if (!plan || half) return save(r, data, body, file, at, half || plan ? { plan, ten } : null) // a Thử lại was answered the first time
+    follow = { plan, go: () => save(r, data, body, file, at, { plan, ten }) }
+  }
+  let follow = $state<{ plan: RenamePlan; go: () => Promise<void> } | null>(null)
+  const followYes = () => { const f = follow; follow = null; f?.go() }
+
+  /** The save itself: the person (with the roster files that follow a new name, `roster`), then the file rename. */
+  async function save(r: NoteRec, data: Record<string, unknown>, body: string, file: string, at: number, roster: { plan: RenamePlan | null; ten: string } | null) {
     renaming = file !== r.name
-    if (!await write(data, body, `Sửa người ${r.name}`)) { renaming = false; return }
+    if (!(roster ? await writeBoth(r, data, body, file, roster) : await write(data, body, `Sửa người ${r.name}`))) { renaming = false; return }
     if (file !== r.name) { await rename(r.rel, `Người/${file}.md`, at); return }
     if (pend && nfc(pend.from) === nfc(r.rel)) delete pendingRenames[nfc(r.rel)] // the name went back to the file's name
     closeEdit(at)
+  }
+
+  async function writeBoth(r: NoteRec, data: Record<string, unknown>, body: string, file: string, { plan, ten }: { plan: RenamePlan | null; ten: string }): Promise<boolean> {
+    const key = nfc(r.rel), was = half, copied = was?.copied ?? {}, total = (plan?.items.length ?? 0) + 1
+    busy = true; error = null
+    try {
+      await saveRename({ trashRoster: window.church.trashRoster, saveMany }, plan,
+        { rel: r.rel, data, body, mtimeMs: mode === 'edit' ? base : r.mtimeMs }, `Sửa người ${r.name}, đổi tên trong lịch phục vụ`, copied)
+      delete pendingRoster[key]
+      base = rec?.mtimeMs ?? null
+      return true
+    } catch (e) {
+      const left = manyLeft(e), mine = left.length > 0 && nfc(left[0]) === key
+      if (was || (left.length && left.length < total)) {
+        // Some files have the new name already: never say nothing changed. The person is the last one written, so it is left too.
+        const p = left.length ? plainManyError(e, Math.max(total, left.length + 1)) : plainError(e, 'roster')
+        const text = left.length ? p.text : `Đã lưu một phần. Phần còn lại chưa được lưu: ${p.text}`
+        pendingRoster[key] = { ten, names: { ho_ten: data.ho_ten, ...('ten_goi' in data ? { ten_goi: data.ten_goi } : {}) }, file, copied,
+          error: { text: `${text} Cho tới khi làm xong, hồ sơ vẫn mang tên cũ.`, retry: true } }
+      } else error = mine && changed(e) ? plainError(new Error('cm:note_changed'), mode === 'edit' ? 'edit' : 'note') : left.length ? plainManyError(e, total, 'Lưu') : plainError(e, 'roster')
+      if (mine && changed(e)) base = rec?.mtimeMs ?? null
+      return false
+    } finally { busy = false }
+  }
+  // Thử lại for the roster: from Sửa it saves what the form holds (its other boxes too), else only the name.
+  const retryRoster = () => {
+    const form = document.querySelector<HTMLFormElement>('.person-fields')
+    if (mode === 'edit' && form) form.requestSubmit()
+    else if (rec && half) saveEdit({ ...rec.data, ...$state.snapshot(half.names) }, rec.body)
   }
 
   // The file rename, from Lưu or Thử lại. Main moves the file, fixes every [[link]] and moves the private note; run again, it finishes.
@@ -246,6 +301,16 @@
 </script>
 
 
+<!-- A new name that stopped part way in the roster files (T-462): in Sửa it stands next to Lưu, as the form's own errors do. -->
+{#snippet halfDone()}
+  {#if half}
+    <div class="half-done wide">
+      <div role="alert" class="alert">{half.error.text}</div>
+      <button type="button" onclick={retryRoster} disabled={busy || broken || (!!mode && mode !== 'edit')}>Thử lại</button>
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet rows(items: [string, string | string[]][])}
   <dl class="person-facts">
     {#each items.filter(([, v]) => (Array.isArray(v) ? v.length : v)) as [label, v] (label)}
@@ -286,6 +351,7 @@
     {/if}
     <!-- In Sửa the form shows its own error next to Lưu (T-138); a stopped rename's sentence stays here. -->
     {#if (mode === 'edit' ? null : error) ?? pend?.error}<div role="alert" class="alert">{((mode === 'edit' ? null : error) ?? pend?.error)!.text}</div>{/if}
+    {#if mode !== 'edit'}{@render halfDone()}{/if}
     {#if pend?.error.retry && !error}<div class="form-actions"><button onclick={retry} disabled={busy}>Thử lại</button></div>{/if}
     {#if broken && mode !== 'edit'}<div role="alert" class="alert">{UNREADABLE_NOW.text}</div>{/if}
     {#if busy}<p aria-live="polite">Đang lưu…</p>{/if}
@@ -300,6 +366,7 @@
               <input bind:value={tag} use:focus placeholder="Ví dụ: Q7, chi phái Bình Thạnh" />
             </label>
           {/if}
+          {@render halfDone()}
           {#if broken}<div role="alert" class="alert wide">{UNREADABLE_NOW.text}</div>{/if}
         </PersonForm>
       </section>
@@ -409,6 +476,10 @@
       </section>
     </div>
   </section>
+{/if}
+
+{#if follow}
+  <Ask title={follow.plan.title} text={follow.plan.text} safe="Chưa lưu" act={follow.plan.act} onSafe={() => (follow = null)} onAct={followYes} />
 {/if}
 
 {#if asking}

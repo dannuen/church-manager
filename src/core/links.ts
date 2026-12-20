@@ -1,7 +1,7 @@
 // Wikilinks and note names. Pure core: no Node, Electron or renderer imports (CONSTITUTION rule 11).
 
-// [[target#heading|alias]]: 1 = target (may hold folders), 2 = #heading, 3 = |alias
-const LINK = /\[\[([^\]|#]+)(#[^\]|]*)?(\|[^\]]*)?\]\]/g
+// [[target#heading|alias]]: 1 = target (may hold folders), 2 = #heading, 3 = |alias (`\|alias` inside a table cell, T-462)
+const LINK = /\[\[([^\]|#]+?)(#[^\]|]*?)?(\\?\|[^\]]*)?\]\]/g
 
 export const nfc = (s: string): string => s.normalize('NFC')
 
@@ -30,5 +30,20 @@ export function renameLinks(text: string, oldName: string, newName: string, path
     if (nfc(baseName(target)) !== from) return whole
     if (paths && target.includes('/')) return nfc(target) === nfc(paths.from) ? `[[${nfc(paths.to)}${heading}${alias}]]` : whole
     return `[[${target.slice(0, target.lastIndexOf('/') + 1)}${nfc(newName)}${heading}${alias}]]`
+  })
+}
+
+const pointsTo = (target: string, path: string) => nfc(target) === nfc(target.includes('/') ? path : baseName(path))
+/** Does `text` hold a link to the note at `path` (vault path without `.md`; a link with a folder must be exactly it)? `bare`: one
+ *  with no shown words of its own, so it shows the note's name. */
+export const linksTo = (text: string, path: string, bare = false): boolean =>
+  [...text.matchAll(LINK)].some(m => pointsTo(m[1], path) && !(bare && m[3]))
+/** The shown words of links to the note at `path`: whole old words are replaced by the new ones; the link itself stays. A `to` a link cannot
+ *  hold (a bracket, `|` or `\\`) changes nothing. */
+export function renameShown(text: string, path: string, from: string, to: string): string {
+  if (/[[\]|\\\n]/.test(to)) return text
+  return text.replace(LINK, (whole, target: string, heading = '', alias = '') => {
+    const bar = alias.startsWith('\\') ? 2 : 1
+    return alias && pointsTo(target, path) && nfc(alias.slice(bar)) === nfc(from) ? `[[${target}${heading}${alias.slice(0, bar)}${to}]]` : whole
   })
 }

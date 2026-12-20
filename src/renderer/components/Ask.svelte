@@ -24,7 +24,8 @@
   onkeydown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pickSafe() } }}
   oncancel={e => { e.preventDefault(); pickSafe() }}>
   <h2 id="{id}-title">{title}</h2>
-  <p id="{id}-text">{text}</p>
+  <!-- A line break in `text` starts a new paragraph (T-462). -->
+  <p id="{id}-text">{#each text.split('\n') as t, i (i)}<span class="ask-par">{t}</span>{/each}</p>
   {@render children?.()}
   <div class="ask-actions">
     <button class="safe" bind:this={safeBtn} onclick={pickSafe}>{safe}</button>

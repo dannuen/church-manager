@@ -1,4 +1,4 @@
-import { nfc, noteName, extractLinks, renameLinks } from '../../src/core/links'
+import { nfc, noteName, extractLinks, renameLinks, renameShown, linksTo } from '../../src/core/links'
 
 const nfd = 'Nguyễn Văn An'.normalize('NFD')
 
@@ -41,4 +41,18 @@ test('renameLinks keeps NFD text outside the link, and returns the same text whe
   const paths = { from: 'Người/Lê Thị B', to: 'Người/Lê Thị Bình' }
   expect(renameLinks(t, 'Lê Thị B', 'Lê Thị Bình', paths)).toBe(t.replace('[[Lê Thị B]]', '[[Lê Thị Bình]]'))
   expect(renameLinks(t, 'Ai Khác', 'Mới', paths)).toBe(t)
+})
+
+test('a link inside a table cell (`\\|` before the shown words) is found and renamed (T-462)', () => {
+  expect(extractLinks('| [[Lê Thị B\\|chị B]] |')).toEqual(['Lê Thị B'])
+  expect(renameLinks('| [[Lê Thị B\\|chị B]] | [[Người/Lê Thị B#x\\|b]] |', 'Lê Thị B', 'Lê Thị Bình', { from: 'Người/Lê Thị B', to: 'Người/Lê Thị Bình' }))
+    .toBe('| [[Lê Thị Bình\\|chị B]] | [[Người/Lê Thị Bình#x\\|b]] |')
+})
+
+test('renameShown changes only whole shown words of links to that note; linksTo tells them apart (T-462)', () => {
+  const p = 'Người/Lê Thị B'
+  expect(renameShown('[[Lê Thị B|chị B]] [[Lê Thị B\\|chị B]] [[Lê Thị B|chị B nhỏ]] [[Ai Khác|chị B]] [[Gia đình/Lê Thị B|chị B]] chị B', p, 'chị B', 'chị Bình'))
+    .toBe('[[Lê Thị B|chị Bình]] [[Lê Thị B\\|chị Bình]] [[Lê Thị B|chị B nhỏ]] [[Ai Khác|chị B]] [[Gia đình/Lê Thị B|chị B]] chị B')
+  expect(renameShown('[[Lê Thị B|chị B]]', p, 'chị B', 'a|b')).toBe('[[Lê Thị B|chị B]]')
+  expect([linksTo('[[Lê Thị B]]', p), linksTo('[[Gia đình/Lê Thị B]]', p), linksTo('[[Lê Thị B|x]]', p), linksTo('[[Lê Thị B|x]]', p, true)]).toEqual([true, false, true, false])
 })

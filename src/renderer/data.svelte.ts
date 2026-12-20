@@ -57,10 +57,16 @@ export function clearNotes(): void {
   for (const e of cache.values()) e.stop()
   cache.clear()
   for (const k of Object.keys(pendingRenames)) delete pendingRenames[k]
+  for (const k of Object.keys(pendingRoster)) delete pendingRoster[k]
 }
 
 /** Name changes whose file rename is not finished, keyed by the person's current rel (NFC); Thử lại runs `from → to` again (T-83 findings 1, 2). */
 export const pendingRenames: Record<string, { from: string; to: string; error: Plain }> = $state({})
+
+/** New names that stopped part way in the roster files (T-462), keyed by the person's rel (NFC). The person's note still has the old
+ *  name; `ten` is the new roster name, `names` the name fields and `file` the note name to save with Thử lại. */
+export type RosterHalf = { ten: string; names: Record<string, unknown>; file: string; copied: Record<string, number | null>; error: Plain }
+export const pendingRoster: Record<string, RosterHalf> = $state({})
 
 // Awaited by the save helpers: the next save must send the mtimeMs of the app's own write, or main refuses it as note_changed.
 const refresh = (rels: string[]) => Promise.all([...cache].filter(([folder]) => rels.some(r => under(r, folder))).map(([, e]) => e.load()))
