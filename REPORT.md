@@ -1,6 +1,6 @@
 # REPORT
 
-1. **Verdict:** Goal chưa xong hẳn: 15 trên 17 check đạt có bằng chứng. Còn 2 check chỉ anh Dan xem được (12 và 17). Khi anh Dan nói "được" cho check 17 (và tự nhập lịch thật cho check 12), Goal xong.
+1. **Verdict:** Goal chưa xong hẳn: 16 trên 17 check đạt có bằng chứng. Còn check 12: anh Dan tự nhập lịch thật rồi so với bản gốc. Khi check 12 đạt, Goal xong.
 
 2. **How to open the app:** `npm start` trong thư mục `F:\Church Manager App` (mở cửa sổ, không mở cổng mạng). Từng bước dùng: `QUICKSTART.md`, phần "Plan 10a".
    - **Nó làm gì (từ PLAN.md):** Mục "Lịch phục vụ" nằm ngay sau "Thăm viếng". Lần đầu là trang trắng với "Thêm buổi nhóm": anh đặt các buổi nhóm của Hội Thánh (bất kỳ ngày nào trong tuần, hằng ngày, hay ngày riêng như 24/12), số lễ và giờ, các tiết mục, bao nhiêu người, khi nào có, ai được làm. Không có mẫu sẵn: trang chỉ hiện những gì anh đã tạo. Tất cả buổi nằm trên một trang, mỗi buổi một bảng, theo quý hoặc "Theo tuần". Gõ được bất kỳ gì vào mọi ô, đánh dấu ô để trống có chủ ý, đánh dấu ngày nghỉ kèm lý do, và hoàn tác. Khi đổi từ một ngày, các ngày trước giữ nguyên và app báo trước bao nhiêu ô sẽ mất. Nhập được lịch cũ từ bảng markdown; app liệt kê mọi chỗ không hiểu trước khi ghi và không bao giờ sửa tệp cũ. Mọi thứ lưu thành hai loại tệp chữ thường trong `Roster/Lịch phục vụ/`, mở được trong Obsidian; tên anh gõ hiện chữ đậm. Sửa trong Obsidian thì app thấy trong 2 giây; sửa cùng một ô ở hai nơi thì app hỏi giữ bản nào. Xoá thì hỏi trước và để bản cũ vào Thùng rác Windows. Ô "Tuần này" ở Trang chủ cho biết ai phục vụ tuần này. Không thêm gói nào; không có gì rời khỏi máy.
@@ -22,12 +22,11 @@
    - 14. Xoá lịch an toàn: pass. `handbacks/T-450.md`
    - 15. Ô "Tuần này": pass. `handbacks/T-459.md`
    - 16. Vừa màn hình và dùng bàn phím: pass. `handbacks/T-460.md` (25 màn hình ở 1280, 1920, 2560, 3072, 3840) và bộ kiểm tra cuối.
-   - 17. Hình thức trang lịch: needs your look
+   - 17. Hình thức trang lịch: pass. Anh Dan xem 11 ảnh và nói "được" ngày 20/12/2026.
    - Rà soát cuối: `handbacks/T-461.md` và `handbacks/T-467.md` (lần hai, sau khi thêm việc đổi tên): pass, 0 lỗi bắt buộc sửa.
    - Bộ kiểm tra cuối tôi tự chạy trên commit 56cbcb5 (20/12/2026): kiểm tra mã và 1355 bài thử đơn vị đạt, dựng app đạt, rồi các phần 2 đến 21 đều đạt (phần 2 có 19 bài, các phần khác 18 bài, không lỗi).
 
 4. **Needs your look:**
-   - **Check 17 (hình thức):** ảnh trong `evidence/T-460/screens/` (78 ảnh ở 1280, 1920, 3072) và `evidence/T-417/check17-v3/` (cả trang, 1920). Anh xem và nói "được", hoặc cần đổi gì.
    - **Check 12:** anh tự nhập các lịch markdown thật trên máy anh rồi so với bản cũ.
    - **Câu hỏi cho anh:**
      1. Khi nhập, chữ nằm dưới bảng có cần liệt kê là "không nhập" không? (Hiện không nhập và không báo.)
@@ -40,7 +39,7 @@
    - Stores: the roster as two kinds of readable files in the church's own folder `Roster/Lịch phục vụ/` (one for how the roster is set up, one per year), plus a line in the log for every change.
    - Deletes: only its own roster files, only after a question that says what goes, and they go to the Windows Recycle Bin. Before a setup change it puts a copy of the old file in the Recycle Bin. It never changes the files you import from.
    - Sends out of the computer: nothing. The roster code has no network call and opens no port.
-   - Safe with real data: yes by the code I read, once the Orchestrator's full check is green and the pastor has done checks 12 and 17. (Bộ kiểm tra cuối đã xanh, xem mục 3.)
+   - Safe with real data: yes by the code I read, once the Orchestrator's full check is green and the pastor has done checks 12 and 17. (Bộ kiểm tra cuối đã xanh và check 17 đã đạt, xem mục 3; còn check 12.)
 
 6. **Not checked or skipped:**
    - Độ tương phản màu, trình đọc màn hình, gõ Unikey/Telex thật, giao diện Obsidian thật: chưa kiểm. Cần anh.

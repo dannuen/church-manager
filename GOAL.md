@@ -225,7 +225,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
     - How to check: team gửi ảnh chụp lịch tối giản 2 cột, lịch đầy đủ hai lễ, lịch năm lễ, Tiệc thánh, buổi hàng ngày, `Theo tuần`, và từng bước đặt lịch.
     - Who checks: you
     - You will see: ảnh chụp và một câu hỏi: được, hay cần đổi gì. Câu "được" của Mục sư là pass.
-    - Status: needs your look (screenshots evidence/T-460/screens/ and evidence/T-417/check17-v3/)
+    - Status: pass (the pastor said "yes" on 2026-12-20 to 11 pictures from evidence/T-417/check17-v3/)
     - Date:
     - Evidence:
 
@@ -334,6 +334,7 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 - Q: Liên kết `[[Tên]]` gõ trong ô lịch ở Obsidian: khi app ghi lại hàng đó có giữ là liên kết không? -> A: Có, giữ nguyên là liên kết. (2026-12-19)
 - Q: Khi đổi tên một người trong `Người`, tên trong danh sách lịch có đổi theo không? -> A: "It should be renamed accordingly": có, danh sách và gợi ý đổi theo tên mới. (2026-12-20)
 - Q: Tên đã nằm trong các ô lịch (ngày đã qua và sắp tới) có đổi theo không? -> A: Có. App cho biết trước bao nhiêu ô sẽ đổi rồi hỏi; nếu hai người trùng tên đó thì để nguyên các ô ấy và nói rõ. (2026-12-20)
+- Q: Hình thức trang lịch (check 17, 11 ảnh): được, hay cần đổi gì? -> A: "yes", được. (2026-12-20)
 - Q: Còn nhập gì? -> A: Yes. Chỉ nhập bảng markdown; lịch Trường Xuân Mục sư xuất sang markdown bằng công cụ cũ rồi nhập. (2026-12-18)
 
 ## Changes
