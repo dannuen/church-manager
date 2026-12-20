@@ -1,7 +1,7 @@
 // A person's new name follows into the roster (GOAL US4, check 9, the pastor's decision of 2026-12-20; T-462): what changes in
 // `Cách đặt lịch.md` and the year files, and the question asked before anything is written. The person page saves it.
 import { readSetup } from '../core/roster'
-import { renameInYear } from '../core/roster-file'
+import { badRosterName, renameInYear } from '../core/roster-file'
 import type { NoteRec } from '../core/records'
 import type { NoteItem } from '../shared/api'
 import type { Plain } from '../shared/errors'
@@ -29,7 +29,7 @@ export function renamePlan(roster: NoteRec[], people: NoteRec[], was: NoteRec, t
   let lists = false, twins: string[] = [], taken: string[] = []
   if (!read?.setup || read.problems.length) {
     // The setup says who is in the lists: without it nobody can tell whose name a cell holds, so nothing is changed.
-    const has = (r: NoteRec) => nfc(r.body + JSON.stringify(r.data)).includes(from)
+    const has = (r: NoteRec) => !badRosterName(from) && nfc(r.body + JSON.stringify(r.data)).includes(from)
     if (has(setupRec) || years.some(y => has(y.r))) lost = 'Tệp Cách đặt lịch.md bị lỗi hoặc ứng dụng không đọc được, nên cả lịch và danh sách phục vụ giữ tên cũ. Muốn đổi cả lịch, hãy sửa tệp đó trong Obsidian trước.'
   } else {
     const mine = (p: { nguoi?: unknown }) => typeof p.nguoi === 'string' && linksTo(p.nguoi, path)
@@ -67,9 +67,9 @@ export function renamePlan(roster: NoteRec[], people: NoteRec[], was: NoteRec, t
   return { items, title: where.length ? 'Đổi tên trong lịch phục vụ?' : 'Lịch phục vụ giữ tên cũ', text, act: where.length ? 'Lưu và đổi tên' : 'Vẫn lưu tên mới' }
 }
 
-/** A name the roster files cannot hold: over 120 letters (the setup file would be refused) or only a dash (an empty place). */
+export { badRosterName }
+/** Said when the new name is a `badRosterName`. */
 export const ROSTER_PERSON_NAME: Plain = { text: 'Người này có tên trong lịch phục vụ, nên tên gọi phải có từ 1 đến 120 chữ và không được chỉ là dấu gạch. Hãy sửa ô Tên gọi rồi bấm Lưu lại. Chưa có gì được lưu.', retry: false }
-export const badRosterName = (name: string): boolean => [...name].length > 120 || /^[-—–]$/.test(name)
 
 type SaveApi = {
   trashRoster(rels: string[], mode: 'copy', logText: string): Promise<void>

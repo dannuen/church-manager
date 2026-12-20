@@ -458,6 +458,9 @@ export function lostCells(before: Cells, after: Cells): string[] {
 
 // ---- a person's new name (T-462) ----
 
+/** A name the roster files cannot hold: over 120 letters (the setup file would be refused) or only a dash (an empty place). */
+export const badRosterName = (name: string): boolean => [...name].length > 120 || /^[-—–]$/.test(name)
+
 /** `plain` false: two people share the old name, so a slot that is only that text is left (and counted in `kept`).
  *  `link`: new shown words in a link to this person. `follows`: a link the file rename itself will change (counted only). */
 export type NameChange = { from: string; to: string; plain: boolean; link: (md: string) => string; follows: (md: string) => boolean }
@@ -468,17 +471,18 @@ export type NameChange = { from: string; to: string; plain: boolean; link: (md: 
  * cells and follows the setup's tables). `may_xep` and `khong_xep` follow, so no slot's lock changes. `cells`: cells that get the new name;
  * `kept`: cells left because the name is shared; `unread`: the old name is in a place the app does not read (a broken file or
  * table, a row without its own day). `data` and `body` are null when nothing changes.
+ * An old name no cell can hold (`badRosterName`, so also the empty mark `-`) matches no slot: only links follow (T-465).
  */
 export function renameInYear(note: Pick<Note, 'data' | 'body' | 'error'>, setup: RosterSetup, year: number, c: NameChange):
   { data: Record<string, unknown> | null; body: string | null; cells: number; kept: number; unread: boolean } {
   const none = { data: null, body: null, cells: 0, kept: 0, unread: false }
-  const { problems } = readYear(note, setup, year)
+  const { problems } = readYear(note, setup, year), held = !badRosterName(c.from)
   if (problems.some(p => p.code === 'ROSTER_NOT_OURS')) return none
-  if (problems.some(p => p.code === 'ROSTER_BROKEN')) return { ...none, unread: note.body.normalize('NFC').includes(c.from) }
+  if (problems.some(p => p.code === 'ROSTER_BROKEN')) return { ...none, unread: held && note.body.normalize('NFC').includes(c.from) }
   const broken = new Set(problems.map(p => p.table)), bang = readBang(note.data.bang)!
   const may = { ...(note.data.may_xep as Record<string, unknown> | undefined) }
   let cells = 0, kept = 0, unread = false
-  const is = (text: unknown) => typeof text === 'string' && text.normalize('NFC') === c.from
+  const is = (text: unknown) => held && typeof text === 'string' && text.normalize('NFC') === c.from
   const inRow = (l: string) => cellsOf(l).flatMap(x => splitRaw(x, ',')).some(x => is(mdToSlot(x).text))
 
   const cell = (md: string, at: string): string => {

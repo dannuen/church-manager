@@ -178,3 +178,54 @@ test('names the roster files cannot hold', () => {
   expect(['-', '—', 'x'.repeat(121)].map(badRosterName)).toEqual([true, true, true])
   expect(['- An', 'Ân', 'x'.repeat(120)].map(badRosterName)).toEqual([false, false, false])
 })
+
+// T-465: "-", "—" and "–" in a cell are the empty-on-purpose mark, never this person's name.
+describe.each(['-', '—', '–'])('an old name that is only "%s"', dash => {
+  const marks = ['| 04/01 | - | —, **–** |', '| 11/01 | **-** | **Đinh Văn Giả**, - |', '| không ngày | - | — |']
+  const years = async () => Object.fromEntries(await Promise.all([2026, 2027].map(async y => [y, await read(`${ROSTER_DIR}/${y}.md`)] as const)))
+  const khong = async (y: number) => put(`${ROSTER_DIR}/${y}.md`, (await read(`${ROSTER_DIR}/${y}.md`)).replace('khong_xep: []', `khong_xep: [{ ngay: ${y}-01-10, nguoi: "${dash}" }]`))
+
+  test.each([
+    ['Tên gọi', `ho_ten: ${A}\nten_goi: "${dash}"`, { ho_ten: A }, A],
+    ['Họ tên', `ho_ten: "${dash}"`, { ho_ten: B }, B],
+  ])('as %s: no year file changes, nothing is asked, the person is saved', async (_field, front, data, to) => {
+    await put(`Người/${A}.md`, `---\n${front}\n---\nGhi chú\n`)
+    for (const y of [2026, 2027]) { await yearFile(y, marks); await khong(y) }
+    await load()
+    const was = await years(), wasSetup = await read(SETUP), p = plan(to, A)
+    const r = listNotes(store, 'Người').find(x => x.name === A)!
+    await saveRename(api, p, { rel: r.rel, data, body: r.body, mtimeMs: r.mtimeMs }, 'Sửa người', {})
+    expect(await years()).toEqual(was)
+    expect(await read(SETUP)).toBe(wasSetup)
+    expect(p).toBeNull()
+    expect(bin).toEqual([])
+    expect(parseNote(await read(`Người/${A}.md`)).data).toEqual(data)
+  })
+
+  test('links to the person and their own list entry still follow; only the link cell is counted', async () => {
+    await put(`Người/${A}.md`, `---\nho_ten: "${dash}"\n---\n`)
+    await setup([{ nguoi: `[[${A}]]`, ten: dash }, { ten: dash }])
+    await yearFile(2026, marks); await yearFile(2027, [...marks, `| 18/01 | **[[${A}\\|${dash}]]** | - |`]); await load()
+    const was = await years(), p = plan(B, A)!
+    expect(p.text).toContain('danh sách người phục vụ và 1 ô lịch (năm 2027: 1 ô)')
+    expect(p.text).not.toContain('được giữ nguyên')
+    await saveRename(api, p, { rel: `Người/${A}.md`, data: { ho_ten: B }, body: '', mtimeMs: listNotes(store, 'Người').find(x => x.name === A)!.mtimeMs }, 'Sửa người', {})
+    expect(await years()).toEqual({ 2026: was[2026], 2027: was[2027].replace(`\\|${dash}]]`, `\\|${B}]]`) })
+    expect((parseNote(await read(SETUP)).data.danh_sach as any)[0].nguoi.map((x: any) => x.ten)).toEqual([B, dash])
+  })
+
+  test('a broken year file or setup is not said to hold the name', async () => {
+    await put(`Người/${A}.md`, `---\nho_ten: "${dash}"\n---\n`)
+    await yearFile(2027, marks)
+    await put(`${ROSTER_DIR}/2027.md`, (await read(`${ROSTER_DIR}/2027.md`)).replace('nam: 2027', 'nam: [2027')); await load()
+    expect(plan(B, A)).toBeNull()
+    await yearFile(2027, marks); await put(SETUP, '---\nloai: [lich\n---\n'); await load()
+    expect(plan(B, A)).toBeNull()
+  })
+})
+
+test('an old name over 120 letters matches no plain cell either', async () => {
+  const long = 'x'.repeat(121)
+  await person(A, `ten_goi: ${long}\n`); await yearFile(2027, [`| 03/01 | **${long}** | |`]); await load()
+  expect(plan(A, A)).toBeNull()
+})
