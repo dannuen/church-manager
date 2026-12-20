@@ -3,7 +3,7 @@
 Goal: plan 10a, the roster inside the app (GOAL.md, approved 2026-12-18)
 Team version: 0.2.7
 
-Counts: Tasks created 56 of cap 60 | fix Tasks 15 | blocked 0 | teammates spawned 57
+Counts: Tasks created 62 of cap 60 | fix Tasks 16 | blocked 0 | teammates spawned 63
 
 Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never deleted and a `done` Task is never reopened. If this file and the built-in task list disagree, this file wins.
 
@@ -634,6 +634,73 @@ Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never
 - What to do: Final pass. Read TEAM-RULES.md, CONSTITUTION.md, PLAN.md, GOAL.md, design/STYLE.md, QUICKSTART.md, plan 10a docs first. Review the whole Goal (plan 10a, roster Lịch phục vụ) on HEAD d5ee27e against every Done check 1-17 and every user story: does the code match the Goal (converge: report each check as met / missing / partial / contradicts / unrequested). Check secrets, data loss (ask before loss), network exposure, untrusted input (markdown tables, import), tests, nothing about a particular church in src, fake names only, no .roster import, bin copies before deletes. Read all handbacks/T-4xx.md and the open items lists: do not repeat resolved items. Use critique for design. Findings need proof. Read-only; do not edit code. NO heavy runs unless python ~/.claude/agent-team/scripts/mem.py says OK (memory is often LOW); prefer reading code and the existing evidence. Never touch the real Recycle Bin. Handback handbacks/T-461.md with verdict pass or changes needed, a converge table, questions for the user, and a Not checked line.
 - Handback: handbacks/T-461.md (final pass: pass, 0 must-fix, 4 optional)
 
+### T-462 Renaming a person follows into the roster
+- Role: coder
+- Status: done
+- Blocked by: -
+- Done checks served: 9
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first. Read CONSTITUTION.md and PLAN.md first, then docs/plans/plan-10a.md (Global rules, the two file shapes, the lock, the writer), design/STYLE.md, GOAL.md (US4, check 9, Clarifications of 2026-12-20) and handbacks/T-440.md finding 3. Today a rename in Người moves the link in a roster list but leaves the list's ten and every roster cell with the old name, and both names are suggested. Pastor's decision 2026-12-20: the new name must follow into the lists, the suggestions AND the names already in roster cells, past and future. WHAT TO BUILD: (1) When saving a person changes the name the roster uses for that person (ten_goi, else ho_ten; so a ten_goi change counts too, and so does a ho_ten change that moves the note file), count the roster cells in every year file that hold the old name. If lists or cells would change, ask BEFORE anything is written: say the old and new name and how many cells in which years. Yes: the person and the roster follow. Cancel: nothing at all is written and the typed form stays. No roster, or no use of the name: no question, the save works exactly as today. (2) Update ten of the list entries linked to this person only when ten is the old name; a ten the pastor typed differently stays. Free names (no link) in lists are not this person: leave them. (3) Change a cell slot only when its whole text is exactly the old name (NFC compare), never a part of a longer text; also fix the shown words of a [[link]] to this person where they are the old name, and keep it a link. Keep the lock (bold), every other slot, column, off day, escape and the pastor's own text byte for byte; also keep may_xep and khong_xep consistent so a lock state never changes. (4) Two people share the old name (another person note with the same roster name, or a free list entry with the same text): leave plain-text cells of that name unchanged and say so plainly, with the count; links to this person and this person's own list entry still follow. If the NEW name is already another person's roster name, warn in the same question. (5) Safety: use the existing writer and its guards; a file changed outside, locked or broken must never be overwritten; a half-way write must be said truthfully and be finishable with Thử lại, like links_not_fixed; check all files before the first write; put a Recycle Bin copy first if the plan's rules ask for it for such a change. One log line per the existing style, without private text. (6) After the rename the roster page, step Danh sách, suggestions and the Tuần này tile show the new name without a restart, and the old one is no longer suggested. The saved file shapes must NOT change; if they must, or if PLAN.md forbids something here, hand back blocked. Do not edit PLAN.md or docs/plans. Reuse the existing confirm box and wording style. Tests: unit tests for matching, shared names, links, locks, escapes, several years and part-way failure; one e2e for yes, cancel and shared name. Fake names only. Keep QUICKSTART.md current. Full check on your commit, one part per call, per TEAM-RULES. One local commit with T-462; docs/gop-y-dung-thu.md, goals/, GOAL.md, BOARD.md and .vitest/ hold changes that are not yours: do not commit or undo them. Finished = the above works, tests green, screenshots of the question (normal and shared name) in evidence/T-462/, Handback written.
+- Handback: handbacks/T-462.md (commit cc4e491; risky.py: RISKY)
+
+### T-463 Review: rename into the roster
+- Role: reviewer
+- Status: done
+- Blocked by: T-462
+- Done checks served: 9
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first (critique, short: the question box only, from evidence/T-462 screenshots). Read CONSTITUTION.md and PLAN.md first, then docs/plans/plan-10a.md (file shapes, the lock, links in cells), GOAL.md (US4, check 9, Clarifications 2026-12-20), the T-462 entry in BOARD.md and handbacks/T-462.md. Review commit cc4e491 (git show cc4e491). It rewrites roster cells in bulk across year files, so data loss is the main question. Try to break, with your own throwaway probes on a temp vault: renameInYear (only whole slots equal to the old name change; NFC/NFD; escaped names; names with comma, pipe, bold or a date shape; daily and sparse tables; off rows; locks, may_xep, khong_xep; pastor's own text kept byte for byte; CRLF); writeBoth in PersonPage (cancel writes nothing; file changed outside between the count and the write; locked or broken year file; stop half way, Thử lại, and renaming again after a restart); shared old name and a new name already in use; a NEW name that could read as several slots, empty, or '-'; the link change in src/core/links.ts, which the whole app uses: does it alter or miss links in other notes? Also Ask.svelte (line breaks now start paragraphs): do other questions still read right? The Coder added its own rule: a list entry linked to ANOTHER person with the old name also counts as shared; judge it. Run only light tests (unit tests of these files); no build or full check. Findings need proof; say must-fix or optional for each. Delete your temp files. Put probes in evidence/T-463/. Write handbacks/T-463.md with verdict pass or changes needed.
+- Handback: handbacks/T-463.md (verdict: changes needed, 1 must-fix)
+
+### T-464 Test check 9: rename on screen
+- Role: tester
+- Status: done
+- Blocked by: T-466
+- Done checks served: 9
+- Tags: design
+- Fix of: -
+- Problem: -
+- What to do: Design Task. Load impeccable first; audit plus screenshots of the rename question. Read CONSTITUTION.md and PLAN.md first, then docs/plans/plan-10a.md, GOAL.md (check 9 with its 'You will see' line, Clarifications 2026-12-20), design/STYLE.md, handbacks/T-440.md, T-462.md and T-463.md. Use the real app (CM_E2E_OFFSCREEN=1) on a fake church in %TEMP%/agent-team/T-464/. Prove check 9 on screen: rename a person in Người who has names on past and future days in two year files: the count in the question equals a hand count; Chưa lưu and Escape change no byte in any file; Lưu và đổi tên changes list, suggestions, all the person's cells and the Tuần này tile without a restart, and the old name is no longer suggested; the profile link still works; all other bytes of the year files are the same. Then a name two people share: plain cells stay, the app says so. Then the paths the Coder did not try on screen: a change of Tên gọi only; a person without Tên gọi; a new name already in use; a name over 120 letters or '-'; a broken year file; a read-only year file, then Thử lại. Also undo on the roster page after a rename: does it bring back an old name silently? Recheck quickly that Nghỉ still keeps existing names. Keyboard: focus on the question and after it, at 1280 and 3072. Heavy-run rules in TEAM-RULES. Evidence in evidence/T-464/. Write handbacks/T-464.md.
+- Handback: handbacks/T-464.md (verdict: pass, 4 minor)
+- Note: T-465 (56cbcb5) fixed T-463 finding 1; read handbacks/T-465.md too. Also prove on screen: a person with Ten goi '-' and a year with empty marks; clear Ten goi and save: no question, every mark still there.
+
+### T-465 Fix: an old name '-' must not match empty marks
+- Role: coder
+- Status: done
+- Blocked by: T-463
+- Done checks served: 9
+- Tags: -
+- Fix of: T-462
+- Problem: rename touches cells that are not the person
+- What to do: Read CONSTITUTION.md and PLAN.md first, then docs/plans/plan-10a.md (the lock, the cell) and handbacks/T-463.md finding 1. Fault: a person whose roster name is '-' (Tên gọi or Họ tên '-') and is then renamed turns every empty-on-purpose mark (-, —, –) in every year file into the new name. Fix it at its cause in src/renderer/roster-rename.ts (renamePlan): when the OLD name is one a roster cell cannot hold as a name (badRosterName), no plain cell may change and no count may include it. Check that links to this person and this person's own list entry are still handled sensibly, and that a rename from such a name still saves the person as today. Also guard renameInYear in src/core/roster-file.ts if any other caller could reach it with such a name. Test first: unit tests red, then green, for '-', '—' and '–' as Tên gọi and as Họ tên, over two years with the real writer; all year files stay byte for byte the same. Then run the Reviewer's probes: npx vitest run -c evidence/T-463/vitest.probe.config.ts (its two red tests must turn green; if a probe expects something else now, say which and why). Nothing else from T-463: findings 2 to 6 and the wording notes stay as they are. Light checks only: the unit tests and tests/e2e/roster-rename.spec.ts after a build; the Orchestrator runs the full check. One local commit with T-465; do not commit or undo docs/gop-y-dung-thu.md, goals/, GOAL.md, BOARD.md, handbacks/ or .vitest/. Write handbacks/T-465.md.
+- Handback: handbacks/T-465.md (commit 56cbcb5; risky.py: NOT RISKY)
+
+### T-466 Re-review: the dash fix
+- Role: reviewer
+- Status: done
+- Blocked by: T-465
+- Done checks served: 9
+- Tags: -
+- Fix of: -
+- Problem: -
+- What to do: Short re-review of commit 56cbcb5 only. Read CONSTITUTION.md and PLAN.md first, then docs/plans/plan-10a.md (the cell, the lock), handbacks/T-463.md finding 1 and handbacks/T-465.md. Is finding 1 closed at its cause, for '-', the long dash and the short dash, in plain cells, bold cells, off rows, may_xep, khong_xep, a broken year file and a broken setup file? Run your probes again (npx vitest run -c evidence/T-463/vitest.probe.config.ts) and try the near cases: an old name with spaces around a dash, '--', a name over 120 letters (the Coder says such a name in a plain cell now stays old without a word: judge whether that is must-fix or optional), and a dash name shared by two people. Is the move of badRosterName into src/core clean? Light tests only, no build. Do not reopen findings 2 to 6. Findings need proof; must-fix or optional for each. Probes in evidence/T-466/. Delete temp files. Write handbacks/T-466.md with verdict pass or changes needed.
+- Handback: handbacks/T-466.md (verdict: pass, 2 optional)
+
+### T-467 Final pass 2: the rename change
+- Role: reviewer
+- Status: done
+- Blocked by: T-464
+- Done checks served: all
+- Tags: final-pass,design
+- Fix of: -
+- Problem: -
+- What to do: Final pass. Design Task. Load impeccable first (critique from existing screenshots only). Read CONSTITUTION.md, PLAN.md, docs/plans/plan-10a.md, GOAL.md (with the Changes and Clarifications of 2026-12-20), design/STYLE.md and QUICKSTART.md. The first final pass (handbacks/T-461.md) passed on d5ee27e; since then only cc4e491 (T-462) and 56cbcb5 (T-465) changed code. Review HEAD 56cbcb5: (1) git diff d5ee27e..56cbcb5 as a whole against GOAL US4, check 9 and the constitution; (2) converge table: every Done check 1-17 and every user story as met / missing / partial / contradicts / unrequested; for those the two commits cannot touch, confirm that from the diff and lean on T-461 instead of repeating it; (3) the shared parts these commits changed (src/core/links.ts, Ask.svelte, roster-file.ts, data.svelte.ts): could any other check have broken? (4) secrets, data loss, network exposure, untrusted input, fake names only, nothing about a particular church in src. Already judged, do not repeat: T-463 findings 2-6, T-466 findings 1-2, T-464 minors 1-4 (all optional, go to REPORT), unless you can prove one is must-fix. Checks 12 and 17 wait for the pastor: report them as waiting, not as missing. No build, no e2e: the Orchestrator runs the full check. Include a safety note for the report (what it stores, deletes, sends; safe with real data or not). Write handbacks/T-467.md with verdict pass or changes needed, the word converged or the open items, and Not checked or skipped.
+- Handback: handbacks/T-467.md (final pass 2: pass, converged, 1 optional)
+
 ## Problems log
 
 <!-- banned skill loaded, stuck Task, scanner hits, anything the user should know -->
@@ -680,3 +747,11 @@ Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never
 - T-454 done 2b9c5cf RISKY -> T-455. Note: trashRoster can throw note_changed (plan 10a lists only trash_failed, no_recycle); log lines 'Ghi nốt lịch năm...' not in plan list: text-only, list in REPORT.
 - T-455 pass. T-414 started.
 - T-414 done fa453ab. risky.py flagged only RegExp.exec / delete-property in a pure core file (checked by me). Separate Reviewer skipped for cap; T-415 Reviewer also reviews roster-import.ts.
+- 2026-12-20: pastor decided a rename in Người follows into lists, suggestions and existing cells (past and future) after a count and a question; shared names left alone and said. GOAL US4 and check 9 changed, check 9 back to not checked. T-462 created. 3 Tasks remain for Reviewer, Tester, final pass; a fix Task would pass the cap: ask the user then.
+- T-462 done cc4e491, RISKY: Reviewer T-463, then Tester T-464. Coder ran full check on 31adb85, part 18 again on cc4e491; I run the full check on the final commit.
+- T-463 done: changes needed (1 must-fix: an old roster name '-' turns every empty-on-purpose mark into the new name). Needs a fix Task plus the final pass: 61 Tasks, over the cap of 60. Asked the user to raise the cap to 64. Optional findings 2-6 and the three wording notes go to REPORT.
+- 2026-12-20: the user raised the Task cap for this Goal from 60 to 64 (GOAL.md; config.json unchanged, so the Counts line still says 60).
+- T-465 done 56cbcb5, NOT RISKY. Re-review T-466 (rule after changes needed), then Tester T-464.
+- T-466 done: pass, 2 optional (to REPORT). Tester T-464 started.
+- T-464 done: pass, 4 minor wording (to REPORT). Check 9 pass. Final pass T-467 started on 56cbcb5; full check by me after it.
+- T-467 done: final pass 2 pass, converged. Full check by me on 56cbcb5: parts 1-21 green, 1355 unit tests. REPORT updated. Waiting for the pastor: check 17 (pictures sent) and check 12 (his own import).

@@ -2,7 +2,7 @@
 
 Status: approved
 Team version: 0.2.7
-Task cap: 60
+Task cap: 64
 
 Soạn ngày 2026-12-18 cùng Mục sư; Orchestrator đã hỏi những chỗ còn thiếu. Mục sư đã duyệt ngày 2026-12-18. Luật riêng của app cho Goal này: không có (đã hỏi).
 
@@ -53,6 +53,7 @@ Lời của Mục sư:
 - Given danh sách Ban Chấp sự, when chọn chia `Nam và nữ`, then app tách theo ô giới tính trong hồ sơ, hỏi những người chưa ghi, và mỗi bên có số người riêng.
 - Given cách chia khác, when chọn `Nhóm tự đặt`, then đặt được tên và số nhóm bất kỳ.
 - Given một người ngưng phục vụ, when đánh dấu `Nghỉ` và chọn từ ngày nào (mặc định hôm nay), then từ ngày đó người ấy không còn được gợi ý, còn lịch giữ nguyên tên đã có. Cho phục vụ lại được.
+- Given một người đã có tên trong lịch, when đổi tên người ấy trong `Người`, then app cho biết bao nhiêu ô lịch sẽ đổi và hỏi; đồng ý thì danh sách, gợi ý và các ô (ngày đã qua và sắp tới) đều mang tên mới.
 
 ### US5 (P2) Đổi cách đặt lịch giữa năm
 - Why it matters: lịch Ban Đàn đổi Organ thành Keyboard, Ban Truyền Thông đổi số người chụp hình giữa năm.
@@ -149,10 +150,10 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 9. Người nghỉ không làm mất lịch cũ
    - Story: US4
-   - How to check: đánh dấu `Nghỉ` từ 01/07 một người đã có tên trong lịch; đổi tên một người khác trong `Người`.
+   - How to check: đánh dấu `Nghỉ` từ 01/07 một người đã có tên trong lịch; đổi tên một người khác trong `Người`, người này đã có tên ở cả ngày đã qua và ngày sắp tới; làm lại với một tên mà hai người cùng mang.
    - Who checks: team
-   - You will see: người nghỉ không còn trong gợi ý từ 01/07, vẫn được gợi ý cho ngày trước đó, và tên đã có vẫn nguyên; người đổi tên vẫn nối đúng hồ sơ.
-   - Status: pass (handbacks/T-440.md; note: old name still offered beside the new one after a rename, see REPORT)
+   - You will see: người nghỉ không còn trong gợi ý từ 01/07, vẫn được gợi ý cho ngày trước đó, và tên đã có vẫn nguyên; khi đổi tên, app nói số ô sẽ đổi và hỏi; đồng ý thì danh sách, gợi ý và mọi ô của người ấy mang tên mới, tên cũ không còn được gợi ý, vẫn nối đúng hồ sơ; tên trùng hai người thì các ô đó giữ nguyên và app nói rõ.
+   - Status: pass (handbacks/T-464.md, on 56cbcb5: rename and Nghỉ on screen; Nghỉ also handbacks/T-440.md)
    - Date:
    - Evidence:
 
@@ -215,7 +216,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
     - How to check: chạy `tests/e2e/fullscreen.spec.ts` với trang lịch và từng bước đặt lịch, có lịch 2 cột, 12 cột, và tên dài 200 chữ; đi hết các bước chỉ bằng bàn phím.
     - Who checks: team
     - You will see: đạt từ 1280 đến 3840; trang không cuộn ngang, bảng rộng thì cuộn trong khung của nó; ô đang chọn luôn thấy rõ.
-    - Status: pass (handbacks/T-460.md fit 1280-3840 and keyboard; full check parts 1-21 green on d5ee27e, includes fullscreen.spec.ts)
+    - Status: pass (handbacks/T-460.md fit 1280-3840 and keyboard; full check parts 1-21 green on 56cbcb5, includes fullscreen.spec.ts)
     - Date:
     - Evidence:
 
@@ -331,6 +332,8 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 - Q: Nhập tệp `.roster`? -> A: "Không nhận tệp roster nữa." App không nhập `.roster`. Câu hỏi "Hát Dẫn thuộc lễ nào khi nhập" không còn. (2026-12-18)
 - Q: Luật riêng cho app này? -> A: Không. (2026-12-18)
 - Q: Liên kết `[[Tên]]` gõ trong ô lịch ở Obsidian: khi app ghi lại hàng đó có giữ là liên kết không? -> A: Có, giữ nguyên là liên kết. (2026-12-19)
+- Q: Khi đổi tên một người trong `Người`, tên trong danh sách lịch có đổi theo không? -> A: "It should be renamed accordingly": có, danh sách và gợi ý đổi theo tên mới. (2026-12-20)
+- Q: Tên đã nằm trong các ô lịch (ngày đã qua và sắp tới) có đổi theo không? -> A: Có. App cho biết trước bao nhiêu ô sẽ đổi rồi hỏi; nếu hai người trùng tên đó thì để nguyên các ô ấy và nói rõ. (2026-12-20)
 - Q: Còn nhập gì? -> A: Yes. Chỉ nhập bảng markdown; lịch Trường Xuân Mục sư xuất sang markdown bằng công cụ cũ rồi nhập. (2026-12-18)
 
 ## Changes
@@ -341,3 +344,5 @@ Những bước chưa làm thì không hiện trong app, cũng không hiện nú
 - 2026-12-18: sửa cho khớp Goal 10b, Mục sư đồng ý: tên sửa ngoài app và tên nhập từ markdown là ô khoá; `Nghỉ` có ngày bắt đầu; Hát Dẫn và Chia sẻ Lễ 2 nhập vào là "Tự nhập"; liệt kê dữ liệu phải có chỗ (checks 9, 11, 12, 14).
 - 2026-12-18: Mục sư duyệt Goal; Status approved.
 - 2026-12-19: Mục sư quyết: liên kết `[[...]]` gõ trong ô lịch phải giữ là liên kết khi app ghi lại hàng (không đổi thành chữ thường). Không đổi check nào; thêm vào Task sửa T-437 (check 5, 13).
+- 2026-12-20: Mục sư quyết: đổi tên một người trong `Người` thì danh sách, gợi ý và các ô lịch đã có (đã qua và sắp tới) đổi theo, sau khi app cho biết số ô và hỏi. US4 và check 9 đổi theo; check 9 về `not checked`. Task T-462.
+- 2026-12-20: Mục sư cho nâng Task cap từ 60 lên 64 để sửa lỗi ở T-463 và làm xong Goal.
