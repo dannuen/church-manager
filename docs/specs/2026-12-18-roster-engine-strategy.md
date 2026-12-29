@@ -278,7 +278,7 @@ Không nên làm trong một Goal. Mỗi phần dưới đây dùng được nga
 
 | Phần | Làm gì | Xong khi |
 |---|---|---|
-| **10a. Lịch trong app** | Tạo lịch từ trang trắng: bước 1, 2, 4 và 7 ở mục 0 (gồm câu hỏi "Có vào khi nào?"); gõ tay, khoá, ngày nghỉ; trang lịch đẹp cho mọi kiểu ở mục 0; nhập `.roster` và bảng markdown; trang Roster và ô "Tuần này" | Mọi kiểu ở mục 0 dựng được và hiện ra gọn, không cột trống; cả năm lịch thật mở được, đúng từng ô |
+| **10a. Lịch trong app** | Tạo lịch từ trang trắng: bước 1, 2, 4 và 7 ở mục 0 (gồm câu hỏi "Có vào khi nào?"); gõ tay, khoá, ngày nghỉ; trang lịch đẹp cho mọi kiểu ở mục 0; nhập bảng markdown, không nhập tệp `.roster` (Mục sư quyết 2026-12-18); trang Roster và ô "Tuần này" | Mọi kiểu ở mục 0 dựng được và hiện ra gọn, không cột trống; cả năm lịch thật mở được, đúng từng ô |
 | **10b. Bộ xếp lịch** | Xếp, xếp lại, xem trước, giữ ô gõ tay, "Vì sao?", số lượt cả năm, nối năm; màn hình cho bước 3, 5 và 6 như trong mẫu. Bản nháp Goal: `goals/2026-12-18-plan-10b-draft/GOAL.md` | Không phạm luật "không bao giờ" trên 2.000 lịch ngẫu nhiên; mọi người đều lượt; mọi kiểu ở mục 0 |
 | **10c. Cách chia hiếm hơn** | Đổi nguồn và người thay (MSQN/TĐPT), nối tiếp việc khác, người chỉ phục vụ đầu tháng, giãn cách tự đặt, cùng người ở vài lễ | Dựng lại lịch Chia sẻ Lễ 2, Hát Dẫn và Tam Dân 2027 từ màn hình, không đụng mã |
 | **10d. Xuất và in** | Word, JPG theo người, bảng công bằng | Thay hẳn được công cụ cũ |

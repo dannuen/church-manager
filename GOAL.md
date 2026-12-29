@@ -180,7 +180,7 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
     - How to check: trên máy thật, nhập các lịch markdown đang dùng (kể cả bản Trường Xuân đã xuất từ công cụ cũ) vào đúng Hội Thánh, rồi so với bản gốc.
     - Who checks: you
     - You will see: các lịch đang dùng trong app; app nêu ra những chỗ lạ của lịch cũ thay vì bỏ im lặng.
-    - Status: needs your look (the pastor imports his own real files)
+    - Status: fail (2026-12-20, the pastor: his old roster tool does not export a file the app can import)
     - Date:
     - Evidence:
 

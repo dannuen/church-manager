@@ -22,6 +22,7 @@ Bắt đầu: 8/12/2026. File này gom mọi điều Mục sư muốn thay đổ
 | G14 | Trang từng gia đình chia đôi: các card bên trái, bản đồ bên phải | Trang gia đình, trang từng người | Theo G12 | Mới |
 | G15 | Nút `Mở` trên thẻ Tài liệu bị bóp méo (lỗi) | Tài liệu | Không | Mới, sửa lần sau |
 | G16 | Thêm người hàng loạt bằng cách nhập file Excel | Tín hữu | Điều 6 (cần duyệt gói đọc Excel) | Mới |
+| G17 | App tự cập nhật lên bản mới | Toàn app, Cài đặt | Điều 1 (làm rõ việc lên mạng), điều 6 nếu thêm gói | Mới |
 
 ## Thứ tự đề xuất (12/12/2026)
 
@@ -363,3 +364,26 @@ Mẫu:
     - Nhập file vào thì app tự đặt từng thông tin vào đúng chỗ, không phải gõ lại.
   - Đã duyệt 18/12/2026 ("Đồng ý cả hai đề xuất"): vì "điền hết tất cả những thông tin cần", file mẫu có cột `Gia đình` (và có thể `Chi phái`). App tự xếp người vào gia đình đã có trùng tên, hoặc tạo gia đình mới, và hiện rõ điều đó ở bảng xem trước.
   - Đã duyệt 18/12/2026 ("Đồng ý cả hai đề xuất"): file mẫu có một trang hướng dẫn ngắn (cột nào bắt buộc, ngày ghi thế nào, giá trị cho phép của giới tính và trạng thái), và ô có danh sách chọn ở những cột chỉ nhận vài giá trị.
+
+### G17. App tự cập nhật lên bản mới
+- Ngày: 19/12/2026
+- Tóm tắt: Khi có bản mới, app tự biết và tự cập nhật, người dùng không phải tự tìm, tải và cài lại.
+- Nguyên văn:
+  > auto update app
+- Khi lập kế hoạch:
+  - Hiện có: GitHub tự đóng gói bản Windows (`.exe`) và Mac (`.dmg`) khi có tag phiên bản (`.github/workflows/release.yml`). Kho `dannuen/church-manager` đang công khai, nên app tải được bản mới mà không cần mật khẩu.
+  - Hiện thiếu: app chưa có phần kiểm tra bản mới. App cũng đang chặn mọi kết nối mạng của cửa sổ (`src/main/index.ts`), nên phải mở đúng một đường tới GitHub, chỉ từ phần chính của app.
+  - Các bản 0.1.1 và 0.2.0 đang là "bản thử" (pre-release). Phải quyết định app có nhận bản thử không.
+  - Hiến chương: việc kiểm tra không được gửi dữ liệu Hội Thánh ra ngoài (điều 1); nên ghi rõ ngoại lệ này vào hiến chương. Nếu dùng gói `electron-updater` thì Mục sư duyệt gói (điều 6).
+  - An toàn: chỉ tải từ đúng kho đó qua https và kiểm tra mã băm trước khi cài. Bản cài hiện chưa có chữ ký số, nên ai chiếm được tài khoản GitHub thì có thể đẩy bản xấu tới mọi máy.
+  - Mac: tự cài bản mới cần app có chữ ký của Apple (tài khoản nhà phát triển, có phí), hiện chưa có. Researcher cần xác nhận lại.
+  - Đề xuất của Claude:
+    - Windows: app kiểm tra khi mở, tải ngầm, rồi tự cài khi người dùng đóng app (Mục sư đã chọn, xem dưới). Không tự đóng app khi đang dùng.
+    - Mac: chỉ báo có bản mới và mở trang tải, cho tới khi có chữ ký.
+    - Không có mạng thì app vẫn chạy bình thường, không báo lỗi. `Cài đặt` hiện phiên bản đang dùng, nút `Kiểm tra bản mới` và chỗ tắt tự kiểm tra.
+    - Cập nhật không được đụng tới thư mục dữ liệu của Hội Thánh.
+  - Máy đang dùng bản cũ phải cài tay một lần cuối để có tính năng này.
+- Đã hỏi và trả lời (19/12/2026):
+  - Hỏi: app tải sẵn rồi hỏi trước khi cài, hay tự cài luôn khi đóng app mà không hỏi? Đáp:
+    > Tự cài luôn
+  - Vì không hỏi trước, một bản lỗi sẽ tới mọi máy. Đề xuất của Claude: chỉ phát hành bản đã qua đủ kiểm tra; sau khi cập nhật, lần mở đầu tiên hiện một dòng "Đã cập nhật lên bản …" kèm những gì mới; có cách cài lại bản trước.

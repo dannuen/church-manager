@@ -206,9 +206,9 @@ Mỗi check là một việc Mục sư có thể thấy chạy. Status là `not 
 
 16. Mười bốn kiểu Hội Thánh của 10a đều xếp được
     - Story: US1
-    - How to check: bấm `Xếp lịch` trên từng kiểu trong bảng của Goal 10a; rồi trên lịch nhập từ tệp `.roster` mẫu và từ bảng markdown mẫu.
+    - How to check: bấm `Xếp lịch` trên từng kiểu trong bảng của Goal 10a; rồi trên lịch nhập từ các bảng markdown mẫu, kể cả bản xuất của công cụ cũ.
     - Who checks: team
-    - You will see: mỗi kiểu ra lịch đúng luật hoặc báo thiếu người; kiểu tự nhập hết thì nói không có gì để xếp; lịch từ `.roster` giữ nguyên Hát Dẫn và Chia sẻ Lễ 2; lịch từ markdown không đổi ô nào cho tới khi bấm `Trả lại cho app xếp`.
+    - You will see: mỗi kiểu ra lịch đúng luật hoặc báo thiếu người; kiểu tự nhập hết thì nói không có gì để xếp; lịch nhập từ markdown không đổi ô nào, kể cả Hát Dẫn và Chia sẻ Lễ 2, cho tới khi bấm `Trả lại cho app xếp`.
     - Status: not checked
     - Date:
     - Evidence:
@@ -308,3 +308,4 @@ Không làm: gửi lịch cho người phục vụ; nhận báo bận từ ngư�
 
 - 2026-12-18: soạn bản nháp.
 - 2026-12-18: sửa cho khớp Goal 10a, Mục sư đồng ý (checks 2, 15, 16; ô sửa ngoài app, lịch nhập, Hát Dẫn và Chia sẻ Lễ 2).
+- 2026-12-20: check 16 bỏ tệp `.roster`, chỉ còn bảng markdown, theo quyết định của Mục sư ngày 2026-12-18 (Goal 10a).

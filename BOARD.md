@@ -756,3 +756,4 @@ Statuses: `todo`, `in progress`, `blocked`, `done`, `cancelled`. Tasks are never
 - T-464 done: pass, 4 minor wording (to REPORT). Check 9 pass. Final pass T-467 started on 56cbcb5; full check by me after it.
 - T-467 done: final pass 2 pass, converged. Full check by me on 56cbcb5: parts 1-21 green, 1355 unit tests. REPORT updated. Waiting for the pastor: check 17 (pictures sent) and check 12 (his own import).
 - 2026-12-20: the pastor said yes to the pictures: check 17 pass. Only check 12 (his own import) is left before the Goal closes.
+- 2026-12-20: check 12 fail. The pastor says the old tool does not export the format the import needs. The fixture xuat-cong-cu-cu.md was our guess of that export, so check 11 never proved the real shape. No new Task yet: asked him whether the team may read the export part of the old tool.
